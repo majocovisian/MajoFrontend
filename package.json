@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "clean-dev": "rd /s /q .next && next dev --turbo",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

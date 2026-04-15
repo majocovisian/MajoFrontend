@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import Image from "next/image";
 
 export default function Home() {
@@ -62,4 +63,9 @@ export default function Home() {
       </main>
     </div>
   );
+=======
+import { redirect } from "next/navigation";
+export default function rootpage(){
+    redirect('/login');
+>>>>>>> 37fe62bb3445b5e695e2bcb618b75f3ba17c1817
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -9,8 +10,9 @@ import {
   User, Camera, Mail, Phone, Lock, AtSign, Calendar,
   Briefcase, Clock, GraduationCap, Library,
   MapPin, Globe, Landmark, CreditCard, Building2,
-  Baby, FileText, Cake, PlusCircle, FileUp, ChevronDown, Users2
+  Baby, FileText, Cake, PlusCircle, FileUp, ChevronDown, Users2, Loader2
 } from "lucide-react"
+
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
   // --- ESTADOS ---
@@ -33,6 +35,8 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     "Chile": ["Santiago", "Valparaíso", "Concepción", "Antofagasta"],
     "México": ["CDMX", "Guadalajara", "Monterrey", "Puebla"]
   };
+
+  
 
   return (
     <form className={cn("space-y-12 pb-10", className)} {...props}>

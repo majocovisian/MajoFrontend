@@ -1,3 +1,5 @@
+"use client";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -9,13 +11,20 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import React from "react";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+
+  const router = useRouter();
+  const handleLogin = async (e: React.FormEvent) =>{
+    e.preventDefault();
+    router.push("/");
+  } 
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form onSubmit={handleLogin} className={cn("flex flex-col gap-6", className)} {...props}>
 
       <FieldGroup className="space-y-6">
         <div className="flex flex-col items-center gap-1 text-center">

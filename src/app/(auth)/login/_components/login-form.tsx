@@ -21,14 +21,14 @@ export function LoginForm({
   const router = useRouter();
   const handleLogin = async (e: React.FormEvent) =>{
     e.preventDefault();
-    router.push("/");
+    router.push("/inicio");
   } 
   return (
     <form onSubmit={handleLogin} className={cn("flex flex-col gap-6", className)} {...props}>
 
       <FieldGroup className="space-y-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="images/logoMajo.png"
+          <img src="images/logo-completo.png"
             alt="Image"
             className="h-14 w-auto mb-6"
           />

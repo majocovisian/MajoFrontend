@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation" //Importacion de navegacion
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -15,6 +15,18 @@ import {
 
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
+
+  const router = useRouter() // Inicializamos el router
+  const [isLoading, setIsLoading] = useState(false)
+
+  // 1. Agrega este estado dentro de SignupForm
+  const [formData, setFormData] = useState({
+    nombres: "",
+    dni: "",
+    password: ""
+  })
+
+
   // --- ESTADOS ---
   const [relacion, setRelacion] = useState("regular")
   const [tieneHijos, setTieneHijos] = useState(false)
@@ -36,11 +48,34 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     "México": ["CDMX", "Guadalajara", "Monterrey", "Puebla"]
   };
 
-  
+  // 2. Modifica handleRegister
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    // Validación básica (puedes ver el mensaje de tu imagen aquí)
+    if (!formData.nombres || !formData.dni || !formData.password) {
+      alert("Por favor, completa los campos obligatorios (Nombres, DNI y Contraseña)")
+      return
+    }
+
+    setIsLoading(true)
+
+    // Guardamos los datos para que el Login los reconozca
+    localStorage.setItem("userCredentials", JSON.stringify(formData))
+
+    setTimeout(() => {
+      setIsLoading(false)
+      router.push("/login")
+    }, 2000)
+  }
+
 
   return (
-    <form className={cn("space-y-12 pb-10", className)} {...props}>
-      
+    <form
+      onSubmit={handleRegister} // <--- Conectamos la función al formulario
+      className={cn("space-y-12 pb-10", className)}
+      {...props}
+    >
       {/* TÍTULO PRINCIPAL */}
       <div className="space-y-2">
         <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -133,7 +168,8 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Nombres" icon={<User className="w-4 h-4" />} placeholder="Tus nombres" />
+              <InputGroup label="Nombres" icon={<User className="w-4 h-4" />} placeholder="Tus nombres" value={formData.nombres}
+                onChange={(e: any) => setFormData({ ...formData, nombres: e.target.value })} />
               <InputGroup label="Apellidos" icon={<User className="w-4 h-4" />} placeholder="Tus apellidos" />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -152,7 +188,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Contraseña" icon={<Lock className="w-4 h-4" />} placeholder="••••••••" type="password" />
+              <InputGroup label="Contraseña" icon={<Lock className="w-4 h-4" />} placeholder="••••••••" type="password" value={formData.password} onChange={(e: any) => setFormData({ ...formData, password: e.target.value })} />
               <InputGroup label="Confirmar" icon={<Lock className="w-4 h-4" />} placeholder="••••••••" type="password" />
             </div>
           </div>
@@ -187,7 +223,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               </div>
             </div>
-            <InputGroup label="Número de Documento" icon={<FileText className="w-4 h-4" />} placeholder="Nro de documento" />
+            <InputGroup label="Número de Documento" icon={<FileText className="w-4 h-4" />} placeholder="Nro de documento" value={formData.dni} onChange={(e: any) => setFormData({ ...formData, dni: e.target.value })} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -211,7 +247,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
               <label className="text-[10px] font-bold uppercase text-slate-500 ml-1">País</label>
               <div className="relative">
                 <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select 
+                <select
                   value={paisSeleccionado}
                   onChange={(e) => setPaisSeleccionado(e.target.value)}
                   className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none"
@@ -226,7 +262,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
               <label className="text-[10px] font-bold uppercase text-slate-500 ml-1">Ciudad / Distrito</label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select 
+                <select
                   disabled={!paisSeleccionado}
                   className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none disabled:opacity-50"
                 >
@@ -288,12 +324,12 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
               </div>
             ))}
             <div className="flex gap-4">
-               <Button type="button" variant="ghost" onClick={agregarHijo} className="text-[#0056b3] dark:text-blue-400 font-bold px-4 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                 <PlusCircle className="w-4 h-4 mr-2" /> Añadir otro
-               </Button>
-               <Button type="button" variant="ghost" onClick={eliminarUltimoHijo} className="text-red-500 font-bold px-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20">
-                 Quitar último
-               </Button>
+              <Button type="button" variant="ghost" onClick={agregarHijo} className="text-[#0056b3] dark:text-blue-400 font-bold px-4 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                <PlusCircle className="w-4 h-4 mr-2" /> Añadir otro
+              </Button>
+              <Button type="button" variant="ghost" onClick={eliminarUltimoHijo} className="text-red-500 font-bold px-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20">
+                Quitar último
+              </Button>
             </div>
           </div>
         )}
@@ -304,19 +340,37 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
       </div>
 
       {/* BOTONES FINALES */}
-      <div className="flex flex-col md:flex-row gap-4 pt-8">
-        <Button className="flex-1 h-14 bg-[#0056b3] hover:bg-[#004494] dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold rounded-2xl shadow-xl transition-all">
-          Completar Registro
+      <div className="flex flex-col md:flex-row gap-4 pt-8 border-t border-slate-100 dark:border-white/5">
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="flex-1 h-14 bg-[#0056b3] hover:bg-[#004494] text-white font-bold rounded-2xl shadow-xl transition-all disabled:opacity-70"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Procesando registro...
+            </>
+          ) : (
+            "Completar Registro"
+          )}
         </Button>
-        <Button variant="outline" className="flex-1 h-14 rounded-2xl text-slate-500 dark:text-slate-400 dark:bg-white/5 dark:border-white/10">
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1 h-14 rounded-2xl text-slate-500"
+          onClick={() => router.push("/")}
+        >
           Cancelar
         </Button>
       </div>
 
     </form>
   )
-}
+} //
 
+
+// FUNCIÓN DE GRUPO DE INPUTS (Auxiliar)
 function InputGroup({ label, icon, ...props }: any) {
   return (
     <div className="space-y-2 w-full">
@@ -325,8 +379,8 @@ function InputGroup({ label, icon, ...props }: any) {
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
           {icon}
         </div>
-        <Input 
-          {...props} 
+        <Input
+          {...props}
           className={cn(
             "pl-10 h-11 rounded-xl border-slate-200 bg-white transition-all shadow-sm focus:border-blue-400",
             "dark:border-white/10 dark:bg-white/10 dark:text-white dark:placeholder:text-slate-600 dark:focus:border-blue-500"

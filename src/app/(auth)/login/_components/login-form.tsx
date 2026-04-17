@@ -1,4 +1,5 @@
 "use client";
+
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -87,7 +88,7 @@ export function LoginForm({
         <Field>
           <FieldDescription className="text-center mt-2">
             ¿No tienes cuenta?{" "}
-            <a href="#" className="relative font-bold text-[#0070f3] group inline-block no-underline">
+            <a href="/register" className="relative font-bold text-[#0070f3] group inline-block no-underline">
               Regístrate
               <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-[#0070f3] transition-all duration-300 group-hover:w-full"></span>
             </a>

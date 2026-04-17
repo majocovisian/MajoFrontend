@@ -5,22 +5,31 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600", "700", "900"],
+    subsets: ["latin"],
+    variable: "--font-inter",
+    weight: ["400", "500", "600", "700", "900"],
 });
 
 export const metadata: Metadata = {
-  title: "Majo Covisian Group",
+    title: "Majo Covisian Group",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="es" className={`${inter.variable} h-full antialiased`}>
-      <body className="h-full bg-background font-sans">
-          {/* AQUÍ NO VAN SIDEBARS, solo el contenido de las páginas */}
-          {children}
-      </body>
-    </html>
-  );
+    return (
+        <html lang="es" className={`${inter.variable} h-full antialiased`}>
+            <body className="h-full bg-background font-sans">
+                <div
+                    className="fixed inset-0 z-[-1] opacity-100 pointer-events-none"
+                    style={{
+                        backgroundImage: "url('/images/edificioFondo.jpeg')",
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat'
+                    }}
+                />
+
+                {children}
+            </body>
+        </html>
+    );
 }

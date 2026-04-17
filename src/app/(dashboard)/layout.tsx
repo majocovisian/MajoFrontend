@@ -26,38 +26,23 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="es" className={`${inter.variable} h-full antialiased`}>
-            <body className="h-full font-sans overflow-hidden">
-                <div
-                    className="fixed inset-0 z-[-1] opacity-100 pointer-events-none"
-                    style={{
-                        backgroundImage: "url('/images/edificioFondo.jpeg')",
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        backgroundRepeat: 'no-repeat'
-                    }}
-                />
-
-                <SidebarProvider
-                    style={{
-                        "--sidebar-width": "14rem",
-                        "--sidebar-width-icon": "4rem"
-                    } as React.CSSProperties}
-                >
-                    <TooltipProvider delayDuration={0}>
-                        <div className="flex h-full w-full">
-                            <SidebarMajo />
-                            <main className="relative flex flex-1 flex-col overflow-hidden" >
-                                <Navbar />
-                                {/* CAMBIO CLAVE: Quitamos 'bg-white' y ponemos 'bg-transparent' */}
-                                <div className="flex-1 overflow-y-auto bg-transparent p-6 md:p-10">
-                                    {children}
-                                </div>
-                            </main>
+        <SidebarProvider
+            style={{
+                "--sidebar-width": "14rem",
+                "--sidebar-width-icon": "4rem"
+            } as React.CSSProperties}
+        >
+            <TooltipProvider delayDuration={0}>
+                <div className="flex h-full w-full">
+                    <SidebarMajo />
+                    <main className="relative flex flex-1 flex-col overflow-hidden" >
+                        <Navbar />
+                        <div className="flex-1 overflow-y-auto bg-transparent p-6 md:p-10">
+                            {children}
                         </div>
-                    </TooltipProvider>
-                </SidebarProvider>
-            </body>
-        </html>
+                    </main>
+                </div>
+            </TooltipProvider>
+        </SidebarProvider>
     );
 } 

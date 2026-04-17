@@ -26,9 +26,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // Aplicamos la variable de la fuente en el HTML
     <html lang="es" className={`${inter.variable} h-full antialiased`}>
-      <body className="h-full bg-background font-sans"> 
+      <body className="h-full font-sans overflow-hidden"> 
+        {/* IMAGEN DE FONDO GLOBAL */}
+        <div 
+          className="fixed inset-0 z-[-1] opacity-100 pointer-events-none"
+          style={{ 
+            backgroundImage: "url('/edifi.jpg')", 
+            backgroundSize: 'cover', 
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
+        />
+
         <SidebarProvider 
           style={{ 
             "--sidebar-width": "14rem", 
@@ -36,13 +46,12 @@ export default function RootLayout({
           } as React.CSSProperties}
         >
           <TooltipProvider delayDuration={0}>
-            {/* Flex horizontal para que el Sidebar y el Main se alineen */}
             <div className="flex h-full w-full">
               <SidebarMajo />
-              <main className="relative flex flex-1 flex-col overflow-hidden"> 
+              <main className="relative flex flex-1 flex-col overflow-hidden" > 
                 <Navbar /> 
-                {/* Usamos el fondo de tu global (background) o el color gris claro de tu diseño */}
-                <div className="flex-1 overflow-y-auto bg-white p-6 md:p-10 ">
+                {/* CAMBIO CLAVE: Quitamos 'bg-white' y ponemos 'bg-transparent' */}
+                <div className="flex-1 overflow-y-auto bg-transparent p-6 md:p-10">
                   {children}
                 </div>
               </main>

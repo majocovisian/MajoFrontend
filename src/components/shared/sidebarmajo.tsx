@@ -111,7 +111,7 @@ export function SidebarMajo() {
             subItems={[
               { icon: <LayoutDashboard />, label: "Menu Principal", href: "/dashboard" },
               { icon: <Calendar />, label: "Asistencia", href: "/asistencia" },
-              { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticos" },
+              { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
               { icon: <Trophy />, label: "Ranking", href: "/ranking" },
               { icon: <Clock />, label: "Timeline", href: "/timeline" },
             ]}

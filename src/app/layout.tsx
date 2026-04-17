@@ -17,38 +17,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${inter.variable} h-full antialiased`}>
-      <body className="h-full font-sans overflow-hidden"> 
-        {/* IMAGEN DE FONDO GLOBAL */}
-        <div 
-          className="fixed inset-0 z-[-1] opacity-100 pointer-events-none"
-          style={{ 
-            backgroundImage: "url('/edifi.jpg')", 
-            backgroundSize: 'cover', 
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat'
-          }}
-        />
-
-        <SidebarProvider 
-          style={{ 
-            "--sidebar-width": "14rem", 
-            "--sidebar-width-icon": "4rem" 
-          } as React.CSSProperties}
-        >
-          <TooltipProvider delayDuration={0}>
-            <div className="flex h-full w-full">
-              <SidebarMajo />
-              <main className="relative flex flex-1 flex-col overflow-hidden" > 
-                <Navbar /> 
-                {/* CAMBIO CLAVE: Quitamos 'bg-white' y ponemos 'bg-transparent' */}
-                <div className="flex-1 overflow-y-auto bg-transparent p-6 md:p-10">
-                  {children}
-                </div>
-              </main>
-            </div>
-          </TooltipProvider>
-        </SidebarProvider>
-      </body> 
+      <body className="h-full bg-background font-sans">
+          {/* AQUÍ NO VAN SIDEBARS, solo el contenido de las páginas */}
+          {children}
+      </body>
     </html>
   );
 }

@@ -30,8 +30,8 @@ export default function DashboardLayout({
                         </div>
 
                         {/* 4. Área de Contenido con Scroll Propio */}
-                        <main className="flex-1 overflow-y-auto p-6 md:p-10">
-                            <div className="mx-auto max-w-7xl">
+                        <main className="flex-1 overflow-y-auto mx-6 mt-6">
+                            <div className="w-full h-full p-6">
                                 {children}
                             </div>
                         </main>

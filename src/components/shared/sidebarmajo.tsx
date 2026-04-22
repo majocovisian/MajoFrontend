@@ -111,7 +111,7 @@ export function SidebarMajo() {
             isOpen={openSection === "PRINCIPAL"}
             onOpenChange={() => handleOpenChange("PRINCIPAL")}
             subItems={[
-              { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
+              { icon: <LayoutDashboard />, label: "Menu Principal", href: "/inicio" },
               { icon: <Calendar />, label: "Reporte Diario", href: "/reporte_diario" },
               { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
               { icon: <Trophy />, label: "Ranking", href: "/ranking" },

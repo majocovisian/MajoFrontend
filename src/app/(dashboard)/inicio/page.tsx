@@ -9,9 +9,9 @@ export default function DashboardPage() {
     return (
         <>
             {userRole === "admin" ? (
-                <EmpleadoDashboard />
-            ) : (
                 <AdminDashboard />
+            ) : (
+                <EmpleadoDashboard />
             )}
         </>
     );

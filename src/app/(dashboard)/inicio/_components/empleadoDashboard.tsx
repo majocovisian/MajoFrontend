@@ -2,8 +2,8 @@
 
 export function EmpleadoDashboard() {
   return (
-    <div className="bg-red-500">
-      <h1>En proceso de contruccion</h1>
+    <div>
+      <h1>Bienvenido al Menú Principal Hola soy el empleado</h1>
     </div>
   );
 }

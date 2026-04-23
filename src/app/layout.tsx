@@ -12,7 +12,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
     title: "Majo Covisian Group",
+    icons: "images/logo-icono.png"
 };
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (

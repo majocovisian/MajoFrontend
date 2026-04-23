@@ -1,5 +1,6 @@
 "use client"
 
+import fondoLogin from "./images/fondoLogin.webp"
 import { LoginForm } from "@/app/(auth)/login/_components/login-form"
 
 export default function LoginPage() {
@@ -13,18 +14,18 @@ export default function LoginPage() {
         </defs>
       </svg>
 
-      <div className="absolute inset-y-0 left-0 w-[50%] lg:w-[60%] hidden md:block overflow-hidden">
+      <div className="absolute inset-y-0 left-0 w-[55%] lg:w-[65%] hidden md:block overflow-hidden">
         <img
-          src="/images/logo.webp"
+          src={fondoLogin.src}
           alt="Logo"
           className="h-full w-full object-cover object-center"
         />
       </div>
 
-      <div className="absolute top-0 right-0 bottom-0 w-full md:w-[60%] lg:w-[55%] bg-white hidden md:block curva-contenedor" />
+      <div className="absolute top-0 right-0 bottom-0 w-full md:w-[55%] lg:w-[48%] bg-white hidden md:block curva-contenedor" />
 
-      <div className="relative z-10 w-full md:w-[50%] lg:w-[45%] ml-auto bg-white md:bg-transparent flex items-center justify-center p-8">
-        <div className="w-full max-w-[400px]">
+      <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white md:bg-transparent flex items-center justify-center p-8">
+        <div className="w-full max-w-[400px] ">
           <LoginForm />
         </div>
       </div>

@@ -17,7 +17,7 @@ export default function DashboardLayout({
             } as React.CSSProperties}
         >
             <TooltipProvider delayDuration={0}>
-                <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc]">
+                <div className="flex h-screen w-full overflow-hidden bg-transparent"> 
                     {/* 1. Sidebar Fijo a la izquierda */}
                     <SidebarMajo />
 
@@ -30,7 +30,7 @@ export default function DashboardLayout({
                         </div>
 
                         {/* 4. Área de Contenido con Scroll Propio */}
-                        <main className="flex-1 overflow-y-auto p-6 md:p-10">
+                        <main className="flex-1 overflow-y-auto p-6 md:p-10 relative">
                             <div className="mx-auto max-w-7xl">
                                 {children}
                             </div>

@@ -29,7 +29,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         backgroundRepeat: 'no-repeat'
                     }}
                 />
-
                 {children}
             </body>
         </html>

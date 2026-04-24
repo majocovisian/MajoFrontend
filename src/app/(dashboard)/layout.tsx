@@ -25,7 +25,7 @@ export default function DashboardLayout({
                     <div className="flex flex-1 flex-col min-w-0">
                         
                         {/* 3. Navbar (Si es 'fixed' en su componente, aquí le daremos altura) */}
-                        <div className="h-16 w-full shrink-0"> 
+                        <div className="h-16 md:w-full shrink-0 "> 
                            <Navbar />
                         </div>
 

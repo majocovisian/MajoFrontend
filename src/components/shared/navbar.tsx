@@ -18,11 +18,12 @@ export function Navbar() {
   return (
     <nav 
       className={`fixed top-0 right-0 z-40 flex h-16 
-        transition-all duration-300 ease-linear
-        items-center justify-between bg-[#004a99] px-8 text-white shadow-lg font-inter
+        duration-300 ease-linear
+        items-center justify-between bg-[#004a99] px-8 text-white shadow-lg font-inter w-full transition-none
+        
         ${isCollapsed 
-          ? "w-[calc(100%-var(--sidebar-width-icon))]" // Ancho cuando el sidebar es solo iconos
-          : "w-[calc(100%-var(--sidebar-width))]"      // Ancho cuando el sidebar está expandido
+          ? "md:w-[calc(100%-var(--sidebar-width-icon))] md:transition-all" // Ancho cuando el sidebar es solo iconos
+          : "md:w-[calc(100%-var(--sidebar-width))] md:trasition-all"      // Ancho cuando el sidebar está expandido
         }`}
     >
       {/* SECCIÓN IZQUIERDA: Control del Sidebar */}

@@ -15,8 +15,8 @@ import { Button } from '@/components/ui/button'
 
 export function AdminDashboard() {
   return (
-    <div className='w-full relative z-10 space-y-3'>
-      <header className='flex justify-between items-start'>
+    <div className='w-full relative z-10 space-y-3 md:p-1'>
+      <header className='flex flex-col md:flex-row justify-between items-start gap-4'>
         <div className='space-y-1'>
           <h1 className='text-2xl font-extrabold tracking-tighter uppercase text-blue-900'>
             Menú Principal

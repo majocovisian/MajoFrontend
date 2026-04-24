@@ -14,6 +14,7 @@ export default function LoginPage() {
         </defs>
       </svg>
 
+<<<<<<< HEAD
       <div className="absolute inset-y-0 left-0 w-[55%] lg:w-[65%] hidden md:block overflow-hidden">
         <img
           src="/images/fondo.jpg"
@@ -25,6 +26,16 @@ export default function LoginPage() {
       <div className="absolute top-0 right-0 bottom-0 w-full md:w-[55%] lg:w-[48%] bg-white hidden md:block curva-contenedor" />
 
       <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white md:bg-transparent flex items-center justify-center p-8">
+=======
+      <div className="absolute inset-y-0 left-0 w-[50%] lg:w-[60%] hidden md:block overflow-hidden">
+        <img
+          src={fondoLogin.src}
+          alt="Logo"
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
+      <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white flex items-center justify-center p-8">
+>>>>>>> origin/feature/Luis
         <div className="w-full max-w-[400px] ">
           <LoginForm />
         </div>

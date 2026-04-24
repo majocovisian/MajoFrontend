@@ -1,6 +1,5 @@
 "use client"
 
-import fondoLogin from "./images/fondoLogin.webp"
 import { LoginForm } from "@/app/(auth)/login/_components/login-form"
 
 export default function LoginPage() {
@@ -16,8 +15,8 @@ export default function LoginPage() {
 
       <div className="absolute inset-y-0 left-0 w-[55%] lg:w-[65%] hidden md:block overflow-hidden">
         <img
-          src={fondoLogin.src}
-          alt="Logo"
+          src="/images/fondo.jpg"
+          alt="Fondo de Login"
           className="h-full w-full object-cover object-center"
         />
       </div>

@@ -48,8 +48,8 @@ export function LoginForm({
 
       <FieldGroup className="space-y-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="images/logo-completo.png"
-            alt="Image"
+          <img src="/images/logo-completo.png"
+            alt="Logo Majo"
             className="h-14 w-auto mb-6"
           />
 
@@ -63,6 +63,7 @@ export function LoginForm({
             <FieldLabel htmlFor="email" className="font-bold text-muted-foreground ml-1">USUARIO</FieldLabel>
             <Input
               id="email"
+              name="email"
               type="email"
               placeholder="Ingrese su usuario"
               required
@@ -75,6 +76,7 @@ export function LoginForm({
             </div>
             <Input
               id="password"
+              name="password"
               type="password"
               placeholder="Ingrese su contraseña"
               required

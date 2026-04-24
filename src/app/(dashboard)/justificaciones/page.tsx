@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FileText, Download, Edit, Users, Calendar, Briefcase, Paperclip } from "lucide-react";
 import { Label } from "@/components/ui/label";
 
-// Mock data
 const mockJustificaciones = [
   {
     id: 1,
@@ -95,7 +94,7 @@ export default function JustificacionesPage() {
 
   const handleConfirmAprobar = () => {
     if (selectedJustificacion) {
-      setJustificaciones(justificaciones.map(j => 
+      setJustificaciones(justificaciones.map(j =>
         j.id === selectedJustificacion.id ? { ...j, estado: "Aprobado" } : j
       ));
     }
@@ -104,7 +103,7 @@ export default function JustificacionesPage() {
 
   const handleConfirmDesaprobar = () => {
     if (selectedJustificacion) {
-      setJustificaciones(justificaciones.map(j => 
+      setJustificaciones(justificaciones.map(j =>
         j.id === selectedJustificacion.id ? { ...j, estado: "Desaprobado" } : j
       ));
     }
@@ -122,20 +121,18 @@ export default function JustificacionesPage() {
 
   return (
     <div className="flex flex-col gap-6 relative z-10 w-full min-h-screen">
-      
-      {/* Background Image Container */}
+
       <div className="absolute inset-0 -z-10 w-full h-full rounded-2xl overflow-hidden opacity-90">
-         <img 
-            src="/images/fondo-edificios.jpg" 
-            alt="Fondo" 
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              // Fallback si la imagen no existe
-              e.currentTarget.style.display = "none";
-              e.currentTarget.parentElement!.style.backgroundColor = "#e2e8f0";
-            }}
-         />
-         <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px]"></div>
+        <img
+          src="/images/fondo-edificios.jpg"
+          alt="Fondo"
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+            e.currentTarget.parentElement!.style.backgroundColor = "#e2e8f0";
+          }}
+        />
+        <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px]"></div>
       </div>
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white/70 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-white/50">
@@ -206,17 +203,17 @@ export default function JustificacionesPage() {
                     Ver Documento
                   </Button>
                   <div className="flex items-center gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="text-xs hover:bg-gray-50 border-gray-300"
                       onClick={() => handleOpenAprobar(j)}
                     >
                       Aprobar
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="text-xs hover:bg-gray-50 border-gray-300"
                       onClick={() => handleOpenDesaprobar(j)}
                     >
@@ -247,7 +244,7 @@ export default function JustificacionesPage() {
               Formulario para aprobar justificación.
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="p-6 space-y-6">
             {selectedJustificacion && (
               <>
@@ -339,7 +336,7 @@ export default function JustificacionesPage() {
               Formulario para desaprobar justificación.
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="p-6 space-y-6">
             {selectedJustificacion && (
               <>
@@ -384,8 +381,8 @@ export default function JustificacionesPage() {
             <Button variant="ghost" className="rounded-lg font-semibold text-gray-600 hover:bg-gray-200" onClick={() => setIsDesaprobarModalOpen(false)}>
               Cancelar
             </Button>
-            <Button 
-              className="rounded-lg font-bold bg-[#dd4b39] hover:bg-[#c9302c] text-white px-6 shadow-sm shadow-red-500/20 disabled:opacity-50" 
+            <Button
+              className="rounded-lg font-bold bg-[#dd4b39] hover:bg-[#c9302c] text-white px-6 shadow-sm shadow-red-500/20 disabled:opacity-50"
               onClick={handleConfirmDesaprobar}
               disabled={!motivoRechazo.trim()}
             >

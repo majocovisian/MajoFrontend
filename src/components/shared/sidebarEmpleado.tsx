@@ -69,7 +69,7 @@ export function SidebarEmpleado() {
           {isCollapsed ? (
             <div className="animate-in fade-in duration-300">
               <img
-                src="images/logo-icono.png"
+                src="/images/logo-icono.png"
                 alt="Majo Icono"
                 className="h-8 w-10 shrink-0"
               />
@@ -77,7 +77,7 @@ export function SidebarEmpleado() {
           ) : (
             <div className="flex flex-col flex-1 overflow-hidden animate-in fade-in duration-300 items-center">
               <img
-                src="images/logo-completo.png"
+                src="/images/logo-completo.png"
                 alt="Majo Covisian Group Logo"
                 className="h-auto w-full max-w-[150px]"
               />

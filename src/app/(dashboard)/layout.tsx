@@ -1,3 +1,5 @@
+"use client"
+
 import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/navbar";
 import { SidebarMajo } from "@/components/shared/sidebarmajo";
@@ -17,7 +19,7 @@ export default function DashboardLayout({
             } as React.CSSProperties}
         >
             <TooltipProvider delayDuration={0}>
-                <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc]">
+                <div className="flex h-screen w-full overflow-hidden bg-transparent">
                     {/* 1. Sidebar Fijo a la izquierda */}
                     <SidebarMajo />
 

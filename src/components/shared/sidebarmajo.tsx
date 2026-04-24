@@ -1,5 +1,6 @@
 "use client"
 import * as React from "react"
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard, Calendar, TrendingUp, Users2, Clock, FileText, CheckSquare,
   ClipboardList, FileSpreadsheet, Files, Receipt, MessageSquare, User, LogOut,
@@ -37,13 +38,82 @@ import {
 export function SidebarMajo() {
   const { state } = useSidebar()
   const isCollapsed = state === "collapsed"
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem("userRole");
+    router.push("/login");
+  };
 
   // ESTADO PARA EL ACORDEÓN: Controla qué sección está abierta
   const [openSection, setOpenSection] = React.useState<string | null>(null);
+  const [userRole, setUserRole] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setUserRole(localStorage.getItem("userRole") || "employee");
+  }, []);
 
   const handleOpenChange = (label: string) => {
     setOpenSection(openSection === label ? null : label);
   };
+
+  const principalSubItems = [];
+  if (userRole === 'admin') {
+    principalSubItems.push(
+      { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
+      { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
+      { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
+      { icon: <Trophy />, label: "Ranking", href: "/ranking" },
+      { icon: <Clock />, label: "Timeline", href: "/timeline" }
+    );
+  } else if (userRole === 'supervisor') {
+    principalSubItems.push(
+      { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
+      { icon: <FileText />, label: "Noticia", href: "/noticias" },
+      { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
+      { icon: <TrendingUp />, label: "Estadistica", href: "/estadisticas" },
+      { icon: <Trophy />, label: "Ranking", href: "/ranking" }
+    );
+  } else {
+    // Empleado
+    principalSubItems.push(
+      { icon: <FileText />, label: "Noticias", href: "/noticias" },
+      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
+      { icon: <Trophy />, label: "Ranking", href: "/ranking" },
+      { icon: <Receipt />, label: "Comisión", href: "/comision" }
+    );
+  }
+
+  const gestionSubItems = [];
+  if (userRole === 'admin') {
+    gestionSubItems.push(
+      { icon: <Users2 />, label: "Equipos", href: "/equipos" },
+      { icon: <FileSpreadsheet />, label: "Empleados", href: "/empleados(administrador)" },
+      { icon: <FileText />, label: "Justificaciones", href: "/justificaciones" },
+      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
+      { icon: <ClipboardList />, label: "Formulario", href: "/formulario(administrador)" }
+    );
+  } else if (userRole === 'supervisor') {
+    gestionSubItems.push(
+      { icon: <Users2 />, label: "Equipos", href: "/equipos" },
+      { icon: <Receipt />, label: "Comisión", href: "/comision" },
+      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
+      { icon: <ClipboardList />, label: "Formulario", href: "/formulario(administrador)" }
+    );
+  }
+
+  const documentosSubItems = [];
+  if (userRole === 'admin') {
+    documentosSubItems.push(
+      { icon: <FileSpreadsheet />, label: "Exportar", href: "/exportar" },
+      { icon: <Files />, label: "Ver documentos", href: "/documentos" },
+      { icon: <Receipt />, label: "Rec. honorarios", href: "/honorarios" }
+    );
+  } else if (userRole === 'supervisor') {
+    documentosSubItems.push(
+      { icon: <FileSpreadsheet />, label: "Exportar Excel", href: "/exportar" }
+    );
+  }
 
   return (
     <Sidebar
@@ -58,7 +128,7 @@ export function SidebarMajo() {
             /* --- MODO COLAPSADO: Solo la 'M' isométrica --- */
             <div className="animate-in fade-in duration-300">
               <img
-                src="images/logo-icono.png" // <- Ajusta la ruta a tu imagen del icono solo (image_7.png)
+                src="/images/logo-icono.png" // <- Ajusta la ruta a tu imagen del icono solo (image_7.png)
                 alt="Majo Icono"
                 className="h-8 w-10 shrink-0" // Mismo tamaño que la 'M' original
               />
@@ -67,7 +137,7 @@ export function SidebarMajo() {
             /* --- MODO EXPANDIDO: Logo completo (image_8.png) --- */
             <div className="flex flex-col flex-1 overflow-hidden animate-in fade-in duration-300 items-center">
               <img
-                src="images/logo-completo.png" // <- Ajusta la ruta a tu logo completo (image_8.png)
+                src="/images/logo-completo.png" // <- Ajusta la ruta a tu logo completo (image_8.png)
                 alt="Majo Covisian Group Logo"
                 className="h-auto w-full max-w-[150px]" // Se ajusta al ancho del sidebar abierto
               />
@@ -95,7 +165,9 @@ export function SidebarMajo() {
             {!isCollapsed && (
               <div className="flex flex-col overflow-hidden animate-in slide-in-from-left-2 duration-300">
                 <span className="text-[13px] font-black text-gray-800 leading-none truncate">Keneth David</span>
-                <span className="text-[10px] font-bold text-[#454546] mt-1  tracking-wider">Administrador</span>
+                <span className="text-[10px] font-bold text-[#454546] mt-1  tracking-wider">
+                  {userRole === 'admin' ? 'Administrador' : userRole === 'supervisor' ? 'Supervisor' : 'Empleado'}
+                </span>
               </div>
             )}
           </div>
@@ -110,42 +182,30 @@ export function SidebarMajo() {
             isCollapsed={isCollapsed}
             isOpen={openSection === "PRINCIPAL"}
             onOpenChange={() => handleOpenChange("PRINCIPAL")}
-            subItems={[
-              { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
-              { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
-              { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
-              { icon: <Trophy />, label: "Ranking", href: "/ranking" },
-              { icon: <Clock />, label: "Timeline", href: "/timeline" },
-            ]}
+            subItems={principalSubItems}
           />
 
-          <NavCollapsible
-            label="GESTIÓN"
-            icon={<Users2 />}
-            isCollapsed={isCollapsed}
-            isOpen={openSection === "GESTIÓN"}
-            onOpenChange={() => handleOpenChange("GESTIÓN")}
-            subItems={[
-              { icon: <Users2 />, label: "Equipos", href: "/equipos" },
-              { icon: <FileSpreadsheet />, label: "Empleados", href: "/empleados" },
-              { icon: <FileText />, label: "Justificaciones", href: "/justificaciones" },
-              { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
-              { icon: <ClipboardList />, label: "Formulario", href: "/formulario" },
-            ]}
-          />
+          {(userRole === 'admin' || userRole === 'supervisor') && (
+            <NavCollapsible
+              label="GESTIÓN"
+              icon={<Users2 />}
+              isCollapsed={isCollapsed}
+              isOpen={openSection === "GESTIÓN"}
+              onOpenChange={() => handleOpenChange("GESTIÓN")}
+              subItems={gestionSubItems}
+            />
+          )}
 
-          <NavCollapsible
-            label="DOCUMENTOS"
-            icon={<Files />}
-            isCollapsed={isCollapsed}
-            isOpen={openSection === "DOCUMENTOS"}
-            onOpenChange={() => handleOpenChange("DOCUMENTOS")}
-            subItems={[
-              { icon: <FileSpreadsheet />, label: "Exportar", href: "/exportar" },
-              { icon: <Files />, label: "Ver documentos", href: "/documentos" },
-              { icon: <Receipt />, label: "Rec. honorarios", href: "/honorarios" },
-            ]}
-          />
+          {(userRole === 'admin' || userRole === 'supervisor') && (
+            <NavCollapsible
+              label="DOCUMENTOS"
+              icon={<Files />}
+              isCollapsed={isCollapsed}
+              isOpen={openSection === "DOCUMENTOS"}
+              onOpenChange={() => handleOpenChange("DOCUMENTOS")}
+              subItems={documentosSubItems}
+            />
+          )}
 
           <NavCollapsible
             label="CHAT"
@@ -184,6 +244,7 @@ export function SidebarMajo() {
 
             <SidebarMenuItem>
               <SidebarMenuButton
+                onClick={handleLogout}
                 className={`flex h-9 w-full items-center text-slate-950 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
                   }`}
               >

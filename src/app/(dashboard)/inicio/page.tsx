@@ -9,9 +9,13 @@ export default function DashboardPage() {
     return (
         <>
             {userRole === "admin" ? (
-                <EmpleadoDashboard />
-            ) : (
                 <AdminDashboard />
+            ) : userRole === "supervisor" ? (
+                <div>
+                    <h1>Bienvenido al Panel de Supervisor</h1>
+                </div>
+            ) : (
+                <EmpleadoDashboard />
             )}
         </>
     );

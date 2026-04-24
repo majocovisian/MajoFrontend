@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import React from "react";
+import { empleadosPrueba } from "@/lib/Usuarios";
 
 export function LoginForm({
   className,
@@ -23,14 +24,34 @@ export function LoginForm({
   const handleLogin = async (e: React.FormEvent) =>{
     e.preventDefault();
     router.push("/inicio");
+
+    const form = e.target as HTMLFormElement;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement).value;
+
+    const user = empleadosPrueba.find(
+      (u) => u.email === email && u.password === password
+    );
+
+    if (user) {
+      localStorage.setItem("userRole", user.role);
+      router.push("/inicio");
+    } else if (email && password) {
+      // Permitir cualquier usuario y contraseña para empleados
+      localStorage.setItem("userRole", "employee");
+      router.push("/inicio");
+    } else {
+      alert("Credenciales inválidas");
+    }
   } 
   return (
     <form onSubmit={handleLogin} className={cn("flex flex-col gap-6", className)} {...props}>
 
       <FieldGroup className="space-y-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="images/logo-completo.png"
-            alt="Image"
+          <img 
+            src="images/logo-completo.png"
+            alt="Logo Majo"
             className="h-14 w-auto mb-6"
           />
 
@@ -44,6 +65,7 @@ export function LoginForm({
             <FieldLabel htmlFor="email" className="font-bold text-muted-foreground ml-1">USUARIO</FieldLabel>
             <Input
               id="email"
+              name="email"
               type="email"
               placeholder="Ingrese su usuario"
               required
@@ -56,6 +78,7 @@ export function LoginForm({
             </div>
             <Input
               id="password"
+              name="password"
               type="password"
               placeholder="Ingrese su contraseña"
               required

@@ -1,17 +1,29 @@
-import { AdminDashboard } from "../_components/adminDashboard";
-import { EmpleadoDashboard } from "../_components/empleadoDashboard";
+"use client";
+
+import { useEffect, useState } from "react";
+import { AdminDashboard } from '@/app/(dashboard)/inicio/_components/adminDashboard';
+import { EmpleadoDashboard } from '@/app/(dashboard)/inicio/_components/empleadoDashboard';
 
 export default function DashboardPage() {
-    // Aquí obtendrías el rol de tu sesión o base de datos
-    // Ejemplo ficticio:
-    const userRole = "admin";
+    const [userRole, setUserRole] = useState<string | null>(null);
+
+    useEffect(() => {
+        // Obtenemos el rol (asegúrate de que el string coincida con lo que guardas en el login)
+        setUserRole(localStorage.getItem("userRole") || "employee");
+    }, []);
+
+    if (!userRole) return null;
 
     return (
         <>
             {userRole === "admin" ? (
-                <EmpleadoDashboard />
-            ) : (
                 <AdminDashboard />
+            ) : userRole === "supervisor" ? (
+                <div>
+                    <h1>Bienvenido al Panel de Supervisor</h1>
+                </div>
+            ) : (
+                <EmpleadoDashboard />
             )}
         </>
     );

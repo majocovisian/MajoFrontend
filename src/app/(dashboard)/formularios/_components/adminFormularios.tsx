@@ -17,7 +17,7 @@ const initialOptions = [
   { id: 4, name: "Banco Nacional" },
 ];
 
-export default function FormularioPage() {
+export function AdminFormularios() {
   const [categoria, setCategoria] = React.useState("departamentos");
   const [newOption, setNewOption] = React.useState("");
 

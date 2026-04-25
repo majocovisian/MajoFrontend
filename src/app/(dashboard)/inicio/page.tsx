@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminDashboard } from "../_components/adminDashboard";
-import { EmpleadoDashboard } from "../_components/empleadoDashboard";
+import { AdminDashboard } from "./_components/adminDashboard";
+import { EmpleadoDashboard } from "./_components/empleadoDashboard";
 
 export default function DashboardPage() {
     const [userRole, setUserRole] = useState<string | null>(null);

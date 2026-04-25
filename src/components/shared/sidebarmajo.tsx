@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   LayoutDashboard, Calendar, TrendingUp, Users2, Clock, FileText, CheckSquare,
   ClipboardList, FileSpreadsheet, Files, Receipt, MessageSquare, User, LogOut,
@@ -45,11 +46,12 @@ export function SidebarMajo() {
     router.push("/login");
   };
 
-  // ESTADO PARA EL ACORDEÓN: Controla qué sección está abierta
   const [openSection, setOpenSection] = React.useState<string | null>(null);
   const [userRole, setUserRole] = React.useState<string | null>(null);
+  const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setIsMounted(true);
     setUserRole(localStorage.getItem("userRole") || "employee");
   }, []);
 
@@ -88,10 +90,10 @@ export function SidebarMajo() {
   if (userRole === 'admin') {
     gestionSubItems.push(
       { icon: <Users2 />, label: "Equipos", href: "/equipos" },
-      { icon: <FileSpreadsheet />, label: "Empleados", href: "/empleados(administrador)" },
+      { icon: <FileSpreadsheet />, label: "Empleados", href: "/empleados" },
       { icon: <FileText />, label: "Justificaciones", href: "/justificaciones" },
       { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
-      { icon: <ClipboardList />, label: "Formulario", href: "/formulario(administrador)" }
+      { icon: <ClipboardList />, label: "Formulario", href: "/formularios" }
     );
   } else if (userRole === 'supervisor') {
     gestionSubItems.push(
@@ -301,7 +303,7 @@ function NavCollapsible({
                 asChild
                 className="focus:!bg-[#0061bd] focus:!text-white rounded-lg transition-colors cursor-pointer group"
               >
-                <a
+                <Link
                   href={item.href}
                   className="flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase font-inter w-full outline-none"
                 >
@@ -318,7 +320,7 @@ function NavCollapsible({
                   <span className="text-slate-900 transition-colors group-focus:!text-white">
                     {item.label}
                   </span>
-                </a>
+                </Link>
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -362,14 +364,14 @@ function NavCollapsible({
             <CollapsibleContent className="animate-in slide-in-from-top-1 duration-200">
               <div className="ml-7 mt-1 border-l-2 border-gray-100 pl-4 space-y-1">
                 {subItems.map((item, index) => (
-                  <a
+                  <Link
                     key={index}
                     href={item.href}
                     className="flex items-center gap-3 py-2 text-[10px] font-bold text-slate-950 hover:text-[#0061bd] transition-colors"
                   >
                     {item.icon && React.cloneElement(item.icon as React.ReactElement<any>, { size: 15 })}
                     <span className="capitalize">{item.label.toLowerCase()}</span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             </CollapsibleContent>

@@ -1,9 +1,9 @@
 "use client"
 import * as React from "react"
 import { useState } from "react"
-import { 
-  Bell, 
-  Settings, 
+import {
+  Bell,
+  Settings,
   Sun,
   Moon
 } from "lucide-react"
@@ -12,17 +12,17 @@ import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar" // Importam
 
 export function Navbar() {
   const [isLight, setIsLight] = useState(true);
-  const { state } = useSidebar(); // Obtenemos el estado (expanded o collapsed)
+  const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
 
   return (
-    <nav 
+    <nav
       className={`fixed top-0 right-0 z-40 flex h-16 
         transition-all duration-300 ease-linear
         items-center justify-between bg-[#004a99] px-8 text-white shadow-lg font-inter
-        ${isCollapsed 
-          ? "w-[calc(100%-var(--sidebar-width-icon))]" // Ancho cuando el sidebar es solo iconos
-          : "w-[calc(100%-var(--sidebar-width))]"      // Ancho cuando el sidebar está expandido
+        ${isCollapsed
+          ? "w-[calc(100%-var(--sidebar-width-icon))]"
+          : "w-[calc(100%-var(--sidebar-width))]"
         }`}
     >
       {/* SECCIÓN IZQUIERDA: Control del Sidebar */}
@@ -32,27 +32,24 @@ export function Navbar() {
 
       {/* SECCIÓN DERECHA: Acciones, Switch y Perfil */}
       <div className="flex items-center gap-6">
-        
-        {/* SWITCH (SOL/LUNA) */}
-        <button 
+
+        <button
           onClick={() => setIsLight(!isLight)}
           className="relative flex h-7 w-14 items-center rounded-full bg-blue-900/50 p-1 shadow-inner transition-all duration-300 border border-blue-400/30 group"
         >
-          <div 
-            className={`absolute z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-all duration-300 ${
-              isLight ? "left-1" : "left-8"
-            }`}
+          <div
+            className={`absolute z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-all duration-300 ${isLight ? "left-1" : "left-8"
+              }`}
           >
             {isLight ? <Sun size={12} strokeWidth={3} /> : <Moon size={12} strokeWidth={3} />}
           </div>
-          
+
           <div className="flex w-full justify-between px-1.5 opacity-40 group-hover:opacity-60 transition-opacity">
             <Sun size={12} />
             <Moon size={12} />
           </div>
         </button>
 
-        {/* LÍNEA DIVISORIA */}
         <div className="h-8 w-[1px] bg-blue-400/30" />
 
         {/* GRUPO DE ACCIONES */}
@@ -73,7 +70,7 @@ export function Navbar() {
             <span className="text-[13px] font-semibold text-white leading-none truncate">ADMINISTRADOR</span>
             <span className="text-[11px] font-medium text-blue-100 opacity-80 mt-1">Keneth David</span>
           </div>
-          
+
           <Avatar className="h-10 w-10 border-2 border-white/20 shadow-md transition-transform hover:scale-105">
             <AvatarImage src="https://github.com/shadcn.png" />
             <AvatarFallback className="bg-blue-800 text-white font-black text-xs">KD</AvatarFallback>

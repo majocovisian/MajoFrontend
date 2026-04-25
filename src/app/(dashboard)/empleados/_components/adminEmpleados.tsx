@@ -13,8 +13,10 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
-const employeesData = [
+const initialEmployeesData = [
   { id: 1, name: "Keneth", type: "Administrador", role: "Backooffice", area: "Vodafone", status: "Activo", horario: "9:00 am - 19:00 pm", photo: "/images/Hu.webp" },
   { id: 2, name: "Luis", type: "Estructura", role: "Asesores", area: "Slamin", status: "Activo", horario: "8:00 am - 17:00 pm", photo: "" },
   { id: 3, name: "Leonardo", type: "Empleado", role: "Vendedores", area: "Común", status: "Inactivo", horario: "9:00 am - 18:00 pm", photo: "" },
@@ -23,8 +25,32 @@ const employeesData = [
   { id: 6, name: "Rolando", type: "Empleado", role: "Cerrador", area: "Común", status: "Activo", horario: "11:00 am - 20:00 pm", photo: "" },
 ];
 
-export default function EmpleadosPage() {
+export function AdminEmpleados() {
+  const [employees, setEmployees] = React.useState(initialEmployeesData);
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [newEmployee, setNewEmployee] = React.useState({
+    name: "",
+    type: "",
+    role: "",
+    area: "",
+    horario: "",
+    status: "Activo"
+  });
+
+  const handleAddEmployee = () => {
+    if (!newEmployee.name || !newEmployee.type || !newEmployee.role || !newEmployee.area || !newEmployee.horario) return;
+    
+    const newId = employees.length > 0 ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+    const addedEmployee = {
+      id: newId,
+      ...newEmployee,
+      photo: ""
+    };
+    setEmployees([...employees, addedEmployee]);
+    setIsDialogOpen(false);
+    setNewEmployee({ name: "", type: "", role: "", area: "", horario: "", status: "Activo" });
+  };
 
   // Filtros
   const [filterTipo, setFilterTipo] = React.useState<string>("all");
@@ -34,7 +60,7 @@ export default function EmpleadosPage() {
   const [dateDesde, setDateDesde] = React.useState<Date>();
   const [dateHasta, setDateHasta] = React.useState<Date>();
 
-  const filteredEmployees = employeesData.filter((employee) => {
+  const filteredEmployees = employees.filter((employee) => {
     const matchesSearch = employee.name.toLowerCase().includes(searchTerm.toLowerCase());
 
     // Si el usuario está escribiendo en el buscador, ignoramos los selectores y solo buscamos por nombre
@@ -77,9 +103,52 @@ export default function EmpleadosPage() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4">
             <h2 className="text-xl font-bold text-slate-900 tracking-tight">Lista de Empleados</h2>
-            <Button className="bg-[#bbf7d0] hover:bg-[#99f6b4] text-[#166534] font-semibold px-4 h-10 rounded-lg shadow-sm transition-all">
-              <Plus className="w-4 h-4 mr-2" /> Agregar empleado
-            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-[#bbf7d0] hover:bg-[#99f6b4] text-[#166534] font-semibold px-4 h-10 rounded-lg shadow-sm transition-all">
+                  <Plus className="w-4 h-4 mr-2" /> Agregar empleado
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Agregar Nuevo Empleado</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="name" className="text-right">Nombre</Label>
+                    <Input id="name" value={newEmployee.name} onChange={(e) => setNewEmployee({...newEmployee, name: e.target.value})} className="col-span-3" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="type" className="text-right">Tipo</Label>
+                    <Select value={newEmployee.type} onValueChange={(val) => setNewEmployee({...newEmployee, type: val})}>
+                      <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Seleccione tipo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Administrador">Administrador</SelectItem>
+                        <SelectItem value="Estructura">Estructura</SelectItem>
+                        <SelectItem value="Empleado">Empleado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="role" className="text-right">Cargo</Label>
+                    <Input id="role" value={newEmployee.role} onChange={(e) => setNewEmployee({...newEmployee, role: e.target.value})} className="col-span-3" placeholder="Ej. Asesores" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="area" className="text-right">Área</Label>
+                    <Input id="area" value={newEmployee.area} onChange={(e) => setNewEmployee({...newEmployee, area: e.target.value})} className="col-span-3" placeholder="Ej. Vodafone" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="horario" className="text-right">Horario</Label>
+                    <Input id="horario" value={newEmployee.horario} onChange={(e) => setNewEmployee({...newEmployee, horario: e.target.value})} className="col-span-3" placeholder="Ej. 9:00 am - 18:00 pm" />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleAddEmployee} className="bg-[#00478f] hover:bg-[#003366] text-white">Guardar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Filtros */}

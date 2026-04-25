@@ -23,6 +23,7 @@ export function LoginForm({
   const router = useRouter();
   const handleLogin = async (e: React.FormEvent) =>{
     e.preventDefault();
+    router.push("/inicio");
 
     const form = e.target as HTMLFormElement;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
@@ -48,7 +49,8 @@ export function LoginForm({
 
       <FieldGroup className="space-y-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src="/images/logo-completo.png"
+          <img 
+            src="images/logo-completo.png"
             alt="Logo Majo"
             className="h-14 w-auto mb-6"
           />

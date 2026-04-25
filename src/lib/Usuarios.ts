@@ -6,7 +6,7 @@ export const empleadosPrueba = [
   },
   {
     email: "super@gmail.com",
-    password: ".",
+    password: "1",
     role: "supervisor",
   },
 ]

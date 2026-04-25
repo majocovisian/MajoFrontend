@@ -1,5 +1,6 @@
 "use client"
 
+import fondoLogin from "./images/fondoLogin.webp"
 import { LoginForm } from "@/app/(auth)/login/_components/login-form"
 
 export default function LoginPage() {

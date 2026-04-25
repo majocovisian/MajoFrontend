@@ -8,7 +8,8 @@ export default function DashboardPage() {
     const [userRole, setUserRole] = useState<string | null>(null);
 
     useEffect(() => {
-        setUserRole(localStorage.getItem("userRole") || "employee");
+        const role = localStorage.getItem("userRole");
+        setUserRole(role);
     }, []);
 
     if (!userRole) return null;
@@ -18,9 +19,7 @@ export default function DashboardPage() {
             {userRole === "admin" ? (
                 <AdminDashboard />
             ) : userRole === "supervisor" ? (
-                <div>
-                    <h1>Bienvenido al Panel de Supervisor</h1>
-                </div>
+                <AdminDashboard />
             ) : (
                 <EmpleadoDashboard />
             )}

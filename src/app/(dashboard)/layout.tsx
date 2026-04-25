@@ -1,3 +1,5 @@
+"use client"
+
 import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/navbar";
 import { SidebarMajo } from "@/components/shared/sidebarmajo";
@@ -30,7 +32,7 @@ export default function DashboardLayout({
                         </div>
 
                         {/* 4. Área de Contenido con Scroll Propio */}
-                        <main className="flex-1 overflow-y-auto p-6 md:p-10">
+                        <main className="flex-1 overflow-y-auto p-6 md:p-10 relative">
                             <div className="mx-auto max-w-7xl">
                                 {children}
                             </div>

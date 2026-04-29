@@ -22,7 +22,7 @@ export function LoginForm({
   const router = useRouter();
   const handleLogin = async (e: React.FormEvent) =>{
     e.preventDefault();
-    router.push("/inicio");
+    router.push("/menu_principal");
   } 
   return (
     <form onSubmit={handleLogin} className={cn("flex flex-col gap-6", className)} {...props}>

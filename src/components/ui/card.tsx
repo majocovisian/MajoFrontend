@@ -1,6 +1,26 @@
 import * as React from "react"
 
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
+
+const cardVariants = cva(
+  "rounded-sm border shadow transition",
+  {
+    variants: {
+      variant: {
+        default: "bg-card text-card-foreground",
+        action: "bg-white/70 backdrop-blur-md border-none ring-white/20 shadow-xl overflow-hidden transition-all hover:bg-white/80"
+      },
+      size: {
+        default: "gap-4 py-4"
+      }
+    },
+
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
 
 function Card({
   className,

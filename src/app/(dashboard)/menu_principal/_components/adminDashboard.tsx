@@ -11,12 +11,13 @@ import {
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button'
+import { Ghost } from 'lucide-react';
 
 
 export function AdminDashboard() {
   return (
     <div className='w-full relative z-10 space-y-3 md:p-1'>
-      <header className='flex flex-col md:flex-row justify-between items-start gap-4'>
+      <header className='flex flex-row justify-between items-start gap-4'>
         <div className='space-y-1'>
           <h1 className='text-2xl font-extrabold tracking-tighter uppercase text-blue-900'>
             Menú Principal
@@ -32,51 +33,54 @@ export function AdminDashboard() {
       </header>
       <Separator className='bg-black' />
 
-      <section className='bg-white-100'>
-        <div className='grid grid-cols-1 md:grid-cols-6 space-y-5 p-5'>
-          <div className='grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4'>
-            <Card className='bg-transparent border-transparent'>
-              <CardContent className='flex flex-col justify-center'>
-                <Button>Entrada</Button>
-              </CardContent>
-            </Card>
-            <Card className='bg-trasparent' >
-              <CardContent className='flex flex-col justify-center gap-4'>
-                <Button>Inicio Break</Button>
-                <Button>Fin Break</Button>
-              </CardContent>
-            </Card>
-            <Card className='bg-transparent'>
-              <CardContent className='flex flex-col gap-4'>
-                <Button>Inicio Almuerzo</Button>
-                <Button>Fin Almuerzo</Button>
-              </CardContent>
-            </Card>
-            <Card className='bg-transparent'>
-              <CardContent>
-                <Button>Salida</Button>
-              </CardContent>
-            </Card>
+      <section className='bg-white/20 backdrop-blur-md flex flex-wrap rounded-md px-4 gap-4 items-stretch md:p-2 w-full'>
+        <div className='flex flex-col md:flex-row w-full p-5 flex-1 items-stretch gap-4 md:gap-4'>
+          <div className='grid grid-cols-2 lg:flex w-full lg:w-auto gap-4 m-0 items-stretch md:gap-'>
+
+            <Button variant='ghost'
+              className='aspect-square h-[150px] flex-col p-0 uppercase font-light bg-white text-lg rounded-xl shadow-sm hover:bg-white/90'>
+              Entrada
+            </Button>
+
+            <div className='flex flex-col gap-2'>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Inicio Break</Button>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Fin Break</Button>
+            </div>
+
+            <div className='bg-transparent flex flex-col gap-2'>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Inicio Almuerzo</Button>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Fin Almuerzo</Button>
+            </div>
+
+            <Button variant='ghost'
+              className='aspect-square h-[150px] flex-col p-0 uppercase font-light bg-white text-lg rounded-xl shadow-sm hover:bg-white/90'>
+              Salida
+            </Button>
+
           </div>
-          <Separator orientation='vertical' className='bg-black' />
-          <div>
-            <Card className='bg-transparent'>
-              <CardContent>
-                <Button>Baño</Button>
-              </CardContent>
-            </Card>
+
+          <Separator orientation='vertical' className='bg-black/25 hidden md:block' />
+
+          <div className='flex flex-col items-center m-0'>
+            <Button variant='ghost'
+              className='aspect-square h-[150px] flex-col p-0 uppercase font-light bg-white text-lg rounded-xl shadow-sm hover:bg-white/90'>Baño</Button>
           </div>
-          <Separator orientation='vertical' className='bg-black' />
-          <div>
-            <Card className='bg-transparent'>
-              <CardContent className='flex flex-col gap-4'>
-                <Button>Documentos</Button>
-                <Button>Rec. Honorarios</Button>
-              </CardContent>
-            </Card>
+
+          <Separator orientation='vertical' className='bg-black/25' />
+
+          <div className='flex gap-4'>
+
+            <div className='bg-transparent flex flex-col gap-2'>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Documentos</Button>
+              <Button className='bg-white text-black font-light h-[71px] w-[180px] uppercase rounded-xl shadow-sm hover:bg-gray-50'>Rec. Honorarios</Button>
+            </div>
+
           </div>
+
         </div>
-        <Separator className='bg-black' />
+
+        <Separator className='bg-black/25' />
+
         <div className='grid grid-cols-8 gap-5 p-5'>
           <div>
 

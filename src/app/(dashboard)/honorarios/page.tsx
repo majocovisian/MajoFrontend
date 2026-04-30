@@ -13,18 +13,16 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
 
-// Importación desde tu archivo con los 10 registros
 import { recibosHonorarios as initialData } from "@/data/recibosMock"
 
 export default function RecibosPage() {
   const [data, setData] = useState(initialData)
   const [filtroEmpleado, setFiltroEmpleado] = useState("todos")
   const [filtroMes, setFiltroMes] = useState("todos")
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
 
-  // --- GENERACIÓN DINÁMICA DE OPCIONES PARA FILTROS ---
   const listaEmpleados = useMemo(() => {
     const nombres = initialData.map(r => r.empleado)
     return ["todos", ...Array.from(new Set(nombres))]
@@ -67,9 +65,9 @@ export default function RecibosPage() {
     const file = event.target.files?.[0]
     if (file && selectedId !== null) {
       const tempUrl = URL.createObjectURL(file)
-      setData(prev => prev.map(r => 
-        r.id === selectedId 
-          ? { ...r, estado: "Subido", fileUrl: tempUrl, fecha: new Date().toLocaleDateString('es-ES', {year:'2-digit', month:'2-digit', day:'2-digit'}) } 
+      setData(prev => prev.map(r =>
+        r.id === selectedId
+          ? { ...r, estado: "Subido", fileUrl: tempUrl, fecha: new Date().toLocaleDateString('es-ES', { year: '2-digit', month: '2-digit', day: '2-digit' }) }
           : r
       ))
       alert(`Archivo "${file.name}" subido correctamente.`)
@@ -108,7 +106,7 @@ export default function RecibosPage() {
 
       {/* CONTENEDOR CRISTAL */}
       <div className="bg-white/30 backdrop-blur-xl rounded-[45px] p-10 shadow-2xl border border-white/40">
-        
+
         {/* TÍTULOS CENTRALES RESTAURADOS */}
         <div className="text-center mb-10">
           <h2 className="text-[44px] font-[1000] text-[#0089bd] tracking-tighter uppercase leading-none">
@@ -176,24 +174,23 @@ export default function RecibosPage() {
                   <TableCell className="text-center font-black text-slate-500 text-[11px]">{recibo.fecha}</TableCell>
                   <TableCell>
                     <div className="flex justify-center gap-2">
-                      <Button 
+                      <Button
                         onClick={() => handleVerDoc(recibo.fileUrl)}
-                        variant="ghost" 
-                        size="icon" 
+                        variant="ghost"
+                        size="icon"
                         className={`h-8 w-8 rounded-full ${recibo.fileUrl ? "text-cyan-600 hover:bg-cyan-50" : "text-slate-300 cursor-not-allowed"}`}
                       >
-                        <Eye size={16}/>
+                        <Eye size={16} />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-500 hover:bg-orange-50 rounded-full"><Edit size={16}/></Button>
-                      <Button onClick={() => setData(data.filter(r => r.id !== recibo.id))} variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50 rounded-full"><Trash2 size={16}/></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-500 hover:bg-orange-50 rounded-full"><Edit size={16} /></Button>
+                      <Button onClick={() => setData(data.filter(r => r.id !== recibo.id))} variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50 rounded-full"><Trash2 size={16} /></Button>
                     </div>
                   </TableCell>
                   <TableCell className="pr-6 text-right">
-                    <Button 
+                    <Button
                       onClick={() => iniciarSubida(recibo.id)}
-                      className={`rounded-full h-8 w-[125px] text-[9px] font-[1000] uppercase shadow-md transition-all ${
-                        recibo.estado === "Subido" ? "bg-slate-800 text-white" : "bg-[#5b8def] hover:bg-[#4a7ad8]"
-                      }`}
+                      className={`rounded-full h-8 w-[125px] text-[9px] font-[1000] uppercase shadow-md transition-all ${recibo.estado === "Subido" ? "bg-slate-800 text-white" : "bg-[#5b8def] hover:bg-[#4a7ad8]"
+                        }`}
                     >
                       <Upload className="mr-1.5 h-3 w-3" /> {recibo.estado === "Subido" ? "Reemplazar" : "Subir archivo"}
                     </Button>

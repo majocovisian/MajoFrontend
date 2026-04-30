@@ -12,12 +12,15 @@ const inter = Inter({
 
 export const metadata: Metadata = {
     title: "Majo Covisian Group",
+    icons: "images/logo-icono.png"
 };
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="es" className={`${inter.variable} h-full antialiased`}>
-            <body className="h-full bg-background font-sans">
+            
+            <body className="h-full bg-transparent font-sans">
                 <div
                     className="fixed inset-0 z-[-1] opacity-100 pointer-events-none"
                     style={{
@@ -27,7 +30,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         backgroundRepeat: 'no-repeat'
                     }}
                 />
-
                 {children}
             </body>
         </html>

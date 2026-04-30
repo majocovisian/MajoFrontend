@@ -184,7 +184,13 @@ export function SidebarMajo() {
             isCollapsed={isCollapsed}
             isOpen={openSection === "PRINCIPAL"}
             onOpenChange={() => handleOpenChange("PRINCIPAL")}
-            subItems={principalSubItems}
+            subItems={[
+              { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
+              { icon: <Calendar />, label: "Reporte Diario", href: "/reporte_diario" },
+              { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
+              { icon: <Trophy />, label: "Ranking", href: "/ranking" },
+              { icon: <Clock />, label: "Timeline", href: "/timeline" },
+            ]}
           />
 
           {(userRole === 'admin' || userRole === 'supervisor') && (

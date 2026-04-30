@@ -19,23 +19,21 @@ export default function DashboardLayout({
             } as React.CSSProperties}
         >
             <TooltipProvider delayDuration={0}>
-                <div className="flex h-screen w-full overflow-hidden bg-transparent">
+                <div className="flex h-screen w-full overflow-hidden">
                     {/* 1. Sidebar Fijo a la izquierda */}
                     <SidebarMajo />
 
                     {/* 2. Contenedor de la derecha (Navbar + Contenido) */}
                     <div className="flex flex-1 flex-col min-w-0">
-                        
+
                         {/* 3. Navbar (Si es 'fixed' en su componente, aquí le daremos altura) */}
-                        <div className="h-16 w-full shrink-0"> 
-                           <Navbar />
+                        <div className="h-16 md:w-full shrink-0 ">
+                            <Navbar />
                         </div>
 
                         {/* 4. Área de Contenido con Scroll Propio */}
-                        <main className="flex-1 overflow-y-auto p-6 md:p-10 relative">
-                            <div className="mx-auto max-w-7xl">
-                                {children}
-                            </div>
+                        <main className="flex-1 overflow-y-auto p-4">
+                            {children}
                         </main>
                     </div>
                 </div>

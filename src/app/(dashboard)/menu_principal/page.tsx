@@ -18,8 +18,6 @@ export default function DashboardPage() {
         <>
             {userRole === "admin" ? (
                 <AdminDashboard />
-            ) : userRole === "supervisor" ? (
-                <AdminDashboard />
             ) : (
                 <EmpleadoDashboard />
             )}

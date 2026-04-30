@@ -23,7 +23,7 @@ export function LoginForm({
   const router = useRouter();
   const handleLogin = async (e: React.FormEvent) =>{
     e.preventDefault();
-    router.push("/inicio");
+    router.push("/menu_principal");
 
     const form = e.target as HTMLFormElement;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
@@ -35,11 +35,11 @@ export function LoginForm({
 
     if (user) {
       localStorage.setItem("userRole", user.role);
-      router.push("/inicio");
+      router.push("/menu_principal");
     } else if (email && password) {
       // Permitir cualquier usuario y contraseña para empleados
       localStorage.setItem("userRole", "employee");
-      router.push("/inicio");
+      router.push("/menu_principal");
     } else {
       alert("Credenciales inválidas");
     }

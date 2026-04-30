@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SupervisorComision } from "./_components/supervisorComision";
 import { EmpleadoComision } from "./_components/empleadoComision";
+import { AdminComision } from "./_components/adminComision";
 
 export default function ComisionPage() {
   const [role, setRole] = useState<string | null>(null);
@@ -16,6 +17,10 @@ export default function ComisionPage() {
     return <div className="p-8 font-inter">Cargando...</div>;
   }
 
+  if (role === "admin") {
+    return <AdminComision />;
+  }
+
   if (role === "supervisor") {
     return <SupervisorComision />;
   }
@@ -24,10 +29,9 @@ export default function ComisionPage() {
     return <EmpleadoComision />;
   }
 
-  // Admin u otro rol que no tenga vista asignada pero logre entrar
   return (
     <div className="p-8 font-inter text-red-500 font-bold">
-      Esta sección es exclusiva para Supervisores y Empleados.
+      Esta sección es exclusiva para Administradores, Supervisores y Empleados.
     </div>
   );
 }

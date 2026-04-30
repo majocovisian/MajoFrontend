@@ -87,8 +87,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="absolute inset-0 flex bg-white overflow-hidden w-full h-screen font-inter">
-      
+    <div className="inset-0 flex bg-white overflow-hidden w-full h-full font-inter">
       {/* 1. SIDEBAR IZQUIERDA */}
       <div className="flex w-80 flex-col border-r bg-white shrink-0 h-full">
         <div className="p-6 border-b shrink-0">

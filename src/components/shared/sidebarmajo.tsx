@@ -99,8 +99,7 @@ export function SidebarMajo() {
     gestionSubItems.push(
       { icon: <Users2 />, label: "Equipos", href: "/equipos" },
       { icon: <Receipt />, label: "Comisión", href: "/comision" },
-      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
-      { icon: <ClipboardList />, label: "Formulario", href: "/formulario(administrador)" }
+      { icon: <ClipboardList />, label: "Formulario", href: "/formularios" }
     );
   }
 
@@ -240,7 +239,8 @@ export function SidebarMajo() {
           <SidebarMenu className="gap-1">
             <SidebarMenuItem>
               <SidebarMenuButton
-                className={`flex h-9 w-full items-center text-slate-950 hover:bg-gray-100 rounded-lg transition-all ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
+                onClick={() => router.push('/perfil')}
+                className={`flex h-9 w-full items-center text-slate-950 hover:bg-gray-100 rounded-lg transition-all cursor-pointer ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
                   }`}
               >
                 <User size={18} className="shrink-0" />

@@ -12,7 +12,7 @@ import { AttendanceCalendar } from '@/components/shared/attendanceCalendar';
 
 export function EmpleadoDashboard() {
   return (
-    <div className='w-full relative z-10 space-y-3 md:p-1'>
+    <div className='w-full relative z-10 space-y-3 md:p-10 p-5'>
       <header className='flex flex-row justify-between items-start gap-4'>
         <div className='space-y-1'>
           <h1 className='text-2xl font-extrabold tracking-tighter uppercase text-blue-900'>

@@ -19,7 +19,7 @@ export default function DashboardLayout({
             } as React.CSSProperties}
         >
             <TooltipProvider delayDuration={0}>
-                <div className="flex h-screen w-full overflow-hidden">
+                <div className="flex h-screen w-full overflow-hidden bg-transparent">
                     {/* 1. Sidebar Fijo a la izquierda */}
                     <SidebarMajo />
 

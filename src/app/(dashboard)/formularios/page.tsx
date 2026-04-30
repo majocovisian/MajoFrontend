@@ -16,12 +16,8 @@ export default function FormulariosPage() {
     return <div className="p-8 font-inter">Cargando...</div>;
   }
 
-  if (role === "admin") {
+  if (role === "admin" || role === "supervisor") {
     return <AdminFormularios />;
-  }
-
-  if (role === "supervisor") {
-    return <div className="p-8 font-inter">Vista de supervisor de formularios</div>;
   }
 
   return (

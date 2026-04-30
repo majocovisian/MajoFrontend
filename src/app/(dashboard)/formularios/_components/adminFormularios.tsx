@@ -9,31 +9,53 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Edit, Trash2, GripVertical, Plus, Edit3 } from "lucide-react";
 
-// Mock data
-const initialOptions = [
-  { id: 1, name: "BCP" },
-  { id: 2, name: "BBVA" },
-  { id: 3, name: "Scotiabank" },
-  { id: 4, name: "Banco Nacional" },
-];
+type OptionItem = { id: number; name: string };
+
+const initialOptionsData: Record<string, OptionItem[]> = {
+  bancos: [
+    { id: 1, name: "BCP" },
+    { id: 2, name: "BBVA" },
+    { id: 3, name: "Scotiabank" },
+    { id: 4, name: "Banco Nacional" },
+  ],
+  departamentos: [
+    { id: 5, name: "Lima" },
+    { id: 6, name: "Arequipa" },
+    { id: 7, name: "Cusco" },
+  ],
+  cargos: [
+    { id: 8, name: "Supervisor" },
+    { id: 9, name: "Ejecutivo" },
+  ]
+};
 
 export function AdminFormularios() {
-  const [categoria, setCategoria] = React.useState("departamentos");
+  const [categoria, setCategoria] = React.useState("bancos");
   const [newOption, setNewOption] = React.useState("");
 
-  const [options, setOptions] = React.useState(initialOptions);
+  const [optionsData, setOptionsData] = React.useState(initialOptionsData);
   const [editingId, setEditingId] = React.useState<number | null>(null);
   const [editValue, setEditValue] = React.useState("");
 
+  const [draggedId, setDraggedId] = React.useState<number | null>(null);
+
+  const currentOptions = optionsData[categoria] || [];
+
   const handleAdd = () => {
     if (newOption.trim() === "") return;
-    const newId = options.length > 0 ? Math.max(...options.map(o => o.id)) + 1 : 1;
-    setOptions([...options, { id: newId, name: newOption }]);
+    const newId = Date.now();
+    setOptionsData({
+      ...optionsData,
+      [categoria]: [...currentOptions, { id: newId, name: newOption }]
+    });
     setNewOption("");
   };
 
   const handleDelete = (id: number) => {
-    setOptions(options.filter(o => o.id !== id));
+    setOptionsData({
+      ...optionsData,
+      [categoria]: currentOptions.filter(o => o.id !== id)
+    });
   };
 
   const startEdit = (id: number, name: string) => {
@@ -43,7 +65,10 @@ export function AdminFormularios() {
 
   const saveEdit = (id: number) => {
     if (editValue.trim() === "") return;
-    setOptions(options.map(o => o.id === id ? { ...o, name: editValue } : o));
+    setOptionsData({
+      ...optionsData,
+      [categoria]: currentOptions.map(o => o.id === id ? { ...o, name: editValue } : o)
+    });
     setEditingId(null);
   };
 
@@ -51,6 +76,36 @@ export function AdminFormularios() {
     setEditingId(null);
     setEditValue("");
   };
+
+  // Drag and Drop
+  const onDragStart = (e: React.DragEvent, id: number) => {
+    setDraggedId(id);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const onDragOver = (e: React.DragEvent) => {
+    e.preventDefault(); // allow drop
+  };
+
+  const onDrop = (e: React.DragEvent, targetId: number) => {
+    e.preventDefault();
+    if (draggedId === null || draggedId === targetId) return;
+
+    const newOptions = [...currentOptions];
+    const draggedIndex = newOptions.findIndex(o => o.id === draggedId);
+    const targetIndex = newOptions.findIndex(o => o.id === targetId);
+
+    const [draggedItem] = newOptions.splice(draggedIndex, 1);
+    newOptions.splice(targetIndex, 0, draggedItem);
+
+    setOptionsData({
+      ...optionsData,
+      [categoria]: newOptions
+    });
+    setDraggedId(null);
+  };
+
+  const categoriaLabel = categoria === 'bancos' ? 'Bancos' : categoria === 'departamentos' ? 'Departamentos' : 'Cargos';
 
   return (
     <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
@@ -106,7 +161,7 @@ export function AdminFormularios() {
             <CardContent className="p-6 space-y-4">
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Agregar Nueva Opción</h3>
-                <p className="text-xs text-slate-500 mt-1">Añada un nuevo valor a la lista de '{categoria === 'bancos' ? 'Bancos' : 'Departamentos'}'</p>
+                <p className="text-xs text-slate-500 mt-1">Añada un nuevo valor a la lista de '{categoriaLabel}'</p>
               </div>
               <div className="flex gap-2">
                 <Input 
@@ -116,7 +171,7 @@ export function AdminFormularios() {
                   onChange={(e) => setNewOption(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                 />
-                <Button onClick={handleAdd} className="bg-[#0061bd] hover:bg-[#004b93] text-white px-5 h-10 font-semibold shadow-md">
+                <Button onClick={handleAdd} className="bg-[#0061bd] hover:bg-[#004b93] text-white px-5 h-10 font-semibold shadow-md shrink-0">
                   <Plus className="w-4 h-4 mr-1" /> Añadir
                 </Button>
               </div>
@@ -131,11 +186,11 @@ export function AdminFormularios() {
               <div className="space-y-1">
                 <h3 className="text-xl font-bold text-slate-900">Opciones Actuales</h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  Existen {options.length} {categoria === 'bancos' ? 'bancos' : 'departamentos'} registrados
+                  Existen {currentOptions.length} opciones en {categoriaLabel.toLowerCase()}
                 </p>
               </div>
               <Badge variant="secondary" className="bg-slate-100 text-slate-600 hover:bg-slate-100 font-semibold px-3 py-1">
-                Categoría: {categoria === 'bancos' ? 'Bancos' : 'Departamentos'}
+                Categoría: {categoriaLabel}
               </Badge>
             </div>
             
@@ -143,10 +198,17 @@ export function AdminFormularios() {
               <div className="px-4 mt-2">
                 <Table>
                   <TableBody>
-                    {options.map((option) => (
-                      <TableRow key={option.id} className="border-b border-slate-100 hover:bg-slate-50 group">
+                    {currentOptions.map((option) => (
+                      <TableRow 
+                        key={option.id} 
+                        draggable
+                        onDragStart={(e) => onDragStart(e, option.id)}
+                        onDragOver={onDragOver}
+                        onDrop={(e) => onDrop(e, option.id)}
+                        className={`border-b border-slate-100 hover:bg-slate-50 group cursor-grab active:cursor-grabbing ${draggedId === option.id ? 'opacity-50' : ''}`}
+                      >
                         <TableCell className="w-16 text-center py-4 pl-4">
-                          <div className="cursor-grab active:cursor-grabbing text-slate-400 p-1.5 rounded bg-slate-100 inline-flex transition-colors group-hover:text-slate-600 group-hover:bg-slate-200">
+                          <div className="text-slate-400 p-1.5 rounded bg-slate-100 inline-flex transition-colors group-hover:text-slate-600 group-hover:bg-slate-200">
                             <GripVertical className="w-4 h-4" />
                           </div>
                         </TableCell>
@@ -187,6 +249,13 @@ export function AdminFormularios() {
                         </TableCell>
                       </TableRow>
                     ))}
+                    {currentOptions.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center py-8 text-slate-500">
+                          No hay opciones registradas para esta categoría.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>

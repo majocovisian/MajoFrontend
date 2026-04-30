@@ -7,7 +7,6 @@ export default function EmpleadosPage() {
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    //Obtenemos el rol almacenado en localStorage
     const storedRole = localStorage.getItem("userRole");
     setRole(storedRole);
   }, []);

@@ -80,6 +80,16 @@ export function AdminJustificaciones() {
   const [comentarioAprobar, setComentarioAprobar] = useState("");
   const [motivoRechazo, setMotivoRechazo] = useState("");
 
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   const handleOpenAprobar = (j: any) => {
     setSelectedJustificacion(j);
     setComentarioAprobar("");
@@ -120,39 +130,25 @@ export function AdminJustificaciones() {
   };
 
   return (
-    <div className="flex flex-col gap-6 relative z-10 w-full min-h-screen">
-
-      <div className="absolute inset-0 -z-10 w-full h-full rounded-2xl overflow-hidden opacity-90">
-        <img
-          src="/images/fondo-edificios.jpg"
-          alt="Fondo"
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-            e.currentTarget.parentElement!.style.backgroundColor = "#e2e8f0";
-          }}
-        />
-        <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px]"></div>
-      </div>
-
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white/70 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-white/50">
-        <div className="flex items-center gap-4">
-          <div className="bg-[#0061bd] p-3 rounded-xl text-white">
-            <Users size={28} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black text-[#0061bd] tracking-tight">GESTIÓN DE JUSTIFICACIONES</h1>
-            <p className="text-gray-600 font-medium">Bienvenido, Keneth David</p>
-          </div>
+    <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+            Gestión de Justificaciones
+          </h1>
+          <p className="text-sm text-slate-500 font-medium">
+            Aprobación de solicitudes — <span className="font-black text-[#0061bd]">Keneth David</span>
+          </p>
         </div>
-        <div className="mt-4 md:mt-0 text-right">
-          <h2 className="text-3xl font-black text-[#0061bd]">8:45 AM</h2>
-          <p className="text-sm text-gray-600 font-medium">20 de febrero del 2026</p>
+        <div className="text-right">
+          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
         </div>
-      </div>
+      </header>
 
-      <div className="flex flex-col gap-6 p-2">
-        <h2 className="text-4xl font-black text-[#0061bd] text-center drop-shadow-sm">
+      <div className="flex flex-col gap-8 py-4">
+        <h2 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] text-center drop-shadow-sm">
           Justificaciones Pendientes de Aprobación
         </h2>
 

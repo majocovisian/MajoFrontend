@@ -90,7 +90,7 @@ export default function NoticiasPage() {
         <div className="flex items-center gap-4">
           <div className="p-2 text-slate-600"><LayoutGrid size={28} /></div>
           <div>
-            <h1 className="text-[#38bdf8] text-4xl font-black tracking-tighter uppercase leading-none">Noticias</h1>
+            <h1 className="text-[#38bdf8] text-4xl font-black tracking-tighter uppercase leading-none">Tablero de Comunicaciones</h1>
             <div className="flex items-center gap-2 mt-1">
               <p className="text-slate-500 text-xs font-semibold">Bienvenido, Keneth David</p>
               <button onClick={() => setShowAdminModal(true)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1">

@@ -29,14 +29,18 @@ export function AdminComision() {
           <div>
             <h1 className="text-3xl font-black text-[#0061bd] tracking-tight uppercase flex items-center gap-2">
               <LayoutDashboard className="text-[#0061bd] w-7 h-7" />
-              GLOBAL COMISIONES
+              Comisiones y Bonos
             </h1>
-            <p className="text-white font-medium mt-1">Vista de Administrador</p>
+            <p className="text-white font-medium mt-1">Vista global de administrador</p>
           </div>
         </div>
         <div className="mt-4 md:mt-0 text-right">
-          <h2 className="text-3xl font-black text-[#0061bd]">9:00 AM</h2>
-          <p className="text-sm text-gray-800 font-medium">20 de febrero del 2026</p>
+          <h2 className="text-3xl font-black text-[#0061bd]">
+            {new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: true })}
+          </h2>
+          <p className="text-sm text-gray-800 font-medium">
+            {new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
         </div>
       </div>
 

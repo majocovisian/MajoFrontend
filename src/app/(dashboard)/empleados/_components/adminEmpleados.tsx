@@ -100,6 +100,16 @@ export function AdminEmpleados() {
   const [dateDesde, setDateDesde] = React.useState<Date>();
   const [dateHasta, setDateHasta] = React.useState<Date>();
 
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   const filteredEmployees = employees.filter((employee) => {
     const matchesSearch = employee.name.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -119,16 +129,21 @@ export function AdminEmpleados() {
   return (
     <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
 
-      {/* Encabezado Principal */}
-      <div className="flex items-center gap-5">
-        <div className="p-3 bg-white rounded-xl shadow-xl border border-white/20">
-          <User className="w-10 h-10 text-slate-800" strokeWidth={1.5} />
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+            Gestión de Empleados
+          </h1>
+          <p className="text-sm text-slate-500 font-medium">
+            Administración del personal — <span className="font-black text-[#0061bd]">Keneth David</span>
+          </p>
         </div>
-        <div className="drop-shadow-lg text-white">
-          <h1 className="text-3xl font-extrabold tracking-tighter uppercase text-[#00478f]">GESTIÓN DE EMPLEADOS</h1>
-          <p className="text-slate-800 font-medium text-sm mt-1">Gestiona a tus empleados</p>
+        <div className="text-right">
+          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
         </div>
-      </div>
+      </header>
 
       {/* KPIs Superiores */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

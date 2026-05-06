@@ -39,6 +39,16 @@ export function AdminFormularios() {
 
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
 
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   const currentOptions = optionsData[categoria] || [];
 
   const handleAdd = () => {
@@ -108,26 +118,22 @@ export function AdminFormularios() {
   const categoriaLabel = categoria === 'bancos' ? 'Bancos' : categoria === 'departamentos' ? 'Departamentos' : 'Cargos';
 
   return (
-    <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
-      
-      {/* Encabezado Principal */}
-      <div className="flex justify-between items-start">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-white/90 rounded-xl shadow-md border border-white/20 backdrop-blur-sm">
-             <Edit3 className="w-8 h-8 text-[#0061bd]" />
-          </div>
-          <div className="text-white drop-shadow-md">
-            <h1 className="text-3xl font-extrabold tracking-tighter uppercase text-[#00478f]">OPCIONES</h1>
-            <p className="text-slate-800 font-medium text-sm mt-1">Gestiona las opciones del crud</p>
-          </div>
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+            Formularios RRHH
+          </h1>
+          <p className="text-sm text-slate-500 font-medium">
+            Configuración de parámetros — <span className="font-black text-[#0061bd]">Keneth David</span>
+          </p>
         </div>
-        <div className="text-right text-slate-800 drop-shadow-md">
-           <h2 className="text-4xl font-bold text-[#00478f] tracking-tighter">8:45 AM</h2>
-           <p className="text-sm font-bold mt-1">20 de febrero del 2026</p>
+        <div className="text-right">
+          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
         </div>
-      </div>
-      
-      <div className="border-b-2 border-white/40 w-full mb-8"></div>
+      </header>
 
       {/* Grid de dos columnas */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -181,7 +187,7 @@ export function AdminFormularios() {
 
         {/* Columna Derecha: Tabla de Opciones */}
         <div className="lg:col-span-8">
-          <Card className="bg-white/95 backdrop-blur-xl border-none shadow-2xl rounded-2xl overflow-hidden min-h-[500px] flex flex-col">
+          <Card className="bg-white/95 backdrop-blur-xl border-none shadow-2xl rounded-2xl overflow-hidden min-h-[70vh] flex flex-col">
             <div className="flex flex-row items-center justify-between pb-6 pt-8 px-8 border-b border-slate-100">
               <div className="space-y-1">
                 <h3 className="text-xl font-bold text-slate-900">Opciones Actuales</h3>

@@ -23,6 +23,16 @@ export default function RecibosPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
 
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   const listaEmpleados = useMemo(() => {
     const nombres = initialData.map(r => r.empleado)
     return ["todos", ...Array.from(new Set(nombres))]
@@ -84,38 +94,29 @@ export default function RecibosPage() {
   }
 
   return (
-    <div className="px-8 pb-8 w-full max-w-7xl mx-auto space-y-4 animate-in fade-in duration-700 mt-[-20px]">
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
       <input type="file" ref={fileInputRef} className="hidden" accept=".pdf,image/*" onChange={handleFileChange} />
 
-      {/* HEADER SUPERIOR (FUERA DEL CRISTAL) */}
-      <div className="flex justify-between items-start pb-2">
-        <div className="flex items-center gap-4">
-          <div className="text-slate-700"><Banknote size={52} strokeWidth={1.2} /></div>
-          <div>
-            <h1 className="text-[32px] font-[1000] text-[#0089bd] leading-none uppercase">Recibos por Honorarios</h1>
-            <p className="text-[14px] font-bold text-slate-800 mt-1">Bienvenido, Keneth David</p>
+      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
+
+        {/* ── HEADER ── */}
+        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+              Recibos por Honorarios
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              Gestión y verificación de pagos — <span className="font-black text-[#0061bd]">Keneth David</span>
+            </p>
           </div>
-        </div>
-        <div className="text-right">
-          <h2 className="text-[32px] font-[1000] text-[#0089bd] leading-none">8:45 AM</h2>
-          <p className="text-[12px] font-bold text-slate-500 mt-1 uppercase">20 de febrero del 2026</p>
-        </div>
-      </div>
+          <div className="text-right">
+            <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          </div>
+        </header>
 
-      <div className="h-[1px] w-full bg-slate-300/60 mb-4" />
-
-      {/* CONTENEDOR CRISTAL */}
-      <div className="bg-white/30 backdrop-blur-xl rounded-[45px] p-10 shadow-2xl border border-white/40">
-
-        {/* TÍTULOS CENTRALES RESTAURADOS */}
-        <div className="text-center mb-10">
-          <h2 className="text-[44px] font-[1000] text-[#0089bd] tracking-tighter uppercase leading-none">
-            Recibos por Honorarios
-          </h2>
-          <p className="text-[16px] font-black text-slate-800 mt-2">
-            Verifica los pagos de recibos
-          </p>
-        </div>
+        {/* CONTENIDO PRINCIPAL (SIN CRISTAL) */}
+        <div className="space-y-8">
 
         {/* BARRA DE FILTROS */}
         <div className="flex justify-center mb-10">
@@ -123,7 +124,7 @@ export default function RecibosPage() {
             <div className="space-y-1">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Empleado:</p>
               <Select onValueChange={setFiltroEmpleado} value={filtroEmpleado}>
-                <SelectTrigger className="w-[220px] border-none font-bold text-slate-700 h-8 p-0 focus:ring-0 uppercase">
+                <SelectTrigger className="w-[220px] border-none font-bold text-xs text-slate-700 h-8 p-0 focus:ring-0 uppercase">
                   <SelectValue placeholder="Seleccionar" />
                 </SelectTrigger>
                 <SelectContent>
@@ -139,7 +140,7 @@ export default function RecibosPage() {
             <div className="space-y-1">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mes:</p>
               <Select onValueChange={setFiltroMes} value={filtroMes}>
-                <SelectTrigger className="w-[160px] border-none font-bold text-slate-700 h-8 p-0 focus:ring-0">
+                <SelectTrigger className="w-[160px] border-none font-bold text-xs text-slate-700 h-8 p-0 focus:ring-0">
                   <SelectValue placeholder="Seleccionar" />
                 </SelectTrigger>
                 <SelectContent>
@@ -155,7 +156,7 @@ export default function RecibosPage() {
         </div>
 
         {/* TABLA BLANCA SÓLIDA */}
-        <div className="rounded-[24px] overflow-hidden shadow-2xl border border-slate-200 bg-white">
+        <div className="rounded-md overflow-hidden shadow-2xl border border-slate-200 bg-white">
           <Table>
             <TableHeader className="bg-[#0052a1]">
               <TableRow className="border-none">
@@ -199,6 +200,7 @@ export default function RecibosPage() {
               ))}
             </TableBody>
           </Table>
+        </div>
         </div>
       </div>
     </div>

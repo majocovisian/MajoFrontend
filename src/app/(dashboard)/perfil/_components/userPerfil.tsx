@@ -3,154 +3,171 @@ import * as React from "react"
 import { 
   User, Mail, MapPin, Phone, Lock, 
   Clock, Edit2, ShieldCheck, 
-  Briefcase, Globe, Smartphone, Hash
+  Briefcase, Globe, Smartphone, Hash,
+  Calendar, Award, Building2, UserCircle2,
+  CalendarDays, Settings2, Camera,
+  FileText, Shield, CreditCard, LogOut
 } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 
 export function UserPerfil({ role }: { role: string }) {
-  
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   const getRoleLabel = () => {
     switch (role) {
-      case 'admin': return 'Administrador';
-      case 'supervisor': return 'Supervisor / CEO';
+      case 'admin': return 'Administrador de Sistemas';
+      case 'supervisor': return 'Supervisor Senior / CEO';
       case 'employee':
-      case 'empleado': return 'Empleado';
-      default: return 'Usuario';
-    }
-  };
-
-  const getRankLabel = () => {
-    switch (role) {
-      case 'admin': return 'Admin';
-      case 'supervisor': return 'Supervisor';
-      case 'employee':
-      case 'empleado': return 'Empleado';
-      default: return 'Usuario';
+      case 'empleado': return 'Colaborador Operativo';
+      default: return 'Usuario del Sistema';
     }
   };
 
   return (
-    <div className="w-full h-[calc(100vh-70px)] overflow-y-auto no-scrollbar bg-slate-50/50 font-inter">
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
       
-      <div className="max-w-[1300px] mx-auto px-8 pt-8 pb-20 space-y-6">
-        
-        {/* SECCIÓN SUPERIOR: DISEÑO SOBRIO */}
-        <div className="relative rounded-xl overflow-hidden shadow-md bg-white border border-slate-200">
-          {/* Banner con degradado profesional */}
-          <div className="h-40 w-full bg-[#003366] relative overflow-hidden">
-            <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
-            <Button size="icon" variant="ghost" className="absolute top-4 right-4 text-white/50 hover:text-white hover:bg-white/10 rounded-md">
-                <Edit2 size={14} />
-            </Button>
-          </div>
+      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
 
-          {/* Barra de Datos - Border Radius Reducido */}
-          <div className="flex items-center px-8 py-5 gap-8 relative">
-            <div className="relative -mt-24">
-              <Avatar className="h-36 w-36 border-4 border-white shadow-lg rounded-xl overflow-hidden bg-slate-100">
-                <AvatarImage src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=1974&auto=format&fit=crop" />
-                <AvatarFallback>KD</AvatarFallback>
-              </Avatar>
+        {/* ── HEADER ── */}
+        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+              Perfil Corporativo
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              Expediente digital del colaborador — <span className="font-black text-[#0061bd]">Keneth David</span>
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          </div>
+        </header>
+
+        {/* ── FLAT DESIGN LAYOUT (NO SHADOWS) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-slate-200 rounded-md overflow-hidden bg-white">
+          
+          {/* Columna Izquierda: Perfil e Imagen (Un solo contenedor) */}
+          <div className="lg:col-span-4 border-r border-slate-200 p-8 flex flex-col items-center text-center space-y-6 bg-slate-50/30">
+            <div className="w-full max-w-[240px] aspect-square relative rounded-md overflow-hidden border-2 border-slate-200">
+              <img 
+                src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=1974&auto=format&fit=crop" 
+                alt="Keneth David"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-sm p-2">
+                <p className="text-[10px] font-bold text-white uppercase tracking-widest">Foto de Perfil</p>
+              </div>
             </div>
 
-            <div className="flex-1 flex items-center justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Keneth David Jara Vivela</h1>
-                  <Badge className="bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider">
-                    ● Activo
-                  </Badge>
-                </div>
-                <div className="flex items-center gap-6 text-slate-500">
-                   <span className="flex items-center gap-1.5 text-[11px] font-medium"><Briefcase size={14} className="text-slate-400"/> {getRoleLabel()}</span>
-                   <span className="flex items-center gap-1.5 text-[11px] font-medium"><MapPin size={14} className="text-slate-400"/> Lima, Perú</span>
-                   <span className="flex items-center gap-1.5 text-[11px] font-medium"><Hash size={14} className="text-slate-400"/> ID: 4832</span>
-                </div>
-              </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black text-slate-900 leading-tight">Keneth David<br/>Jara Vivela</h2>
+              <p className="text-xs font-bold text-[#0061bd] uppercase tracking-tighter">{getRoleLabel()}</p>
+            </div>
 
-              <Button variant="outline" className="h-9 text-[11px] font-bold uppercase tracking-widest px-6 rounded-md border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm">
-                 <Edit2 size={14} className="mr-2"/> Gestionar Perfil
+            <div className="w-full pt-4 space-y-2">
+              <Button className="w-full bg-[#004a99] hover:bg-[#003a7a] text-white font-bold text-xs rounded-md h-11 uppercase tracking-tighter transition-none">
+                <Camera className="w-4 h-4 mr-2" /> Cambiar Imagen
+              </Button>
+              <Button variant="outline" className="w-full border-slate-200 text-slate-600 font-bold text-xs rounded-md h-11 uppercase tracking-tighter transition-none">
+                <Edit2 className="w-4 h-4 mr-2" /> Editar Información
               </Button>
             </div>
-          </div>
-        </div>
 
-        {/* CARDS DE ESTADO - FORMATO EJECUTIVO */}
-        <div className="grid grid-cols-5 gap-4">
-          {[
-            { label: "Antigüedad", val: "2 meses" },
-            { label: "Rango", val: getRankLabel() },
-            { label: "Estatus", val: "Activo" },
-            { label: "Régimen", val: "Presencial" },
-            { label: "Corporación", val: "Majo Covisian", logo: true }
-          ].map((item, i) => (
-            <Card key={i} className="bg-white rounded-lg p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center h-24 transition-hover hover:border-blue-300">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{item.label}</p>
-              <p className="text-lg font-bold text-slate-800">{item.val}</p>
-            </Card>
-          ))}
-        </div>
-
-        {/* CONTENIDO PRINCIPAL */}
-        <div className="grid grid-cols-12 gap-6">
-          
-          {/* COLUMNA: DATOS DE CONTACTO */}
-          <div className="col-span-4 space-y-6">
-            <Card className="bg-white rounded-lg p-6 shadow-sm border border-slate-200">
-              <h3 className="text-[11px] font-bold text-slate-800 uppercase tracking-wider mb-6 border-b pb-3 border-slate-100 flex items-center gap-2">
-                <Mail size={14} className="text-blue-600"/> Información de Contacto
-              </h3>
-              <div className="space-y-5">
-                <InputGroupFormal label="Teléfono Corporativo" value="+51 999 601 828" status="Opcional" />
-                <InputGroupFormal label="Email Personal" value="kenethvivela@gmail.com" status="Editable" />
-                <InputGroupFormal label="Horario de Entrada" value="07:00 AM" status="Fijo" />
-                <InputGroupFormal label="Horario de Salida" value="07:00 PM" status="Fijo" />
-              </div>
-            </Card>
-          </div>
-
-          {/* COLUMNA: INFORMACIÓN PERSONAL */}
-          <div className="col-span-5">
-            <Card className="bg-white rounded-lg p-6 shadow-sm border border-slate-200 h-full">
-              <h3 className="text-[11px] font-bold text-slate-800 uppercase tracking-wider mb-6 border-b pb-3 border-slate-100 flex items-center gap-2">
-                <ShieldCheck size={14} className="text-blue-600"/> Datos del Colaborador
-              </h3>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-                <InputGroupFormal label="Nombres" value="Keneth David" status="Bloqueado" />
-                <InputGroupFormal label="Apellidos" value="Jara Vivela" status="Bloqueado" />
-                <InputGroupFormal label="Usuario" value="keneth.majo" status="Bloqueado" />
-                <InputGroupFormal label="Password" value="********" status="Bloqueado" />
-                <InputGroupFormal label="Distrito" value="S.J.L." status="Editable" />
-                <InputGroupFormal label="País" value="Perú" status="Editable" />
-              </div>
-            </Card>
-          </div>
-
-          {/* COLUMNA: ACCESO RÁPIDO */}
-          <div className="col-span-3">
-            <Card className="bg-white rounded-lg p-6 shadow-sm border border-slate-200 h-full">
-               <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-6">Resumen Ejecutivo</h3>
-               <div className="space-y-2.5">
-                 {[
-                   { l: "Modalidad", v: "Presencial" },
-                   { l: "Sede", v: "Lima Centro" },
-                   { l: "Departamento", v: "Gerencia" },
-                   { l: "Jornada", v: "Completa" },
-                   { l: "Equipo", v: "Directivo" },
-                 ].map((inf, i) => (
-                   <div key={i} className="flex justify-between items-center py-2 px-3 bg-slate-50/50 rounded-md border border-slate-100">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase">{inf.l}</span>
-                      <span className="text-[10px] font-bold text-slate-700 uppercase">{inf.v}</span>
-                   </div>
-                 ))}
+            <div className="w-full pt-6 border-t border-slate-200 flex flex-col gap-4">
+               <div className="flex justify-between items-center px-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Estado:</span>
+                  <Badge variant="outline" className="bg-green-50 text-green-600 border-green-200 font-black text-[9px] px-2 py-0">ACTIVO</Badge>
                </div>
-            </Card>
+               <div className="flex justify-between items-center px-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Sede:</span>
+                  <span className="text-[10px] font-black text-slate-700 uppercase">Lima Centro</span>
+               </div>
+               <div className="flex justify-between items-center px-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">ID:</span>
+                  <span className="text-[10px] font-black text-slate-700 uppercase">#4832</span>
+               </div>
+            </div>
           </div>
 
+          {/* Columna Derecha: Información y Secciones */}
+          <div className="lg:col-span-8 p-0 flex flex-col">
+            
+            {/* Banner superior de la columna derecha (Opcional, estilo plano) */}
+            <div className="p-8 border-b border-slate-200 bg-white">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <QuickStat label="Antigüedad" value="2.4 Años" sub="Desde Ene 2022" />
+                <QuickStat label="Departamento" value="Sistemas" sub="Gerencia IT" />
+                <QuickStat label="Régimen" value="Presencial" sub="Completo" />
+              </div>
+            </div>
+
+            {/* Grid de Información Detallada */}
+            <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-10">
+              
+              <div className="space-y-8">
+                <div>
+                  <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <UserCircle2 className="w-4 h-4" /> Datos Personales
+                  </h3>
+                  <div className="space-y-5">
+                    <FlatDetailItem label="Nombres" value="Keneth David" />
+                    <FlatDetailItem label="Apellidos" value="Jara Vivela" />
+                    <FlatDetailItem label="Nacionalidad" value="Peruana" />
+                    <FlatDetailItem label="Fecha Nacimiento" value="14/07/1995" />
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <Phone className="w-4 h-4" /> Contacto
+                  </h3>
+                  <div className="space-y-5">
+                    <FlatDetailItem label="Teléfono" value="+51 999 601 828" />
+                    <FlatDetailItem label="Email Personal" value="keneth.vivela@gmail.com" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-8">
+                <div>
+                  <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <Shield className="w-4 h-4" /> Seguridad de Cuenta
+                  </h3>
+                  <div className="space-y-5">
+                    <FlatDetailItem label="Usuario Sistema" value="keneth.majo" />
+                    <FlatDetailItem label="Email Corporativo" value="keneth.david@majo.pe" />
+                    <FlatDetailItem label="Último Acceso" value="Hoy, 08:30 AM" />
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 p-6 rounded-md border border-slate-200">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Acciones de Cuenta</h4>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" className="flex-1 border-slate-300 text-slate-700 font-bold text-[10px] h-9 rounded-md uppercase">
+                       <Lock className="w-3 h-3 mr-2" /> Seguridad
+                    </Button>
+                    <Button size="sm" variant="outline" className="flex-1 border-red-200 text-red-600 hover:bg-red-50 font-bold text-[10px] h-9 rounded-md uppercase">
+                       <LogOut className="w-3 h-3 mr-2" /> Cerrar Sesión
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
 
       </div>
@@ -158,28 +175,24 @@ export function UserPerfil({ role }: { role: string }) {
   )
 }
 
-/* COMPONENTE DE INPUT FORMAL */
-function InputGroupFormal({ label, value, status }: any) {
-  const getStatusColor = (s: string) => {
-    if (s === 'Bloqueado' || s === 'Fijo') return 'bg-slate-100 text-slate-400'
-    if (s === 'Editable') return 'bg-blue-50 text-blue-600 border-blue-100 border'
-    return 'bg-amber-50 text-amber-600'
-  }
+/* ── COMPONENTES AUXILIARES PLANOS ── */
 
+function QuickStat({ label, value, sub }: any) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <label className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">{label}</label>
-        <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter ${getStatusColor(status)}`}>
-          {status}
-        </span>
-      </div>
-      <div className="relative">
-        <Input 
-          readOnly 
-          value={value} 
-          className="h-8 bg-slate-50/50 border-slate-200 rounded-md text-[11px] font-medium text-slate-700 shadow-none focus-visible:ring-1 focus-visible:ring-blue-200"
-        />
+    <div className="space-y-1">
+      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{label}</p>
+      <p className="text-xl font-black text-slate-800 leading-none">{value}</p>
+      <p className="text-[9px] font-bold text-[#00a3e0] uppercase">{sub}</p>
+    </div>
+  )
+}
+
+function FlatDetailItem({ label, value }: any) {
+  return (
+    <div className="flex flex-col space-y-1">
+      <label className="text-[9px] font-black text-slate-400 uppercase tracking-tighter">{label}</label>
+      <div className="text-sm font-bold text-slate-700 tracking-tight border-b border-slate-100 pb-1">
+        {value}
       </div>
     </div>
   )

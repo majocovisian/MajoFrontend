@@ -52,17 +52,15 @@ export default function DocumentosSupervisores() {
   const [selectedMes, setSelectedMes] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    const actualizarHora = () => {
-      const now = new Date()
-      setHora(now.toLocaleTimeString('en-US', {
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-      }))
-    }
-    actualizarHora()
-    const interval = setInterval(actualizarHora, 1000)
-    return () => clearInterval(interval)
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
   }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
   useEffect(() => {
     aplicarFiltros()
@@ -141,33 +139,28 @@ export default function DocumentosSupervisores() {
   }
 
   return (
-    <div className="relative min-h-screen bg-transparent">
-      <div className="flex flex-col items-center gap-6 pt-2 pb-20">
-        
-        {/* HEADER */}
-        <div className="w-full flex flex-col gap-2">
-          <div className="w-full px-8 pt-2 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <FileText className="h-10 w-10 text-slate-900"/>
-              <div className="flex flex-col">
-                <h1 className="text-4xl font-[900] text-[#00a3e0] tracking-tighter leading-none mb-1 uppercase">Documentos</h1>
-                <p className="text-sm font-bold text-slate-900">Bienvenido, Keneth David</p>
-              </div>
-            </div>
-            <div className="flex flex-col items-end">
-              <span className="text-4xl font-[900] font-mono tracking-tighter text-[#00a3e0] leading-none mb-1">{hora}</span>
-              <span className="text-xs font-bold text-slate-900 uppercase tracking-widest">22 de abril del 2026</span>
-            </div>
-          </div>
-          <div className="px-8 w-full border-b-[2px] border-slate-900/10 mt-2" />
-        </div>
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+      
+      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
 
-        {/* TITULO Y BOTÓN SUBIR */}
-        <div className="w-full max-w-7xl px-8 flex justify-between items-end mt-4">
-          <div>
-            <h1 className="text-5xl font-black text-[#00a3e0] tracking-tight mb-2">Gestión de Documentos</h1>
-            <p className="text-slate-700 text-lg font-semibold italic">Panel administrativo de control de archivos</p>
+        {/* ── HEADER ── */}
+        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+              Gestión de Documentos
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              Panel administrativo de archivos — <span className="font-black text-[#0061bd]">Keneth David</span>
+            </p>
           </div>
+          <div className="text-right">
+            <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          </div>
+        </header>
+
+        {/* BOTÓN SUBIR */}
+        <div className="w-full flex justify-end">
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -263,7 +256,7 @@ export default function DocumentosSupervisores() {
         </div>
 
         {/* PANEL DE FILTROS */}
-        <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-full max-w-7xl mx-8 border border-slate-200">
+        <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-full border border-slate-200">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-6 items-end">
             <div className="space-y-2">
               <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Supervisor:</label>
@@ -293,12 +286,12 @@ export default function DocumentosSupervisores() {
         </div>
 
         {/* TABLA PRINCIPAL */}
-        <div className="w-full max-w-7xl px-8 mt-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+        <div className="w-full mt-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-8">
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow className="hover:bg-transparent border-b border-slate-200">
-                  <TableHead className="font-[900] text-slate-900 py-6 uppercase text-[11px] tracking-widest">Archivo</TableHead>
+                  <TableHead className="font-[900] text-slate-900 py-4 px-8 uppercase text-[11px] tracking-widest">Archivo</TableHead>
                   <TableHead className="font-[900] text-slate-900 uppercase text-[11px] tracking-widest">Supervisor</TableHead>
                   <TableHead className="font-[900] text-slate-900 text-center uppercase text-[11px] tracking-widest">Subido por</TableHead>
                   <TableHead className="font-[900] text-slate-900 uppercase text-[11px] tracking-widest">Área</TableHead>
@@ -310,7 +303,7 @@ export default function DocumentosSupervisores() {
                 {docsFiltrados.length > 0 ? (
                   docsFiltrados.map((doc: any) => (
                     <TableRow key={doc.id} className="group hover:bg-blue-50/20 transition-all border-b border-slate-100">
-                      <TableCell className="py-5">
+                      <TableCell className="py-4 px-8">
                         <div className="flex items-center gap-3">
                           <div className="p-2.5 bg-blue-50 rounded-xl text-blue-500 group-hover:scale-110 transition-transform">
                             <FileText className="h-5 w-5" />

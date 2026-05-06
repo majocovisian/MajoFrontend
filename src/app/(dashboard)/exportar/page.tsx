@@ -15,6 +15,16 @@ export default function ExportarExcelPage() {
   const [isExporting, setIsExporting] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
 
+  const [currentTime, setCurrentTime] = React.useState(new Date())
+
+  React.useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
   // Lógica simulada de exportación
   const handleDownload = () => {
     setIsExporting(true);
@@ -37,28 +47,25 @@ export default function ExportarExcelPage() {
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-70px)] px-10 py-8 font-inter overflow-y-auto no-scrollbar bg-transparent text-foreground">
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
       
-      <div className="relative z-10 max-w-5xl mx-auto space-y-6 flex flex-col w-full pb-10">
+      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
 
-        {/* ENCABEZADO */}
-        <div className="flex justify-between items-center border-b pb-2 border-white/20">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 backdrop-blur-md rounded-lg text-white border border-white/20 shadow-md">
-              <FileSpreadsheet size={20} />
-            </div>
-            <div className="text-left">
-              <h2 className="text-2xl font-black text-[#40a9ff] uppercase tracking-tighter drop-shadow-md">
-                Exportar Excel
-              </h2>
-              <p className="text-[10px] font-bold text-white italic opacity-80 uppercase">Majo Covisian Group</p>
-            </div>
+        {/* ── HEADER ── */}
+        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
+              Exportar Reportes
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              Descarga de registros en Excel — <span className="font-black text-[#0061bd]">Keneth David</span>
+            </p>
           </div>
           <div className="text-right">
-            <h3 className="text-xl font-black text-[#40a9ff] drop-shadow-md leading-none">9:00 AM</h3>
-            <p className="text-[8px] font-black text-white/60 uppercase tracking-widest mt-1">20 de febrero del 2026</p>
+            <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
+            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
           </div>
-        </div>
+        </header>
 
         {/* CARD CENTRAL */}
         <Card className="bg-white rounded-[2rem] shadow-1xl border border-white/50 p-16 flex flex-col items-center text-center space-y-10 shrink-0">

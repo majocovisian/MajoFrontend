@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import {
   Card,
   CardHeader,
@@ -11,20 +12,29 @@ import { Button } from '@/components/ui/button'
 import { AttendanceCalendar } from '@/components/shared/attendanceCalendar';
 
 export function EmpleadoDashboard() {
+  const [currentTime, setCurrentTime] = useState(new Date())
+
+  useEffect(() => {
+    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
+    return () => clearInterval(clock)
+  }, [])
+
   return (
     <div className='w-full relative z-10 space-y-3 md:p-10 p-5'>
       <header className='flex flex-row justify-between items-start gap-4'>
         <div className='space-y-1'>
           <h1 className='text-2xl font-extrabold tracking-tighter uppercase text-blue-900'>
-            Menú Principal
+            Control de Asistencia
           </h1>
-          <p className='text-sm'>Bienvenido, Keneth David </p>
+          <p className='text-sm text-slate-500'>Bienvenido, <span className='font-black text-[#0061bd]'>Keneth David</span></p>
         </div>
         <div className='text-right'>
-          <p className='text-2xl font-bold text-blue-900'>
-            9:00 AM
+          <p className='text-2xl font-bold text-blue-900 tabular-nums'>
+            {currentTime.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: true })}
           </p>
-          <p className='text-sm'>20 Febrero del 2026</p>
+          <p className='text-sm text-slate-500 capitalize'>
+            {currentTime.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
         </div>
       </header>
       <Separator className='bg-black' />

@@ -62,57 +62,55 @@ export function SidebarMajo() {
   const principalSubItems = [];
   if (userRole === 'admin') {
     principalSubItems.push(
-      { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
+      { icon: <LayoutDashboard />, label: "Control de Asistencia", href: "/menu_principal" },
       { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
-      { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
-      { icon: <Trophy />, label: "Ranking", href: "/ranking" },
-      { icon: <Clock />, label: "Timeline", href: "/timeline" }
+      { icon: <TrendingUp />, label: "Historial de Asistencia", href: "/estadisticas" },
+      { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" },
     );
   } else if (userRole === 'supervisor') {
     principalSubItems.push(
-      { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
-      { icon: <FileText />, label: "Noticia", href: "/noticias" },
+      { icon: <LayoutDashboard />, label: "Control de Asistencia", href: "/menu_principal" },
+      { icon: <FileText />, label: "Comunicaciones", href: "/noticias" },
       { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
-      { icon: <TrendingUp />, label: "Estadistica", href: "/estadisticas" },
-      { icon: <Trophy />, label: "Ranking", href: "/ranking" }
+      { icon: <TrendingUp />, label: "Historial de Asistencia", href: "/estadisticas" },
+      { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" }
     );
   } else {
     // Empleado
     principalSubItems.push(
-      { icon: <FileText />, label: "Noticias", href: "/noticias" },
-      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
-      { icon: <Trophy />, label: "Ranking", href: "/ranking" },
-      { icon: <Receipt />, label: "Comisión", href: "/comision" }
+      { icon: <FileText />, label: "Comunicaciones", href: "/noticias" },
+      { icon: <CheckSquare />, label: "Gestión de Tareas", href: "/tareas" },
+      { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" },
+      { icon: <Receipt />, label: "Comisiones y Bonos", href: "/comision" }
     );
   }
 
   const gestionSubItems = [];
   if (userRole === 'admin') {
     gestionSubItems.push(
-      { icon: <Users2 />, label: "Equipos", href: "/equipos" },
-      { icon: <FileSpreadsheet />, label: "Empleados", href: "/empleados" },
+      { icon: <Users2 />, label: "Gestión de Empleados", href: "/empleados" },
       { icon: <FileText />, label: "Justificaciones", href: "/justificaciones" },
-      { icon: <CheckSquare />, label: "Tareas", href: "/tareas" },
-      { icon: <ClipboardList />, label: "Formulario", href: "/formularios" }
+      { icon: <CheckSquare />, label: "Gestión de Tareas", href: "/tareas" },
+      { icon: <ClipboardList />, label: "Formularios RRHH", href: "/formularios" }
     );
   } else if (userRole === 'supervisor') {
     gestionSubItems.push(
-      { icon: <Users2 />, label: "Equipos", href: "/equipos" },
-      { icon: <Receipt />, label: "Comisión", href: "/comision" },
-      { icon: <ClipboardList />, label: "Formulario", href: "/formularios" }
+      { icon: <Users2 />, label: "Gestión de Empleados", href: "/empleados" },
+      { icon: <Receipt />, label: "Comisiones y Bonos", href: "/comision" },
+      { icon: <ClipboardList />, label: "Formularios RRHH", href: "/formularios" }
     );
   }
 
   const documentosSubItems = [];
   if (userRole === 'admin') {
     documentosSubItems.push(
-      { icon: <FileSpreadsheet />, label: "Exportar", href: "/exportar" },
-      { icon: <Files />, label: "Ver documentos", href: "/documentos" },
-      { icon: <Receipt />, label: "Rec. honorarios", href: "/honorarios" }
+      { icon: <FileSpreadsheet />, label: "Exportar Reportes", href: "/exportar" },
+      { icon: <Files />, label: "Documentos y Archivos", href: "/documentos" },
+      { icon: <Receipt />, label: "Recibos de Honorarios", href: "/honorarios" }
     );
   } else if (userRole === 'supervisor') {
     documentosSubItems.push(
-      { icon: <FileSpreadsheet />, label: "Exportar Excel", href: "/exportar" }
+      { icon: <FileSpreadsheet />, label: "Exportar Reportes", href: "/exportar" }
     );
   }
 
@@ -183,13 +181,7 @@ export function SidebarMajo() {
             isCollapsed={isCollapsed}
             isOpen={openSection === "PRINCIPAL"}
             onOpenChange={() => handleOpenChange("PRINCIPAL")}
-            subItems={[
-              { icon: <LayoutDashboard />, label: "Menu Principal", href: "/menu_principal" },
-              { icon: <Calendar />, label: "Reporte Diario", href: "/reporte_diario" },
-              { icon: <TrendingUp />, label: "Estadísticos", href: "/estadisticas" },
-              { icon: <Trophy />, label: "Ranking", href: "/ranking" },
-              { icon: <Clock />, label: "Timeline", href: "/timeline" },
-            ]}
+            subItems={principalSubItems}
           />
 
           {(userRole === 'admin' || userRole === 'supervisor') && (
@@ -221,7 +213,7 @@ export function SidebarMajo() {
             isOpen={openSection === "CHAT"}
             onOpenChange={() => handleOpenChange("CHAT")}
             subItems={[
-              { icon: <MessageSquare />, label: "ChatCovisians", href: "/chat" },
+              { icon: <MessageSquare />, label: "Chat Interno", href: "/chat" },
             ]}
           />
         </div>
@@ -376,7 +368,7 @@ function NavCollapsible({
                     className="flex items-center gap-3 py-2 text-[10px] font-bold text-slate-950 hover:text-[#0061bd] transition-colors"
                   >
                     {item.icon && React.cloneElement(item.icon as React.ReactElement<any>, { size: 15 })}
-                    <span className="capitalize">{item.label.toLowerCase()}</span>
+                    <span>{item.label}</span>
                   </Link>
                 ))}
               </div>

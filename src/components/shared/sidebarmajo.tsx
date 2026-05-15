@@ -106,7 +106,11 @@ export function SidebarMajo() {
     documentosSubItems.push(
       { icon: <FileSpreadsheet />, label: "Exportar Reportes", href: "/exportar" },
       { icon: <Files />, label: "Documentos y Archivos", href: "/documentos" },
-      { icon: <Receipt />, label: "Recibos de Honorarios", href: "/honorarios" }
+      { icon: <Receipt />, label: "Recibos de Honorarios", href: "/honorarios" },
+      {icon: <FileText />, label: "Facturacion de pago", href: "/facturas"}
+
+      
+      
     );
   } else if (userRole === 'supervisor') {
     documentosSubItems.push(

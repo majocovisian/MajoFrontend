@@ -20,7 +20,11 @@ export default function EmpleadosPage() {
   }
 
   if (role === "supervisor") {
-    return <div className="p-8 font-inter">Vista de supervisor de empleados</div>;
+    return (
+      <div className="p-8 font-inter text-red-500">
+        No tienes permisos para ver esta página.
+      </div>
+    );
   }
 
   return (

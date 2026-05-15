@@ -89,6 +89,7 @@ export function SidebarMajo() {
   if (userRole === 'admin') {
     gestionSubItems.push(
       { icon: <Users2 />, label: "Gestión de Empleados", href: "/empleados" },
+      { icon: <User />, label: "Equipos", href: "/equipos" },
       { icon: <FileText />, label: "Justificaciones", href: "/justificaciones" },
       { icon: <CheckSquare />, label: "Gestión de Tareas", href: "/tareas" },
       { icon: <ClipboardList />, label: "Formularios RRHH", href: "/formularios" }
@@ -96,6 +97,7 @@ export function SidebarMajo() {
   } else if (userRole === 'supervisor') {
     gestionSubItems.push(
       { icon: <Users2 />, label: "Gestión de Empleados", href: "/empleados" },
+      { icon: <User/>, label: "Equipos", href: "/equipos"},  
       { icon: <Receipt />, label: "Comisiones y Bonos", href: "/comision" },
       { icon: <ClipboardList />, label: "Formularios RRHH", href: "/formularios" }
     );

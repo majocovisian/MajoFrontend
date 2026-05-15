@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Users, UserCheck, UserX, Eye, Edit, BookOpen, Plus, Search, CalendarDays, User } from "lucide-react";
+import { Users, UserCheck, UserX, Eye, Edit, BookOpen, Plus, Search, CalendarDays, User, Trash2, RotateCcw } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -30,7 +30,7 @@ export function AdminEmpleados() {
   const [employees, setEmployees] = React.useState(initialEmployeesData);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  
+
   const [isViewModalOpen, setIsViewModalOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] = React.useState<any>(null);
 
@@ -145,15 +145,29 @@ export function AdminEmpleados() {
         </div>
       </header>
 
-      {/* KPIs Superiores */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatCard icon={<Users className="text-blue-500 w-8 h-8" />} label="Total Empleados" value="63" />
-        <StatCard icon={<UserCheck className="text-green-500 w-8 h-8" />} label="Activos" value="36" />
-        <StatCard icon={<UserX className="text-orange-500 w-8 h-8" />} label="Inactivos" value="3" />
+      {/* KPIs Superiores — Reactivos */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { t: "TOTAL EMPLEADOS", v: employees.length, i: <Users size={16} />, tc: "text-muted-foreground", trend: `${employees.length} registrados`, trendUp: true },
+          { t: "ACTIVOS", v: employees.filter(e => e.status === "Activo").length, i: <UserCheck size={16} />, tc: "text-green-500", trend: `${Math.round((employees.filter(e => e.status === "Activo").length / Math.max(employees.length, 1)) * 100)}% del total`, trendUp: true },
+          { t: "INACTIVOS", v: employees.filter(e => e.status === "Inactivo").length, i: <UserX size={16} />, tc: "text-amber-500", trend: employees.filter(e => e.status === "Inactivo").length > 0 ? `${employees.filter(e => e.status === "Inactivo").length} pendientes` : "Sin inactivos", trendUp: false },
+          { t: "MOSTRANDO", v: filteredEmployees.length, i: <Search size={16} />, tc: "text-primary", trend: filteredEmployees.length === employees.length ? "Todos visibles" : `de ${employees.length} total`, trendUp: filteredEmployees.length === employees.length },
+        ].map((s, idx) => (
+          <Card key={idx} className="border-none shadow-md rounded-xl bg-white px-5 py-5 flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-lg">
+            <div className="flex justify-between items-center">
+              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-none">{s.t}</span>
+              <div className={`${s.tc} opacity-50`}>{s.i}</div>
+            </div>
+            <span className="text-4xl font-black text-foreground tracking-tighter leading-none mt-2">{s.v}</span>
+            <span className={`text-[9px] font-black uppercase mt-2 flex items-center gap-1 ${s.trendUp ? 'text-green-500' : 'text-amber-500'}`}>
+              <span className="text-[10px]">{s.trendUp ? '↗' : '↘'}</span> {s.trend}
+            </span>
+          </Card>
+        ))}
       </div>
 
       {/* Tarjeta Principal */}
-      <Card className="bg-white/85 backdrop-blur-xl border border-white/30 shadow-2xl rounded-2xl overflow-hidden">
+      <Card className="bg-white border border-slate-200 shadow-xl rounded-2xl overflow-hidden">
         <CardContent className="p-6 md:p-8 space-y-6">
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4">
@@ -166,8 +180,9 @@ export function AdminEmpleados() {
           {/* Modal Agregar/Editar Empleado */}
           <Dialog open={isAddEditModalOpen} onOpenChange={setIsAddEditModalOpen}>
             <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto p-0 bg-white border-none shadow-2xl rounded-2xl">
+              <DialogTitle className="sr-only">Agregar / Editar Empleado</DialogTitle>
               <div className="p-8 space-y-8">
-                
+
                 {/* Tipo de Empleado */}
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
@@ -227,7 +242,7 @@ export function AdminEmpleados() {
                       <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">APELLIDO</Label>
                       <Input placeholder="Guerra Gutierrez" className="bg-white border-slate-200" />
                     </div>
-                    
+
                     <div className="space-y-1.5">
                       <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">USUARIO</Label>
                       <Input placeholder="Juan.Guerra" className="bg-white border-slate-200" />
@@ -336,7 +351,7 @@ export function AdminEmpleados() {
                     </h3>
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-semibold text-slate-600">Es padre/madre?</span>
-                      <div 
+                      <div
                         onClick={() => setIsPadreMadre(!isPadreMadre)}
                         className={`w-10 h-6 rounded-full relative cursor-pointer transition-colors ${isPadreMadre ? 'bg-[#0061bd]' : 'bg-slate-300'}`}
                       >
@@ -388,19 +403,18 @@ export function AdminEmpleados() {
           </Dialog>
 
           {/* Filtros */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <SelectFilter placeholder="Tipo de Empleado" items={["Administrador", "Estructura", "Empleado"]} value={filterTipo} onChange={setFilterTipo} />
             <SelectFilter placeholder="Cargo" items={["Asesores", "Cerrador", "Vendedores", "Backooffice", "Practicante", "Fidelización", "Soporte Tecnico"]} value={filterCargo} onChange={setFilterCargo} />
             <SelectFilter placeholder="Area" items={["Vodafone", "Slamin", "Común"]} value={filterArea} onChange={setFilterArea} />
             <SelectFilter placeholder="Estado" items={["Activo", "Inactivo"]} value={filterEstado} onChange={setFilterEstado} />
-
-            {/*Calendario*/}
-            <div className="flex items-center gap-2 ml-auto text-sm text-slate-600">
-              <span>Desde</span>
-              <DatePicker date={dateDesde} setDate={setDateDesde} />
-              <span>hasta</span>
-              <DatePicker date={dateHasta} setDate={setDateHasta} />
-            </div>
+            <span className="text-sm text-slate-600">Desde</span>
+            <DatePicker date={dateDesde} setDate={setDateDesde} />
+            <span className="text-sm text-slate-600">hasta</span>
+            <DatePicker date={dateHasta} setDate={setDateHasta} />
+            <Button onClick={() => { setSearchTerm(''); setFilterTipo('all'); setFilterCargo('all'); setFilterArea('all'); setFilterEstado('all'); setDateDesde(undefined); setDateHasta(undefined); }} variant="outline" className="text-slate-500 font-semibold text-xs px-4 h-9 rounded-md border-slate-200 hover:bg-slate-100 shadow-sm">
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Ver todos
+            </Button>
           </div>
 
           {/* Buscador */}
@@ -431,12 +445,13 @@ export function AdminEmpleados() {
               <TableBody>
                 {filteredEmployees.length > 0 ? (
                   filteredEmployees.map((employee) => (
-                    <EmployeeRow 
-                      key={employee.id} 
-                      employee={employee} 
-                      onEdit={() => openAddEditModal(employee)} 
-                      onView={() => { setSelectedEmployee(employee); setIsViewModalOpen(true); }} 
+                    <EmployeeRow
+                      key={employee.id}
+                      employee={employee}
+                      onEdit={() => openAddEditModal(employee)}
+                      onView={() => { setSelectedEmployee(employee); setIsViewModalOpen(true); }}
                       onBook={() => openBookModal(employee)}
+                      onDelete={() => setEmployees(prev => prev.filter(e => e.id !== employee.id))}
                     />
                   ))
                 ) : (
@@ -455,9 +470,10 @@ export function AdminEmpleados() {
       {/* Modal Ver Empleado (Detailed Profile) */}
       <Dialog open={isViewModalOpen} onOpenChange={setIsViewModalOpen}>
         <DialogContent className="sm:max-w-[850px] p-0 bg-slate-50 rounded-3xl shadow-2xl border-none overflow-hidden font-inter">
+          <DialogTitle className="sr-only">Perfil del Empleado</DialogTitle>
           {selectedEmployee && (
             <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto">
-              
+
               {/* Header Section */}
               <div className="bg-white p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative">
                 <div className="flex items-center gap-6">
@@ -483,7 +499,7 @@ export function AdminEmpleados() {
                       </Badge>
                     </div>
                     <p className="text-[#0061bd] font-bold text-sm">{selectedEmployee.role}</p>
-                    
+
                     <div className="flex items-center gap-4 text-xs font-semibold text-slate-500 mt-2">
                       <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md">
                         <User className="w-3.5 h-3.5 text-slate-400" />
@@ -497,14 +513,14 @@ export function AdminEmpleados() {
                   </div>
                 </div>
 
-                <Button className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold rounded-xl shadow-md h-10 px-5 hidden md:flex items-center gap-2">
+                <Button onClick={() => { setIsViewModalOpen(false); openAddEditModal(selectedEmployee); }} className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold rounded-xl shadow-md h-10 px-5 hidden md:flex items-center gap-2">
                   <Edit className="w-4 h-4" /> Editar Perfil
                 </Button>
               </div>
 
               {/* Body Section */}
               <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                
+
                 {/* Left Column (Info Cards) */}
                 <div className="md:col-span-2 space-y-6">
                   {/* Personal Info */}
@@ -533,14 +549,14 @@ export function AdminEmpleados() {
                             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                             Dirección
                           </p>
-                          <p className="text-sm font-semibold text-slate-800">Calle Principal 45, 28014<br/>Madrid</p>
+                          <p className="text-sm font-semibold text-slate-800">Calle Principal 45, 28014<br />Madrid</p>
                         </div>
                         <div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1 mb-1">
                             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5c-1.1 0-2 .9-2 2v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
                             Contacto de Emergencia
                           </p>
-                          <p className="text-sm font-semibold text-slate-800">Contacto Familiar<br/><span className="text-slate-500 font-normal text-xs">+34 900 111 222</span></p>
+                          <p className="text-sm font-semibold text-slate-800">Contacto Familiar<br /><span className="text-slate-500 font-normal text-xs">+34 900 111 222</span></p>
                         </div>
                       </div>
                     </CardContent>
@@ -652,9 +668,10 @@ export function AdminEmpleados() {
       {/* Modal Librito (Historial de Asistencia) */}
       <Dialog open={isBookModalOpen} onOpenChange={setIsBookModalOpen}>
         <DialogContent className="sm:max-w-[900px] p-0 bg-white rounded-3xl shadow-2xl border-none overflow-hidden font-inter">
+          <DialogTitle className="sr-only">Historial de Asistencia</DialogTitle>
           {selectedBookEmployee && (
             <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto">
-              
+
               {/* Header */}
               <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -672,7 +689,7 @@ export function AdminEmpleados() {
                     <p className="text-xs font-semibold text-slate-500">ID: 88429 • {selectedBookEmployee.role}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
                     <button className="text-slate-400 hover:text-slate-700 font-bold">&lt;</button>
@@ -689,7 +706,7 @@ export function AdminEmpleados() {
 
               {/* Body */}
               <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-8">
-                
+
                 {/* Left Side: Calendar Mockup */}
                 <div className="md:col-span-3 space-y-4">
                   <div className="grid grid-cols-7 text-center mb-2">
@@ -697,16 +714,16 @@ export function AdminEmpleados() {
                       <div key={d} className="text-[10px] font-black text-slate-400 uppercase tracking-wider">{d}</div>
                     ))}
                   </div>
-                  
+
                   <div className="grid grid-cols-7 gap-2">
                     {calendarDays.map((d) => (
-                      <CalendarDayBlock 
-                        key={d.id} 
-                        day={d.day} 
-                        status={d.status} 
-                        isCurrentMonth={d.isCurrentMonth} 
-                        isActive={d.isActive} 
-                        onStatusChange={(status) => updateDayStatus(d.id, status)} 
+                      <CalendarDayBlock
+                        key={d.id}
+                        day={d.day}
+                        status={d.status}
+                        isCurrentMonth={d.isCurrentMonth}
+                        isActive={(d as any).isActive}
+                        onStatusChange={(status) => updateDayStatus(d.id, status)}
                       />
                     ))}
                   </div>
@@ -727,7 +744,7 @@ export function AdminEmpleados() {
                     <svg className="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                     MÉTRICAS DE DESEMPEÑO
                   </h3>
-                  
+
                   <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
@@ -780,7 +797,7 @@ export function AdminEmpleados() {
                   </div>
                   <span className="text-[#0061bd] cursor-pointer hover:underline">Ver todos</span>
                 </h3>
-                
+
                 <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 border-b border-slate-100">
@@ -832,22 +849,10 @@ export function AdminEmpleados() {
 
 // --- SUB-COMPONENTES ---
 
-function StatCard({ icon, label, value }: { icon: any, label: string, value: string }) {
-  return (
-    <Card className="border-none shadow-md bg-white rounded-xl transform hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 cursor-pointer">
-      <CardContent className="p-6 flex flex-col items-center justify-center text-center h-full">
-        <div className="p-3 rounded-full bg-slate-50 mb-4">{icon}</div>
-        <span className="text-4xl font-bold text-slate-900 leading-none mb-2">{value}</span>
-        <p className="text-sm font-semibold text-slate-600 capitalize">{label}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
 function SelectFilter({ placeholder, items, value, onChange }: { placeholder: string, items: string[], value: string, onChange: (val: string) => void }) {
   return (
     <Select value={value === "all" ? undefined : value} onValueChange={onChange}>
-      <SelectTrigger className="h-9 w-[160px] bg-white border-slate-200 text-slate-700 text-sm shadow-sm">
+      <SelectTrigger className="h-9 w-[130px] bg-white border-slate-200 text-slate-700 text-xs shadow-sm">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -858,7 +863,7 @@ function SelectFilter({ placeholder, items, value, onChange }: { placeholder: st
   );
 }
 
-function EmployeeRow({ employee, onEdit, onView, onBook }: { employee: any, onEdit: () => void, onView: () => void, onBook: (emp: any) => void }) {
+function EmployeeRow({ employee, onEdit, onView, onBook, onDelete }: { employee: any, onEdit: () => void, onView: () => void, onBook: (emp: any) => void, onDelete: () => void }) {
   const isInactive = employee.status === "Inactivo";
   return (
     <TableRow className="hover:bg-slate-50 transition-colors border-b border-slate-100">
@@ -883,7 +888,6 @@ function EmployeeRow({ employee, onEdit, onView, onBook }: { employee: any, onEd
           : "bg-green-50 text-green-600 border-green-200 hover:bg-green-50"
           }`}>
           {employee.status}
-          {/* Arrow down icon as in the design */}
           {!isInactive && <span className="ml-1 text-[10px]">▼</span>}
         </Badge>
       </TableCell>
@@ -892,6 +896,7 @@ function EmployeeRow({ employee, onEdit, onView, onBook }: { employee: any, onEd
           <ActionButton icon={<Eye className="w-3.5 h-3.5" />} color="bg-[#3b82f6]" onClick={onView} />
           <ActionButton icon={<Edit className="w-3.5 h-3.5" />} color="bg-[#f59e0b]" onClick={onEdit} />
           <ActionButton icon={<BookOpen className="w-3.5 h-3.5" />} color="bg-[#a855f7]" onClick={() => onBook(employee)} />
+          <ActionButton icon={<Trash2 className="w-3.5 h-3.5" />} color="bg-[#ef4444]" onClick={onDelete} />
         </div>
       </TableCell>
     </TableRow>
@@ -913,7 +918,7 @@ function DatePicker({ date, setDate }: { date: Date | undefined, setDate: (date:
         <Button
           variant={"outline"}
           className={cn(
-            "w-[135px] justify-start text-left font-normal text-xs h-9 shadow-sm bg-white border-slate-200",
+            "w-[120px] justify-start text-left font-normal text-xs h-9 shadow-sm bg-white border-slate-200",
             !date && "text-muted-foreground"
           )}
         >
@@ -938,17 +943,17 @@ function CalendarDayBlock({ day, status, isCurrentMonth, isActive, onStatusChang
 
   let bgClass = "bg-slate-50 text-slate-400";
   let borderClass = "rounded-xl";
-  
+
   if (isCurrentMonth) {
     if (status === 'presente') { bgClass = "bg-green-100 text-green-800"; borderClass = "border-2 border-green-300 shadow-sm rounded-xl"; }
     else if (status === 'tarde') { bgClass = "bg-amber-100 text-amber-800"; borderClass = "border-2 border-amber-300 shadow-sm rounded-xl"; }
     else if (status === 'ausente') { bgClass = "bg-red-100 text-red-800"; borderClass = "border-2 border-red-300 shadow-sm rounded-xl"; }
-    else if (status === 'vacaciones') { 
-       if (isActive) {
-           bgClass = "bg-[#0061bd] text-white"; borderClass = "shadow-md relative rounded-xl border-2 border-[#0061bd]";
-       } else {
-           bgClass = "bg-blue-100 text-blue-800"; borderClass = "border-2 border-blue-300 shadow-sm rounded-xl"; 
-       }
+    else if (status === 'vacaciones') {
+      if (isActive) {
+        bgClass = "bg-[#0061bd] text-white"; borderClass = "shadow-md relative rounded-xl border-2 border-[#0061bd]";
+      } else {
+        bgClass = "bg-blue-100 text-blue-800"; borderClass = "border-2 border-blue-300 shadow-sm rounded-xl";
+      }
     }
     else if (status === 'feriado') { bgClass = "bg-slate-100 text-slate-500"; borderClass = "rounded-xl border-2 border-slate-200"; }
     else { bgClass = "bg-white text-slate-600"; borderClass = "border-2 border-slate-100 rounded-xl"; }

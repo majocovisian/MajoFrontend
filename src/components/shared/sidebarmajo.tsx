@@ -48,10 +48,8 @@ export function SidebarMajo() {
 
   const [openSection, setOpenSection] = React.useState<string | null>(null);
   const [userRole, setUserRole] = React.useState<string | null>(null);
-  const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
-    setIsMounted(true);
     setUserRole(localStorage.getItem("userRole") || "employee");
   }, []);
 
@@ -125,52 +123,44 @@ export function SidebarMajo() {
       collapsible="icon"
       className="border-none bg-sidebar shadow-xl font-inter transition-all duration-300"
     >
-      {/* LOGO SECTION CON LOGO REAL */}
-      <SidebarHeader className="p-0"> {/* Quitamos p-4 para que el logo ocupe el ancho en colapsado */}
+      {/* LOGO SECTION */}
+      <SidebarHeader className="p-0">
         <div className={`flex items-center gap-3 transition-all duration-300 ${isCollapsed ? 'justify-center py-4' : 'p-4'}`}>
 
           {isCollapsed ? (
-            /* --- MODO COLAPSADO: Solo la 'M' isométrica --- */
             <div className="animate-in fade-in duration-300">
               <img
-                src="/images/logo-icono.png" // <- Ajusta la ruta a tu imagen del icono solo (image_7.png)
+                src="/images/logo-icono.png"
                 alt="Majo Icono"
-                className="h-8 w-10 shrink-0" // Mismo tamaño que la 'M' original
+                className="h-8 w-10 shrink-0 dark:brightness-150"
               />
             </div>
           ) : (
-            /* --- MODO EXPANDIDO: Logo completo (image_8.png) --- */
             <div className="flex flex-col flex-1 overflow-hidden animate-in fade-in duration-300 items-center">
               <img
-                src="/images/logo-completo.png" // <- Ajusta la ruta a tu logo completo (image_8.png)
+                src="/images/logo-completo.png"
                 alt="Majo Covisian Group Logo"
-                className="h-auto w-full max-w-[150px]" // Se ajusta al ancho del sidebar abierto
+                className="h-auto w-full max-w-[150px] dark:brightness-125"
               />
-
-              {/* Opcional: Si el logo ya tiene el texto claro, puedes quitar el span antiguo. 
-            Si el logo es solo el isotipo y el texto es azul, mantén el span pero ajústalo: */}
-              {/* <span className="text-[11px] font-black leading-tight text-[#0061bd] tracking-tighter truncate mt-1">
-          MAJO COVISIAN GROUP
-        </span> */}
             </div>
           )}
         </div>
       </SidebarHeader>
 
-      <SidebarSeparator className="opacity-50" />
+      <SidebarSeparator className="opacity-50 dark:opacity-30" />
 
       <SidebarContent className="px-2">
         {/* PERFIL */}
         <div className={`flex flex-col items-center gap-3 px-2 py-6 transition-all ${isCollapsed ? 'justify-center' : ''}`}>
           <div className="items-center flex gap-3 px-2">
-            <Avatar className="h-10 w-10 border-2 border-white shadow-sm shrink-0">
+            <Avatar className="h-10 w-10 border-2 border-slate-300 dark:border-slate-700 shadow-sm shrink-0">
               <AvatarImage src="https://github.com/shadcn.png" />
-              <AvatarFallback className="bg-slate-200">KD</AvatarFallback>
+              <AvatarFallback className="bg-slate-200 dark:bg-slate-700">KD</AvatarFallback>
             </Avatar>
             {!isCollapsed && (
               <div className="flex flex-col overflow-hidden animate-in slide-in-from-left-2 duration-300">
-                <span className="text-[13px] font-black text-gray-800 leading-none truncate">Keneth David</span>
-                <span className="text-[10px] font-bold text-[#454546] mt-1  tracking-wider">
+                <span className="text-[13px] font-black text-slate-900 dark:text-white leading-none truncate">Keneth David</span>
+                <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 mt-1  tracking-wider">
                   {userRole === 'admin' ? 'Administrador' : userRole === 'supervisor' ? 'Supervisor' : 'Empleado'}
                 </span>
               </div>
@@ -178,7 +168,7 @@ export function SidebarMajo() {
           </div>
         </div>
 
-        <SidebarSeparator className="opacity-50" />
+        <SidebarSeparator className="opacity-50 dark:opacity-30" />
 
         <div className="flex flex-col gap-1 mt-2">
           <NavCollapsible
@@ -229,7 +219,7 @@ export function SidebarMajo() {
       <SidebarFooter className="p-4 mt-auto">
         <div className="space-y-2">
           {!isCollapsed && (
-            <span className="px-2 text-[10px] font-semibold tracking-[0.15em] text-slate-500 uppercase font-inter">
+            <span className="px-2 text-[10px] font-semibold tracking-[0.15em] text-slate-500 dark:text-slate-400 uppercase font-inter">
               CUENTA
             </span>
           )}
@@ -238,7 +228,7 @@ export function SidebarMajo() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => router.push('/perfil')}
-                className={`flex h-9 w-full items-center text-slate-950 hover:bg-gray-100 rounded-lg transition-all cursor-pointer ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
+                className={`flex h-9 w-full items-center text-slate-950 dark:text-slate-100 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition-all cursor-pointer ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
                   }`}
               >
                 <User size={18} className="shrink-0" />
@@ -251,7 +241,7 @@ export function SidebarMajo() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={handleLogout}
-                className={`flex h-9 w-full items-center text-slate-950 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
+                className={`flex h-9 w-full items-center text-slate-950 dark:text-slate-100 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-all ${isCollapsed ? '!justify-center !p-0' : 'gap-3 px-3'
                   }`}
               >
                 <LogOut size={18} className="shrink-0" />
@@ -298,14 +288,14 @@ function NavCollapsible({
               </div>
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" align="start" sideOffset={12} className="min-w-56 shadow-xl p-1">
-            <DropdownMenuLabel className="font-semibold text-[10px] text-slate-500 uppercase px-3 py-2 tracking-widest">{label}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
+          <DropdownMenuContent side="right" align="start" sideOffset={12} className="min-w-56 shadow-xl p-1 dark:bg-slate-800 dark:border-slate-700">
+            <DropdownMenuLabel className="font-semibold text-[10px] text-slate-500 dark:text-slate-400 uppercase px-3 py-2 tracking-widest">{label}</DropdownMenuLabel>
+            <DropdownMenuSeparator className="dark:bg-slate-700" />
             {subItems.map((item, index) => (
               <DropdownMenuItem
                 key={index}
                 asChild
-                className="focus:!bg-[#0061bd] focus:!text-white rounded-lg transition-colors cursor-pointer group"
+                className="focus:!bg-[#0061bd] focus:!text-white dark:focus:!bg-[#0061bd] rounded-lg transition-colors cursor-pointer group"
               >
                 <Link
                   href={item.href}
@@ -313,7 +303,7 @@ function NavCollapsible({
                 >
                   {item.icon && (
                     <span className="shrink-0 transition-all duration-200 
-                         text-slate-500 
+                         text-slate-500 dark:text-slate-400
                          group-focus:brightness-[100] group-focus:contrast-[100]">
                       {React.cloneElement(item.icon as React.ReactElement<any>, {
                         size: 15
@@ -321,7 +311,7 @@ function NavCollapsible({
                     </span>
                   )}
 
-                  <span className="text-slate-900 transition-colors group-focus:!text-white">
+                  <span className="text-slate-900 dark:text-slate-100 transition-colors group-focus:!text-white">
                     {item.label}
                   </span>
                 </Link>
@@ -344,7 +334,7 @@ function NavCollapsible({
                   flex h-11 gap-3 px-3 rounded-xl transition-all duration-200 w-full group
                   ${isOpen
                     ? "bg-[#0061bd] text-white shadow-md hover:bg-[#0061bd] hover:text-white"
-                    : "text-slate-700 hover:bg-[#0061bd] hover:text-white"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-[#0061bd] hover:text-white"
                   }
                 `}
               >
@@ -366,12 +356,12 @@ function NavCollapsible({
             </CollapsibleTrigger>
 
             <CollapsibleContent className="animate-in slide-in-from-top-1 duration-200">
-              <div className="ml-7 mt-1 border-l-2 border-gray-100 pl-4 space-y-1">
+              <div className="ml-7 mt-1 border-l-2 border-gray-100 dark:border-slate-700 pl-4 space-y-1">
                 {subItems.map((item, index) => (
                   <Link
                     key={index}
                     href={item.href}
-                    className="flex items-center gap-3 py-2 text-[10px] font-bold text-slate-950 hover:text-[#0061bd] transition-colors"
+                    className="flex items-center gap-3 py-2 text-[10px] font-bold text-slate-950 dark:text-slate-200 hover:text-[#0061bd] dark:hover:text-[#60a5fa] transition-colors"
                   >
                     {item.icon && React.cloneElement(item.icon as React.ReactElement<any>, { size: 15 })}
                     <span>{item.label}</span>

@@ -1,6 +1,5 @@
 "use client"
 
-import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/navbar";
 import { SidebarMajo } from "@/components/shared/sidebarmajo";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -19,7 +18,7 @@ export default function DashboardLayout({
             } as React.CSSProperties}
         >
             <TooltipProvider delayDuration={0}>
-                <div className="flex h-screen w-full overflow-hidden bg-transparent">
+                <div className="flex h-screen w-full overflow-hidden bg-white dark:bg-slate-950">
                     {/* 1. Sidebar Fijo a la izquierda */}
                     <SidebarMajo />
 
@@ -32,7 +31,7 @@ export default function DashboardLayout({
                         </div>
 
                         {/* 4. Área de Contenido con Scroll Propio */}
-                        <main className="flex-1 overflow-y-auto">
+                        <main className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950">
                             {children}
                         </main>
                     </div>

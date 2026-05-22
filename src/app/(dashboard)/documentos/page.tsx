@@ -6,7 +6,8 @@ import {
   Download, Eye, Trash2, Search, File, UserCircle
 } from "lucide-react"
 
-import { todosLosDocumentos, supervisores } from "@/data/mock"
+import { todosLosDocumentos } from "@/data/mock"
+import { supervisores } from "@/data/chatMock"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
@@ -85,7 +86,7 @@ export default function DocumentosSupervisores() {
     setIsUploading(true)
     
     setTimeout(() => {
-      const supData = supervisores.find(s => s.id === selectedSupervisor)
+      const supData = supervisores.find((s: any) => s.id === selectedSupervisor)
       
       // Creamos una URL temporal para el archivo real
       const fileUrl = URL.createObjectURL(file)
@@ -99,7 +100,7 @@ export default function DocumentosSupervisores() {
         fecha: new Date().toLocaleDateString(),
         descripcion: "Archivo cargado por administración",
         mes: selectedMes,
-        foto: supData?.foto || "",
+        foto: supData?.avatar || "",
         subidoPor: "Keneth David",
         url: fileUrl // Guardamos la referencia real
       }
@@ -187,7 +188,7 @@ export default function DocumentosSupervisores() {
                       <SelectValue placeholder="Seleccionar supervisor" />
                     </SelectTrigger>
                     <SelectContent>
-                      {supervisores.map(sup => (
+                      {supervisores.map((sup: any) => (
                         <SelectItem key={sup.id} value={sup.id} className="font-bold">{sup.nombre}</SelectItem>
                       ))}
                     </SelectContent>
@@ -264,7 +265,7 @@ export default function DocumentosSupervisores() {
                 <SelectTrigger className="w-full bg-white border-slate-200 h-12 rounded-xl font-bold"><SelectValue placeholder="Todos" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos los supervisores</SelectItem>
-                  {supervisores.map(sup => (<SelectItem key={sup.id} value={sup.id}>{sup.nombre}</SelectItem>))}
+                  {supervisores.map((sup: any) => (<SelectItem key={sup.id} value={sup.id}>{sup.nombre}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>

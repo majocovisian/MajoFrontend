@@ -9,4 +9,4 @@ export const empleadosPrueba = [
     password: "1",
     role: "supervisor",
   },
-]
+];

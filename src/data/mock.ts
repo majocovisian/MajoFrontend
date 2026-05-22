@@ -1,12 +1,7 @@
 // src/data/mock.ts
+import { Documento } from "@/types/documentos";
 
-export const supervisores = [
-  { id: "luis", nombre: "LUIS EDUARDO RAMIREZ RIVADENEYRA", avatar: "https://github.com/shadcn.png" },
-  { id: "rommy", nombre: "ROMMY DIAZ BEJAR DIAZ BEJAR", avatar: "https://github.com/leerob.png" },
-  { id: "miguel", nombre: "MIGUEL EDUARDO BLANCO BRACHO", avatar: "https://github.com/evilrabbit.png" },
-];
-
-export const todosLosDocumentos = [
+export const todosLosDocumentos: Documento[] = [
   { 
     id: "1", 
     nombre: "I.E. Análisis de Requisitos", 
@@ -51,13 +46,4 @@ export const todosLosDocumentos = [
     mes: "marzo_2026",
     foto: "https://github.com/evilrabbit.png"
   },
-];
-
-// Añadir a src/data/mock.ts
-export const recibosHonorarios = [
-  { id: 1, empleado: "AARON SANCHEZ PINEDA", estado: "Subido", fecha: "19/03/24" },
-  { id: 2, empleado: "ANDRE FABRIZZIO LLERENA DELGADO", estado: "En Proceso", fecha: "14/04/24" },
-  { id: 3, empleado: "ANDREINA ALESSANDRA RIVADENEYRA QUISPE", estado: "No subido", fecha: "---" },
-  { id: 4, empleado: "ARIANA VALENTINA HUACCHA MELGAREJO", estado: "No subido", fecha: "---" },
-  { id: 5, empleado: "CARMEN LILIANA BARRERA QUINTERO", estado: "En Proceso", fecha: "20/03/24" },
 ];

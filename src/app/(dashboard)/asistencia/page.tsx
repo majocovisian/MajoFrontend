@@ -8,17 +8,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { useClock } from "@/hooks/use-clock"
 
 export default function ReporteDiarioPage() {
-  const [currentTime, setCurrentTime] = useState(new Date())
-
-  useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000)
-    return () => clearInterval(clock)
-  }, [])
-
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  const { formattedTime, formattedDate } = useClock();
   // DATA DE EJEMPLO (Backend Ready)
   const registrosAsistencia = [
     { id: "29481", nombre: "Ana Martínez", estado: "Puntual", entrada: "08:00 AM", break: "10:15 / 10:30", almuerzo: "13:00 / 14:00", tiempoBaño: "00:15:00", salida: "05:00 PM" },

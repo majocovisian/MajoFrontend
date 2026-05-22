@@ -7,7 +7,7 @@ import {
   ChevronDown, FileText, X, Trash2, Edit3, Undo2
 } from "lucide-react"
 
-import { supervisores } from "@/data/mock"
+import { supervisores } from "@/data/chatMock"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
@@ -18,7 +18,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,dev
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
 export function AdminChat() {

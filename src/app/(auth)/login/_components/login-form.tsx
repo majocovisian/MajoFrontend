@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import React from "react";
-import { empleadosPrueba } from "@/lib/Usuarios";
+import { empleadosPrueba } from "@/lib/auth";
 
 export function LoginForm({
   className,

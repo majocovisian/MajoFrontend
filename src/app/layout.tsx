@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="es" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+        <html lang="es" className={`${inter.variable} h-full antialiased dark`} suppressHydrationWarning>
             
             <body className="h-full bg-white dark:bg-slate-950 font-sans transition-colors duration-300">
                 <ThemeProvider>

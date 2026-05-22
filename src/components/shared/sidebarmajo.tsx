@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard, Calendar, TrendingUp, Users2, Clock, FileText, CheckSquare,
@@ -40,6 +40,7 @@ export function SidebarMajo() {
   const { state } = useSidebar()
   const isCollapsed = state === "collapsed"
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = () => {
     localStorage.removeItem("userRole");
@@ -76,6 +77,7 @@ export function SidebarMajo() {
   } else {
     // Empleado
     principalSubItems.push(
+      { icon: <LayoutDashboard />, label: "Control de Asistencia", href: "/menu_principal" },
       { icon: <FileText />, label: "Comunicaciones", href: "/noticias" },
       { icon: <CheckSquare />, label: "Gestión de Tareas", href: "/tareas" },
       { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" },
@@ -273,6 +275,7 @@ function NavCollapsible({
   isOpen: boolean;
   onOpenChange: () => void;
 }) {
+  const pathname = usePathname();
   return (
     <SidebarMenuItem className="list-none w-full flex justify-center">
       {isCollapsed ? (
@@ -291,32 +294,41 @@ function NavCollapsible({
           <DropdownMenuContent side="right" align="start" sideOffset={12} className="min-w-56 shadow-xl p-1 dark:bg-slate-800 dark:border-slate-700">
             <DropdownMenuLabel className="font-semibold text-[10px] text-slate-500 dark:text-slate-400 uppercase px-3 py-2 tracking-widest">{label}</DropdownMenuLabel>
             <DropdownMenuSeparator className="dark:bg-slate-700" />
-            {subItems.map((item, index) => (
-              <DropdownMenuItem
-                key={index}
-                asChild
-                className="focus:!bg-[#0061bd] focus:!text-white dark:focus:!bg-[#0061bd] rounded-lg transition-colors cursor-pointer group"
-              >
-                <Link
-                  href={item.href}
-                  className="flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase font-inter w-full outline-none"
+            {subItems.map((item, index) => {
+              const isActive = pathname === item.href;
+              return (
+                <DropdownMenuItem
+                  key={index}
+                  asChild
+                  className={`rounded-lg transition-colors cursor-pointer group ${
+                    isActive
+                      ? "!bg-[#0061bd] !text-white dark:!bg-[#0061bd]"
+                      : "focus:!bg-[#0061bd] focus:!text-white dark:focus:!bg-[#0061bd]"
+                  }`}
                 >
-                  {item.icon && (
-                    <span className="shrink-0 transition-all duration-200 
-                         text-slate-500 dark:text-slate-400
-                         group-focus:brightness-[100] group-focus:contrast-[100]">
-                      {React.cloneElement(item.icon as React.ReactElement<any>, {
-                        size: 15
-                      })}
-                    </span>
-                  )}
+                  <Link
+                    href={item.href}
+                    className="flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase font-inter w-full outline-none"
+                  >
+                    {item.icon && (
+                      <span className={`shrink-0 transition-all duration-200 ${
+                        isActive
+                          ? "text-white"
+                          : "text-slate-500 dark:text-slate-400 group-focus:brightness-[100] group-focus:contrast-[100]"
+                      }`}>
+                        {React.cloneElement(item.icon as React.ReactElement<any>, {
+                          size: 15
+                        })}
+                      </span>
+                    )}
 
-                  <span className="text-slate-900 dark:text-slate-100 transition-colors group-focus:!text-white">
-                    {item.label}
-                  </span>
-                </Link>
-              </DropdownMenuItem>
-            ))}
+                    <span className={isActive ? "text-white" : "text-slate-900 dark:text-slate-100 transition-colors group-focus:!text-white"}>
+                      {item.label}
+                    </span>
+                  </Link>
+                </DropdownMenuItem>
+              );
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
@@ -356,17 +368,27 @@ function NavCollapsible({
             </CollapsibleTrigger>
 
             <CollapsibleContent className="animate-in slide-in-from-top-1 duration-200">
-              <div className="ml-7 mt-1 border-l-2 border-gray-100 dark:border-slate-700 pl-4 space-y-1">
-                {subItems.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.href}
-                    className="flex items-center gap-3 py-2 text-[10px] font-bold text-slate-950 dark:text-slate-200 hover:text-[#0061bd] dark:hover:text-[#60a5fa] transition-colors"
-                  >
-                    {item.icon && React.cloneElement(item.icon as React.ReactElement<any>, { size: 15 })}
-                    <span>{item.label}</span>
-                  </Link>
-                ))}
+              <div className="ml-7 mt-1 border-l-2 border-gray-100 dark:border-slate-700 pl-2 space-y-1">
+                {subItems.map((item, index) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={index}
+                      href={item.href}
+                      className={`flex items-center gap-3 py-2 px-3 rounded-lg text-[10px] font-bold transition-all duration-200 ${
+                        isActive
+                          ? "bg-slate-100 dark:bg-slate-800 text-[#0061bd] dark:text-[#60a5fa] border-l-2 border-[#0061bd] dark:border-[#60a5fa]"
+                          : "text-slate-950 dark:text-slate-200 hover:text-[#0061bd] dark:hover:text-[#60a5fa]"
+                      }`}
+                    >
+                      {item.icon && React.cloneElement(item.icon as React.ReactElement<any>, {
+                        size: 15,
+                        className: isActive ? "text-[#0061bd] dark:text-[#60a5fa]" : "text-slate-500 dark:text-slate-400"
+                      })}
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </CollapsibleContent>
           </div>

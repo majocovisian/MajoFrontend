@@ -63,7 +63,7 @@ export function SidebarMajo() {
     principalSubItems.push(
       { icon: <LayoutDashboard />, label: "Control de Asistencia", href: "/menu_principal" },
       { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
-      { icon: <TrendingUp />, label: "Historial de Asistencia", href: "/estadisticas" },
+      { icon: <TrendingUp />, label: "Estadísticas", href: "/estadisticas" },
       { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" },
     );
   } else if (userRole === 'supervisor') {
@@ -71,7 +71,7 @@ export function SidebarMajo() {
       { icon: <LayoutDashboard />, label: "Control de Asistencia", href: "/menu_principal" },
       { icon: <FileText />, label: "Comunicaciones", href: "/noticias" },
       { icon: <Calendar />, label: "Reporte Diario", href: "/asistencia" },
-      { icon: <TrendingUp />, label: "Historial de Asistencia", href: "/estadisticas" },
+      { icon: <TrendingUp />, label: "Estadísticas", href: "/estadisticas" },
       { icon: <Trophy />, label: "Ranking de Empleados", href: "/ranking" }
     );
   } else {

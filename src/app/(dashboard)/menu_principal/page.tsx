@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AdminDashboard } from "@/app/(dashboard)/menu_principal/_components/adminDashboard";
-import EstadisticasPage from "@/app/(dashboard)/estadisticas/page";
+import { ControlAsistencia } from "@/app/(dashboard)/menu_principal/_components/controlAsistencia";
 
 export default function DashboardPage() {
     const [userRole, setUserRole] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export default function DashboardPage() {
             {userRole === "admin" ? (
                 <AdminDashboard />
             ) : (
-                <EstadisticasPage />
+                <ControlAsistencia />
             )}
         </>
     );

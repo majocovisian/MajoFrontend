@@ -52,6 +52,18 @@ export const DarkSelect: React.FC<DarkSelectProps> = ({
   containerClassName = "",
   disabled = false,
 }) => {
+  // Map empty string values to a special non-empty token because Radix SelectItem throws on empty string value
+  const mappedOptions = options.map((opt) => ({
+    ...opt,
+    value: opt.value === "" ? "__EMPTY_VALUE__" : opt.value,
+  }))
+
+  const selectValue = value === "" ? "__EMPTY_VALUE__" : value
+
+  const handleValueChange = (val: string) => {
+    onValueChange(val === "__EMPTY_VALUE__" ? "" : val)
+  }
+
   return (
     <div className={`w-full space-y-1.5 ${containerClassName}`}>
       {label && (
@@ -59,7 +71,7 @@ export const DarkSelect: React.FC<DarkSelectProps> = ({
           {label}
         </label>
       )}
-      <Select onValueChange={onValueChange} value={value} disabled={disabled}>
+      <Select onValueChange={handleValueChange} value={selectValue} disabled={disabled}>
         <SelectTrigger
           className={`
             w-full
@@ -76,7 +88,7 @@ export const DarkSelect: React.FC<DarkSelectProps> = ({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
-          {options.map((option) => (
+          {mappedOptions.map((option) => (
             <SelectItem
               key={option.value}
               value={option.value}

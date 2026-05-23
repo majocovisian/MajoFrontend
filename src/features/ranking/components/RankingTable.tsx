@@ -1,0 +1,110 @@
+import * as React from "react";
+import { Search, Filter } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { EntradaRanking, TipoRanking } from "@/types/ranking.types";
+
+interface Props {
+  data: EntradaRanking[];
+  tipo: TipoRanking;
+}
+
+export function RankingTable({ data, tipo }: Props) {
+  const [search, setSearch] = React.useState("");
+  const [areaFilter, setAreaFilter] = React.useState("todas");
+
+  const areas = ["todas", ...Array.from(new Set(data.map(d => d.area)))];
+
+  const filtered = data.filter(item => {
+    const matchSearch = item.nombre.toLowerCase().includes(search.toLowerCase());
+    const matchArea = areaFilter === "todas" || item.area === areaFilter;
+    return matchSearch && matchArea;
+  });
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Input
+            placeholder="Buscar empleado..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-11 h-10 text-[13px] bg-white/90 border-none shadow-md rounded-xl font-medium placeholder:text-slate-400"
+          />
+        </div>
+        <Select value={areaFilter} onValueChange={setAreaFilter}>
+          <SelectTrigger className="w-[140px] h-8 text-[10px] font-black bg-white/90 border-none shadow-md rounded-xl uppercase">
+            <Filter size={12} className="mr-1 text-slate-400" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="rounded-xl border-none shadow-xl">
+            {areas.map(a => (
+              <SelectItem key={a} value={a} className="text-[11px] font-bold uppercase">
+                {a === "todas" ? "Todas las Áreas" : a}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-slate-50/80 border-b border-slate-100">
+            <tr className="text-[11px] font-black text-slate-500 uppercase tracking-tight">
+              <th className="px-4 py-3 text-center w-12">#</th>
+              <th className="px-3 py-3 text-left">Nombre</th>
+              <th className="px-3 py-3 text-center">Valor</th>
+              <th className="px-3 py-3 text-center hidden md:table-cell">Área</th>
+              <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-6 py-8 text-center text-[11px] font-bold text-slate-400 uppercase">
+                  No se encontraron resultados
+                </td>
+              </tr>
+            ) : filtered.map((item) => (
+              <tr key={item.pos} className="hover:bg-slate-50 transition-all group text-left">
+                <td className="px-4 py-3 text-center">
+                  <div className={`h-7 w-7 rounded-lg mx-auto flex items-center justify-center font-black text-[11px] shadow-sm
+                    ${item.pos === 1 ? "bg-yellow-400 text-white drop-shadow-md" : item.pos === 2 ? "bg-slate-300 text-slate-800" : item.pos === 3 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400"}`}>
+                    {item.pos}
+                  </div>
+                </td>
+                <td className="px-3 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar className="h-8 w-8 border border-slate-100">
+                      <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500">{item.avatar}</AvatarFallback>
+                    </Avatar>
+                    <span className="text-[13px] font-black text-slate-900 tracking-tight">{item.nombre}</span>
+                  </div>
+                </td>
+                <td className="px-3 py-3 text-center">
+                  <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>
+                    {item.valor}
+                  </span>
+                </td>
+                <td className="px-3 py-3 text-center hidden md:table-cell">
+                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">{item.area}</Badge>
+                </td>
+                <td className="px-4 py-3 hidden sm:table-cell">
+                  <div className="flex items-center gap-2 justify-end">
+                    <Progress value={item.pct} className="h-2 w-24 bg-slate-100" />
+                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">{item.pct}%</span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+}

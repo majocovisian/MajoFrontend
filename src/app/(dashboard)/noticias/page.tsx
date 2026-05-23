@@ -1,52 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-// Importamos los componentes específicos desde la carpeta local _components
-import { AdminNoticias } from "./_components/admin-noticias";
-import { SupervisorNoticias } from "./_components/supervisor-noticias";
-import { EmpleadoNoticias } from "./_components/empleado-noticias";
+import { NoticiaContainer } from "@/features/noticias/components/NoticiaContainer";
 
 export default function NoticiasPage() {
-  const [role, setRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Obtenemos el rol desde el localStorage (igual que en tu Sidebar)
-    const storedRole = localStorage.getItem("userRole");
-    setRole(storedRole);
-  }, []);
-
-  // Mientras se verifica el rol, mostramos un estado de carga o null
-  if (!role) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center font-inter">
-        <div className="text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0070f3] border-t-transparent mx-auto"></div>
-          <p className="mt-4 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-tighter">Cargando noticias...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Lógica de enrutado por componentes (Estrategia de Orquestador)
-  switch (role) {
-    case "admin":
-      return <AdminNoticias />;
-    
-    case "supervisor":
-      return <SupervisorNoticias />;
-    
-    case "empleado":
-    case "employee":
-      return <EmpleadoNoticias />;
-    
-    default:
-      return (
-        <div className="p-10 text-center font-inter">
-          <h2 className="text-2xl font-black text-red-600 dark:text-red-400 uppercase">Acceso Restringido</h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-2">
-            No tienes los permisos necesarios para ver esta sección o tu sesión ha expirado.
-          </p>
-        </div>
-      );
-  }
+  return (
+    <div className="relative w-full h-full min-h-screen bg-slate-50">
+      <NoticiaContainer />
+    </div>
+  );
 }

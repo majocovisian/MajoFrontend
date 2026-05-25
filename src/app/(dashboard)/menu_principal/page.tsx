@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AdminDashboard } from "@/app/(dashboard)/menu_principal/_components/adminDashboard";
-import { ControlAsistencia } from "@/app/(dashboard)/menu_principal/_components/controlAsistencia";
+import { useState } from "react";
+import { AdminDashboard } from "@/features/dashboard/components/AdminDashboard";
+import { ControlAsistencia } from "@/features/dashboard/components/ControlAsistencia";
 
 export default function DashboardPage() {
-    const [userRole, setUserRole] = useState<string | null>(null);
-
-    useEffect(() => {
-        const role = localStorage.getItem("userRole");
-        setUserRole(role);
-    }, []);
+    const [userRole] = useState<string | null>(() =>
+        typeof window !== "undefined" ? localStorage.getItem("userRole") : null
+    );
 
     if (!userRole) return null;
 

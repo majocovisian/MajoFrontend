@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminEmpleados } from "./_components/adminEmpleados";
+import { AdminEmpleados } from "@/features/empleados/components/AdminEmpleados";
 
 export default function EmpleadosPage() {
   const [role, setRole] = useState<string | null>(null);

@@ -1,7 +1,7 @@
 "use client"
 
-import fondoLogin from "./images/fondoLogin.webp"
-import { LoginForm } from "@/app/(auth)/login/_components/login-form"
+import Image from "next/image"
+import { LoginForm } from "@/features/auth/components/LoginForm"
 
 export default function LoginPage() {
   return (
@@ -15,23 +15,22 @@ export default function LoginPage() {
       </svg>
 
       <div className="absolute inset-y-0 left-0 w-[55%] lg:w-[65%] hidden md:block overflow-hidden">
-        <img
-          src="/images/fondo.jpg"
+        <Image
+          src="/images/fondoLogin.webp"
           alt="Fondo de Login"
-          className="h-full w-full object-cover object-center dark:brightness-50"
+          fill
+          className="object-cover object-center dark:brightness-50"
+          priority
         />
       </div>
 
       <div className="absolute top-0 right-0 bottom-0 w-full md:w-[55%] lg:w-[48%] bg-white dark:bg-slate-950 hidden md:block curva-contenedor" />
 
       <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white dark:bg-slate-950 md:bg-transparent dark:md:bg-transparent flex items-center justify-center p-8">
-        <div className="w-full max-w-[400px] ">
+        <div className="w-full max-w-[400px]">
           <LoginForm />
         </div>
       </div>
     </div>
   )
 }
-
-
-

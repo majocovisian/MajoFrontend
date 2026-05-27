@@ -1,14 +1,15 @@
-import * as React from "react";
-import { Trash2, Calendar as CalendarIcon } from "lucide-react";
+"use client";
+
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tarea } from "@/types/tarea.types";
+import type { Tarea } from "@/types/tarea.types";
 
 interface Props {
   isOpen: boolean;
@@ -20,66 +21,33 @@ interface Props {
 export function TareaDeleteModal({ isOpen, onClose, tarea, onConfirm }: Props) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[550px] p-0 overflow-hidden border-none shadow-2xl rounded-2xl text-left bg-white">
-        <DialogHeader className="p-4 border-b bg-white">
-          <DialogTitle className="text-sm font-bold text-slate-700 text-left uppercase">Eliminar Tarea</DialogTitle>
+      <DialogContent className="!w-[min(520px,calc(100vw-2rem))] !max-w-[min(520px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(520px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-red-100 bg-red-50 px-6 py-4 text-left">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-red-700">
+            <Trash2 size={20} />
+            Eliminar tarea
+          </DialogTitle>
+          <DialogDescription>
+            Esta acción retira la tarea del tablero actual.
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="p-6 space-y-6 bg-white text-left">
-          {tarea && (
-            <>
-              <div className="bg-[#fee2e2] p-4 rounded-xl flex items-center gap-4 border border-red-100">
-                <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${tarea.asignadoA}`} />
-                  <AvatarFallback>{tarea.asignadoA[0]}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h4 className="font-black text-slate-800 text-xl leading-none uppercase">{tarea.asignadoA}</h4>
-                  <p className="text-sm font-bold text-slate-500 mt-1 uppercase tracking-tight">
-                    ID: {tarea.id} • Depto. Operaciones
-                  </p>
-                </div>
-              </div>
+        {tarea && (
+          <div className="p-6">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tarea.id}</p>
+            <h3 className="mt-1 text-base font-black uppercase text-slate-900">{tarea.titulo}</h3>
+            <p className="mt-3 rounded-md border border-red-100 bg-red-50 p-3 text-sm font-semibold text-red-700">
+              ¿Seguro que deseas eliminar esta tarea? Si solo ya no aplica, puedes cancelarla desde la card.
+            </p>
+          </div>
+        )}
 
-              <div className="flex justify-between items-start">
-                <div className="space-y-1 text-left">
-                  <label className="text-xs font-black text-slate-800 uppercase tracking-wider">Trabajo a Eliminar</label>
-                </div>
-                <div className="text-right space-y-1">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tighter">FECHA SOLICITADA</label>
-                  <div className="flex items-center gap-1 text-sm font-bold text-[#004a99]">
-                    <CalendarIcon size={14} className="text-blue-500" /> {tarea.fechaCreacion}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2 mt-[-10px] text-left">
-                <label className="text-xs font-black text-slate-300 uppercase tracking-widest text-left block">DESCRIPCIÓN</label>
-                <p className="text-base text-slate-500 font-medium border-l-2 border-slate-100 pl-3 py-1">
-                  {tarea.titulo}
-                </p>
-              </div>
-
-              <div className="bg-red-50 p-4 rounded-lg">
-                <p className="text-sm text-red-600 font-bold">¿Estás seguro de que deseas eliminar esta tarea de forma permanente?</p>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="p-4 bg-white flex justify-end gap-3 border-t">
-          <Button 
-            variant="ghost" 
-            className="bg-[#dfe7ef] hover:bg-[#cfd9e5] text-slate-600 font-bold text-sm px-8 h-11 rounded-lg"
-            onClick={onClose}
-          >
+        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4">
+          <Button variant="outline" className="rounded-md font-bold" onClick={onClose}>
             Cancelar
           </Button>
-          <Button 
-            className="bg-[#ff0000] hover:bg-red-700 text-white font-bold text-sm px-6 h-11 gap-2 rounded-lg shadow-md shadow-red-200"
-            onClick={onConfirm}
-          >
-            <Trash2 size={16} /> Eliminar tarea
+          <Button className="rounded-md bg-red-600 font-black uppercase text-white hover:bg-red-700" onClick={onConfirm}>
+            Eliminar
           </Button>
         </div>
       </DialogContent>

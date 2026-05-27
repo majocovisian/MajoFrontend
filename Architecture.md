@@ -21,7 +21,7 @@
 8. [Capa `hooks/` — Hooks Globales](#8-capa-hooks--hooks-globales)
 9. [Capa `components/` — Componentes Compartidos](#9-capa-components--componentes-compartidos)
 10. [Providers y Configuración Global](#10-providers-y-configuración-global)
-11. [Middleware y Autenticación](#11-middleware-y-autenticación)
+11. [Proxy y Autenticación](#11-proxy-y-autenticación)
 12. [Convenciones de Código](#12-convenciones-de-código)
 13. [Variables de Entorno](#13-variables-de-entorno-env)
 
@@ -76,7 +76,7 @@ src/
 │   │   └── register/
 │   │       └── page.tsx
 │   ├── (dashboard)/
-│   │   ├── layout.tsx                      # SidebarMajo + Navbar + Providers
+│   │   ├── layout.tsx                      # Importa DashboardLayoutShell desde features/layout
 │   │   ├── menu_principal/page.tsx
 │   │   ├── asistencia/page.tsx
 │   │   ├── reporte_diario/page.tsx
@@ -100,6 +100,24 @@ src/
 │   └── page.tsx                            # redirect('/login')
 │
 ├── features/                               # LÓGICA DE NEGOCIO POR MÓDULO
+│   │
+│   ├── layout/                             # Shell visual del dashboard
+│   │   ├── components/
+│   │   │   ├── DashboardLayoutShell.tsx    # SidebarProvider + Navbar + Sidebar + main scrollable
+│   │   │   ├── DashboardNavbar.tsx         # Top bar responsive + tema + perfil
+│   │   │   ├── DashboardNotificationsPopover.tsx # Popover compacto de notificaciones
+│   │   │   ├── DashboardSidebar.tsx        # Navegación por rol, collapsible y mobile sheet
+│   │   │   ├── DashboardSidebarAccount.tsx # Acciones de cuenta
+│   │   │   ├── DashboardSidebarBrand.tsx   # Logos expandido/colapsado
+│   │   │   ├── DashboardSidebarNav.tsx     # Secciones e items de navegación
+│   │   │   └── DashboardSidebarProfile.tsx # Resumen del usuario activo
+│   │   ├── hooks/
+│   │   │   ├── useLayoutNavigation.ts      # Filtra secciones por rol y ruta activa
+│   │   │   └── useLayoutSession.ts         # Lee userRole, perfil mock y logout
+│   │   ├── constants/
+│   │   │   └── layout.constants.ts         # Secciones, rutas, iconos, anchos y labels de rol
+│   │   └── types/
+│   │       └── layout.types.ts             # Contratos de usuario, rol y navegación
 │   │
 │   ├── auth/
 │   │   ├── components/
@@ -185,9 +203,11 @@ src/
 │   │
 │   ├── ranking/
 │   │   ├── components/
-│   │   │   ├── RankingPodio.tsx            # Top 3 con corona animada
+│   │   │   ├── ProfileCard.jsx            # Card 3D con tilt y brillo holográfico
+│   │   │   ├── RankingPodio.tsx            # Top 3 con ProfileCard y tilt por mouse
+│   │   │   ├── RankingKpis.tsx             # KPIs de asistencia, ventas y meta
 │   │   │   ├── RankingTable.tsx            # Lista posiciones 4+
-│   │   │   └── RankingFilters.tsx          # Tipo (asistencia/ventas) + período
+│   │   │   └── RankingContainer.tsx        # Header, tabs asistencia/ventas y composición
 │   │   ├── hooks/
 │   │   │   └── useRanking.ts
 │   │   └── services/
@@ -258,9 +278,10 @@ src/
 │   │
 │   ├── justificaciones/
 │   │   ├── components/
-│   │   │   ├── JustificacionesTable.tsx
-│   │   │   ├── JustificacionViewModal.tsx  # Modal leer detalles + documento
-│   │   │   └── JustificacionEditModal.tsx  # Modal cambiar estado (Aprobar/Rechazar)
+│   │   │   ├── JustificacionesContainer.tsx # Tabs, KPIs y grillas de tres columnas por estado
+│   │   │   ├── JustificacionCard.tsx        # Card uniforme de solicitud con acciones
+│   │   │   ├── JustificacionDocumentModal.tsx # Preview administrativo, abrir y descargar PDF
+│   │   │   └── JustificacionModals.tsx      # Aprobar/Rechazar
 │   │   ├── hooks/
 │   │   │   └── useJustificaciones.ts
 │   │   └── services/
@@ -277,13 +298,18 @@ src/
 │   │
 │   ├── tareas/
 │   │   ├── components/
-│   │   │   ├── TareasGrid.tsx              # Grid de cards de tareas
-│   │   │   ├── TareaCard.tsx               # Card individual
-│   │   │   └── TareaCompletadaModal.tsx    # Modal confirmación de completado
+│   │   │   ├── TareasContainer.tsx         # Vista por rol, KPIs, filtros y grilla
+│   │   │   ├── TareaStatusTabs.tsx         # Barra compacta de filtros por estado
+│   │   │   ├── TareaCard.tsx               # Card compacta con acciones por estado
+│   │   │   ├── TareaDetailsModal.tsx       # Detalle completo, evidencia e historial
+│   │   │   ├── TareaCreateModal.tsx        # Crear/asignar tarea desde admin
+│   │   │   ├── TareaCompleteModal.tsx      # Entrega con evidencia
+│   │   │   ├── TareaReviewModal.tsx        # Aprobar o devolver entrega
+│   │   │   └── TareaDeleteModal.tsx        # Eliminación administrativa
 │   │   ├── hooks/
-│   │   │   └── useTareas.ts
+│   │   │   └── useTareas.ts                # Estado local + acciones del flujo
 │   │   └── services/
-│   │       └── tareasService.ts            # GET/POST/PATCH /tareas
+│   │       └── tareasService.ts            # Mock API create/submit/review/cancel
 │   │
 │   └── perfil/
 │       ├── components/
@@ -333,6 +359,7 @@ src/
 │
 ├── types/                                  # INTERFACES TYPESCRIPT GLOBALES
 │   ├── auth.types.ts
+│   ├── notificacion.types.ts
 │   ├── empleado.types.ts
 │   ├── asistencia.types.ts
 │   ├── comision.types.ts
@@ -348,6 +375,7 @@ src/
 │   └── catalogo.types.ts
 │
 ├── mocks/                                  # DATOS DE PRUEBA POR ENTIDAD
+│   ├── notificaciones.mock.ts
 │   ├── empleados.mock.ts
 │   ├── asistencia.mock.ts
 │   ├── comision.mock.ts
@@ -373,7 +401,7 @@ src/
 │   ├── use-auth.ts
 │   └── use-clock.ts
 │
-└── middleware.ts                           # Next.js route guards
+└── proxy.ts                                # Next.js proxy / route guards
 ```
 
 ---
@@ -411,28 +439,18 @@ export default function ComisionPage() {
 
 ```tsx
 // src/app/(dashboard)/layout.tsx
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { SidebarMajo } from "@/components/shared/sidebarmajo";
-import { Navbar } from "@/components/shared/navbar";
-import { Toaster } from "@/components/ui/sonner";
+import { DashboardLayoutShell } from "@/features/layout/components/DashboardLayoutShell";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <SidebarProvider>
-      <SidebarMajo />
-      <main className="flex-1 flex flex-col min-h-screen">
-        <Navbar />
-        <div className="flex-1">{children}</div>
-      </main>
-      <Toaster />
-    </SidebarProvider>
-  );
+  return <DashboardLayoutShell>{children}</DashboardLayoutShell>;
 }
 ```
+
+El shell completo del dashboard vive en `features/layout`. El archivo especial de Next.js se mantiene pequeño para respetar el App Router: solo declara la frontera de layout y delega la UI compartida a un Client Component.
 
 ---
 
@@ -1192,24 +1210,11 @@ export function useClock() {
 
 ## 9. Capa `components/` — Componentes Compartidos
 
-### `components/shared/sidebarmajo.tsx`
+### Layout del dashboard
 
-Estado actual: ✅ funcional.
+Estado actual: ✅ migrado a `features/layout`.
 
-Pendiente de mejora:
-
-- Reemplazar `localStorage.getItem('userRole')` por `useAuth()` hook
-- Mover los `principalSubItems`, `gestionSubItems`, `documentosSubItems` a `lib/constants.ts`
-
-### `components/shared/navbar.tsx`
-
-Estado actual: ✅ funcional (trigger del sidebar en mobile).
-
-Mejoras planeadas:
-
-- Mostrar nombre + avatar del usuario autenticado
-- Agregar menú de notificaciones
-- Agregar indicador de notificaciones no leídas del chat
+`components/shared/navbar.tsx` y `components/shared/sidebarmajo.tsx` fueron eliminados. La UI compartida del dashboard se importa directamente desde `features/layout/components`, y la lógica de navegación por rol vive en `features/layout/constants/layout.constants.ts` y `features/layout/hooks/useLayoutNavigation.ts`.
 
 ---
 
@@ -1249,19 +1254,18 @@ export default function RootLayout({
 ### Dark Mode
 
 - Implementado con `next-themes`
-- Toggle visible en la pantalla de **Registro** (`ThemeToggle.tsx`)
+- Toggle visible en la pantalla de **Registro** (`ThemeToggle.tsx`) y en el **Navbar** del dashboard
 - Clases `dark:` disponibles en todos los componentes
-- Pendiente: agregar el toggle también en el **Navbar** del dashboard
 
 ---
 
-## 11. Middleware y Autenticación
+## 11. Proxy y Autenticación
 
 ### Estado actual — Pass-through
 
 ```typescript
-// src/middleware.ts (actual)
-export function middleware(request: NextRequest) {
+// src/proxy.ts (actual)
+export function proxy() {
   return NextResponse.next(); // ← sin validación
 }
 ```
@@ -1269,13 +1273,13 @@ export function middleware(request: NextRequest) {
 ### Objetivo — JWT Guard
 
 ```typescript
-// src/middleware.ts (propuesto)
+// src/proxy.ts (propuesto)
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const PUBLIC_ROUTES = ["/login", "/register"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
 

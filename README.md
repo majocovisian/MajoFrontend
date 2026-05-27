@@ -253,7 +253,7 @@ majo-frontend/
 │   │   ├── use-auth.ts             # Hook de autenticación global
 │   │   └── use-clock.ts            # Reloj en tiempo real
 │   │
-│   └── middleware.ts               # Next.js middleware (guards de ruta)
+│   └── proxy.ts                    # Next.js proxy (guards de ruta)
 │
 ├── public/
 │   ├── images/                     # Logo completo, icono, fondo

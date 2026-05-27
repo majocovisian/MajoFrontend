@@ -1,17 +1,28 @@
-import { Justificacion } from "@/types/justificacion.types";
+import type { Justificacion } from "@/types/justificacion.types";
 
-export const mockJustificaciones: any[] = [
+export const mockJustificaciones: Justificacion[] = [
   {
     id: 1,
     empleado: "José Carlos Mariátegui",
     codigo: "1 - Codigo",
     estado: "Pendiente",
     tipo: "Cita medica",
+    solicitanteRol: "employee",
     casos: 1,
+    fechaInicio: "2025-04-01",
+    fechaFin: "2025-04-01",
     fechas: "2025-04-01 - 2025-12-31 subido",
     casoDetalle: "Tuvo una cita medica el día laboral.",
-    documento: "Certificado_Medico.pdf",
-    dept: "Depto. Operaciones"
+    dept: "Depto. Operaciones",
+    documento: {
+      originalName: "Certificado_Medico.pdf",
+      mimeType: "application/pdf",
+      sizeLabel: "1.4 MB",
+      uploadedAt: "2025-04-01 09:32",
+      previewTitle: "Certificado medico",
+      previewText:
+        "Documento presentado para justificar ausencia por atencion medica. Incluye fecha de consulta, sello y firma del centro de salud.",
+    },
   },
   {
     id: 2,
@@ -19,11 +30,22 @@ export const mockJustificaciones: any[] = [
     codigo: "2 - Codigo",
     estado: "Pendiente",
     tipo: "Cita medica",
+    solicitanteRol: "supervisor",
     casos: 1,
+    fechaInicio: "2025-05-08",
+    fechaFin: "2025-05-08",
     fechas: "2025-04-01 - 2025-12-31 subido",
     casoDetalle: "Tuvo una cita medica el día laboral.",
-    documento: "Certificado_Medico_v2.pdf",
-    dept: "Depto. Operaciones"
+    dept: "Depto. Operaciones",
+    documento: {
+      originalName: "Foto_Constancia_Atencion.jpg",
+      mimeType: "image/jpeg",
+      sizeLabel: "840 KB",
+      uploadedAt: "2025-05-08 11:10",
+      previewTitle: "Constancia fotografiada",
+      previewText:
+        "Imagen subida por el solicitante. El sistema genera una vista PDF para revision interna y descarga administrativa.",
+    },
   },
   {
     id: 3,
@@ -31,11 +53,23 @@ export const mockJustificaciones: any[] = [
     codigo: "3 - Codigo",
     estado: "Aprobado",
     tipo: "Cita medica",
+    solicitanteRol: "employee",
     casos: 1,
+    fechaInicio: "2025-06-12",
+    fechaFin: "2025-06-13",
     fechas: "2025-04-01 - 2025-12-31 subido",
     casoDetalle: "Viaje imprevisto por temas de salud familiar",
-    documento: "Vuelos.pdf",
-    dept: "Depto. Ventas"
+    dept: "Depto. Ventas",
+    comentarioAdmin: "Sustento completo y fechas coinciden con solicitud.",
+    documento: {
+      originalName: "Tickets_Viaje.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      sizeLabel: "420 KB",
+      uploadedAt: "2025-06-12 08:42",
+      previewTitle: "Sustento de viaje",
+      previewText:
+        "Archivo original de hoja de calculo. La previsualizacion PDF resume el sustento, fechas y observaciones registradas.",
+    },
   },
   {
     id: 4,
@@ -43,11 +77,23 @@ export const mockJustificaciones: any[] = [
     codigo: "4 - Codigo",
     estado: "Aprobado",
     tipo: "Cita medica",
+    solicitanteRol: "supervisor",
     casos: 1,
+    fechaInicio: "2025-07-02",
+    fechaFin: "2025-07-02",
     fechas: "2025-04-01 - 2025-12-31 subido",
     casoDetalle: "Tuvo una cita medica el día laboral.",
-    documento: "Doc_Adicional.pdf",
-    dept: "Depto. Operaciones"
+    dept: "Depto. Operaciones",
+    comentarioAdmin: "Aprobado por documentacion valida.",
+    documento: {
+      originalName: "Informe_Adicional.docx",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      sizeLabel: "310 KB",
+      uploadedAt: "2025-07-02 15:20",
+      previewTitle: "Informe adicional",
+      previewText:
+        "Documento Word convertido para revision en PDF. Contiene detalle del caso y respaldo del supervisor.",
+    },
   },
   {
     id: 5,
@@ -55,10 +101,22 @@ export const mockJustificaciones: any[] = [
     codigo: "5 - Codigo",
     estado: "Desaprobado",
     tipo: "Cita medica",
+    solicitanteRol: "employee",
     casos: 1,
+    fechaInicio: "2025-08-18",
+    fechaFin: "2025-08-18",
     fechas: "2025-04-01 - 2025-12-31 subido",
     casoDetalle: "Viaje imprevisto",
-    documento: "Ninguno.pdf",
-    dept: "Depto. Administración"
+    dept: "Depto. Administración",
+    comentarioAdmin: "Documento no sustenta la fecha solicitada.",
+    documento: {
+      originalName: "Captura_Conversacion.png",
+      mimeType: "image/png",
+      sizeLabel: "620 KB",
+      uploadedAt: "2025-08-18 10:02",
+      previewTitle: "Captura adjunta",
+      previewText:
+        "Archivo de imagen presentado como sustento. Se mantiene registro convertido a PDF para descarga.",
+    },
   }
 ];

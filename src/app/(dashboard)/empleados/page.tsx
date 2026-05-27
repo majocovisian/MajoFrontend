@@ -1,15 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AdminEmpleados } from "@/features/empleados/components/AdminEmpleados";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
 
 export default function EmpleadosPage() {
-  const [role, setRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedRole = localStorage.getItem("userRole");
-    setRole(storedRole);
-  }, []);
+  const role = useClientRole();
 
   if (!role) {
     return <div className="p-8 font-inter">Cargando...</div>;

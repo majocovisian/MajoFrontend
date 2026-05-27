@@ -11,18 +11,12 @@ import {
   DialogFooter,
   DialogDescription
 } from "@/components/ui/dialog";
+import type { Justificacion } from "@/types/justificacion.types";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  justificacion: {
-    empleado: string;
-    codigo: string;
-    dept?: string;
-    tipo: string;
-    casoDetalle: string;
-    documento?: string;
-  } | null;
+  justificacion: Justificacion | null;
 }
 
 interface ApproveProps extends ModalProps {
@@ -83,10 +77,10 @@ export function JustificacionApproveModal({ isOpen, onClose, justificacion, onCo
               </div>
 
               <div>
-                <a href="#" className="inline-flex items-center gap-2 text-blue-600 font-medium text-sm hover:underline bg-blue-50 px-3 py-2 rounded-lg">
+                  <span className="inline-flex items-center gap-2 text-blue-600 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg">
                   <Paperclip size={16} />
-                  {justificacion.documento}
-                </a>
+                  {justificacion.documento.originalName}
+                </span>
               </div>
 
               <div>
@@ -148,10 +142,10 @@ export function JustificacionRejectModal({ isOpen, onClose, justificacion, onCon
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">DOCUMENTO</p>
-                  <a href="#" className="inline-flex items-center gap-1 text-blue-600 font-semibold text-sm hover:underline">
+                  <span className="inline-flex items-center gap-1 text-blue-600 font-semibold text-sm">
                     <Paperclip size={14} />
-                    {justificacion.documento}
-                  </a>
+                    {justificacion.documento.originalName}
+                  </span>
                 </div>
               </div>
 

@@ -1,22 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ChatContainer } from "@/features/chat/components/ChatContainer";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
 import { TipoChat } from "@/types/chat.types";
 
 export default function ChatPage() {
-  const [role] = useState<TipoChat>(() => {
-    if (typeof window === "undefined") return "empleado";
-    const stored = localStorage.getItem("userRole")?.toLowerCase();
-    return (stored === "admin" || stored === "supervisor") ? (stored as TipoChat) : "empleado";
-  });
-  const [mounted, setMounted] = useState(false);
+  const storedRole = useClientRole();
+  const role: TipoChat =
+    storedRole === "admin" || storedRole === "supervisor"
+      ? storedRole
+      : "empleado";
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
+  if (!storedRole) {
     return (
       <div className="flex h-full w-full items-center justify-center font-inter bg-white">
         <div className="text-center">

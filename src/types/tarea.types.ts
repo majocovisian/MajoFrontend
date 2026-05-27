@@ -1,11 +1,80 @@
+import type { UserRole } from "./auth.types";
+
+export type EstadoTarea =
+  | "Pendiente"
+  | "En Progreso"
+  | "En Revisión"
+  | "Devuelta"
+  | "Completada"
+  | "Cancelada";
+
+export type PrioridadTarea = "Baja" | "Media" | "Alta" | "Crítica";
+
+export type CategoriaTarea =
+  | "Operaciones"
+  | "RRHH"
+  | "Calidad"
+  | "Administración"
+  | "Soporte"
+  | "Comercial";
+
+export interface TareaPersona {
+  id: string;
+  nombre: string;
+  rol: UserRole;
+  departamento: string;
+  email: string;
+}
+
+export interface TareaEvidencia {
+  id: string;
+  nombre: string;
+  tipo: string;
+  peso: string;
+  url?: string;
+  subidoEn: string;
+}
+
+export interface TareaActividad {
+  id: string;
+  autor: string;
+  rol: UserRole;
+  tipo: "creada" | "iniciada" | "enviada" | "aprobada" | "devuelta" | "comentario" | "cancelada";
+  mensaje: string;
+  fecha: string;
+}
+
 export interface Tarea {
   id: string | number;
   titulo: string;
-  descripcion?: string;
-  asignadoA: string;
-  asignadoPor: string;
-  estado: 'Pendiente' | 'En Progreso' | 'Completada' | 'Cancelada';
-  fechaVencimiento: string;
-  prioridad: 'Baja' | 'Media' | 'Alta';
+  descripcion: string;
+  categoria: CategoriaTarea;
+  prioridad: PrioridadTarea;
+  estado: EstadoTarea;
+  progreso: number;
+  asignadoA: TareaPersona;
+  asignadoPor: TareaPersona;
+  supervisor: TareaPersona;
   fechaCreacion: string;
+  fechaVencimiento: string;
+  entregadoEn?: string;
+  aprobadoEn?: string;
+  etiquetas: string[];
+  entregableEsperado: string;
+  comentarioEntrega?: string;
+  comentarioRevision?: string;
+  evidencias: TareaEvidencia[];
+  actividad: TareaActividad[];
+}
+
+export interface CrearTareaInput {
+  titulo: string;
+  descripcion: string;
+  categoria: CategoriaTarea;
+  prioridad: PrioridadTarea;
+  asignadoAId: string;
+  supervisorId: string;
+  fechaVencimiento: string;
+  entregableEsperado: string;
+  etiquetas: string[];
 }

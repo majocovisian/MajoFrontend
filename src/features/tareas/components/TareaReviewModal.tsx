@@ -1,0 +1,128 @@
+"use client";
+
+import * as React from "react";
+import { CheckCircle2, FileText, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import type { Tarea } from "@/types/tarea.types";
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  tarea: Tarea | null;
+  onApprove: (comentario: string) => void;
+  onReturn: (comentario: string) => void;
+}
+
+export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }: Props) {
+  const [comentario, setComentario] = React.useState("");
+
+  const resetAndClose = () => {
+    setComentario("");
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
+      <DialogContent className="!w-[min(780px,calc(100vw-2rem))] !max-w-[min(780px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(780px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+            <CheckCircle2 size={20} />
+            Revisión de entrega
+          </DialogTitle>
+          <DialogDescription>
+            Aprueba la tarea si la evidencia cumple, o devuélvela con observaciones claras.
+          </DialogDescription>
+        </DialogHeader>
+
+        {tarea && (
+          <div className="grid max-h-[70vh] gap-4 overflow-y-auto p-6 lg:grid-cols-[1fr_280px]">
+            <section className="space-y-4">
+              <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tarea.id}</p>
+                <h3 className="mt-1 text-base font-black uppercase text-slate-900 dark:text-white">
+                  {tarea.titulo}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {tarea.comentarioEntrega || "Sin comentario de entrega."}
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Mensaje para el responsable
+                </p>
+                <Textarea
+                  value={comentario}
+                  onChange={(event) => setComentario(event.target.value)}
+                  className="min-h-36"
+                  placeholder="Escribe aprobación, observaciones o lo que debe corregir."
+                />
+              </div>
+            </section>
+
+            <aside className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Evidencias
+              </p>
+              {tarea.evidencias.length === 0 ? (
+                <p className="text-sm font-semibold text-slate-500">Sin archivos adjuntos.</p>
+              ) : (
+                tarea.evidencias.map((evidencia) => (
+                  <div key={evidencia.id} className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+                    <div className="flex items-start gap-2">
+                      <FileText size={16} className="mt-0.5 text-[#004a99]" />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-black text-slate-900 dark:text-white">
+                          {evidencia.nombre}
+                        </p>
+                        <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                          {evidencia.tipo} · {evidencia.peso}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </aside>
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+          <Button variant="outline" className="rounded-md font-bold" onClick={resetAndClose}>
+            Cancelar
+          </Button>
+          <Button
+            variant="outline"
+            className="rounded-md font-black uppercase text-red-600 hover:bg-red-50"
+            onClick={() => {
+              onReturn(comentario);
+              setComentario("");
+            }}
+            disabled={!comentario}
+          >
+            <RotateCcw size={15} />
+            Devolver
+          </Button>
+          <Button
+            className="rounded-md bg-emerald-600 font-black uppercase text-white hover:bg-emerald-700"
+            onClick={() => {
+              onApprove(comentario);
+              setComentario("");
+            }}
+          >
+            <CheckCircle2 size={15} />
+            Aprobar
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

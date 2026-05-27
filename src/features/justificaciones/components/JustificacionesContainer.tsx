@@ -4,21 +4,117 @@ import * as React from "react";
 import { useJustificaciones } from "../hooks/useJustificaciones";
 import { JustificacionCard } from "./JustificacionCard";
 import { JustificacionApproveModal, JustificacionRejectModal } from "./JustificacionModals";
-import { Skeleton } from "@/components/ui/skeleton";
+import { JustificacionDocumentModal, downloadJustificacionPdf } from "./JustificacionDocumentModal";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { EstadoJustificacion, Justificacion } from "@/types/justificacion.types";
+import { CheckCircle2, Clock3, FileCheck2, Files, XCircle } from "lucide-react";
+
+const estados: Array<{
+  value: EstadoJustificacion;
+  label: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  className: string;
+}> = [
+  { value: "Pendiente", label: "Pendientes", icon: Clock3, className: "text-amber-600" },
+  { value: "Aprobado", label: "Aprobadas", icon: CheckCircle2, className: "text-emerald-600" },
+  { value: "Desaprobado", label: "Desaprobadas", icon: XCircle, className: "text-red-600" },
+];
+
+function JustificacionStateSection({
+  estado,
+  items,
+  onApprove,
+  onReject,
+  onViewDocument,
+}: {
+  estado: EstadoJustificacion;
+  items: Justificacion[];
+  onApprove: (justificacion: Justificacion) => void;
+  onReject: (justificacion: Justificacion) => void;
+  onViewDocument: (justificacion: Justificacion) => void;
+}) {
+  const config = estados.find((item) => item.value === estado) ?? estados[0];
+  const Icon = config.icon;
+
+  return (
+    <section className="flex h-full flex-col rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Icon size={18} className={config.className} />
+          <h2 className="text-sm font-black uppercase tracking-wide text-slate-900 dark:text-white">
+            {config.label}
+          </h2>
+        </div>
+        <Badge className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-black text-slate-500 dark:border-slate-700 dark:bg-slate-800">
+          {items.length}
+        </Badge>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="flex min-h-44 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-950">
+          <FileCheck2 size={28} className="text-slate-300" />
+          <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
+            Sin registros
+          </p>
+        </div>
+      ) : (
+        <JustificacionesGrid
+          items={items}
+          onApprove={onApprove}
+          onReject={onReject}
+          onViewDocument={onViewDocument}
+          columnsClassName="grid-cols-1"
+        />
+      )}
+    </section>
+  );
+}
+
+function JustificacionesGrid({
+  items,
+  onApprove,
+  onReject,
+  onViewDocument,
+  columnsClassName = "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
+}: {
+  items: Justificacion[];
+  onApprove: (justificacion: Justificacion) => void;
+  onReject: (justificacion: Justificacion) => void;
+  onViewDocument: (justificacion: Justificacion) => void;
+  columnsClassName?: string;
+}) {
+  return (
+    <div className={`grid auto-rows-fr gap-4 ${columnsClassName}`}>
+      {items.map((j) => (
+        <JustificacionCard
+          key={j.id}
+          justificacion={j}
+          onApprove={() => onApprove(j)}
+          onReject={() => onReject(j)}
+          onViewDocument={() => onViewDocument(j)}
+          onDownloadDocument={() => downloadJustificacionPdf(j)}
+        />
+      ))}
+    </div>
+  );
+}
 
 export function JustificacionesContainer() {
   const {
-    justificaciones,
-    isLoading,
+    justificacionesPorEstado,
     selectedJustificacion,
     isAprobarModalOpen,
     setIsAprobarModalOpen,
     isDesaprobarModalOpen,
     setIsDesaprobarModalOpen,
+    isDocumentoModalOpen,
+    setIsDocumentoModalOpen,
     approve,
     reject,
     openApprove,
-    openReject
+    openReject,
+    openDocumento,
   } = useJustificaciones();
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -31,48 +127,115 @@ export function JustificacionesContainer() {
   const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
   const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  if (isLoading) {
-    return (
-      <div className="p-8 space-y-8">
-        <Skeleton className="h-16 w-full rounded-2xl" />
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <Skeleton className="h-[250px] rounded-xl" />
-          <Skeleton className="h-[250px] rounded-xl" />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
       {/* ── HEADER ── */}
-      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
-        <div className="space-y-1 text-left">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Gestión de Justificaciones</h1>
-          <p className="text-sm text-slate-500 font-medium">Aprobación de solicitudes — <span className="font-black text-[#0061bd]">Keneth David</span></p>
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <Files size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Control documentario
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Gestión de Justificaciones
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Aprobación por estado y revisión documental
+            </p>
+          </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">{formattedTime}</p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">{formattedDate}</p>
         </div>
       </header>
 
-      <div className="flex flex-col gap-8 py-4">
-        <h2 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] text-center drop-shadow-sm">
-          Justificaciones Pendientes de Aprobación
-        </h2>
-
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          {justificaciones.map((j) => (
-            <JustificacionCard 
-              key={j.id} 
-              justificacion={j} 
-              onApprove={() => openApprove(j)} 
-              onReject={() => openReject(j)} 
-            />
-          ))}
-        </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {estados.map(({ value, label, icon: Icon, className }) => (
+          <div key={value} className="flex min-h-28 items-center rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex w-full items-center justify-between">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+                <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{justificacionesPorEstado[value].length}</p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 dark:bg-slate-800">
+                <Icon size={22} className={className} />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Tabs defaultValue="tablero" className="gap-4">
+        <TabsList className="grid h-12 w-full grid-cols-4 overflow-hidden rounded-md border border-slate-200 bg-white p-0 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <TabsTrigger
+            value="tablero"
+            className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-blue-400/10 dark:data-active:text-blue-200 sm:text-xs"
+          >
+            Tablero
+          </TabsTrigger>
+          {estados.map((estado) => (
+            <TabsTrigger
+              key={estado.value}
+              value={estado.value}
+              className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-blue-400/10 dark:data-active:text-blue-200 sm:text-xs"
+            >
+              {estado.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="tablero" className="mt-0">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            {estados.map((estado) => (
+              <JustificacionStateSection
+                key={estado.value}
+                estado={estado.value}
+                items={justificacionesPorEstado[estado.value]}
+                onApprove={openApprove}
+                onReject={openReject}
+                onViewDocument={openDocumento}
+              />
+            ))}
+          </div>
+        </TabsContent>
+
+        {estados.map((estado) => (
+          <TabsContent key={estado.value} value={estado.value} className="mt-0">
+            <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {React.createElement(estado.icon, { size: 18, className: estado.className })}
+                  <h2 className="text-sm font-black uppercase tracking-wide text-slate-900 dark:text-white">
+                    {estado.label}
+                  </h2>
+                </div>
+                <Badge className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-black text-slate-500 dark:border-slate-700 dark:bg-slate-800">
+                  {justificacionesPorEstado[estado.value].length}
+                </Badge>
+              </div>
+              {justificacionesPorEstado[estado.value].length === 0 ? (
+                <div className="flex min-h-44 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-950">
+                  <FileCheck2 size={28} className="text-slate-300" />
+                  <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
+                    Sin registros
+                  </p>
+                </div>
+              ) : (
+                <JustificacionesGrid
+                  items={justificacionesPorEstado[estado.value]}
+                  onApprove={openApprove}
+                  onReject={openReject}
+                  onViewDocument={openDocumento}
+                />
+              )}
+            </section>
+          </TabsContent>
+        ))}
+      </Tabs>
 
       {/* MODALES */}
       <JustificacionApproveModal 
@@ -87,6 +250,12 @@ export function JustificacionesContainer() {
         onClose={() => setIsDesaprobarModalOpen(false)} 
         justificacion={selectedJustificacion} 
         onConfirm={(mot) => selectedJustificacion && reject(selectedJustificacion.id, mot)}
+      />
+
+      <JustificacionDocumentModal
+        isOpen={isDocumentoModalOpen}
+        onClose={() => setIsDocumentoModalOpen(false)}
+        justificacion={selectedJustificacion}
       />
     </div>
   );

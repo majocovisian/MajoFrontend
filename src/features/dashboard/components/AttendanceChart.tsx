@@ -72,7 +72,7 @@ export function AttendanceChart({ isLoading, currentTime }: { isLoading: boolean
         {isLoading ? (
           <Skeleton className="h-48 w-full rounded-md" />
         ) : (
-          <ChartContainer config={chartConfig} className="h-52 w-full">
+          <ChartContainer config={chartConfig} className="h-52 min-h-52 w-full min-w-0">
             <AreaChart data={chartDataByPeriod[period]} margin={{ top: 6, right: 16, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="fillTemprano" x1="0" y1="0" x2="0" y2="1">

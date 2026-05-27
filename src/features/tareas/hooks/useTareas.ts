@@ -1,64 +1,155 @@
-import { useState, useEffect, useCallback } from "react";
+import * as React from "react";
+import { tareaPersonasMock } from "@/mocks/tareas.mock";
+import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { CrearTareaInput, Tarea, TareaPersona } from "@/types/tarea.types";
 import { tareasService } from "../services/tareasService";
-import { Tarea } from "@/types/tarea.types";
 
-export function useTareas() {
-  const [tareas, setTareas] = useState<Tarea[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
-  const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+function getPersonaForRole(role: LayoutRole): TareaPersona {
+  if (role === "admin") return tareaPersonasMock[0];
+  if (role === "supervisor") return tareaPersonasMock[1];
+  return tareaPersonasMock[3];
+}
 
-  const fetchTareas = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await tareasService.getTareas();
-      setTareas(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
+function canSeeTask(role: LayoutRole, persona: TareaPersona, tarea: Tarea) {
+  if (role === "admin") return true;
+  if (role === "supervisor") {
+    return tarea.supervisor.id === persona.id || tarea.asignadoA.id === persona.id;
+  }
+
+  return tarea.asignadoA.id === persona.id;
+}
+
+export function useTareas(role: LayoutRole) {
+  const personaActual = React.useMemo(() => getPersonaForRole(role), [role]);
+  const [tareas, setTareas] = React.useState<Tarea[]>(() => tareasService.getTareasSnapshot());
+  const [personas] = React.useState<TareaPersona[]>(tareaPersonasMock);
+  const [selectedTarea, setSelectedTarea] = React.useState<Tarea | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = React.useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = React.useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+
+  const tareasVisibles = React.useMemo(
+    () => tareas.filter((tarea) => canSeeTask(role, personaActual, tarea)),
+    [personaActual, role, tareas]
+  );
+
+  const createTarea = React.useCallback(
+    async (input: CrearTareaInput) => {
+      const nuevaTarea = await tareasService.createTarea(input, personaActual);
+      setTareas((prev) => [nuevaTarea, ...prev]);
+      setIsCreateModalOpen(false);
+    },
+    [personaActual]
+  );
+
+  const updateLocalTask = React.useCallback((updated: Tarea) => {
+    setTareas((prev) => prev.map((tarea) => (tarea.id === updated.id ? updated : tarea)));
+    setSelectedTarea(updated);
   }, []);
 
-  useEffect(() => {
-    fetchTareas();
-  }, [fetchTareas]);
+  const startTarea = React.useCallback(
+    async (tarea: Tarea) => {
+      const updated = await tareasService.updateTareaStatus(
+        tarea,
+        "En Progreso",
+        personaActual,
+        "La tarea fue iniciada."
+      );
+      updateLocalTask({ ...updated, progreso: Math.max(updated.progreso, 35) });
+    },
+    [personaActual, updateLocalTask]
+  );
 
-  const onComplete = async (id: number | string, comentario: string) => {
-    await tareasService.updateTareaStatus(id, "Completada", comentario);
-    setTareas(prev => prev.map(t => t.id === id ? { ...t, estado: "Completada" } : t));
-    setIsCompleteModalOpen(false);
-  };
+  const submitTarea = React.useCallback(
+    async (tarea: Tarea, comentario: string, evidenciaNombre: string) => {
+      const updated = await tareasService.submitTarea(
+        tarea,
+        personaActual,
+        comentario,
+        evidenciaNombre
+      );
+      updateLocalTask(updated);
+      setIsSubmitModalOpen(false);
+    },
+    [personaActual, updateLocalTask]
+  );
 
-  const onDelete = async (id: number | string) => {
-    await tareasService.deleteTarea(id);
-    setTareas(prev => prev.filter(t => t.id !== id));
+  const approveTarea = React.useCallback(
+    async (tarea: Tarea, comentario: string) => {
+      const updated = await tareasService.approveTarea(tarea, personaActual, comentario);
+      updateLocalTask(updated);
+      setIsReviewModalOpen(false);
+    },
+    [personaActual, updateLocalTask]
+  );
+
+  const returnTarea = React.useCallback(
+    async (tarea: Tarea, comentario: string) => {
+      const updated = await tareasService.returnTarea(tarea, personaActual, comentario);
+      updateLocalTask(updated);
+      setIsReviewModalOpen(false);
+    },
+    [personaActual, updateLocalTask]
+  );
+
+  const cancelTarea = React.useCallback(
+    async (tarea: Tarea) => {
+      const updated = await tareasService.updateTareaStatus(
+        tarea,
+        "Cancelada",
+        personaActual,
+        "Tarea cancelada desde administración."
+      );
+      updateLocalTask(updated);
+    },
+    [personaActual, updateLocalTask]
+  );
+
+  const deleteTarea = React.useCallback(async (id: Tarea["id"]) => {
+    await tareasService.deleteTarea();
+    setTareas((prev) => prev.filter((tarea) => tarea.id !== id));
     setIsDeleteModalOpen(false);
-  };
+  }, []);
 
-  const openComplete = (tarea: Tarea) => {
+  const openSubmit = React.useCallback((tarea: Tarea) => {
     setSelectedTarea(tarea);
-    setIsCompleteModalOpen(true);
-  };
+    setIsSubmitModalOpen(true);
+  }, []);
 
-  const openDelete = (tarea: Tarea) => {
+  const openReview = React.useCallback((tarea: Tarea) => {
+    setSelectedTarea(tarea);
+    setIsReviewModalOpen(true);
+  }, []);
+
+  const openDelete = React.useCallback((tarea: Tarea) => {
     setSelectedTarea(tarea);
     setIsDeleteModalOpen(true);
-  };
+  }, []);
 
   return {
     tareas,
-    isLoading,
+    tareasVisibles,
+    personas,
+    personaActual,
     selectedTarea,
-    isCompleteModalOpen,
-    setIsCompleteModalOpen,
+    isCreateModalOpen,
+    setIsCreateModalOpen,
+    isSubmitModalOpen,
+    setIsSubmitModalOpen,
+    isReviewModalOpen,
+    setIsReviewModalOpen,
     isDeleteModalOpen,
     setIsDeleteModalOpen,
-    onComplete,
-    onDelete,
-    openComplete,
+    createTarea,
+    startTarea,
+    submitTarea,
+    approveTarea,
+    returnTarea,
+    cancelTarea,
+    deleteTarea,
+    openSubmit,
+    openReview,
     openDelete,
-    refresh: fetchTareas
   };
 }

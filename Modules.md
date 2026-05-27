@@ -3,7 +3,7 @@
 > **Majo Covisian Group — Frontend v0.1.0**
 > Documentación exhaustiva de cada módulo: flujo, componentes, datos, estados y lógica.
 
-[![Módulos](https://img.shields.io/badge/Módulos-19-0061bd?style=flat-square)](.)
+[![Módulos](https://img.shields.io/badge/Módulos-20-0061bd?style=flat-square)](.)
 [![Roles](https://img.shields.io/badge/Roles-3-10b981?style=flat-square)](.)
 [![Estado](https://img.shields.io/badge/Coverage-~80%25-f59e0b?style=flat-square)](.)
 
@@ -13,6 +13,7 @@
 
 | #                                          | Módulo                 | Ruta                 | Roles             | Estado |
 | ------------------------------------------ | ---------------------- | -------------------- | ----------------- | ------ |
+| [00](#00--layout-del-dashboard)            | 🧭 Layout Dashboard    | `(dashboard)`        | Todos             | ✅     |
 | [01](#01--autenticación---login--registro) | 🔐 Autenticación       | `/login` `/register` | Todos             | ✅     |
 | [02](#02--dashboard-principal)             | 📊 Dashboard Principal | `/menu_principal`    | Admin, Empleado   | ✅     |
 | [03](#03--reporte-diario-adminsupervisor)  | 📋 Reporte Diario      | `/asistencia`        | Admin, Supervisor | ✅     |
@@ -34,6 +35,62 @@
 | [19](#19--perfil-corporativo)              | 👤 Perfil              | `/perfil`            | Todos             | ✅     |
 
 > **⚠️** = Funcionalidad básica implementada, pendiente completar.
+
+---
+
+## 00 · Layout del Dashboard
+
+### 🗺 Flujo
+
+```
+app/(dashboard)/layout.tsx
+    ↓
+<DashboardLayoutShell>
+    ├── SidebarProvider + TooltipProvider
+    ├── <DashboardSidebar />  → navegación por rol y ruta activa
+    ├── <DashboardNavbar />   → trigger, búsqueda visual, tema, notificaciones, perfil
+    └── <main>{children}</main>
+```
+
+### 📂 Archivos actuales
+
+```
+features/layout/
+├── components/
+│   ├── DashboardLayoutShell.tsx
+│   ├── DashboardNavbar.tsx
+│   ├── DashboardNotificationsPopover.tsx
+│   ├── DashboardSidebar.tsx
+│   ├── DashboardSidebarAccount.tsx
+│   ├── DashboardSidebarBrand.tsx
+│   ├── DashboardSidebarNav.tsx
+│   └── DashboardSidebarProfile.tsx
+├── constants/
+│   └── layout.constants.ts
+├── hooks/
+│   ├── useLayoutNavigation.ts
+│   └── useLayoutSession.ts
+└── types/
+    └── layout.types.ts
+
+types/
+└── notificacion.types.ts
+
+mocks/
+└── notificaciones.mock.ts
+```
+
+### 🔐 Roles y navegación
+
+La navegación se define en `layout.constants.ts` con secciones, iconos, rutas y roles permitidos. `useLayoutNavigation()` filtra esas secciones según `userRole` y resalta la ruta activa con `usePathname()`.
+
+### ✨ UI Notable
+
+- Sidebar colapsable con logo optimizado mediante `next/image`.
+- Menús por sección en modo expandido y dropdowns con tooltip en modo colapsado.
+- Navbar responsive con barra corporativa compacta, control de tema, acceso directo a noticias, campana con popover de notificaciones y perfil compacto.
+- Popover de notificaciones con datos mock tipados, estados leido/no leido y enlaces por alerta.
+- La app importa estos componentes directamente desde `features/layout`; los wrappers antiguos en `components/shared` fueron eliminados.
 
 ---
 
@@ -380,21 +437,19 @@ interface DiaCalendario {
 /ranking
     ↓
 Selector: [ Asistencia | Ventas ]
-    +
-Selector período + búsqueda por nombre
     ↓
-Podio animado (Top 3) + Tabla posiciones 4-8+
+Podio 3D interactivo (Top 3) + KPIs + Tabla posiciones 1-8+
 ```
 
 ### 🏆 Podio Top 3
 
-| Posición | Altura            | Color  | Ícono                              |
-| -------- | ----------------- | ------ | ---------------------------------- |
-| 1°       | `h-40` (más alto) | dorado | 👑 corona animada (animate-bounce) |
-| 2°       | `h-32`            | plata  | —                                  |
-| 3°       | `h-24`            | bronce | —                                  |
+| Posición | Layout                      | UI                                    |
+| -------- | --------------------------- | ------------------------------------- |
+| 1°       | Centro, card principal      | `ProfileCard` grande + label flotante |
+| 2°       | Izquierda, card secundaria  | `ProfileCard` plata + label flotante  |
+| 3°       | Derecha, card secundaria    | `ProfileCard` bronce + label flotante |
 
-**Hover effect:** El card sube (-translate-y-4) y escala (scale-110) con tooltip "¡Líder!" o "Destacado".
+Cada `ProfileCard` conserva tilt/holograma propio: el mouse rota la card, no el fondo. El bloque inferior de info se oculta para dejar solo nombre, subtítulo y avatar.
 
 ### 📊 Tabla de posiciones
 
@@ -1043,17 +1098,24 @@ const handleDownload = () => {
 ```
 /justificaciones  [Solo Admin]
     ↓
-Lista de justificaciones (tarjetas o tabla)
-    ├── Estado: Pendiente → acciones: [Aprobar] [Rechazar]
-    └── Estado: Aprobado/Rechazado → solo [Ver]
+Dashboard con KPIs por estado:
+    Pendiente | Aprobado | Desaprobado
+    ↓
+Tabs:
+    [Tablero] [Pendientes] [Aprobadas] [Desaprobadas]
+    ↓
+Cards por estado:
+    ├── Pendiente → [Ver documento] [Descargar PDF] [Aprobar] [Desaprobar]
+    └── Aprobado/Desaprobado → [Ver documento] [Descargar PDF]
 
-Modal VER:
-    Empleado | Código | Tipo | Departamento
-    Fechas | Detalle del caso
-    Documento adjunto (PDF) con [Descargar]
+Modal DOCUMENTO:
+    Vista previa interna normalizada como documento administrativo
+    [Abrir en otra ventana] sin descargar
+    [Descargar PDF] siempre descarga .pdf
+    El archivo original puede ser PDF, imagen, Word, Excel u otro tipo
 
 Modal EDITAR:
-    Cambiar estado: Pendiente → Aprobado / Rechazado
+    Cambiar estado: Pendiente → Aprobado / Desaprobado
     Agregar observación
 ```
 
@@ -1064,13 +1126,24 @@ interface Justificacion {
   id: number;
   empleado: string;
   codigo: string; // "1 - Codigo"
-  estado: "Pendiente" | "Aprobado" | "Rechazado";
+  estado: "Pendiente" | "Aprobado" | "Desaprobado";
+  solicitanteRol: "employee" | "supervisor";
   tipo: string; // "Cita medica", "Viaje"...
   casos: number;
+  fechaInicio: string;
+  fechaFin: string;
   fechas: string; // "2025-04-01 - 2025-12-31"
   casoDetalle: string;
-  documento: string; // Nombre del archivo PDF
+  documento: {
+    originalName: string;
+    mimeType: string;
+    sizeLabel: string;
+    uploadedAt: string;
+    previewTitle: string;
+    previewText: string;
+  };
   dept: string; // "Depto. Operaciones"
+  comentarioAdmin?: string;
 }
 ```
 
@@ -1080,7 +1153,13 @@ interface Justificacion {
 | --------- | ----------------------------- |
 | Pendiente | `bg-amber-100 text-amber-700` |
 | Aprobado  | `bg-green-100 text-green-700` |
-| Rechazado | `bg-red-100 text-red-700`     |
+| Desaprobado | `bg-red-100 text-red-700`  |
+
+### 🧩 Layout de vista
+
+- `Tablero` divide la gestión en tres columnas: pendientes, aprobadas y desaprobadas.
+- Cada tab por estado renderiza sus solicitudes en una grilla responsive de hasta tres columnas.
+- Las cards mantienen altura uniforme para mejorar comparación, escaneo y acciones repetidas.
 
 ---
 
@@ -1147,44 +1226,57 @@ const [draggedId, setDraggedId] = useState<number | null>(null);
 ```
 /tareas
     ↓
-page.tsx detecta rol
-    ├── Admin    → <AdminTareas>     ⚠️ ARCHIVO VACÍO
-    ├── Supervisor → <SupervisorTareas> ⚠️ ARCHIVO VACÍO
-    └── Empleado → página directa (sin componente separado)
-
-Vista Empleado:
-    Grid de tarjetas de tareas asignadas
+TareasContainer detecta rol desde layout session
+    ├── Admin      → ve todo, crea, asigna, cancela, elimina y revisa
+    ├── Supervisor → ve tareas asignadas o bajo su revisión, entrega y revisa
+    └── Empleado   → ve sus tareas, inicia y envía evidencia
     ↓
-    Tarea card:
-        Nombre empleado | Estado badge (Pendiente)
-        Descripción | Fecha rango
-        [TERMINADO] [CANCELAR]
+KPIs:
+    Total visibles | Por revisar | En curso | Completadas
     ↓
-    Modal TERMINADO: "¿Confirmas que has completado esta tarea?"
-    Modal CANCELAR: "¿Estás seguro de cancelar?"
+Tabs por estado:
+    Todas | Pendientes | En progreso | En revisión | Devueltas | Completadas
+    ↓
+Cards:
+    Grilla compacta de hasta 5 columnas
+    [Ver] [Iniciar] [Entregar] [Revisar] [Cancelar] [Eliminar] según rol/estado
+    ↓
+Modales:
+    Ver detalle → responsable, supervisor, entregable, evidencia e historial
+    Nueva tarea → asignado, supervisor, prioridad, vencimiento, entregable
+    Enviar tarea → comentario + nombre de evidencia
+    Revisar entrega → aprobar o devolver con mensaje
 ```
 
 ### 🔢 Estructura de tarea
 
 ```typescript
 interface Tarea {
-  id: number;
-  empleadoId: number;
-  empleado: string; // Nombre completo
+  id: string | number;
+  titulo: string;
   descripcion: string;
-  fechaInicio: string; // "2025-04-01"
-  fechaFin: string; // "2025-12-31"
-  estado: "Pendiente" | "Completado" | "Cancelado";
-  asignadoPor?: number; // ID del admin/supervisor
+  categoria: CategoriaTarea;
+  prioridad: "Baja" | "Media" | "Alta" | "Crítica";
+  estado: "Pendiente" | "En Progreso" | "En Revisión" | "Devuelta" | "Completada" | "Cancelada";
+  progreso: number;
+  asignadoA: TareaPersona;
+  asignadoPor: TareaPersona;
+  supervisor: TareaPersona;
+  fechaCreacion: string;
+  fechaVencimiento: string;
+  entregableEsperado: string;
+  evidencias: TareaEvidencia[];
+  actividad: TareaActividad[];
 }
 ```
 
-### ⚠️ Pendiente de implementar
+### ✅ Capacidades implementadas
 
-- [ ] `adminTareas.tsx` — Vista para crear y asignar tareas a empleados
-- [ ] `supervisorTareas.tsx` — Vista para supervisores
-- [ ] Cambio de estado al completar (actualizar en array + backend)
-- [ ] Notificación toast al completar tarea
+- Admin crea tareas para empleados o supervisores y define supervisor revisor.
+- Responsable inicia tarea, sube evidencia simulada y la envía a revisión.
+- Supervisor/admin aprueba o devuelve con observación.
+- Admin puede cancelar o eliminar tareas.
+- La card mantiene historial, progreso, evidencia, prioridad y estado.
 
 ---
 
@@ -1252,6 +1344,7 @@ const getRoleLabel = (role: string) =>
 
 | Módulo                         | Admin | Supervisor | Empleado          |
 | ------------------------------ | ----- | ---------- | ----------------- |
+| Layout Dashboard               | ✅    | ✅         | ✅                |
 | Dashboard (KPIs + chart)       | ✅    | ❌         | ❌                |
 | Dashboard (botones asistencia) | ❌    | ❌         | ✅                |
 | Reporte Diario (tabla)         | ✅    | ✅         | ❌                |

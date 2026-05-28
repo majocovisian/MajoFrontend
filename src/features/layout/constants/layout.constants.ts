@@ -98,7 +98,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Users2,
         label: "Gestion de Empleados",
         href: "/empleados",
-        roles: ["admin", "supervisor"],
+        roles: ["admin"],
       },
       {
         icon: User,

@@ -1,13 +1,18 @@
 import { useState, useCallback, useMemo } from "react";
 import { formulariosService } from "../services/formulariosService";
-import { OptionItem } from "@/types/catalogo.types";
+import type { CatalogoKey, CatalogosFormularios } from "@/types/catalogo.types";
 
 export function useFormularios() {
-  const [data, setData] = useState<Record<string, OptionItem[]>>(formulariosService.getCatalogos());
-  const [categoria, setCategoria] = useState("bancos");
+  const [data, setData] = useState<CatalogosFormularios>(formulariosService.getCatalogos());
+  const [categoria, setCategoria] = useState<CatalogoKey>("cargosColaborador");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const catalogosMeta = formulariosService.getCatalogosMeta();
 
   const currentOptions = useMemo(() => data[categoria] || [], [data, categoria]);
+  const currentMeta = useMemo(
+    () => catalogosMeta.find((item) => item.key === categoria) ?? catalogosMeta[0],
+    [catalogosMeta, categoria]
+  );
 
   const addOption = useCallback((name: string) => {
     if (!name.trim()) return;
@@ -52,6 +57,8 @@ export function useFormularios() {
   return {
     categoria,
     setCategoria,
+    catalogosMeta,
+    currentMeta,
     currentOptions,
     editingId,
     setEditingId,

@@ -44,7 +44,7 @@ function PodioCard({ pos, nombre, valor, avatar, color, height, crown = false }:
       </div>
 
       <div className="text-center">
-        <p className="text-[11px] font-black text-white uppercase leading-tight drop-shadow">{nombre}</p>
+        <p className="text-[11px] font-black text-slate-900 uppercase leading-tight drop-shadow dark:text-white">{nombre}</p>
         <p className={`text-sm font-black mt-0.5 tabular-nums drop-shadow
           ${pos === 1 ? "text-yellow-300" : pos === 2 ? "text-slate-300" : "text-amber-400"}`}>
           {valor}
@@ -118,7 +118,7 @@ export function RankingPodio({ top3 }: RankingPodioProps) {
         />
       </div>
 
-      <div className="h-3 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full mx-8 shadow-md" />
+      <div className="h-3 bg-gradient-to-r from-transparent via-slate-300 to-transparent rounded-full mx-8 shadow-md dark:via-white/20" />
     </div>
   );
 }

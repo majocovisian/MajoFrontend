@@ -7,6 +7,9 @@ export interface Empleado {
   status: "Activo" | "Inactivo";
   horario: string;
   photo: string;
+  codigoEmpleado?: string;
+  fechaIngreso?: string;
+  origenRegistro?: "admin" | "auto_registro";
   usuarioRed?: string;
   email?: string;
   telefono?: string;
@@ -23,3 +26,31 @@ export interface Empleado {
 
 export type CreateEmpleadoDto = Omit<Empleado, "id">;
 export type UpdateEmpleadoDto = Partial<CreateEmpleadoDto>;
+
+export interface CodigoRegistroDiario {
+  codigo: string;
+  fecha: string;
+  generadoPor: string;
+  usos: number;
+  limiteUsos: number;
+  expiraEn: string;
+  activo: boolean;
+}
+
+export type EstadoSolicitudRegistro = "Pendiente" | "Aprobado" | "Rechazado";
+
+export interface SolicitudRegistroEmpleado {
+  id: number;
+  codigoUsado: string;
+  nombres: string;
+  apellidos: string;
+  email: string;
+  telefono: string;
+  dni: string;
+  cargoSolicitado: string;
+  areaSolicitada: string;
+  horarioSolicitado: string;
+  fechaSolicitud: string;
+  estado: EstadoSolicitudRegistro;
+  observacion?: string;
+}

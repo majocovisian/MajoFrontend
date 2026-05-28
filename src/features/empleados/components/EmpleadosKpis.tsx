@@ -5,11 +5,12 @@ import type { Empleado } from "@/types/empleado.types";
 interface EmpleadosKpisProps {
   employees: Empleado[];
   filteredEmployees: Empleado[];
+  pendingRequests?: number;
 }
 
-export function EmpleadosKpis({ employees, filteredEmployees }: EmpleadosKpisProps) {
+export function EmpleadosKpis({ employees, filteredEmployees, pendingRequests = 0 }: EmpleadosKpisProps) {
   const activos = employees.filter(e => e.status === "Activo").length;
-  const inactivos = employees.filter(e => e.status === "Inactivo").length;
+  const supervisores = employees.filter(e => e.type.toLowerCase().includes("supervisor")).length;
   const total = employees.length;
   const mostrados = filteredEmployees.length;
 
@@ -33,20 +34,20 @@ export function EmpleadosKpis({ employees, filteredEmployees }: EmpleadosKpisPro
           trendUp: true 
         },
         { 
-          t: "INACTIVOS", 
-          v: inactivos, 
+          t: "SUPERVISORES", 
+          v: supervisores, 
           i: <UserX size={16} />, 
-          tc: "text-amber-500", 
-          trend: inactivos > 0 ? `${inactivos} pendientes` : "Sin inactivos", 
-          trendUp: false 
+          tc: "text-[#004a99]", 
+          trend: "creados por admin", 
+          trendUp: true 
         },
         { 
-          t: "MOSTRANDO", 
-          v: mostrados, 
+          t: "PENDIENTES", 
+          v: pendingRequests, 
           i: <Search size={16} />, 
           tc: "text-primary", 
-          trend: mostrados === total ? "Todos visibles" : `de ${total} total`, 
-          trendUp: mostrados === total 
+          trend: `${mostrados} visibles en tabla`, 
+          trendUp: pendingRequests === 0 
         },
       ].map((s, idx) => (
         <Card key={idx} className="border-none shadow-md rounded-xl bg-white px-5 py-5 flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-lg">

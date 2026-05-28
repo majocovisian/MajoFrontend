@@ -1,33 +1,32 @@
 "use client";
 
 import * as React from "react";
+import { FileText, Send, UserCircle, UsersRound } from "lucide-react";
 import { useDocumentos } from "../hooks/useDocumentos";
 import { DocumentosFilters } from "./DocumentosFilters";
 import { DocumentosList } from "./DocumentosList";
 import { DocumentosUploadModal } from "./DocumentosUploadModal";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
+import { useClock } from "@/hooks/use-clock";
 
 export function DocumentosContainer() {
   const {
     documentos,
+    equiposDestino,
+    kpis,
     filtroMes,
     setFiltroMes,
     filtroSupervisor,
     setFiltroSupervisor,
+    filtroOrigen,
+    setFiltroOrigen,
     isLoading,
     removeDocumento,
     addDocumento
   } = useDocumentos();
 
-  const [currentTime, setCurrentTime] = React.useState(new Date());
-
-  React.useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const { formattedTime, formattedDate } = useClock();
 
   if (isLoading) {
     return (
@@ -40,33 +39,53 @@ export function DocumentosContainer() {
   }
 
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
       
-      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
+      <div className="relative z-10 flex w-full flex-col space-y-6 pb-10">
 
         {/* HEADER */}
-        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
+        <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 text-left shadow-sm">
           <div className="space-y-1">
-            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Gestión de Documentos</h1>
-            <p className="text-sm text-slate-500 font-medium">Panel administrativo de archivos — <span className="font-black text-[#0061bd]">Keneth David</span></p>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Gestión documental</p>
+            <h1 className="text-3xl font-black uppercase leading-none tracking-tighter text-[#004a99]">Documentos y archivos</h1>
+            <p className="text-sm font-medium text-slate-500">
+              Distribuye archivos por equipo y supervisa lo que los supervisores envían a sus empleados.
+            </p>
           </div>
           <div className="text-right">
-            <p suppressHydrationWarning className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+            <p suppressHydrationWarning className="text-3xl font-black leading-none text-[#004a99] tabular-nums">{formattedTime}</p>
+            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
           </div>
         </header>
 
+        <div className="grid gap-4 md:grid-cols-4">
+          <KpiCard title="Archivos" value={kpis.total} icon={<FileText className="h-4 w-4" />} />
+          <KpiCard title="Enviados admin" value={kpis.enviadosPorAdmin} icon={<Send className="h-4 w-4" />} />
+          <KpiCard title="Subidos supervisor" value={kpis.enviadosPorSupervisor} icon={<UserCircle className="h-4 w-4" />} />
+          <KpiCard title="Destinatarios" value={kpis.destinatarios} icon={<UsersRound className="h-4 w-4" />} />
+        </div>
+
         {/* ACCION SUBIR */}
-        <div className="w-full flex justify-end">
-          <DocumentosUploadModal onSuccess={addDocumento} />
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Distribución por equipo</p>
+            <h2 className="mt-1 text-xl font-black uppercase text-slate-900">Enviar archivo a empleados</h2>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Elige supervisor y equipo; todos los integrantes recibirán el archivo.
+            </p>
+          </div>
+          <DocumentosUploadModal equipos={equiposDestino} onSuccess={addDocumento} />
         </div>
 
         {/* FILTROS */}
         <DocumentosFilters 
+          equipos={equiposDestino}
           filtroMes={filtroMes} 
           setFiltroMes={setFiltroMes} 
           filtroSupervisor={filtroSupervisor} 
           setFiltroSupervisor={setFiltroSupervisor} 
+          filtroOrigen={filtroOrigen}
+          setFiltroOrigen={setFiltroOrigen}
         />
 
         {/* LISTA */}
@@ -75,5 +94,17 @@ export function DocumentosContainer() {
         </div>
       </div>
     </div>
+  );
+}
+
+function KpiCard({ title, value, icon }: { title: string; value: number; icon: React.ReactNode }) {
+  return (
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{title}</p>
+        <div className="text-[#004a99]">{icon}</div>
+      </div>
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950">{value}</p>
+    </Card>
   );
 }

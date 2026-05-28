@@ -1,36 +1,38 @@
 "use client";
 
 import * as React from "react";
+import { CheckCircle2, ClockAlert, FileText, RefreshCcw } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useClock } from "@/hooks/use-clock";
 import { useHonorarios } from "../hooks/useHonorarios";
 import { HonorariosFilters } from "./HonorariosFilters";
 import { HonorariosList } from "./HonorariosList";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export function HonorariosContainer() {
   const {
     recibos,
-    listaEmpleados,
+    kpis,
     listaMeses,
-    filtroEmpleado,
-    setFiltroEmpleado,
+    listaRoles,
+    listaEstados,
+    searchTerm,
+    setSearchTerm,
     filtroMes,
     setFiltroMes,
+    filtroRol,
+    setFiltroRol,
+    filtroEstado,
+    setFiltroEstado,
     isLoading,
     handleUpload,
-    removeRecibo
+    removeRecibo,
+    downloadAllUploaded,
   } = useHonorarios();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedId, setSelectedId] = React.useState<number | null>(null);
-  const [currentTime, setCurrentTime] = React.useState(new Date());
-
-  React.useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const { formattedTime, formattedDate } = useClock();
 
   const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -48,49 +50,76 @@ export function HonorariosContainer() {
 
   if (isLoading) {
     return (
-      <div className="p-8 space-y-8">
-        <Skeleton className="h-16 w-full rounded-2xl" />
-        <Skeleton className="h-12 w-[400px] mx-auto rounded-2xl" />
-        <Skeleton className="h-[400px] w-full rounded-2xl" />
+      <div className="space-y-8 p-8">
+        <Skeleton className="h-24 w-full rounded-3xl" />
+        <Skeleton className="h-24 w-full rounded-3xl" />
+        <Skeleton className="h-[400px] w-full rounded-3xl" />
       </div>
     );
   }
 
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
-      <input title="Seleccionar recibo de honorarios" aria-label="Subir recibo" type="file" ref={fileInputRef} className="hidden" accept=".pdf,image/*" onChange={onFileChange} />
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
+      <input
+        title="Seleccionar recibo de honorarios"
+        aria-label="Subir recibo"
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept=".pdf,image/*"
+        onChange={onFileChange}
+      />
 
-      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 text-left shadow-sm">
+        <div className="space-y-1 text-left">
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Control mensual de pagos</p>
+          <h1 className="text-3xl font-black uppercase leading-none tracking-tighter text-[#004a99]">Recibos por honorarios</h1>
+          <p className="text-sm font-medium text-slate-500">
+            Seguimiento de recibos subidos por empleados, practicantes y supervisores antes de generar pagos.
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-3xl font-black leading-none text-[#004a99] tabular-nums">{formattedTime}</p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
+        </div>
+      </header>
 
-        {/* HEADER */}
-        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
-          <div className="space-y-1 text-left">
-            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Recibos por Honorarios</h1>
-            <p className="text-sm text-slate-500 font-medium">Gestión y verificación de pagos — <span className="font-black text-[#0061bd]">Keneth David</span></p>
-          </div>
-          <div className="text-right">
-            <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
-          </div>
-        </header>
-
-        {/* FILTROS */}
-        <HonorariosFilters 
-          filtroEmpleado={filtroEmpleado} 
-          setFiltroEmpleado={setFiltroEmpleado} 
-          filtroMes={filtroMes} 
-          setFiltroMes={setFiltroMes} 
-          listaEmpleados={listaEmpleados} 
-          listaMeses={listaMeses} 
-        />
-
-        {/* LISTA */}
-        <HonorariosList 
-          recibos={recibos} 
-          onUpload={iniciarSubida} 
-          onDelete={removeRecibo} 
-        />
+      <div className="grid gap-4 md:grid-cols-4">
+        <KpiCard title="Personas" value={kpis.total} detail="obligadas este mes" icon={<FileText className="h-4 w-4" />} />
+        <KpiCard title="Subidos" value={kpis.subidos} detail={`${kpis.avance}% de avance`} icon={<CheckCircle2 className="h-4 w-4" />} />
+        <KpiCard title="Pendientes" value={kpis.pendientes} detail="faltan por cargar" icon={<ClockAlert className="h-4 w-4" />} />
+        <KpiCard title="Reemplazos" value={kpis.reemplazados} detail="corregidos por admin" icon={<RefreshCcw className="h-4 w-4" />} />
       </div>
+
+      <HonorariosFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        filtroMes={filtroMes}
+        setFiltroMes={setFiltroMes}
+        filtroRol={filtroRol}
+        setFiltroRol={setFiltroRol}
+        filtroEstado={filtroEstado}
+        setFiltroEstado={setFiltroEstado}
+        listaMeses={listaMeses}
+        listaRoles={listaRoles}
+        listaEstados={listaEstados}
+        onDownloadAll={downloadAllUploaded}
+      />
+
+      <HonorariosList recibos={recibos} onUpload={iniciarSubida} onDelete={removeRecibo} />
     </div>
+  );
+}
+
+function KpiCard({ title, value, detail, icon }: { title: string; value: number; detail: string; icon: React.ReactNode }) {
+  return (
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{title}</p>
+        <div className="text-[#004a99]">{icon}</div>
+      </div>
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950">{value}</p>
+      <p className="mt-2 text-xs font-bold text-slate-500">{detail}</p>
+    </Card>
   );
 }

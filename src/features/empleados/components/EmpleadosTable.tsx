@@ -20,9 +20,11 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
         <TableHeader className="bg-[#d1d5db]">
           <TableRow className="border-b-0 hover:bg-[#d1d5db]">
             <TableHead className="w-20 font-bold text-slate-800 text-xs pl-6">FOTO</TableHead>
+            <TableHead className="font-bold text-slate-800 text-xs">CÓDIGO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">TIPO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">CARGO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">NOMBRE</TableHead>
+            <TableHead className="font-bold text-slate-800 text-xs">ORIGEN</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">HORARIO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs text-center">ESTADO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs text-right pr-6">ACCIONES</TableHead>
@@ -42,7 +44,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-8 text-slate-500 font-medium text-sm">
+              <TableCell colSpan={9} className="text-center py-8 text-slate-500 font-medium text-sm">
                 No se encontraron empleados con los filtros actuales.
               </TableCell>
             </TableRow>
@@ -75,9 +77,19 @@ function EmployeeRow({
           <AvatarFallback>{employee.name.substring(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
       </TableCell>
+      <TableCell className="text-slate-700 text-xs font-black">{employee.codigoEmpleado ?? `MC-00${employee.id}`}</TableCell>
       <TableCell className="text-slate-700 text-sm font-medium">{employee.type}</TableCell>
       <TableCell className="text-slate-600 text-sm">{employee.role}</TableCell>
       <TableCell className="text-slate-900 text-sm font-semibold">{employee.name}</TableCell>
+      <TableCell>
+        <Badge className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase shadow-none hover:bg-inherit ${
+          employee.origenRegistro === "auto_registro"
+            ? "border-blue-200 bg-blue-50 text-blue-700"
+            : "border-slate-200 bg-slate-50 text-slate-600"
+        }`}>
+          {employee.origenRegistro === "auto_registro" ? "Auto-registro" : "Admin"}
+        </Badge>
+      </TableCell>
       <TableCell className="text-slate-600 text-sm font-medium">
         <div className="flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>

@@ -1,9 +1,7 @@
-import * as React from "react";
-import { 
-  FileText, Clock, Download, Eye, Trash2, UserCircle 
-} from "lucide-react";
+import { Clock, Download, Eye, FileText, Send, Trash2, UserCircle, UsersRound } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Table,
   TableBody,
@@ -12,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Documento } from "@/types/documento.types";
+import type { Documento } from "@/types/documento.types";
 
 interface Props {
   documentos: Documento[];
@@ -20,95 +18,136 @@ interface Props {
 }
 
 export function DocumentosList({ documentos, onDelete }: Props) {
-  const handleView = (doc: any) => {
-    const url = (doc as any).url;
-    if (url) {
-      window.open(url, '_blank');
-    } else {
-      alert("Este es un documento de prueba (mock) y no tiene un archivo físico asociado.");
+  const handleView = (doc: Documento) => {
+    if (doc.url) {
+      window.open(doc.url, "_blank");
+      return;
     }
+    alert("Este documento mock no tiene archivo físico asociado.");
   };
 
-  const handleDownload = (doc: any) => {
-    const url = (doc as any).url;
-    if (url) {
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = doc.nombre;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } else {
+  const handleDownload = (doc: Documento) => {
+    if (!doc.url) {
       alert("No se puede descargar un documento de prueba.");
+      return;
     }
+
+    const link = document.createElement("a");
+    link.href = doc.url;
+    link.download = doc.nombre;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-8 overflow-hidden text-left">
-      <Table>
-        <TableHeader className="bg-slate-50/50">
-          <TableRow className="hover:bg-transparent border-b border-slate-200">
-            <TableHead className="font-[900] text-slate-900 py-4 px-8 uppercase text-[11px] tracking-widest">Archivo</TableHead>
-            <TableHead className="font-[900] text-slate-900 uppercase text-[11px] tracking-widest">Supervisor</TableHead>
-            <TableHead className="font-[900] text-slate-900 text-center uppercase text-[11px] tracking-widest">Subido por</TableHead>
-            <TableHead className="font-[900] text-slate-900 uppercase text-[11px] tracking-widest">Área</TableHead>
-            <TableHead className="font-[900] text-slate-900 uppercase text-[11px] tracking-widest">Subida</TableHead>
-            <TableHead className="text-right font-[900] text-slate-900 pr-10 uppercase text-[11px] tracking-widest">Acciones</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {documentos.length > 0 ? (
-            documentos.map((doc: any) => (
-              <TableRow key={doc.id} className="group hover:bg-blue-50/20 transition-all border-b border-slate-100">
-                <TableCell className="py-4 px-8">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-blue-50 rounded-xl text-blue-500 group-hover:scale-110 transition-transform">
-                      <FileText className="h-5 w-5" />
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Repositorio operativo</p>
+          <h2 className="mt-1 text-xl font-black uppercase text-slate-900">Archivos distribuidos</h2>
+          <p className="mt-1 text-sm font-medium text-slate-500">
+            Documentos enviados por administración y supervisores a sus equipos.
+          </p>
+        </div>
+        <Badge className="rounded-full bg-[#004a99]/10 px-3 py-1 font-black text-[#004a99] hover:bg-[#004a99]/10">
+          {documentos.length} registros
+        </Badge>
+      </div>
+
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader className="bg-slate-50">
+            <TableRow className="border-b border-slate-200 hover:bg-slate-50">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Archivo</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Destino</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Origen</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Área</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Subida</TableHead>
+              <TableHead className="pr-6 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {documentos.length > 0 ? (
+              documentos.map((doc) => (
+                <TableRow key={doc.id} className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/[0.03]">
+                  <TableCell className="px-6 py-4">
+                    <div className="flex min-w-[260px] items-start gap-3">
+                      <div className="rounded-2xl bg-[#004a99]/10 p-2.5 text-[#004a99] transition-transform group-hover:scale-105">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-black text-slate-900">{doc.nombre}</p>
+                        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500">{doc.descripcion}</p>
+                        <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                          {doc.tipoArchivo} · {doc.tamano}
+                        </p>
+                      </div>
                     </div>
-                    <span className="font-bold text-slate-800 tracking-tight">{doc.nombre}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                      <AvatarImage src={doc.foto} />
-                      <AvatarFallback className="bg-[#00a3e0] text-white font-bold text-[10px]">{doc.supervisor.substring(0,2).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <span className="text-[11px] font-bold text-slate-600 leading-tight uppercase w-32">{doc.supervisor}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="text-center">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-100 shadow-sm">
-                    <UserCircle className={`h-3.5 w-3.5 ${doc.subidoPor === 'Keneth David' ? 'text-blue-500' : 'text-slate-400'}`} />
-                    <span className={`text-[9px] font-black uppercase tracking-tighter ${doc.subidoPor === 'Keneth David' ? 'text-[#00a3e0]' : 'text-slate-500'}`}>
-                      {doc.subidoPor || "Supervisor"}
+                  </TableCell>
+                  <TableCell>
+                    <div className="min-w-[220px] space-y-2">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9 border border-slate-200">
+                          <AvatarFallback className="bg-[#004a99] text-[10px] font-black text-white">
+                            {doc.supervisor.substring(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-xs font-black uppercase text-slate-900">{doc.supervisor}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{doc.equipo}</p>
+                        </div>
+                      </div>
+                      <Badge className="rounded-full border border-slate-200 bg-white text-[10px] font-black text-slate-600 hover:bg-white">
+                        <UsersRound className="mr-1 h-3 w-3" />
+                        {doc.destinatarios} empleados
+                      </Badge>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+                      {doc.subidoPorRol === "admin" ? <Send className="h-3.5 w-3.5 text-[#004a99]" /> : <UserCircle className="h-3.5 w-3.5 text-emerald-600" />}
+                      <span className={`text-[10px] font-black uppercase ${doc.subidoPorRol === "admin" ? "text-[#004a99]" : "text-emerald-700"}`}>
+                        {doc.subidoPor}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="rounded-full bg-slate-900 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-white">
+                      {doc.area}
                     </span>
-                  </div>
-                </TableCell>
-                <TableCell><span className="px-3 py-1 rounded-full bg-slate-900 text-[9px] font-black uppercase text-white tracking-widest">{doc.area}</span></TableCell>
-                <TableCell className="text-slate-400 font-bold text-[10px]"><div className="flex items-center gap-2 tracking-tighter"><Clock className="h-3 w-3" /> {doc.fecha}</div></TableCell>
-                <TableCell className="text-right pr-10">
-                  <div className="flex justify-end gap-2.5">
-                    <Button variant="outline" size="icon" onClick={() => handleView(doc)} className="h-10 w-10 text-blue-500 border-blue-100 hover:bg-blue-500 hover:text-white rounded-xl transition-all shadow-sm">
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" size="icon" onClick={() => handleDownload(doc)} className="h-10 w-10 text-green-600 border-green-100 hover:bg-green-600 hover:text-white rounded-xl transition-all shadow-sm">
-                      <Download className="h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" size="icon" onClick={() => onDelete(doc.id)} className="h-10 w-10 text-red-500 border-red-100 hover:bg-red-500 hover:text-white rounded-xl transition-all shadow-sm">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  </TableCell>
+                  <TableCell className="text-[10px] font-bold text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-3 w-3" />
+                      {doc.fecha}
+                    </div>
+                  </TableCell>
+                  <TableCell className="pr-6 text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" size="icon" onClick={() => handleView(doc)} className="h-9 w-9 rounded-xl border-blue-100 text-[#004a99] hover:bg-[#004a99] hover:text-white">
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" onClick={() => handleDownload(doc)} className="h-9 w-9 rounded-xl border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white">
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" onClick={() => onDelete(doc.id)} className="h-9 w-9 rounded-xl border-red-100 text-red-500 hover:bg-red-500 hover:text-white">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-40 text-center text-xs font-black uppercase tracking-[0.2em] text-slate-300">
+                  No hay archivos con los filtros actuales
                 </TableCell>
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={6} className="h-40 text-center font-black text-slate-300 uppercase tracking-[0.2em] text-xs">No hay registros disponibles</TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

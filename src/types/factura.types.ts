@@ -1,9 +1,19 @@
 export interface Factura {
   id: number;
+  trabajadorId: string;
   empleado: string;
+  rol: "Empleado" | "Practicante" | "Supervisor";
+  area: string;
   ruc: string;
   monto: number;
-  estado: string;
+  estado: "Subida" | "Pendiente" | "Reemplazada";
   fecha: string;
-  fileUrl: string | null; 
+  periodo: string;
+  mes: string;
+  subidoPor: string;
+  fileName?: string;
+  fileUrl: string | null;
+  fileType?: string;
+  fileSize?: string;
+  reemplazadaPorAdmin?: boolean;
 }

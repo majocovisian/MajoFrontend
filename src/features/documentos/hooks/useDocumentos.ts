@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { documentosService } from "../services/documentosService";
-import { Documento } from "@/types/documento.types";
+import type { Documento } from "@/types/documento.types";
 
 export function useDocumentos() {
   const [documentos, setDocumentos] = useState<Documento[]>(() => documentosService.getDocumentos());
@@ -8,14 +8,30 @@ export function useDocumentos() {
   
   const [filtroMes, setFiltroMes] = useState("todos");
   const [filtroSupervisor, setFiltroSupervisor] = useState("todos");
+  const [filtroOrigen, setFiltroOrigen] = useState("todos");
+  const equiposDestino = documentosService.getEquiposDestino();
 
   const filtrados = useMemo(() => {
     return documentos.filter(doc => {
       const coincideMes = filtroMes === "todos" || doc.mes === filtroMes;
       const coincideSup = filtroSupervisor === "todos" || doc.supervisorId === filtroSupervisor;
-      return coincideMes && coincideSup;
+      const coincideOrigen = filtroOrigen === "todos" || doc.subidoPorRol === filtroOrigen;
+      return coincideMes && coincideSup && coincideOrigen;
     });
-  }, [documentos, filtroMes, filtroSupervisor]);
+  }, [documentos, filtroMes, filtroOrigen, filtroSupervisor]);
+
+  const kpis = useMemo(() => {
+    const enviadosPorAdmin = documentos.filter((doc) => doc.subidoPorRol === "admin").length;
+    const enviadosPorSupervisor = documentos.filter((doc) => doc.subidoPorRol === "supervisor").length;
+    const destinatarios = documentos.reduce((acc, doc) => acc + doc.destinatarios, 0);
+
+    return {
+      total: documentos.length,
+      enviadosPorAdmin,
+      enviadosPorSupervisor,
+      destinatarios,
+    };
+  }, [documentos]);
 
   const removeDocumento = useCallback((id: string) => {
     setDocumentos(prev => prev.filter(d => d.id !== id));
@@ -28,10 +44,15 @@ export function useDocumentos() {
 
   return {
     documentos: filtrados,
+    allDocumentos: documentos,
+    equiposDestino,
+    kpis,
     filtroMes,
     setFiltroMes,
     filtroSupervisor,
     setFiltroSupervisor,
+    filtroOrigen,
+    setFiltroOrigen,
     isLoading,
     removeDocumento,
     addDocumento

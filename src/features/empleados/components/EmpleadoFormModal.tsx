@@ -1,39 +1,29 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { empleadosService } from "../services/empleadosService";
-import { useEmpleadoForm } from "../hooks/useEmpleadoForm";
+import { useEmpleadoForm, type EmpleadoFormType } from "../hooks/useEmpleadoForm";
 import { User, X, Camera, Briefcase, Mail, Lock, MapPin, CreditCard, Users, Calendar } from "lucide-react";
-import type { Empleado } from "@/types/empleado.types";
-
-const HORARIOS = [
-  "08:00 - 17:00",
-  "09:00 - 18:00",
-  "10:00 - 19:00",
-  "11:00 - 20:00",
-];
-
-const PAISES = ["Perú", "Chile", "Colombia", "Argentina"];
-const CIUDADES = [
-  "Lima",
-  "Arequipa",
-  "Cusco",
-  "Trujillo",
-  "Piura",
-  "Chiclayo",
-  "Santiago",
-  "Bogotá",
-  "Buenos Aires",
-];
+import type { CreateEmpleadoDto, Empleado } from "@/types/empleado.types";
+import {
+  EMPLEADO_AREAS,
+  EMPLEADO_BANCOS,
+  EMPLEADO_CIUDADES,
+  EMPLEADO_HORARIOS,
+  EMPLEADO_PAISES,
+  getCargosByEmployeeType,
+} from "../constants/empleados.constants";
 
 interface EmpleadoFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   empleadoAEditar?: Empleado | null;
   onSaved?: (empleado: Empleado) => void;
+  defaultEmployeeType?: EmpleadoFormType;
 }
 
 function InputGroup({ label, icon, value, placeholder, type = "text", onChange }: {
@@ -61,7 +51,7 @@ function InputGroup({ label, icon, value, placeholder, type = "text", onChange }
   );
 }
 
-export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, onClose, empleadoAEditar, onSaved }) => {
+export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, onClose, empleadoAEditar, onSaved, defaultEmployeeType = "normal" }) => {
   const isEditing = Boolean(empleadoAEditar);
 
   const {
@@ -74,20 +64,11 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
     addChild,
     removeChild,
     updateChild,
-  } = useEmpleadoForm(empleadoAEditar ?? null);
+  } = useEmpleadoForm(empleadoAEditar ?? null, defaultEmployeeType);
 
   const [currentStep, setCurrentStep] = useState(0);
-  const [photoPreview, setPhotoPreview] = useState<string>(empleadoAEditar?.photo || "");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    if (formValues.photo) {
-      setPhotoPreview(formValues.photo);
-    }
-  }, [formValues.photo]);
-  useEffect(() => {
-    if (isOpen) setCurrentStep(0);
-  }, [isOpen]);
+  const cargosDisponibles = getCargosByEmployeeType(employeeType);
 
   const steps = useMemo(() => {
     const baseSteps = [
@@ -101,7 +82,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
       : baseSteps;
   }, [employeeType]);
 
-  const title = isEditing ? 'Editar empleado' : 'Crear nuevo empleado';
+  const title = isEditing ? 'Editar empleado' : defaultEmployeeType === "supervisor" ? 'Crear nuevo supervisor' : 'Crear nuevo empleado';
   const description = isEditing
     ? 'Actualiza los datos del empleado y guarda los cambios.'
     : 'Ingresa la información requerida en los 4 pasos para crear el empleado.';
@@ -110,20 +91,26 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
 
   const goNext = () => setCurrentStep((s) => Math.min(s + 1, steps.length - 1));
   const goBack = () => setCurrentStep((s) => Math.max(s - 1, 0));
+  const selectEmployeeType = (type: EmpleadoFormType) => {
+    setEmployeeType(type);
+    setField("cargo", "");
+  };
 
-  const buildPayload = () => {
+  const buildPayload = (): CreateEmpleadoDto => {
     const payload = {
       name: `${formValues.nombres} ${formValues.apellidos}`.trim(),
-      type: employeeType,
+      type: employeeType === "supervisor" ? "Supervisor" : employeeType === "practicante" ? "Practicante" : "Empleado",
       role: formValues.cargo || '',
-      area: '',
+      area: formValues.area || '',
       status: 'Activo' as const,
       horario: formValues.horario || '',
       photo: formValues.photo || empleadoAEditar?.photo || '',
       usuarioRed: formValues.usuarioRed,
       email: formValues.email,
-      password: formValues.password || undefined,
-    } as Partial<Empleado>;
+      telefono: formValues.telefono,
+      fechaIngreso: new Date().toISOString().slice(0, 10),
+      origenRegistro: "admin" as const,
+    };
     return payload;
   };
 
@@ -134,29 +121,32 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
       let saved: Empleado | null = null;
       if (isEditing && empleadoAEditar) {
         try {
-          const { data } = await empleadosService.update(empleadoAEditar.id, payload as any);
+          const { data } = await empleadosService.update(empleadoAEditar.id, payload);
           saved = data;
         } catch {
           // fallback to simulated update
-          saved = { ...empleadoAEditar, ...(payload as any) } as Empleado;
+          saved = { ...empleadoAEditar, ...payload };
         }
       } else {
         try {
-          const { data } = await empleadosService.create(payload as any);
-          saved = data as Empleado;
+          const { data } = await empleadosService.create(payload);
+          saved = data;
         } catch {
           // fallback to simulated create
           saved = {
             id: Date.now(),
             name: `${formValues.nombres} ${formValues.apellidos}`.trim(),
-            type: employeeType,
+            type: employeeType === "supervisor" ? "Supervisor" : employeeType === "practicante" ? "Practicante" : "Empleado",
             role: formValues.cargo || '',
-            area: '',
+            area: formValues.area || '',
             status: 'Activo',
             horario: formValues.horario || '',
             photo: formValues.photo || '',
             usuarioRed: formValues.usuarioRed,
             email: formValues.email,
+            telefono: formValues.telefono,
+            fechaIngreso: new Date().toISOString().slice(0, 10),
+            origenRegistro: "admin",
           } as Empleado;
         }
       }
@@ -216,26 +206,24 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                   <p className="text-sm font-black text-slate-800">Tipo de empleado</p>
                   <p className="text-xs text-slate-500 mt-1">Selecciona la modalidad aplicable.</p>
                   <div className="mt-4">
-                    <div className={isEditing ? 'grid grid-cols-1 md:grid-cols-3 gap-4' : 'grid grid-cols-1 md:grid-cols-2 gap-4'}>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                       <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'normal' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
-                        <input className="sr-only" type="radio" checked={employeeType === 'normal'} onChange={() => setEmployeeType('normal')} />
+                        <input className="sr-only" type="radio" checked={employeeType === 'normal'} onChange={() => selectEmployeeType('normal')} />
                         <div className="font-black">Colaborador</div>
                         <div className="text-xs text-slate-500">Contrato laboral</div>
                       </label>
 
                       <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'practicante' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
-                        <input className="sr-only" type="radio" checked={employeeType === 'practicante'} onChange={() => setEmployeeType('practicante')} />
+                        <input className="sr-only" type="radio" checked={employeeType === 'practicante'} onChange={() => selectEmployeeType('practicante')} />
                         <div className="font-black">Practicante</div>
                         <div className="text-xs text-slate-500">Convenio formativo</div>
                       </label>
 
-                      {isEditing && (
-                        <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'supervisor' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
-                          <input className="sr-only" type="radio" checked={employeeType === 'supervisor'} onChange={() => setEmployeeType('supervisor')} />
-                          <div className="font-black">Supervisor</div>
-                          <div className="text-xs text-slate-500">Responsable / Jefe</div>
-                        </label>
-                      )}
+                      <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'supervisor' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
+                        <input className="sr-only" type="radio" checked={employeeType === 'supervisor'} onChange={() => selectEmployeeType('supervisor')} />
+                        <div className="font-black">Supervisor</div>
+                        <div className="text-xs text-slate-500">Creado por administrador</div>
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -247,8 +235,15 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
                   <div className="flex flex-col items-center gap-4">
                     <div className="relative inline-flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-slate-200 bg-white">
-                      {photoPreview ? (
-                        <img src={photoPreview} alt="Foto empleado" className="h-full w-full rounded-full object-cover" />
+                      {formValues.photo ? (
+                        <Image
+                          src={formValues.photo}
+                          alt="Foto empleado"
+                          width={112}
+                          height={112}
+                          unoptimized
+                          className="h-full w-full rounded-full object-cover"
+                        />
                       ) : (
                         <Camera className="h-8 w-8 text-slate-400" />
                       )}
@@ -266,7 +261,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                           if (file) {
                             const url = URL.createObjectURL(file);
                             setField('photo', url);
-                            setPhotoPreview(url);
                           }
                         }}
                       />
@@ -281,7 +275,33 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <InputGroup label="Usuario de red" icon={<Mail className="w-4 h-4" />} value={formValues.usuarioRed} onChange={(v) => setField('usuarioRed', v)} placeholder="usuario.red" />
                     <InputGroup label="Correo corporativo" icon={<Mail className="w-4 h-4" />} value={formValues.email} onChange={(v) => setField('email', v)} placeholder="correo@majo.pe" />
-                    <InputGroup label="Cargo" icon={<Briefcase className="w-4 h-4" />} value={formValues.cargo} onChange={(v) => setField('cargo', v)} placeholder="Cargo" />
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cargo</Label>
+                      <Select value={formValues.cargo || undefined} onValueChange={(value) => setField('cargo', value)}>
+                        <SelectTrigger className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white text-left text-sm text-slate-700">
+                          <SelectValue placeholder="Selecciona cargo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {cargosDisponibles.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Área</Label>
+                      <Select value={formValues.area || undefined} onValueChange={(value) => setField('area', value)}>
+                        <SelectTrigger className="mt-1 h-11 w-full rounded-xl border border-slate-200 bg-white text-left text-sm text-slate-700">
+                          <SelectValue placeholder="Selecciona área" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {EMPLEADO_AREAS.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <InputGroup label="Teléfono" icon={<Briefcase className="w-4 h-4" />} value={formValues.telefono} onChange={(v) => setField('telefono', v)} placeholder="999-999-999" />
                     <div className="w-full">
                       <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Horario</Label>
                       <Select value={formValues.horario || undefined} onValueChange={(value) => setField('horario', value)}>
@@ -289,7 +309,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                           <SelectValue placeholder="Selecciona horario" />
                         </SelectTrigger>
                         <SelectContent>
-                          {HORARIOS.map((item) => (
+                          {EMPLEADO_HORARIOS.map((item) => (
                             <SelectItem key={item} value={item}>{item}</SelectItem>
                           ))}
                         </SelectContent>
@@ -319,7 +339,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                           <SelectValue placeholder="Selecciona país" />
                         </SelectTrigger>
                         <SelectContent>
-                          {PAISES.map((item) => (
+                          {EMPLEADO_PAISES.map((item) => (
                             <SelectItem key={item} value={item}>{item}</SelectItem>
                           ))}
                         </SelectContent>
@@ -332,7 +352,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                           <SelectValue placeholder="Selecciona ciudad" />
                         </SelectTrigger>
                         <SelectContent>
-                          {CIUDADES.map((item) => (
+                          {EMPLEADO_CIUDADES.map((item) => (
                             <SelectItem key={item} value={item}>{item}</SelectItem>
                           ))}
                         </SelectContent>
@@ -340,7 +360,19 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, on
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <InputGroup label="Banco" icon={<CreditCard className="w-4 h-4" />} value={formValues.banco} onChange={(v) => setField('banco', v)} placeholder="Banco" />
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Banco</Label>
+                      <Select value={formValues.banco || undefined} onValueChange={(value) => setField('banco', value)}>
+                        <SelectTrigger className="h-11 w-full rounded-xl border border-slate-200 bg-white text-sm text-slate-700 pl-10 text-left">
+                          <SelectValue placeholder="Selecciona banco" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {EMPLEADO_BANCOS.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <InputGroup label="CCI" icon={<CreditCard className="w-4 h-4" />} value={formValues.cci} onChange={(v) => setField('cci', v)} placeholder="CCI" />
                   </div>
                 </div>

@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Plus, RotateCcw, Search, Users } from "lucide-react";
+import { ClipboardCheck, Plus, RotateCcw, Search, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { useClock } from "@/hooks/use-clock";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -24,11 +23,15 @@ import { EmpleadosTable } from "./EmpleadosTable";
 import { EmpleadoViewModal } from "./EmpleadoViewModal";
 import EmpleadoFormModal from "./EmpleadoFormModal";
 import { EmpleadoLibretaModal } from "./EmpleadoLibretaModal";
+import { RegistrationRequestsModal } from "./RegistrationRequestsModal";
+import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
 
 export function AdminEmpleados() {
   const {
     empleados,
     filteredEmployees,
+    registrationCode,
+    registrationRequests,
     searchTerm, setSearchTerm,
     filterTipo, setFilterTipo,
     filterCargo, setFilterCargo,
@@ -40,6 +43,10 @@ export function AdminEmpleados() {
     deleteEmpleado,
     addEmpleado,
     updateEmpleado,
+    generateRegistrationCode,
+    approveRegistrationRequest,
+    rejectRegistrationRequest,
+    removeRegistrationRequest,
   } = useEmpleados();
 
   const { formattedTime, formattedDate } = useClock();
@@ -51,6 +58,8 @@ export function AdminEmpleados() {
   const [isAddEditModalOpen, setIsAddEditModalOpen] = React.useState(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const [editingEmployee, setEditingEmployee] = React.useState<Empleado | null>(null);
+  const [defaultEmployeeType, setDefaultEmployeeType] = React.useState<EmpleadoFormType>("normal");
+  const [isRegistrationModalOpen, setIsRegistrationModalOpen] = React.useState(false);
 
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false);
   const [selectedBookEmployee, setSelectedBookEmployee] = React.useState<Empleado | null>(null);
@@ -60,13 +69,15 @@ export function AdminEmpleados() {
     setCalendarDays(prev => prev.map(d => d.id === id ? { ...d, status: newStatus } : d));
   };
 
-  const handleOpenAddEdit = (e?: Empleado) => {
+  const handleOpenAddEdit = (e?: Empleado, defaultType: EmpleadoFormType = "normal") => {
     if (e) {
       setEditingEmployee(e);
       setIsEditing(true);
+      setDefaultEmployeeType("normal");
     } else {
       setEditingEmployee(null);
       setIsEditing(false);
+      setDefaultEmployeeType(defaultType);
     }
     setIsAddEditModalOpen(true);
   };
@@ -96,7 +107,7 @@ export function AdminEmpleados() {
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Gestión de talento</p>
             <h1 className="mt-1 text-3xl font-black uppercase leading-none text-[#004a99] md:text-4xl">Gestión de empleados</h1>
             <p className="mt-2 max-w-2xl text-sm font-medium text-slate-500">
-              Controla el personal activo, ajusta filtros y edita información desde una sola vista.
+              Controla altas directas, supervisores y auto-registros aprobados por administración.
             </p>
           </div>
         </div>
@@ -106,7 +117,11 @@ export function AdminEmpleados() {
         </div>
       </header>
 
-      <EmpleadosKpis employees={empleados} filteredEmployees={filteredEmployees} />
+      <EmpleadosKpis
+        employees={empleados}
+        filteredEmployees={filteredEmployees}
+        pendingRequests={registrationRequests.filter((request) => request.estado === "Pendiente").length}
+      />
 
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
@@ -114,12 +129,33 @@ export function AdminEmpleados() {
             <h2 className="text-xl font-bold text-slate-900">Lista de empleados</h2>
             <p className="mt-1 text-sm text-slate-500">Filtra por tipo, cargo, área y estado para encontrar al colaborador correcto.</p>
           </div>
-          <Button
-            onClick={() => handleOpenAddEdit()}
-            className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md transition hover:bg-[#0056b3]"
-          >
-            <Plus className="mr-2 h-4 w-4" /> Nuevo empleado
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => setIsRegistrationModalOpen(true)}
+              variant="outline"
+              className="relative rounded-full border-amber-200 bg-amber-50 px-5 py-3 text-sm font-black uppercase text-amber-700 shadow-sm transition hover:bg-amber-100"
+            >
+              <ClipboardCheck className="mr-2 h-4 w-4" /> Solicitudes
+              {registrationRequests.filter((request) => request.estado === "Pendiente").length > 0 && (
+                <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
+                  {registrationRequests.filter((request) => request.estado === "Pendiente").length}
+                </span>
+              )}
+            </Button>
+            <Button
+              onClick={() => handleOpenAddEdit(undefined, "supervisor")}
+              variant="outline"
+              className="rounded-full border-[#004a99]/20 px-5 py-3 text-sm font-black uppercase text-[#004a99] shadow-sm transition hover:bg-[#004a99]/5"
+            >
+              <UserPlus className="mr-2 h-4 w-4" /> Nuevo supervisor
+            </Button>
+            <Button
+              onClick={() => handleOpenAddEdit(undefined, "normal")}
+              className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md transition hover:bg-[#0056b3]"
+            >
+              <Plus className="mr-2 h-4 w-4" /> Nuevo empleado
+            </Button>
+          </div>
         </div>
 
         <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_320px]">
@@ -174,13 +210,26 @@ export function AdminEmpleados() {
       </section>
 
       <EmpleadoFormModal
+        key={`${editingEmployee?.id ?? "nuevo"}-${defaultEmployeeType}-${isAddEditModalOpen ? "open" : "closed"}`}
         isOpen={isAddEditModalOpen}
         onClose={() => setIsAddEditModalOpen(false)}
         empleadoAEditar={editingEmployee}
+        defaultEmployeeType={defaultEmployeeType}
         onSaved={(emp: Empleado) => {
           if (isEditing) updateEmpleado(emp);
           else addEmpleado(emp);
         }}
+      />
+
+      <RegistrationRequestsModal
+        isOpen={isRegistrationModalOpen}
+        onClose={setIsRegistrationModalOpen}
+        code={registrationCode}
+        requests={registrationRequests}
+        onGenerate={generateRegistrationCode}
+        onApprove={approveRegistrationRequest}
+        onReject={rejectRegistrationRequest}
+        onRemove={removeRegistrationRequest}
       />
 
       <EmpleadoViewModal

@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { DownloadCloud } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CheckCircle2, ClockAlert, FileText, RefreshCcw } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useClock } from "@/hooks/use-clock";
 import { useFacturas } from "../hooks/useFacturas";
 import { FacturasFilters } from "./FacturasFilters";
 import { FacturasList } from "./FacturasList";
@@ -11,25 +12,27 @@ import { FacturasList } from "./FacturasList";
 export function FacturasContainer() {
   const {
     facturas,
-    listaNombres,
-    filtroEmpleado,
-    setFiltroEmpleado,
+    kpis,
+    listaMeses,
+    listaRoles,
+    listaEstados,
+    searchTerm,
+    setSearchTerm,
+    filtroMes,
+    setFiltroMes,
+    filtroRol,
+    setFiltroRol,
+    filtroEstado,
+    setFiltroEstado,
     isLoading,
     updateFacturaFile,
-    removeFactura
+    removeFactura,
+    downloadAllUploaded,
   } = useFacturas();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedId, setSelectedId] = React.useState<number | null>(null);
-  const [currentTime, setCurrentTime] = React.useState(new Date());
-
-  React.useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const { formattedTime, formattedDate } = useClock();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -47,52 +50,76 @@ export function FacturasContainer() {
 
   if (isLoading) {
     return (
-      <div className="p-8 space-y-8">
-        <Skeleton className="h-16 w-full rounded-2xl" />
-        <Skeleton className="h-12 w-[300px] mx-auto rounded-2xl" />
-        <Skeleton className="h-[400px] w-full rounded-2xl" />
+      <div className="space-y-8 p-8">
+        <Skeleton className="h-24 w-full rounded-3xl" />
+        <Skeleton className="h-24 w-full rounded-3xl" />
+        <Skeleton className="h-[400px] w-full rounded-3xl" />
       </div>
     );
   }
 
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
-      <input title="Seleccionar archivo de factura" aria-label="Subir factura" type="file" ref={fileInputRef} className="hidden" accept=".pdf,image/*" onChange={handleFileChange} />
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
+      <input
+        title="Seleccionar archivo de factura"
+        aria-label="Subir factura"
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept=".pdf,image/*"
+        onChange={handleFileChange}
+      />
 
-      <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
-        
-        {/* HEADER */}
-        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Facturación de Planilla</h1>
-            <p className="text-sm text-slate-500 font-medium">Pagos y comprobantes de personal — <span className="font-black text-[#0061bd]">MAJO COVISIAN</span></p>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <Button className="bg-[#004a99] hover:bg-[#003366] text-white gap-2 font-[1000] uppercase text-[10px] h-12 px-6 rounded-2xl shadow-lg transition-transform active:scale-95">
-              <DownloadCloud size={18} /> Descarga Masiva
-            </Button>
-            <div className="text-right border-l pl-4 border-slate-200">
-              <p suppressHydrationWarning className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-              <p className="text-[11px] font-bold text-black mt-1 uppercase">{formattedDate}</p>
-            </div>
-          </div>
-        </header>
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 text-left shadow-sm">
+        <div className="space-y-1">
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Facturación de pagos</p>
+          <h1 className="text-3xl font-black uppercase leading-none tracking-tighter text-[#004a99]">Facturas de pago</h1>
+          <p className="text-sm font-medium text-slate-500">
+            Carga y control de facturas enviadas por administración a cada trabajador.
+          </p>
+        </div>
+        <div className="text-right">
+          <p suppressHydrationWarning className="text-3xl font-black leading-none text-[#004a99] tabular-nums">{formattedTime}</p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
+        </div>
+      </header>
 
-        {/* FILTROS */}
-        <FacturasFilters 
-          filtroEmpleado={filtroEmpleado} 
-          setFiltroEmpleado={setFiltroEmpleado} 
-          listaNombres={listaNombres} 
-        />
-
-        {/* LISTA */}
-        <FacturasList 
-          facturas={facturas} 
-          onUpload={iniciarSubida} 
-          onDelete={removeFactura} 
-        />
+      <div className="grid gap-4 md:grid-cols-4">
+        <KpiCard title="Trabajadores" value={kpis.total} detail="en planilla" icon={<FileText className="h-4 w-4" />} />
+        <KpiCard title="Facturas subidas" value={kpis.subidas} detail="listas para revisar" icon={<CheckCircle2 className="h-4 w-4" />} />
+        <KpiCard title="Pendientes" value={kpis.pendientes} detail="faltan por cargar" icon={<ClockAlert className="h-4 w-4" />} />
+        <KpiCard title="Reemplazos" value={kpis.reemplazadas} detail={`S/ ${kpis.montoTotal.toFixed(2)} total`} icon={<RefreshCcw className="h-4 w-4" />} />
       </div>
+
+      <FacturasFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        filtroMes={filtroMes}
+        setFiltroMes={setFiltroMes}
+        filtroRol={filtroRol}
+        setFiltroRol={setFiltroRol}
+        filtroEstado={filtroEstado}
+        setFiltroEstado={setFiltroEstado}
+        listaMeses={listaMeses}
+        listaRoles={listaRoles}
+        listaEstados={listaEstados}
+        onDownloadAll={downloadAllUploaded}
+      />
+
+      <FacturasList facturas={facturas} onUpload={iniciarSubida} onDelete={removeFactura} />
     </div>
+  );
+}
+
+function KpiCard({ title, value, detail, icon }: { title: string; value: number; detail: string; icon: React.ReactNode }) {
+  return (
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{title}</p>
+        <div className="text-[#004a99]">{icon}</div>
+      </div>
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950">{value}</p>
+      <p className="mt-2 text-xs font-bold text-slate-500">{detail}</p>
+    </Card>
   );
 }

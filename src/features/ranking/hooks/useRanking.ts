@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { rankingService } from "../services/rankingService";
-import { TipoRanking, EntradaRanking } from "@/types/ranking.types";
+import { TipoRanking } from "@/types/ranking.types";
 
 export function useRanking() {
   const [activeTab, setActiveTab] = useState<TipoRanking>("asistencia");

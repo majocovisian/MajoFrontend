@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Empleado } from "@/types/empleado.types";
 
 export type EmpleadoFormType = "normal" | "practicante" | "supervisor";
@@ -15,6 +15,7 @@ export interface EmpleadoFormState {
   apellidos: string;
   usuarioRed: string;
   cargo: string;
+  area: string;
   horario: string;
   password: string;
   confirmPassword: string;
@@ -39,6 +40,7 @@ const defaultValues: EmpleadoFormState = {
   apellidos: "",
   usuarioRed: "",
   cargo: "",
+  area: "",
   horario: "",
   password: "",
   confirmPassword: "",
@@ -74,17 +76,19 @@ function splitName(name: string) {
   };
 }
 
-export function useEmpleadoForm(initialEmpleado?: Empleado | null) {
+export function useEmpleadoForm(initialEmpleado?: Empleado | null, defaultEmployeeType: EmpleadoFormType = "normal") {
   const safeInitial = (initialEmpleado ?? {}) as Partial<EmpleadoFormState>;
 
-  const [employeeType, setEmployeeType] = useState<EmpleadoFormType>(normalizeEmployeeType(initialEmpleado?.type));
+  const [employeeType, setEmployeeType] = useState<EmpleadoFormType>(initialEmpleado ? normalizeEmployeeType(initialEmpleado.type) : defaultEmployeeType);
   const [formValues, setFormValues] = useState<EmpleadoFormState>(() => ({
     ...defaultValues,
     ...splitName(initialEmpleado?.name || ""),
     cargo: initialEmpleado?.role || "",
+    area: initialEmpleado?.area || "",
     horario: initialEmpleado?.horario || "",
     usuarioRed: safeInitial.usuarioRed || "",
     email: safeInitial.email || "",
+    telefono: safeInitial.telefono || "",
     direccion: safeInitial.direccion || "",
     pais: safeInitial.pais || "",
     ciudad: safeInitial.ciudad || "",
@@ -96,30 +100,6 @@ export function useEmpleadoForm(initialEmpleado?: Empleado | null) {
     hijos: safeInitial.hijos?.length ? safeInitial.hijos.map((child) => ({ ...child, id: child.id || Date.now() })) : defaultValues.hijos,
   }));
   const [isPadreMadre, setIsPadreMadre] = useState(Boolean(safeInitial.hijos?.length));
-
-  useEffect(() => {
-    const safeData = (initialEmpleado ?? {}) as Partial<EmpleadoFormState>;
-    setEmployeeType(normalizeEmployeeType(initialEmpleado?.type));
-    setFormValues({
-      ...defaultValues,
-      ...splitName(initialEmpleado?.name || ""),
-      cargo: initialEmpleado?.role || "",
-      horario: initialEmpleado?.horario || "",
-      usuarioRed: safeData.usuarioRed || "",
-      email: safeData.email || "",
-      direccion: safeData.direccion || "",
-      pais: safeData.pais || "",
-      ciudad: safeData.ciudad || "",
-      banco: safeData.banco || "",
-      cci: safeData.cci || "",
-      institucion: safeData.institucion || "",
-      carrera: safeData.carrera || "",
-      practicaInicio: safeData.practicaInicio || "",
-      photo: safeData.photo || "",
-      hijos: safeData.hijos?.length ? safeData.hijos.map((child) => ({ ...child, id: child.id || Date.now() })) : defaultValues.hijos,
-    });
-    setIsPadreMadre(Boolean(safeData.hijos?.length));
-  }, [initialEmpleado]);
 
   const setField = <K extends keyof EmpleadoFormState>(field: K, value: EmpleadoFormState[K]) => {
     setFormValues((prev) => ({ ...prev, [field]: value }));

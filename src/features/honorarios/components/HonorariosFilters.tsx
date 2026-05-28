@@ -1,58 +1,103 @@
-import * as React from "react";
-import { DownloadCloud } from "lucide-react";
+import { DownloadCloud, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 
 interface Props {
-  filtroEmpleado: string;
-  setFiltroEmpleado: (val: string) => void;
+  searchTerm: string;
+  setSearchTerm: (val: string) => void;
   filtroMes: string;
   setFiltroMes: (val: string) => void;
-  listaEmpleados: string[];
+  filtroRol: string;
+  setFiltroRol: (val: string) => void;
+  filtroEstado: string;
+  setFiltroEstado: (val: string) => void;
   listaMeses: string[];
+  listaRoles: string[];
+  listaEstados: string[];
+  onDownloadAll: () => void;
 }
 
-export function HonorariosFilters({ filtroEmpleado, setFiltroEmpleado, filtroMes, setFiltroMes, listaEmpleados, listaMeses }: Props) {
+export function HonorariosFilters({
+  searchTerm,
+  setSearchTerm,
+  filtroMes,
+  setFiltroMes,
+  filtroRol,
+  setFiltroRol,
+  filtroEstado,
+  setFiltroEstado,
+  listaMeses,
+  listaRoles,
+  listaEstados,
+  onDownloadAll,
+}: Props) {
   return (
-    <div className="flex items-center gap-5 justify-center mb-10 text-left">
-      <div className="bg-white rounded-2xl p-4 shadow-xl border border-slate-100 flex items-center gap-8 px-10">
-        <div className="space-y-1">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Empleado:</p>
-          <Select onValueChange={setFiltroEmpleado} value={filtroEmpleado}>
-            <SelectTrigger className="w-[220px] border-none font-bold text-xs text-slate-700 h-8 p-0 focus:ring-0 uppercase">
-              <SelectValue placeholder="Seleccionar" />
-            </SelectTrigger>
-            <SelectContent>
-              {listaEmpleados.map(emp => (
-                <SelectItem key={emp} value={emp} className="font-bold uppercase text-[11px]">
-                  {emp === "todos" ? "Todos los integrantes" : emp}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid flex-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="space-y-2">
+            <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Buscar persona</p>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Nombre, código, rol, área..."
+                className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700"
+              />
+            </div>
+          </div>
+          <FilterSelect label="Periodo" value={filtroMes} onChange={setFiltroMes} values={listaMeses} allLabel="Todos los meses" />
+          <FilterSelect label="Rol" value={filtroRol} onChange={setFiltroRol} values={listaRoles} allLabel="Todos los roles" />
+          <FilterSelect label="Estado" value={filtroEstado} onChange={setFiltroEstado} values={listaEstados} allLabel="Todos los estados" />
         </div>
-        <div className="h-8 w-[1px] bg-slate-200" />
-        <div className="space-y-1">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mes:</p>
-          <Select onValueChange={setFiltroMes} value={filtroMes}>
-            <SelectTrigger className="w-[160px] border-none font-bold text-xs text-slate-700 h-8 p-0 focus:ring-0">
-              <SelectValue placeholder="Seleccionar" />
-            </SelectTrigger>
-            <SelectContent>
-              {listaMeses.map(mes => (
-                <SelectItem key={mes} value={mes} className="font-bold uppercase text-[11px]">
-                  {mes === "todos" ? "Todos los meses" : `Mes ${mes}`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Button
+          onClick={onDownloadAll}
+          className="h-11 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm hover:bg-[#0061bd]"
+        >
+          <DownloadCloud className="mr-2 h-4 w-4" />
+          Descargar subidos
+        </Button>
       </div>
-      <Button className="bg-[#004a99] hover:bg-[#003366] text-white gap-2 font-[1000] uppercase text-[10px] h-12 px-6 rounded-2xl shadow-lg transition-transform active:scale-95">
-        <DownloadCloud size={18} /> Descarga Masiva
-      </Button>
+    </div>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  values,
+  allLabel,
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  values: string[];
+  allLabel: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <Select onValueChange={onChange} value={value}>
+        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700">
+          <SelectValue placeholder="Seleccionar" />
+        </SelectTrigger>
+        <SelectContent>
+          {values.map((item) => (
+            <SelectItem key={item} value={item} className="text-xs font-bold uppercase">
+              {item === "todos" ? allLabel : item.replace("_", " ")}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

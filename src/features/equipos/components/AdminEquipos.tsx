@@ -1,131 +1,205 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { PlusCircle, Search, ShieldCheck, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GitMerge, Undo2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useClock } from "@/hooks/use-clock";
-
+import type { Equipo } from "@/types/equipo.types";
 import { useEquipos } from "../hooks/useEquipos";
-import type { EmpleadoEquipo } from "@/types/equipo.types";
+import { EquipoCard } from "./EquipoCard";
+import { EquipoDeleteConfirmModal } from "./EquipoDeleteConfirmModal";
+import { EquipoDetailsModal } from "./EquipoDetailsModal";
+import { EquipoFormModal } from "./EquipoFormModal";
 
-import { EquipoFilters } from "./EquipoFilters";
-import { EquiposTable } from "./EquiposTable";
-import { EquipoViewModal } from "./EquipoViewModal";
-import { EquipoEditModal, EquipoAsignacionModal, EquipoMergeModal, EquipoMergeHistoryPanel } from "./EquipoAsignacionModal";
+interface Props {
+  canManage?: boolean;
+}
 
-export function AdminEquipos() {
+export function AdminEquipos({ canManage = true }: Props) {
   const {
-    data,
-    supervisores,
-    filteredData,
-    selectedSupervisor, setSelectedSupervisor,
-    statusFilter, setStatusFilter,
-    searchTerm, setSearchTerm,
-    mergeHistory,
-    updateEmployee,
-    deleteEmployee,
-    changeSupervisor,
-    mergeTeams,
-    undoMerge,
+    equipos,
+    filteredEquipos,
+    supervisoresEquipo,
+    empleadosPool,
+    campanias,
+    searchTerm,
+    setSearchTerm,
+    campaniaFilter,
+    setCampaniaFilter,
+    estadoFilter,
+    setEstadoFilter,
+    createEquipo,
+    updateEquipo,
+    deleteEquipo,
   } = useEquipos();
 
   const { formattedTime, formattedDate } = useClock();
+  const [viewEquipo, setViewEquipo] = React.useState<Equipo | null>(null);
+  const [editEquipo, setEditEquipo] = React.useState<Equipo | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<Equipo | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
 
-  // Modals state
-  const [viewEmp, setViewEmp] = React.useState<EmpleadoEquipo | null>(null);
-  const [editEmp, setEditEmp] = React.useState<EmpleadoEquipo | null>(null);
-  const [supervisorEmp, setSupervisorEmp] = React.useState<EmpleadoEquipo | null>(null);
-  const [showMergeModal, setShowMergeModal] = React.useState(false);
+  const activos = equipos.filter((equipo) => equipo.estado === "Activo").length;
+  const miembros = equipos.reduce((total, equipo) => total + equipo.miembros.length, 0);
 
   return (
-    <div className="relative min-h-screen w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
-
-      {/* Modales */}
-      {viewEmp && <EquipoViewModal emp={viewEmp} onClose={() => setViewEmp(null)} />}
-      {editEmp && (
-        <EquipoEditModal
-          emp={editEmp}
-          onClose={() => setEditEmp(null)}
-          onSave={(updated) => { updateEmployee({ id: editEmp.id, ...updated }); setEditEmp(null); }}
-        />
-      )}
-      {supervisorEmp && (
-        <EquipoAsignacionModal
-          emp={supervisorEmp}
-          supervisores={supervisores}
-          onClose={() => setSupervisorEmp(null)}
-          onSave={(newSup) => { changeSupervisor(supervisorEmp.id, newSup); setSupervisorEmp(null); }}
-        />
-      )}
-      {showMergeModal && (
-        <EquipoMergeModal data={data} onClose={() => setShowMergeModal(false)} onMerge={mergeTeams} />
-      )}
-
-      {/* HEADER */}
-      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
-            Gestión de Equipos
-          </h1>
-          <p className="text-sm text-slate-500 font-medium">
-            Asignación de equipos — <span className="font-black text-[#0061bd]">Keneth David</span>
-          </p>
+    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <UsersRound size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Gestión operativa
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Gestión de equipos
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              {canManage ? "Vista admin · todos los equipos y supervisores" : "Vista supervisor · lectura de equipos"}
+            </p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+
+        <div className="flex items-center gap-4">
+          {canManage && (
+            <Button className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]" onClick={() => setIsCreateOpen(true)}>
+              <PlusCircle size={16} />
+              Nuevo equipo
+            </Button>
+          )}
+          <div className="text-right">
+            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">{formattedTime}</p>
+            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">{formattedDate}</p>
+          </div>
         </div>
       </header>
 
-      <Card className="bg-white/85 backdrop-blur-xl border border-white/30 shadow-2xl rounded-2xl overflow-hidden">
-        <CardContent className="p-6 md:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Asignar Equipos por Supervisor</h2>
-            <div className="flex items-center gap-3">
-              {mergeHistory.length > 0 && (
-                <Button
-                  onClick={() => undoMerge()}
-                  className="h-9 text-[11px] font-black rounded-xl px-4 bg-amber-500 hover:bg-amber-600 text-white shadow-md transition-all hover:scale-105 flex items-center gap-2 uppercase tracking-tight"
-                >
-                  <Undo2 className="w-3.5 h-3.5" /> Deshacer ({mergeHistory.length})
-                </Button>
-              )}
-              {selectedSupervisor && (
-                <Button
-                  onClick={() => setShowMergeModal(true)}
-                  className="h-9 text-[11px] font-black rounded-xl px-5 bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all hover:scale-105 flex items-center gap-2 uppercase tracking-tight animate-in slide-in-from-right-4 duration-300"
-                >
-                  <GitMerge className="w-3.5 h-3.5" /> Unir Equipos
-                </Button>
-              )}
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Kpi label="Equipos" value={equipos.length} />
+        <Kpi label="Activos" value={activos} />
+        <Kpi label="Integrantes" value={miembros} />
+      </div>
 
-          <div className="max-w-6xl mx-auto space-y-8 relative z-10">
-            <EquipoMergeHistoryPanel mergeHistory={mergeHistory} onUndo={undoMerge} />
-
-            <EquipoFilters
-              supervisores={supervisores}
-              selectedSupervisor={selectedSupervisor}
-              onSupervisorChange={setSelectedSupervisor}
-              statusFilter={statusFilter}
-              onStatusFilterChange={setStatusFilter}
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-            />
-
-            <EquiposTable
-              filteredData={filteredData}
-              selectedSupervisor={selectedSupervisor}
-              onView={(emp) => setViewEmp(emp)}
-              onEdit={(emp) => setEditEmp(emp)}
-              onDelete={(emp) => deleteEmployee(emp.id)}
-              onChangeSupervisor={(emp) => setSupervisorEmp(emp)}
+      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid gap-3 lg:grid-cols-[1fr_180px_190px]">
+          <div className="relative">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Buscar equipo, código o supervisor..."
+              className="h-10 rounded-md pl-9"
             />
           </div>
-        </CardContent>
-      </Card>
+          <Select value={campaniaFilter} onValueChange={setCampaniaFilter}>
+            <SelectTrigger className="h-10 w-full rounded-md">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas las campañas</SelectItem>
+              {campanias.map((campania) => (
+                <SelectItem key={campania} value={campania}>{campania}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={estadoFilter} onValueChange={setEstadoFilter}>
+            <SelectTrigger className="h-10 w-full rounded-md">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todos">Todos los estados</SelectItem>
+              <SelectItem value="Activo">Activo</SelectItem>
+              <SelectItem value="En Pausa">En Pausa</SelectItem>
+              <SelectItem value="Reestructuración">Reestructuración</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </section>
+
+      {filteredEquipos.length === 0 ? (
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <ShieldCheck size={34} className="text-slate-300" />
+          <p className="mt-3 text-sm font-black uppercase text-slate-500">Sin equipos encontrados</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {filteredEquipos.map((equipo) => (
+            <EquipoCard
+              key={equipo.id}
+              equipo={equipo}
+              canManage={canManage}
+              onView={() => setViewEquipo(equipo)}
+              onEdit={() => setEditEquipo(equipo)}
+              onDelete={() => setDeleteTarget(equipo)}
+            />
+          ))}
+        </div>
+      )}
+
+      <EquipoDetailsModal equipo={viewEquipo} isOpen={Boolean(viewEquipo)} onClose={() => setViewEquipo(null)} />
+
+      <EquipoFormModal
+        key="create-equipo"
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        campanias={campanias}
+        supervisores={supervisoresEquipo}
+        empleados={empleadosPool}
+        equipos={equipos}
+        onSave={(input) => {
+          createEquipo(input);
+          setIsCreateOpen(false);
+        }}
+      />
+
+      <EquipoFormModal
+        key={editEquipo?.id ?? "edit-equipo"}
+        isOpen={Boolean(editEquipo)}
+        onClose={() => setEditEquipo(null)}
+        equipo={editEquipo}
+        campanias={campanias}
+        supervisores={supervisoresEquipo}
+        empleados={empleadosPool}
+        equipos={equipos}
+        onSave={(input) => {
+          if (editEquipo) updateEquipo(editEquipo.id, input);
+          setEditEquipo(null);
+        }}
+      />
+
+      <EquipoDeleteConfirmModal
+        equipo={deleteTarget}
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget) deleteEquipo(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex min-h-24 items-center justify-between rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div>
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+        <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{value}</p>
+      </div>
+      <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#004a99]/10 text-[#004a99]">
+        <UsersRound size={22} />
+      </div>
     </div>
   );
 }

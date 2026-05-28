@@ -180,14 +180,16 @@ src/
 │   │
 │   ├── equipos/
 │   │   ├── components/
-│   │   │   ├── EquiposTable.tsx            # Tabla filtrada por supervisor
-│   │   │   ├── EquipoFilters.tsx           # Selector supervisor + campaña
-│   │   │   ├── EquipoViewModal.tsx         # Modal detalles de miembro
-│   │   │   └── EquipoAsignacionModal.tsx   # Modal asignar campaña
+│   │   │   ├── AdminEquipos.tsx            # CRUD de equipos + filtros
+│   │   │   ├── SupervisorEquipos.tsx       # Vista lectura reutilizando AdminEquipos
+│   │   │   ├── EquipoCard.tsx              # Card de equipo con métricas
+│   │   │   ├── EquipoDetailsModal.tsx      # Detalle completo, supervisor y miembros
+│   │   │   ├── EquipoFormModal.tsx         # Crear/editar equipo + selección de miembros
+│   │   │   └── EquipoDeleteConfirmModal.tsx # Confirmación de eliminación
 │   │   ├── hooks/
-│   │   │   └── useEquipos.ts
+│   │   │   └── useEquipos.ts               # Estado local + CRUD de equipos
 │   │   └── services/
-│   │       └── equiposService.ts           # GET /equipos?supervisor=, POST /equipos/asignar
+│   │       └── equiposService.ts           # Mock API + buildEquipo
 │   │
 │   ├── comision/
 │   │   ├── components/

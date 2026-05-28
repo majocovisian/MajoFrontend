@@ -9,6 +9,8 @@ export function FormulariosContainer() {
   const {
     categoria,
     setCategoria,
+    catalogosMeta,
+    currentMeta,
     currentOptions,
     editingId,
     setEditingId,
@@ -28,20 +30,19 @@ export function FormulariosContainer() {
   const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
   const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  const categoriaLabel = categoria === 'bancos' ? 'Bancos' : categoria === 'departamentos' ? 'Departamentos' : 'Cargos';
-
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+    <div className="relative h-auto w-full animate-in fade-in space-y-8 bg-transparent p-4 font-inter duration-500 md:p-8">
       
       {/* HEADER */}
-      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 text-left shadow-sm">
         <div className="space-y-1 text-left">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Formularios RRHH</h1>
-          <p className="text-sm text-slate-500 font-medium">Configuración de parámetros — <span className="font-black text-[#0061bd]">Keneth David</span></p>
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Configuración administrativa</p>
+          <h1 className="text-3xl font-black uppercase leading-none tracking-tighter text-[#004a99]">Formularios RRHH</h1>
+          <p className="text-sm font-medium text-slate-500">Catálogos y selects usados en altas, registros y formularios internos.</p>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums" suppressHydrationWarning>{formattedTime}</p>
-          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          <p className="text-3xl font-black leading-none text-[#004a99] tabular-nums" suppressHydrationWarning>{formattedTime}</p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
         </div>
       </header>
 
@@ -53,6 +54,8 @@ export function FormulariosContainer() {
           <FormulariosSidebar 
             categoria={categoria} 
             setCategoria={setCategoria} 
+            catalogosMeta={catalogosMeta}
+            currentMeta={currentMeta}
             onAdd={addOption} 
           />
         </div>
@@ -61,7 +64,7 @@ export function FormulariosContainer() {
         <div className="lg:col-span-8">
           <FormulariosOptionsTable 
             options={currentOptions} 
-            categoriaLabel={categoriaLabel}
+            currentMeta={currentMeta}
             editingId={editingId}
             setEditingId={setEditingId}
             onUpdate={updateOption}

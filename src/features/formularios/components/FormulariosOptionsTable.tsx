@@ -1,17 +1,15 @@
 import * as React from "react";
-import { GripVertical, Edit, Trash2 } from "lucide-react";
+import { Edit, GripVertical, Layers3, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Table, TableBody, TableCell, TableRow 
-} from "@/components/ui/table";
-import { OptionItem } from "@/types/catalogo.types";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import type { CatalogoMeta, OptionItem } from "@/types/catalogo.types";
 
 interface Props {
   options: OptionItem[];
-  categoriaLabel: string;
+  currentMeta: CatalogoMeta;
   editingId: number | null;
   setEditingId: (id: number | null) => void;
   onUpdate: (id: number, name: string) => void;
@@ -19,8 +17,14 @@ interface Props {
   onReorder: (draggedId: number, targetId: number) => void;
 }
 
-export function FormulariosOptionsTable({ 
-  options, categoriaLabel, editingId, setEditingId, onUpdate, onDelete, onReorder 
+export function FormulariosOptionsTable({
+  options,
+  currentMeta,
+  editingId,
+  setEditingId,
+  onUpdate,
+  onDelete,
+  onReorder,
 }: Props) {
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
   const [editValue, setEditValue] = React.useState("");
@@ -30,13 +34,13 @@ export function FormulariosOptionsTable({
     setEditValue(name);
   };
 
-  const handleDragStart = (e: React.DragEvent, id: number) => {
+  const handleDragStart = (event: React.DragEvent, id: number) => {
     setDraggedId(id);
-    e.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.effectAllowed = "move";
   };
 
-  const handleDrop = (e: React.DragEvent, targetId: number) => {
-    e.preventDefault();
+  const handleDrop = (event: React.DragEvent, targetId: number) => {
+    event.preventDefault();
     if (draggedId !== null && draggedId !== targetId) {
       onReorder(draggedId, targetId);
     }
@@ -44,67 +48,89 @@ export function FormulariosOptionsTable({
   };
 
   return (
-    <div className="bg-white/95 backdrop-blur-xl border-none shadow-2xl rounded-2xl overflow-hidden min-h-[70vh] flex flex-col text-left">
-      <div className="flex flex-row items-center justify-between pb-6 pt-8 px-8 border-b border-slate-100">
-        <div className="space-y-1">
-          <h3 className="text-xl font-bold text-slate-900">Opciones Actuales</h3>
-          <p className="text-xs text-slate-500 font-medium">
-            Existen {options.length} opciones en {categoriaLabel.toLowerCase()}
-          </p>
+    <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
+      <div className="flex flex-row items-center justify-between gap-4 border-b border-slate-100 px-8 pb-6 pt-8">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-[#004a99]">
+            <Layers3 className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">{currentMeta.group}</p>
+            <h3 className="text-xl font-black uppercase text-slate-900">{currentMeta.label}</h3>
+            <p className="text-xs font-medium text-slate-500">{currentMeta.description}</p>
+          </div>
         </div>
-        <Badge variant="secondary" className="bg-slate-100 text-slate-600 hover:bg-slate-100 font-semibold px-3 py-1">
-          Categoría: {categoriaLabel}
+        <Badge variant="secondary" className="rounded-full bg-slate-100 px-3 py-1 font-black text-slate-600 hover:bg-slate-100">
+          {options.length} opciones
         </Badge>
       </div>
 
-      <CardContent className="p-0 flex-1">
-        <div className="px-4 mt-2">
+      <div className="grid gap-3 border-b border-slate-100 bg-slate-50 px-8 py-4 md:grid-cols-3">
+        <MiniStat label="Formulario" value="RRHH" />
+        <MiniStat label="Campo" value={currentMeta.label} />
+        <MiniStat label="Orden" value="Arrastrable" />
+      </div>
+
+      <CardContent className="flex-1 p-0">
+        <div className="px-4 py-3">
           <Table>
             <TableBody>
-              {options.map((option) => (
-                <TableRow 
-                  key={option.id} 
+              {options.map((option, index) => (
+                <TableRow
+                  key={option.id}
                   draggable
-                  onDragStart={(e) => handleDragStart(e, option.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => handleDrop(e, option.id)}
-                  className={`border-b border-slate-100 hover:bg-slate-50 group cursor-grab active:cursor-grabbing ${draggedId === option.id ? 'opacity-50' : ''}`}
+                  onDragStart={(event) => handleDragStart(event, option.id)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => handleDrop(event, option.id)}
+                  className={`group cursor-grab border-b border-slate-100 transition-colors hover:bg-slate-50 active:cursor-grabbing ${draggedId === option.id ? "opacity-50" : ""}`}
                 >
-                  <TableCell className="w-16 text-center py-4 pl-4">
-                    <div className="text-slate-400 p-1.5 rounded bg-slate-100 inline-flex transition-colors group-hover:text-slate-600 group-hover:bg-slate-200">
-                      <GripVertical className="w-4 h-4" />
+                  <TableCell className="w-16 py-4 pl-4 text-center">
+                    <div className="inline-flex rounded-xl bg-slate-100 p-1.5 text-slate-400 transition-colors group-hover:bg-slate-200 group-hover:text-slate-600">
+                      <GripVertical className="h-4 w-4" />
                     </div>
                   </TableCell>
-                  <TableCell className="font-semibold text-sm text-slate-800 text-left">
+                  <TableCell className="w-16 py-4">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#004a99]/10 text-xs font-black text-[#004a99]">
+                      {index + 1}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-left text-sm font-black text-slate-800">
                     {editingId === option.id ? (
-                      <Input 
-                        value={editValue} 
-                        onChange={(e) => setEditValue(e.target.value)}
-                        className="h-8 py-1 max-w-[200px]"
+                      <Input
+                        value={editValue}
+                        onChange={(event) => setEditValue(event.target.value)}
+                        className="h-9 max-w-[280px] rounded-xl border-slate-200 py-1"
                         autoFocus
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') onUpdate(option.id, editValue);
-                          if (e.key === 'Escape') setEditingId(null);
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") onUpdate(option.id, editValue);
+                          if (event.key === "Escape") setEditingId(null);
                         }}
                       />
                     ) : (
-                      option.name
+                      <div>
+                        <p>{option.name}</p>
+                        {option.description && <p className="mt-1 text-xs font-medium text-slate-500">{option.description}</p>}
+                      </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-right pr-6 py-4">
-                    <div className="flex justify-end gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
+                  <TableCell className="py-4 pr-6 text-right">
+                    <div className="flex justify-end gap-2 opacity-75 transition-opacity group-hover:opacity-100">
                       {editingId === option.id ? (
                         <>
-                          <Button size="sm" onClick={() => onUpdate(option.id, editValue)} className="h-8 bg-green-500 hover:bg-green-600 text-white">Guardar</Button>
-                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)} className="h-8 text-slate-500">Cancelar</Button>
+                          <Button size="sm" onClick={() => onUpdate(option.id, editValue)} className="h-8 rounded-full bg-emerald-500 font-bold text-white hover:bg-emerald-600">
+                            Guardar
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)} className="h-8 rounded-full text-slate-500">
+                            Cancelar
+                          </Button>
                         </>
                       ) : (
                         <>
-                          <Button size="icon" variant="ghost" onClick={() => startEdit(option.id, option.name)} className="h-8 w-8 text-[#0061bd] hover:text-[#004b93] hover:bg-blue-50">
-                            <Edit className="w-4 h-4" />
+                          <Button size="icon" variant="ghost" onClick={() => startEdit(option.id, option.name)} className="h-8 w-8 rounded-full text-[#0061bd] hover:bg-blue-50 hover:text-[#004b93]">
+                            <Edit className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={() => onDelete(option.id)} className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50">
-                            <Trash2 className="w-4 h-4" />
+                          <Button size="icon" variant="ghost" onClick={() => onDelete(option.id)} className="h-8 w-8 rounded-full text-red-500 hover:bg-red-50 hover:text-red-600">
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </>
                       )}
@@ -114,8 +140,8 @@ export function FormulariosOptionsTable({
               ))}
               {options.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center py-8 text-slate-500">
-                    No hay opciones registradas para esta categoría.
+                  <TableCell colSpan={4} className="py-10 text-center text-sm font-semibold text-slate-500">
+                    No hay opciones registradas para este catálogo.
                   </TableCell>
                 </TableRow>
               )}
@@ -123,6 +149,15 @@ export function FormulariosOptionsTable({
           </Table>
         </div>
       </CardContent>
+    </div>
+  );
+}
+
+function MiniStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-3">
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="mt-1 text-sm font-black text-slate-800">{value}</p>
     </div>
   );
 }

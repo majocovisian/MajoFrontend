@@ -1,16 +1,16 @@
 import * as React from "react";
-import { UploadCloud, File } from "lucide-react";
+import { File, Send, UploadCloud, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -18,46 +18,50 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supervisores } from "@/mocks/chat.mock";
+import { Textarea } from "@/components/ui/textarea";
+import type { Equipo } from "@/types/equipo.types";
+import type { Documento } from "@/types/documento.types";
 import { AREAS_DOCUMENTOS, MESES_DOCUMENTOS } from "../constants/documento.constants";
 import { documentosService } from "../services/documentosService";
-import { Documento } from "@/types/documento.types";
 
 interface Props {
+  equipos: Equipo[];
   onSuccess: (doc: Documento) => void;
 }
 
-export function DocumentosUploadModal({ onSuccess }: Props) {
+export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
   const [open, setOpen] = React.useState(false);
   const [file, setFile] = React.useState<File | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
-  const [selectedSupervisor, setSelectedSupervisor] = React.useState("");
+  const [selectedEquipoId, setSelectedEquipoId] = React.useState("");
   const [selectedArea, setSelectedArea] = React.useState("");
-  const [selectedMes, setSelectedMes] = React.useState("");
+  const [selectedMes, setSelectedMes] = React.useState("mayo_2026");
+  const [descripcion, setDescripcion] = React.useState("");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  const selectedEquipo = equipos.find((equipo) => equipo.id === selectedEquipoId);
+
   const handleUpload = async () => {
-    if (!file || !selectedSupervisor || !selectedArea || !selectedMes) {
-      alert("Por favor completa todos los campos");
-      return;
-    }
-    
+    if (!file || !selectedEquipo || !selectedArea || !selectedMes) return;
+
     setIsUploading(true);
     try {
-      const supData = supervisores.find((s: {id: string; nombre: string; avatar?: string}) => s.id === selectedSupervisor);
-      const newDoc = await documentosService.uploadDocumento(file, {
-        supervisorId: selectedSupervisor,
-        supervisor: supData?.nombre || "Supervisor",
-        area: selectedArea.toUpperCase(),
+      const newDoc = await documentosService.uploadDocumento({
+        file,
+        equipoId: selectedEquipo.id,
+        area: selectedArea,
         mes: selectedMes,
-        foto: supData?.avatar || ""
+        descripcion,
+        subidoPor: "Keneth David",
+        subidoPorRol: "admin",
       });
 
       onSuccess(newDoc);
       setOpen(false);
       setFile(null);
-    } catch (error) {
-      console.error(error);
+      setSelectedEquipoId("");
+      setDescripcion("");
+      setSelectedArea("");
     } finally {
       setIsUploading(false);
     }
@@ -66,79 +70,172 @@ export function DocumentosUploadModal({ onSuccess }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-[#5d8df1] hover:bg-[#4a7ad8] text-white gap-2 px-8 py-7 rounded-xl font-bold shadow-xl transition-all hover:scale-105 active:scale-95">
-          <UploadCloud className="h-6 w-6" /> Subir Nuevo Archivo
+        <Button className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md hover:bg-[#0061bd]">
+          <UploadCloud className="mr-2 h-4 w-4" />
+          Enviar archivo a equipo
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[450px] rounded-3xl border-none shadow-2xl">
-        <DialogHeader className="text-left">
-          <DialogTitle className="text-2xl font-black text-[#00a3e0] uppercase tracking-tighter text-left">Cargar Nuevo Documento</DialogTitle>
-          <DialogDescription className="font-bold text-slate-400 italic text-left">Asigna el archivo al supervisor correspondiente.</DialogDescription>
+      <DialogContent className="!w-[min(860px,calc(100vw-2rem))] !max-w-[min(860px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-0 shadow-2xl sm:!max-w-[min(860px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-slate-200 bg-white px-6 py-5 text-left">
+          <DialogTitle className="flex items-center gap-2 text-2xl font-black uppercase leading-none text-[#004a99]">
+            <Send className="h-5 w-5" />
+            Distribuir archivo
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-sm font-medium text-slate-500">
+            Selecciona un supervisor con equipo. El archivo quedará disponible para todos los empleados de ese equipo.
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-4 text-left">
-          <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Subido por (Admin):</label>
-            <Input disabled value="Keneth David" className="bg-slate-50 border-slate-200 font-bold h-11" />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Supervisor Destino:</label>
-            <Select onValueChange={setSelectedSupervisor}>
-              <SelectTrigger className="h-11 border-slate-200 font-bold"><SelectValue placeholder="Seleccionar supervisor" /></SelectTrigger>
-              <SelectContent>
-                {supervisores.map((sup: {id: string; nombre: string; avatar?: string}) => (<SelectItem key={sup.id} value={sup.id} className="font-bold">{sup.nombre}</SelectItem>))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Área:</label>
-              <Select onValueChange={setSelectedArea}>
-                <SelectTrigger className="h-11 border-slate-200 font-bold"><SelectValue placeholder="Área" /></SelectTrigger>
+        <div className="grid max-h-[70vh] gap-5 overflow-y-auto p-6 lg:grid-cols-[1fr_280px]">
+          <div className="space-y-4">
+            <Field label="Equipo / supervisor destino">
+              <Select value={selectedEquipoId} onValueChange={(value) => {
+                const equipo = equipos.find((item) => item.id === value);
+                setSelectedEquipoId(value);
+                setSelectedArea(equipo?.campania ?? "");
+              }}>
+                <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
+                  <SelectValue placeholder="Selecciona supervisor con equipo" />
+                </SelectTrigger>
                 <SelectContent>
-                  {AREAS_DOCUMENTOS.map(a => (<SelectItem key={a.id} value={a.id} className="font-bold uppercase text-[10px]">{a.label}</SelectItem>))}
+                  {equipos.map((equipo) => (
+                    <SelectItem key={equipo.id} value={equipo.id}>
+                      {equipo.supervisor.nombre} · {equipo.nombre}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+            </Field>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Área / campaña">
+                <Select value={selectedArea} onValueChange={setSelectedArea}>
+                  <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
+                    <SelectValue placeholder="Área" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AREAS_DOCUMENTOS.map((area) => (
+                      <SelectItem key={area.id} value={area.id}>
+                        {area.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <Field label="Periodo">
+                <Select value={selectedMes} onValueChange={setSelectedMes}>
+                  <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
+                    <SelectValue placeholder="Mes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MESES_DOCUMENTOS.map((mes) => (
+                      <SelectItem key={mes.id} value={mes.id}>
+                        {mes.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
             </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Mes Periodo:</label>
-              <Select onValueChange={setSelectedMes}>
-                <SelectTrigger className="h-11 border-slate-200 font-bold"><SelectValue placeholder="Mes" /></SelectTrigger>
-                <SelectContent>
-                  {MESES_DOCUMENTOS.map(m => (<SelectItem key={m.id} value={m.id} className="font-bold">{m.label}</SelectItem>))}
-                </SelectContent>
-              </Select>
-            </div>
+
+            <Field label="Descripción">
+              <Textarea
+                value={descripcion}
+                onChange={(event) => setDescripcion(event.target.value)}
+                placeholder="Contexto del archivo, objetivo o instrucción para el equipo..."
+                className="min-h-24 rounded-2xl border-slate-200 bg-white"
+              />
+            </Field>
+
+            <Field label="Archivo">
+              <input
+                title="Seleccionar archivo"
+                type="file"
+                ref={fileInputRef}
+                onChange={(event) => {
+                  if (event.target.files?.[0]) setFile(event.target.files[0]);
+                }}
+                className="hidden"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className={`flex w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed p-8 text-center transition ${
+                  file ? "border-[#004a99] bg-[#004a99]/5" : "border-slate-200 bg-white hover:border-[#004a99]/40"
+                }`}
+              >
+                {file ? (
+                  <>
+                    <File className="h-9 w-9 text-[#004a99]" />
+                    <span className="max-w-full truncate text-sm font-black text-slate-800">{file.name}</span>
+                    <span className="text-xs font-bold uppercase text-slate-400">{file.type || "Archivo"} · listo para enviar</span>
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud className="h-9 w-9 text-slate-300" />
+                    <span className="text-sm font-black text-slate-700">Haz clic para cargar archivo</span>
+                    <span className="text-xs font-bold text-slate-400">PDF, Word, Excel o imagen</span>
+                  </>
+                )}
+              </button>
+            </Field>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Archivo PDF:</label>
-            <input title="Seleccionar archivo PDF" type="file" ref={fileInputRef} onChange={(e) => { if(e.target.files?.[0]) setFile(e.target.files[0]) }} className="hidden" accept=".pdf" />
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${file ? 'border-[#00a3e0] bg-blue-50' : 'border-slate-200 bg-slate-50 hover:border-[#00a3e0]'}`}
-            >
-              {file ? (
-                <div className="flex flex-col items-center gap-1">
-                  <File className="h-8 w-8 text-[#00a3e0]" /><p className="text-xs font-black text-slate-700 truncate w-full px-4">{file.name}</p>
+          <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Resumen de envío</p>
+            {selectedEquipo ? (
+              <div className="mt-4 space-y-4">
+                <div>
+                  <p className="text-xs font-black uppercase text-slate-400">Supervisor</p>
+                  <p className="mt-1 text-sm font-black text-slate-900">{selectedEquipo.supervisor.nombre}</p>
                 </div>
-              ) : (
-                <div className="flex flex-col items-center gap-1">
-                  <UploadCloud className="h-8 w-8 text-slate-300" /><p className="text-xs font-bold text-slate-500">Haz clic para cargar PDF</p>
+                <div>
+                  <p className="text-xs font-black uppercase text-slate-400">Equipo</p>
+                  <p className="mt-1 text-sm font-black text-slate-900">{selectedEquipo.nombre}</p>
                 </div>
-              )}
-            </div>
-          </div>
+                <div className="rounded-2xl border border-[#004a99]/15 bg-[#004a99]/5 p-4">
+                  <p className="flex items-center gap-2 text-xs font-black uppercase text-[#004a99]">
+                    <UsersRound className="h-4 w-4" />
+                    {selectedEquipo.miembros.length} destinatarios
+                  </p>
+                  <div className="mt-3 max-h-48 space-y-2 overflow-y-auto pr-1">
+                    {selectedEquipo.miembros.map((miembro) => (
+                      <p key={miembro.id} className="truncate text-xs font-bold text-slate-600">
+                        {miembro.codigo} · {miembro.nombre}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm font-medium text-slate-500">
+                Selecciona un equipo para visualizar los empleados que recibirán el archivo.
+              </p>
+            )}
+          </aside>
         </div>
 
-        <DialogFooter>
-          <Button onClick={handleUpload} disabled={isUploading} className="w-full bg-[#00a3e0] hover:bg-[#0089bd] font-black h-12 rounded-xl shadow-lg uppercase tracking-tight transition-all active:scale-95">
-            {isUploading ? "Procesando archivo..." : "Cargar Documento a la Tabla"}
+        <DialogFooter className="border-t border-slate-200 bg-white px-6 py-4">
+          <Button
+            onClick={handleUpload}
+            disabled={isUploading || !file || !selectedEquipo || !selectedArea || !selectedMes}
+            className="w-full rounded-full bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd] sm:w-auto"
+          >
+            {isUploading ? "Enviando archivo..." : "Enviar al equipo"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</Label>
+      {children}
+    </div>
   );
 }

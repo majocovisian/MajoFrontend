@@ -587,54 +587,78 @@ interface Empleado {
 /equipos
     ↓
 page.tsx detecta rol
-    ├── Admin    → <AdminEquipos>   (ve TODOS los equipos de todos los supervisores)
-    └── Supervisor → <SupervisorEquipos> (ve SOLO su equipo)
+    ├── Admin      → <AdminEquipos>      (CRUD completo)
+    └── Supervisor → <SupervisorEquipos> (lectura y detalle)
 
 AdminEquipos:
     ↓
-Selector de supervisor → filtra tabla por supervisor
-    +
-Selector de campaña → filtra por Vodafone / Slamin / Común
+Al entrar se muestran todos los equipos
     ↓
-Tabla: Código · Nombre · Estado · Puesto · Campaña · Supervisor · Acciones
-    ├── 👁 VER → Modal con datos del empleado
-    ├── ✏️ EDITAR → Modal asignar campaña/puesto
-    └── 🗑 ELIMINAR
+KPIs: equipos | activos | integrantes
+    ↓
+Filtros: búsqueda + campaña + estado
+    ↓
+Grid de cards:
+    ├── VER → detalle completo del equipo, supervisor, métricas y miembros
+    ├── EDITAR → nombre, código, campaña, estado, supervisor, objetivo
+    └── ELIMINAR → confirmación
+    ↓
+NUEVO EQUIPO → crea equipo con selección opcional de integrantes
 ```
 
-### 📋 Estados de asignación
+### 📋 Estados de equipo
 
 | Estado        | Color badge | Descripción                         |
 | ------------- | ----------- | ----------------------------------- |
-| `asignar`     | azul        | Pendiente de asignar a un equipo    |
-| `otro_equipo` | ámbar       | Pertenece a otro equipo (conflicto) |
-| `designar`    | verde       | Ya designado a campaña              |
+| `Activo`      | verde       | Equipo operativo                     |
+| `En Pausa`    | ámbar       | Equipo temporalmente detenido        |
+| `Reestructuración` | azul   | Equipo en reorganización             |
 
 ### 🔢 Estructura de datos
 
 ```typescript
-interface MiembroEquipo {
-  id: number;
-  codigo: string; // MC-001
+interface Equipo {
+  id: string;
   nombre: string;
-  status: "asignar" | "otro_equipo" | "designar";
-  puesto: Puesto;
-  campania: Campania;
-  supervisorId: string; // FK → empleados con rol supervisor
+  codigo: string;
+  campania: string;
+  estado: "Activo" | "En Pausa" | "Reestructuración";
+  supervisor: SupervisorEquipo;
+  objetivo: string;
+  descripcion: string;
+  turno: string;
+  ubicacion: string;
+  fechaCreacion: string;
+  productividad: number;
+  asistencia: number;
+  miembros: MiembroEquipoDetalle[];
+}
+
+interface MiembroEquipoDetalle {
+  id: number;
+  codigo: string;
+  nombre: string;
+  puesto: string;
+  campania: string;
+  estado: "Activo" | "Ausente" | "Capacitación";
+  productividad: number;
 }
 ```
 
 ### 🗂 Organización de datos (mock)
 
-Los datos están agrupados por supervisor:
+Los equipos viven como entidades completas en `equipos.mock.ts`:
 
 ```typescript
-const tableDataBySupervisor: Record<string, MiembroEquipo[]> = {
-  "Keneth": [...],
-  "Luis": [...],
-  "Carlos": [...],
-}
+export const equiposMock: Equipo[] = [...]
+export const supervisoresEquipoMock: SupervisorEquipo[] = [...]
 ```
+
+### 👥 Reglas de integrantes
+
+- Un empleado solo puede pertenecer a un equipo activo dentro del tablero.
+- Al crear o editar un equipo, los empleados ya usados en otro equipo aparecen bloqueados.
+- Un supervisor puede estar asignado a varios equipos como responsable operativo.
 
 ---
 

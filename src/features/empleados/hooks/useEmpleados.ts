@@ -65,6 +65,14 @@ export function useEmpleados() {
     // if (!USE_MOCK) await empleadosService.softDelete(id);
   };
 
+  const addEmpleado = (empleado: Empleado) => {
+    setEmpleados((prev) => [empleado, ...prev]);
+  };
+
+  const updateEmpleado = (empleado: Empleado) => {
+    setEmpleados((prev) => prev.map((e) => (e.id === empleado.id ? empleado : e)));
+  };
+
   return {
     empleados,
     filteredEmployees,
@@ -79,5 +87,7 @@ export function useEmpleados() {
     dateHasta, setDateHasta,
     resetFilters,
     deleteEmpleado,
+    addEmpleado,
+    updateEmpleado,
   };
 }

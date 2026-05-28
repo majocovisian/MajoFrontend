@@ -1,120 +1,415 @@
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BookOpen, Users, UserCheck } from "lucide-react";
-import type { Empleado } from "@/types/empleado.types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { empleadosService } from "../services/empleadosService";
 import { useEmpleadoForm } from "../hooks/useEmpleadoForm";
+import { User, X, Camera, Briefcase, Mail, Lock, MapPin, CreditCard, Users, Calendar } from "lucide-react";
+import type { Empleado } from "@/types/empleado.types";
+
+const HORARIOS = [
+  "08:00 - 17:00",
+  "09:00 - 18:00",
+  "10:00 - 19:00",
+  "11:00 - 20:00",
+];
+
+const PAISES = ["Perú", "Chile", "Colombia", "Argentina"];
+const CIUDADES = [
+  "Lima",
+  "Arequipa",
+  "Cusco",
+  "Trujillo",
+  "Piura",
+  "Chiclayo",
+  "Santiago",
+  "Bogotá",
+  "Buenos Aires",
+];
 
 interface EmpleadoFormModalProps {
-  employee?: Empleado | null;
   isOpen: boolean;
-  onClose: (val: boolean) => void;
-  isEditing: boolean;
+  onClose: () => void;
+  empleadoAEditar?: Empleado | null;
+  onSaved?: (empleado: Empleado) => void;
 }
 
-export function EmpleadoFormModal({ employee, isOpen, onClose, isEditing }: EmpleadoFormModalProps) {
-  const { employeeType, setEmployeeType, isPadreMadre, setIsPadreMadre } = useEmpleadoForm(employee);
+function InputGroup({ label, icon, value, placeholder, type = "text", onChange }: {
+  label: string;
+  icon?: React.ReactNode;
+  value: string;
+  placeholder?: string;
+  type?: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="w-full">
+      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{label}</Label>
+      <div className="relative mt-1">
+        {icon && <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{icon}</div>}
+        <Input
+          value={value}
+          onChange={(e) => onChange((e.target as HTMLInputElement).value)}
+          placeholder={placeholder}
+          type={type}
+          className={`h-11 w-full rounded-xl border border-slate-200 bg-white text-sm text-slate-700 ${icon ? 'pl-10' : 'pl-4'}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({ isOpen, onClose, empleadoAEditar, onSaved }) => {
+  const isEditing = Boolean(empleadoAEditar);
+
+  const {
+    employeeType,
+    setEmployeeType,
+    formValues,
+    setField,
+    isPadreMadre,
+    setIsPadreMadre,
+    addChild,
+    removeChild,
+    updateChild,
+  } = useEmpleadoForm(empleadoAEditar ?? null);
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [photoPreview, setPhotoPreview] = useState<string>(empleadoAEditar?.photo || "");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (formValues.photo) {
+      setPhotoPreview(formValues.photo);
+    }
+  }, [formValues.photo]);
+  useEffect(() => {
+    if (isOpen) setCurrentStep(0);
+  }, [isOpen]);
+
+  const steps = useMemo(() => {
+    const baseSteps = [
+      { label: 'Tipo', subtitle: 'Tipo de empleado' },
+      { label: 'Personal', subtitle: 'Datos básicos' },
+      { label: 'Ubicación', subtitle: 'Dirección y banco' },
+      { label: 'Familia', subtitle: 'Dependientes' },
+    ];
+    return employeeType === 'practicante'
+      ? [...baseSteps, { label: 'Prácticas', subtitle: 'Datos de la pasantía' }]
+      : baseSteps;
+  }, [employeeType]);
+
+  const title = isEditing ? 'Editar empleado' : 'Crear nuevo empleado';
+  const description = isEditing
+    ? 'Actualiza los datos del empleado y guarda los cambios.'
+    : 'Ingresa la información requerida en los 4 pasos para crear el empleado.';
+
+  const isLastStep = currentStep === steps.length - 1;
+
+  const goNext = () => setCurrentStep((s) => Math.min(s + 1, steps.length - 1));
+  const goBack = () => setCurrentStep((s) => Math.max(s - 1, 0));
+
+  const buildPayload = () => {
+    const payload = {
+      name: `${formValues.nombres} ${formValues.apellidos}`.trim(),
+      type: employeeType,
+      role: formValues.cargo || '',
+      area: '',
+      status: 'Activo' as const,
+      horario: formValues.horario || '',
+      photo: formValues.photo || empleadoAEditar?.photo || '',
+      usuarioRed: formValues.usuarioRed,
+      email: formValues.email,
+      password: formValues.password || undefined,
+    } as Partial<Empleado>;
+    return payload;
+  };
+
+  const handleFinalSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    try {
+      const payload = buildPayload();
+      let saved: Empleado | null = null;
+      if (isEditing && empleadoAEditar) {
+        try {
+          const { data } = await empleadosService.update(empleadoAEditar.id, payload as any);
+          saved = data;
+        } catch {
+          // fallback to simulated update
+          saved = { ...empleadoAEditar, ...(payload as any) } as Empleado;
+        }
+      } else {
+        try {
+          const { data } = await empleadosService.create(payload as any);
+          saved = data as Empleado;
+        } catch {
+          // fallback to simulated create
+          saved = {
+            id: Date.now(),
+            name: `${formValues.nombres} ${formValues.apellidos}`.trim(),
+            type: employeeType,
+            role: formValues.cargo || '',
+            area: '',
+            status: 'Activo',
+            horario: formValues.horario || '',
+            photo: formValues.photo || '',
+            usuarioRed: formValues.usuarioRed,
+            email: formValues.email,
+          } as Empleado;
+        }
+      }
+
+      // close modal and notify parent
+      onClose();
+      // invoke onSaved if provided so parent can update local UI state (mock list)
+      if (saved && onSaved) onSaved(saved);
+    } catch (err) {
+      console.error('Error guardando empleado', err);
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto p-0 bg-white border-none shadow-2xl rounded-2xl">
-        <DialogTitle className="sr-only">Agregar / Editar Empleado</DialogTitle>
-        <div className="p-8 space-y-8">
+      <DialogContent className="w-full sm:max-w-4xl max-h-[90vh] overflow-hidden p-0 bg-slate-50 border-none shadow-2xl rounded-3xl">
+        <DialogTitle className="sr-only">{title}</DialogTitle>
 
-          {/* Tipo de Empleado */}
-          <div>
-            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-              <BookOpen className="w-4 h-4 text-slate-400" /> Tipo de Empleado
-            </h3>
-            <div className="flex gap-4">
-              <label className={`flex-1 p-4 rounded-xl border-2 cursor-pointer transition-all ${employeeType === 'normal' ? 'border-[#0061bd] bg-blue-50/50 shadow-sm' : 'border-slate-100 hover:border-slate-200 bg-white'}`}>
-                <input type="radio" className="sr-only" checked={employeeType === 'normal'} onChange={() => setEmployeeType('normal')} />
-                <div className="flex flex-col gap-1 items-center">
-                  <div className="font-bold text-slate-800">Colaborador</div>
-                  <div className="text-[10px] text-slate-500 font-semibold text-center">Planilla Completa</div>
-                </div>
-              </label>
-
-              <label className={`flex-1 p-4 rounded-xl border-2 cursor-pointer transition-all ${employeeType === 'externo' ? 'border-[#0061bd] bg-blue-50/50 shadow-sm' : 'border-slate-100 hover:border-slate-200 bg-white'}`}>
-                <input type="radio" className="sr-only" checked={employeeType === 'externo'} onChange={() => setEmployeeType('externo')} />
-                <div className="flex flex-col gap-1 items-center">
-                  <div className="font-bold text-slate-800">Recibos por Honorarios</div>
-                  <div className="text-[10px] text-slate-500 font-semibold text-center">Servicios de terceros</div>
-                </div>
-              </label>
-
-              <label className={`flex-1 p-4 rounded-xl border-2 cursor-pointer transition-all ${employeeType === 'practicante' ? 'border-[#0061bd] bg-blue-50/50 shadow-sm' : 'border-slate-100 hover:border-slate-200 bg-white'}`}>
-                <input type="radio" className="sr-only" checked={employeeType === 'practicante'} onChange={() => setEmployeeType('practicante')} />
-                <div className="flex flex-col gap-1 items-center">
-                  <div className="font-bold text-slate-800">Practicante</div>
-                  <div className="text-[10px] text-slate-500 font-semibold text-center">Convenio formativo</div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">NOMBRE</Label>
-              <Input placeholder="Nombre" defaultValue={employee?.name || ""} className="bg-white border-slate-200" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">APELLIDO PATERNO</Label>
-              <Input placeholder="Apellido Paterno" defaultValue={employee?.name.split(' ')[1] || ""} className="bg-white border-slate-200" />
-            </div>
-          </div>
-
-          {/* Información Familiar */}
-          <div className="flex flex-col border-t border-slate-100 pt-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <div className="bg-teal-50 p-1.5 rounded-md text-teal-600">
-                  <Users className="w-4 h-4" />
-                </div>
-                Información Familiar
-              </h3>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-600">Es padre/madre?</span>
-                <div
-                  onClick={() => setIsPadreMadre(!isPadreMadre)}
-                  className={`w-10 h-6 rounded-full relative cursor-pointer transition-colors ${isPadreMadre ? 'bg-[#0061bd]' : 'bg-slate-300'}`}
-                >
-                  <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-transform ${isPadreMadre ? 'left-5' : 'left-1'}`}></div>
-                </div>
+        <form onSubmit={handleFinalSubmit} className="flex h-full flex-col">
+          {/* Header (sticky) */}
+          <div className="sticky top-0 z-30 bg-slate-50/95 border-b border-slate-200 px-6 py-4 backdrop-blur-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Formulario</p>
+                <h3 className="mt-1 text-2xl font-black text-slate-900">{title}</h3>
+                <p className="mt-1 text-sm text-slate-500 max-w-2xl">{description}</p>
               </div>
+              <DialogClose asChild>
+                <button type="button" className="rounded-full border border-slate-200 bg-white p-2 text-slate-700 shadow-sm hover:bg-slate-100">
+                  <X className="h-4 w-4" />
+                </button>
+              </DialogClose>
             </div>
 
-            {/* Campos Condicionales Hijos */}
-            {isPadreMadre && (
-              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
-                <div className="space-y-1.5 md:col-span-1">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">NOMBRE DEL HIJO</Label>
-                  <Input placeholder="Nombre completo del hijo" className="bg-white border-slate-200" />
-                </div>
-                <div className="space-y-1.5 md:col-span-1">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">EDAD</Label>
-                  <Input placeholder="Edad" className="bg-white border-slate-200" />
-                </div>
-                <div className="space-y-1.5 md:col-span-1">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DNI DEL HIJO</Label>
-                  <Input placeholder="Nro de DNI" className="bg-white border-slate-200" />
+            {/* Stepper */}
+            <div className="mt-4 flex flex-row justify-between items-center w-full gap-4">
+              {steps.map((step, idx) => (
+                <button
+                  key={step.label}
+                  type="button"
+                  onClick={() => setCurrentStep(idx)}
+                  className={`flex-1 min-w-0 rounded-2xl border p-3 text-center transition ${idx === currentStep ? 'border-[#004a99] bg-[#eff6ff] text-[#004a99]' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}
+                >
+                  <div className="text-sm font-black">{idx + 1}</div>
+                  <div className="mt-1 text-[12px] font-bold whitespace-nowrap truncate">{step.label}</div>
+                  <div className="mt-0 text-[10px] font-medium text-slate-400 whitespace-nowrap truncate">{step.subtitle}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Body (scrollable) */}
+          <div className="flex-1 overflow-y-auto p-6">
+            {currentStep === 0 && (
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <p className="text-sm font-black text-slate-800">Tipo de empleado</p>
+                  <p className="text-xs text-slate-500 mt-1">Selecciona la modalidad aplicable.</p>
+                  <div className="mt-4">
+                    <div className={isEditing ? 'grid grid-cols-1 md:grid-cols-3 gap-4' : 'grid grid-cols-1 md:grid-cols-2 gap-4'}>
+                      <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'normal' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
+                        <input className="sr-only" type="radio" checked={employeeType === 'normal'} onChange={() => setEmployeeType('normal')} />
+                        <div className="font-black">Colaborador</div>
+                        <div className="text-xs text-slate-500">Contrato laboral</div>
+                      </label>
+
+                      <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'practicante' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
+                        <input className="sr-only" type="radio" checked={employeeType === 'practicante'} onChange={() => setEmployeeType('practicante')} />
+                        <div className="font-black">Practicante</div>
+                        <div className="text-xs text-slate-500">Convenio formativo</div>
+                      </label>
+
+                      {isEditing && (
+                        <label className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === 'supervisor' ? 'border-[#004a99] bg-[#eff6ff]' : 'border-slate-200 bg-white'}`}>
+                          <input className="sr-only" type="radio" checked={employeeType === 'supervisor'} onChange={() => setEmployeeType('supervisor')} />
+                          <div className="font-black">Supervisor</div>
+                          <div className="text-xs text-slate-500">Responsable / Jefe</div>
+                        </label>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
-          </div>
-        </div>
 
-        {/* Footer Actions */}
-        <div className="border-t border-slate-100 p-6 bg-slate-50 flex justify-end items-center gap-4">
-          <button onClick={() => onClose(false)} className="text-sm font-bold text-slate-600 hover:text-slate-900">
-            Cancelar
-          </button>
-          <Button onClick={() => onClose(false)} className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold h-10 px-6 rounded-lg shadow-md flex items-center gap-2">
-            {isEditing ? 'Guardar Cambios' : 'Registrar Empleado'} <UserCheck className="w-4 h-4" />
-          </Button>
-        </div>
+            {currentStep === 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="relative inline-flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-slate-200 bg-white">
+                      {photoPreview ? (
+                        <img src={photoPreview} alt="Foto empleado" className="h-full w-full rounded-full object-cover" />
+                      ) : (
+                        <Camera className="h-8 w-8 text-slate-400" />
+                      )}
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <Button type="button" className="h-10 rounded-full bg-[#004a99] text-white" onClick={() => fileInputRef.current?.click()}>Subir foto</Button>
+                      <p className="text-xs text-slate-500 text-center">Sube una foto y se guardará con los datos del empleado.</p>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) {
+                            const url = URL.createObjectURL(file);
+                            setField('photo', url);
+                            setPhotoPreview(url);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <InputGroup label="Nombres" icon={<User className="w-4 h-4" />} value={formValues.nombres} onChange={(v) => setField('nombres', v)} placeholder="Nombre" />
+                    <InputGroup label="Apellidos" icon={<User className="w-4 h-4" />} value={formValues.apellidos} onChange={(v) => setField('apellidos', v)} placeholder="Apellidos" />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <InputGroup label="Usuario de red" icon={<Mail className="w-4 h-4" />} value={formValues.usuarioRed} onChange={(v) => setField('usuarioRed', v)} placeholder="usuario.red" />
+                    <InputGroup label="Correo corporativo" icon={<Mail className="w-4 h-4" />} value={formValues.email} onChange={(v) => setField('email', v)} placeholder="correo@majo.pe" />
+                    <InputGroup label="Cargo" icon={<Briefcase className="w-4 h-4" />} value={formValues.cargo} onChange={(v) => setField('cargo', v)} placeholder="Cargo" />
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Horario</Label>
+                      <Select value={formValues.horario || undefined} onValueChange={(value) => setField('horario', value)}>
+                        <SelectTrigger className="h-11 w-full rounded-xl border border-slate-200 bg-white text-sm text-slate-700 pl-10 text-left">
+                          <SelectValue placeholder="Selecciona horario" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HORARIOS.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <InputGroup label="Contraseña" icon={<Lock className="w-4 h-4" />} type="password" value={formValues.password} onChange={(v) => setField('password', v)} placeholder="••••••" />
+                    <InputGroup label="Confirmar contraseña" icon={<Lock className="w-4 h-4" />} type="password" value={formValues.confirmPassword} onChange={(v) => setField('confirmPassword', v)} placeholder="••••••" />
+                  </div>
+                  {isEditing && (
+                    <p className="text-xs text-slate-500">Dejar en blanco para mantener la contraseña actual, o actualízala directamente si deseas cambiarla.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {currentStep === 2 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputGroup label="Dirección completa" icon={<MapPin className="w-4 h-4" />} value={formValues.direccion} onChange={(v) => setField('direccion', v)} placeholder="Calle, número, distrito..." />
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">País</Label>
+                      <Select value={formValues.pais || undefined} onValueChange={(value) => setField('pais', value)}>
+                        <SelectTrigger className="h-11 w-full rounded-xl border border-slate-200 bg-white text-sm text-slate-700 pl-10 text-left">
+                          <SelectValue placeholder="Selecciona país" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PAISES.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="w-full">
+                      <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ciudad / Distrito</Label>
+                      <Select value={formValues.ciudad || undefined} onValueChange={(value) => setField('ciudad', value)}>
+                        <SelectTrigger className="h-11 w-full rounded-xl border border-slate-200 bg-white text-sm text-slate-700 pl-10 text-left">
+                          <SelectValue placeholder="Selecciona ciudad" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CIUDADES.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <InputGroup label="Banco" icon={<CreditCard className="w-4 h-4" />} value={formValues.banco} onChange={(v) => setField('banco', v)} placeholder="Banco" />
+                    <InputGroup label="CCI" icon={<CreditCard className="w-4 h-4" />} value={formValues.cci} onChange={(v) => setField('cci', v)} placeholder="CCI" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 3 && (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-black">Información familiar</p>
+                      <p className="text-xs text-slate-500">Indica si tiene dependientes.</p>
+                    </div>
+                    <button type="button" onClick={() => setIsPadreMadre(!isPadreMadre)} className={`inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-bold ${isPadreMadre ? 'bg-[#004a99] text-white' : 'bg-white text-slate-700 border border-slate-200'}`}>
+                      {isPadreMadre ? 'Sí' : 'No'}
+                    </button>
+                  </div>
+                </div>
+                {isPadreMadre && (
+                  <div className="space-y-4">
+                    {formValues.hijos.map((child) => (
+                      <div key={child.id} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <InputGroup label="Nombre" icon={<Users className="w-4 h-4" />} value={child.nombre} onChange={(v) => updateChild(child.id, 'nombre', v)} />
+                        <InputGroup label="Edad" icon={<Calendar className="w-4 h-4" />} value={child.edad} onChange={(v) => updateChild(child.id, 'edad', v)} />
+                        <InputGroup label="DNI" icon={<User className="w-4 h-4" />} value={child.dni} onChange={(v) => updateChild(child.id, 'dni', v)} />
+                      </div>
+                    ))}
+                    <div className="flex gap-2">
+                      <Button type="button" variant="outline" onClick={addChild}>Agregar hijo</Button>
+                      <Button type="button" variant="outline" onClick={removeChild}>Quitar hijo</Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {employeeType === 'practicante' && currentStep === 4 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <InputGroup label="Institución" icon={<User className="w-4 h-4" />} value={formValues.institucion} onChange={(v) => setField('institucion', v)} />
+                <InputGroup label="Carrera" icon={<Briefcase className="w-4 h-4" />} value={formValues.carrera} onChange={(v) => setField('carrera', v)} />
+                <InputGroup label="Inicio prácticas" icon={<Calendar className="w-4 h-4" />} type="date" value={formValues.practicaInicio} onChange={(v) => setField('practicaInicio', v)} />
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="border-t border-slate-200 bg-white px-6 py-4 flex items-center justify-between gap-4">
+            <div>
+              {currentStep > 0 && (
+                <button type="button" onClick={goBack} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold mr-2">Atrás</button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={onClose} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold">Cancelar</button>
+              {!isLastStep && (
+                <button type="button" onClick={goNext} className="rounded-full bg-[#004a99] px-6 py-2 text-sm font-black text-white">Siguiente</button>
+              )}
+              {isLastStep && (
+                <Button type="submit" className="rounded-full bg-[#004a99] px-6 py-2 text-sm font-black text-white">
+                  {isEditing ? 'Guardar Cambios 💾' : 'Registrar Empleado 🚀'}
+                </Button>
+              )}
+            </div>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default EmpleadoFormModal;

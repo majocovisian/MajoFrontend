@@ -5,7 +5,7 @@ import type { ChatAttachment, ChatContact, ChatMessage, TipoChat } from "@/types
 export function useChat(tipo: TipoChat) {
   const initialContacts = chatService.getContacts(tipo);
 
-  const [contacts] = useState<ChatContact[]>(initialContacts);
+  const [contacts, setContacts] = useState<ChatContact[]>(initialContacts);
   const [activeChat, setActiveChat] = useState<ChatContact | null>(initialContacts[0] ?? null);
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     initialContacts[0] ? chatService.getChatHistory(initialContacts[0].id) : []
@@ -78,6 +78,15 @@ export function useChat(tipo: TipoChat) {
     if (activeChat) chatService.saveChatHistory(activeChat.id, []);
   }, [activeChat]);
 
+  const toggleAdminPermission = useCallback((contact: ChatContact) => {
+    if (tipo !== "supervisor" || contact.tipo !== "empleado") return;
+    const updated = chatService.setAdminPermission(contact.id, !contact.puedeHablarConAdmin);
+    if (!updated) return;
+
+    setContacts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setActiveChat((prev) => (prev?.id === updated.id ? updated : prev));
+  }, [tipo]);
+
   const filteredContacts = contacts.filter(c => {
     const term = busqueda.toLowerCase();
     return [c.nombre, c.cargo ?? "", c.equipo ?? "", c.supervisor ?? "", c.canal]
@@ -97,6 +106,7 @@ export function useChat(tipo: TipoChat) {
     anularMessage,
     deleteMessage,
     clearConversation,
+    toggleAdminPermission,
     editandoId,
     setEditandoId,
     scrollRef,

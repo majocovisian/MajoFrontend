@@ -36,6 +36,10 @@ export interface RegistroAsistencia {
   id: number;
   empleadoId: number;
   empleadoNombre: string;
+  cargo?: string;
+  area?: string;
+  equipoId?: string;
+  supervisorId?: number;
   fecha: string;
   estado: CalendarDayStatus;
   horaEntrada?: string;

@@ -47,7 +47,7 @@ export function ChatList({ contacts, activeChat, setActiveChat, busqueda, setBus
             >
               <div className="flex items-start gap-3">
                 <Avatar className="h-12 w-12 shrink-0 border border-slate-200">
-                  <AvatarImage src={contact.avatar} className="object-cover" />
+                  {contact.avatar ? <AvatarImage src={contact.avatar} className="object-cover" /> : null}
                   <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
                     {contact.tipo === "equipo" ? <UsersRound className="h-5 w-5" /> : contact.nombre.substring(0, 2).toUpperCase()}
                   </AvatarFallback>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -17,7 +16,6 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function LoginForm({ className }: { className?: string }) {
 
-  const router = useRouter();
   const { login } = useAuth();
   
   const handleLogin = async (e: React.FormEvent) =>{
@@ -29,11 +27,7 @@ export function LoginForm({ className }: { className?: string }) {
 
     const success = login(email, password);
 
-    if (!success && email && password) {
-      // Fallback para simular login si el usuario ingresa cualquier dato
-      localStorage.setItem("userRole", "employee");
-      router.push("/menu_principal");
-    } else if (!success) {
+    if (!success) {
       alert("Credenciales inválidas");
     }
   } 

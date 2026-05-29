@@ -1,23 +1,53 @@
-import { EntradaRanking } from "@/types/ranking.types";
+import { initialEmployeesData } from "@/mocks/empleados.mock";
+import type { Empleado } from "@/types/empleado.types";
+import type { EntradaRanking } from "@/types/ranking.types";
 
-export const asistenciaRankingMock: EntradaRanking[] = [
-  { pos: 1, nombre: "Carlos Ruiz", valor: "100%", area: "Ventas", pct: 100, avatar: "CR" },
-  { pos: 2, nombre: "Ana Belén", valor: "98%", area: "Marketing", pct: 98, avatar: "AB" },
-  { pos: 3, nombre: "Luis Sosa", valor: "97%", area: "IT", pct: 97, avatar: "LS" },
-  { pos: 4, nombre: "Marta Gómez", valor: "95%", area: "RH", pct: 95, avatar: "MG" },
-  { pos: 5, nombre: "Jorge Rivas", valor: "94%", area: "Logística", pct: 94, avatar: "JR" },
-  { pos: 6, nombre: "Elena Sanz", valor: "93%", area: "Ventas", pct: 93, avatar: "ES" },
-  { pos: 7, nombre: "Pedro Torres", valor: "91%", area: "IT", pct: 91, avatar: "PT" },
-  { pos: 8, nombre: "Sofía Méndez", valor: "90%", area: "Marketing", pct: 90, avatar: "SM" },
-];
+function initials(employee: Empleado) {
+  return `${employee.name[0] ?? ""}${employee.apellidos?.[0] ?? employee.name[1] ?? ""}`.toUpperCase();
+}
 
-export const ventasRankingMock: EntradaRanking[] = [
-  { pos: 1, nombre: "Roberto Díaz", valor: "$12,450", area: "Ventas Directas", pct: 100, avatar: "RD" },
-  { pos: 2, nombre: "Sandra Ruiz", valor: "$10,200", area: "Cuentas Clave", pct: 82, avatar: "SR" },
-  { pos: 3, nombre: "Mateo López", valor: "$9,850", area: "Ventas Directas", pct: 79, avatar: "ML" },
-  { pos: 4, nombre: "Lucía Marín", valor: "$8,200", area: "Marketing", pct: 66, avatar: "LM" },
-  { pos: 5, nombre: "Daniel G.", valor: "$7,400", area: "Ventas Directas", pct: 59, avatar: "DG" },
-  { pos: 6, nombre: "Julia Chen", valor: "$6,900", area: "Cuentas Clave", pct: 55, avatar: "JC" },
-  { pos: 7, nombre: "Camila Vega", valor: "$6,100", area: "Ventas", pct: 49, avatar: "CV" },
-  { pos: 8, nombre: "Andrés Mora", valor: "$5,500", area: "Cuentas Clave", pct: 44, avatar: "AM" },
-];
+function fullName(employee: Empleado) {
+  return `${employee.name} ${employee.apellidos ?? ""}`.trim();
+}
+
+function buildEntry(employee: Empleado, index: number, value: number, format: "percent" | "money"): EntradaRanking {
+  return {
+    pos: index + 1,
+    empleadoId: employee.id,
+    nombre: fullName(employee),
+    cargo: employee.role,
+    area: employee.area,
+    tipoEmpleado: employee.type,
+    equipoId: employee.equipoId,
+    supervisorId: employee.supervisorId,
+    valor: format === "percent" ? `${value}%` : `$${value.toLocaleString("en-US")}`,
+    pct: format === "percent" ? value : Math.min(100, Math.round((value / 14500) * 100)),
+    avatar: initials(employee),
+  };
+}
+
+const asistenciaBase = initialEmployeesData
+  .filter((employee) => employee.status === "Activo")
+  .filter((employee) => employee.type === "Empleado" || employee.type === "Supervisor")
+  .map((employee, index) => ({
+    employee,
+    value: Math.max(82, 99 - index * 3 - (employee.type === "Supervisor" ? 1 : 0)),
+  }))
+  .sort((a, b) => b.value - a.value);
+
+const ventasBase = initialEmployeesData
+  .filter((employee) => employee.status === "Activo")
+  .filter((employee) => employee.type === "Empleado")
+  .map((employee, index) => ({
+    employee,
+    value: 14500 - index * 1750 - (employee.role.toLowerCase().includes("soporte") ? 3800 : 0),
+  }))
+  .sort((a, b) => b.value - a.value);
+
+export const asistenciaRankingMock: EntradaRanking[] = asistenciaBase.map(({ employee, value }, index) =>
+  buildEntry(employee, index, value, "percent")
+);
+
+export const ventasRankingMock: EntradaRanking[] = ventasBase.map(({ employee, value }, index) =>
+  buildEntry(employee, index, value, "money")
+);

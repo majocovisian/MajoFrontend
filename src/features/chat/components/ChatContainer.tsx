@@ -43,6 +43,7 @@ export function ChatContainer({ rol }: Props) {
     anularMessage,
     deleteMessage,
     clearConversation,
+    toggleAdminPermission,
     editandoId,
     setEditandoId,
     scrollRef
@@ -86,7 +87,7 @@ export function ChatContainer({ rol }: Props) {
           <div className="z-10 flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-8 py-5 text-left shadow-sm">
             <div className="flex items-center gap-4">
               <Avatar className="h-12 w-12 border-2 border-slate-50 shadow-md">
-                <AvatarImage src={activeChat.avatar} />
+                {activeChat.avatar ? <AvatarImage src={activeChat.avatar} /> : null}
                 <AvatarFallback>{activeChat.nombre[0]}</AvatarFallback>
               </Avatar>
               <div>
@@ -159,6 +160,8 @@ export function ChatContainer({ rol }: Props) {
         onOpenFiles={() => setIsFilesOpen(true)}
         onToggleNotifications={() => setNotificationsMuted((prev) => !prev)}
         notificationsMuted={notificationsMuted}
+        canManageAdminPermission={rol === "supervisor"}
+        onToggleAdminPermission={toggleAdminPermission}
       />
 
       <DeleteMessageDialog

@@ -153,10 +153,10 @@ export function TareasContainer() {
         </div>
 
         <div className="flex items-center gap-4">
-          {role === "admin" && (
+          {(role === "admin" || role === "supervisor") && (
             <Button className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]" onClick={() => setIsCreateModalOpen(true)}>
               <FilePlus2 size={16} />
-              Nueva tarea
+              {role === "admin" ? "Tarea a supervisor" : "Tarea a mi equipo"}
             </Button>
           )}
           <div className="text-right">
@@ -211,7 +211,13 @@ export function TareasContainer() {
       <TareaCreateModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        personas={personas}
+        personas={
+          role === "admin"
+            ? personas.filter((persona) => persona.rol === "supervisor")
+            : role === "supervisor"
+              ? personas.filter((persona) => persona.id === personaActual.id || (persona.rol === "empleado" && persona.departamento === personaActual.departamento))
+              : personas
+        }
         onCreate={createTarea}
       />
 

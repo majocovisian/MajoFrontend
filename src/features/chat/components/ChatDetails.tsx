@@ -12,9 +12,11 @@ interface Props {
   onOpenFiles: () => void;
   onToggleNotifications: () => void;
   notificationsMuted: boolean;
+  canManageAdminPermission?: boolean;
+  onToggleAdminPermission?: (contact: ChatContact) => void;
 }
 
-export function ChatDetails({ contact, onOpenProfile, onOpenFiles, onToggleNotifications, notificationsMuted }: Props) {
+export function ChatDetails({ contact, onOpenProfile, onOpenFiles, onToggleNotifications, notificationsMuted, canManageAdminPermission = false, onToggleAdminPermission }: Props) {
   if (!contact) return null;
 
   return (
@@ -32,7 +34,7 @@ export function ChatDetails({ contact, onOpenProfile, onOpenFiles, onToggleNotif
       <ScrollArea className="flex-1">
         <div className="mb-6 flex flex-col items-center text-center">
           <Avatar className="mb-4 h-28 w-28 border-[5px] border-slate-50 shadow-xl">
-            <AvatarImage src={contact.avatar} className="object-cover" />
+            {contact.avatar ? <AvatarImage src={contact.avatar} className="object-cover" /> : null}
             <AvatarFallback className="bg-[#004a99] text-2xl font-black text-white">
               {contact.tipo === "equipo" ? <UsersRound className="h-10 w-10" /> : contact.nombre.substring(0, 2).toUpperCase()}
             </AvatarFallback>
@@ -76,6 +78,12 @@ export function ChatDetails({ contact, onOpenProfile, onOpenFiles, onToggleNotif
               <Bell className="mr-2 h-4 w-4" />
               {notificationsMuted ? "Activar notificaciones" : "Silenciar notificaciones"}
             </Button>
+            {canManageAdminPermission && contact.tipo === "empleado" && (
+              <Button variant="outline" onClick={() => onToggleAdminPermission?.(contact)} className="justify-start rounded-2xl bg-white text-xs font-black uppercase">
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                {contact.puedeHablarConAdmin ? "Quitar acceso admin" : "Permitir hablar con admin"}
+              </Button>
+            )}
           </div>
         </div>
       </ScrollArea>

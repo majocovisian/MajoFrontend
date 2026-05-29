@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Separator } from "@/components/ui/separator";
 import { useClock } from "@/hooks/use-clock";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useAsistencia } from "../hooks/useAsistencia";
 import { AsistenciaKpis } from "./AsistenciaKpis";
 import { AsistenciaFilters } from "./AsistenciaFilters";
@@ -10,6 +11,7 @@ import { AsistenciaTable } from "./AsistenciaTable";
 
 export function AsistenciaContainer() {
   const { formattedTime, formattedDate } = useClock();
+  const { role, user } = useLayoutSession();
   const {
     registros,
     kpis,
@@ -17,7 +19,7 @@ export function AsistenciaContainer() {
     setSearchTerm,
     clearSearch,
     selectedDate
-  } = useAsistencia();
+  } = useAsistencia(role, user.id);
 
   return (
     <div className="w-full min-h-full p-5 md:p-8 space-y-6 font-inter">
@@ -28,7 +30,7 @@ export function AsistenciaContainer() {
             Reporte Diario
           </h1>
           <p className="text-sm text-slate-500 font-medium">
-            Registro de asistencia del equipo — <span className="font-black text-[#0061bd]">Keneth David</span>
+            {role === "supervisor" ? "Reporte diario solo de mi equipo" : "Registro general de asistencia"} — <span className="font-black text-[#0061bd]">Keneth David</span>
           </p>
         </div>
         <div className="text-right">

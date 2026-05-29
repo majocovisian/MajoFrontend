@@ -46,14 +46,15 @@ interface Props {
 }
 
 export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props) {
-  const asignables = personas.filter((persona) => persona.rol !== "admin");
+  const asignables = personas.filter((persona) => persona.rol !== "admin" && persona.rol !== "supervisor");
   const supervisores = personas.filter((persona) => persona.rol === "supervisor");
+  const fallbackAsignables = asignables.length > 0 ? asignables : supervisores;
   const [form, setForm] = React.useState<CrearTareaInput>({
     titulo: "",
     descripcion: "",
     categoria: "Operaciones",
     prioridad: "Media",
-    asignadoAId: asignables[0]?.id ?? "",
+    asignadoAId: fallbackAsignables[0]?.id ?? "",
     supervisorId: supervisores[0]?.id ?? "",
     fechaVencimiento: "2026-06-05",
     entregableEsperado: "",
@@ -88,7 +89,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {asignables.map((persona) => (
+                {fallbackAsignables.map((persona) => (
                   <SelectItem key={persona.id} value={persona.id}>
                     {persona.nombre} · {persona.rol}
                   </SelectItem>

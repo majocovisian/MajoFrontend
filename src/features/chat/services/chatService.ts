@@ -3,6 +3,7 @@ import {
   mockEmpleadosChat,
   mockEquipoChannels,
   mockSupervisoresChat,
+  supervisorGroupChannel,
 } from "@/mocks/chat.mock";
 import type { ChatContact, ChatMessage, TipoChat } from "@/types/chat.types";
 
@@ -16,10 +17,8 @@ function uniqueById(items: ChatContact[]) {
 export const chatService = {
   getContacts: (tipo: TipoChat): ChatContact[] => {
     if (tipo === "admin") {
-      const employeesAllowedBySupervisor = mockEmpleadosChat.filter((employee) => employee.puedeHablarConAdmin);
       return uniqueById([
         ...mockSupervisoresChat.map((item) => ({ ...item, canal: "supervision" as const })),
-        ...employeesAllowedBySupervisor.map((item) => ({ ...item, canal: "administracion" as const })),
       ]);
     }
 
@@ -29,9 +28,10 @@ export const chatService = {
       const myTeamChannel = mockEquipoChannels.filter((channel) => channel.supervisorId === CURRENT_SUPERVISOR_ID);
       return uniqueById([
         adminChatContact,
+        supervisorGroupChannel,
         ...myTeamChannel,
         ...myTeam,
-        ...otherSupervisors.map((item) => ({ ...item, canal: "supervisores" as const })),
+        ...otherSupervisors.map((item) => ({ ...item, canal: "supervision" as const })),
       ]);
     }
 
@@ -66,5 +66,14 @@ export const chatService = {
 
   saveChatHistory: (contactId: string, history: ChatMessage[]): void => {
     localStorage.setItem(`chat_storage_${contactId}`, JSON.stringify(history));
+  },
+
+  setAdminPermission: (employeeId: string, enabled: boolean): ChatContact | null => {
+    const employee = mockEmpleadosChat.find((item) => item.id === employeeId);
+    if (!employee) return null;
+
+    employee.puedeHablarConAdmin = enabled;
+    employee.permisoAdminOtorgadoPor = enabled ? "Keneth David" : undefined;
+    return { ...employee };
   },
 };

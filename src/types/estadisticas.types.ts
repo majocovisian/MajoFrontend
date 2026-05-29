@@ -6,6 +6,8 @@ export interface EstadisticaFiltros {
   anio: string;
   mes: string;
   dia: string;
+  fechaDesde: string;
+  fechaHasta: string;
 }
 
 export interface MetricCardData {

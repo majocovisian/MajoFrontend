@@ -22,12 +22,12 @@ import type {
 export const DASHBOARD_SIDEBAR_WIDTH = "14rem";
 export const DASHBOARD_SIDEBAR_ICON_WIDTH = "4rem";
 
-export const DEFAULT_LAYOUT_ROLE: LayoutRole = "employee";
+export const DEFAULT_LAYOUT_ROLE: LayoutRole = "empleado";
 
 export const LAYOUT_ROLE_LABELS: Record<LayoutRole, string> = {
   admin: "Administrador",
   supervisor: "Supervisor",
-  employee: "Empleado",
+  empleado: "Empleado",
 };
 
 export const DEFAULT_LAYOUT_USER: LayoutUser = {
@@ -35,7 +35,7 @@ export const DEFAULT_LAYOUT_USER: LayoutUser = {
   shortName: "Keneth David",
   initials: "KD",
   role: DEFAULT_LAYOUT_ROLE,
-  roleLabel: LAYOUT_ROLE_LABELS.employee,
+  roleLabel: LAYOUT_ROLE_LABELS.empleado,
   avatarUrl: "https://github.com/shadcn.png",
 };
 
@@ -43,19 +43,19 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
   {
     label: "PRINCIPAL",
     icon: LayoutDashboard,
-    roles: ["admin", "supervisor", "employee"],
+    roles: ["admin", "supervisor", "empleado"],
     items: [
       {
         icon: LayoutDashboard,
         label: "Control de Asistencia",
         href: "/menu_principal",
-        roles: ["admin", "supervisor", "employee"],
+        roles: ["admin", "supervisor", "empleado"],
       },
       {
         icon: FileText,
         label: "Comunicaciones",
         href: "/noticias",
-        roles: ["employee"],
+        roles: ["empleado"],
       },
       {
         icon: Calendar,
@@ -73,19 +73,19 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: CheckSquare,
         label: "Gestion de Tareas",
         href: "/tareas",
-        roles: ["supervisor", "employee"],
+        roles: ["supervisor", "empleado"],
       },
       {
         icon: Trophy,
         label: "Ranking de Empleados",
         href: "/ranking",
-        roles: ["admin", "supervisor", "employee"],
+        roles: ["admin", "supervisor", "empleado"],
       },
       {
         icon: Receipt,
         label: "Comisiones y Bonos",
         href: "/comision",
-        roles: ["employee"],
+        roles: ["empleado"],
       },
     ],
   },
@@ -166,13 +166,13 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
   {
     label: "CHAT",
     icon: MessageSquare,
-    roles: ["admin", "supervisor", "employee"],
+    roles: ["admin", "supervisor", "empleado"],
     items: [
       {
         icon: MessageSquare,
         label: "Chat Interno",
         href: "/chat",
-        roles: ["admin", "supervisor", "employee"],
+        roles: ["admin", "supervisor", "empleado"],
       },
     ],
   },

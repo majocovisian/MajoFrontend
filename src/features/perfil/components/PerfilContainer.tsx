@@ -54,11 +54,6 @@ export function PerfilContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  React.useEffect(() => {
-    setFormValues(profile);
-    setAvatarPreview(profile.avatarUrl);
-  }, [profile]);
-
   const formattedTime = currentTime.toLocaleTimeString("es-PE", {
     hour: "2-digit",
     minute: "2-digit",
@@ -113,14 +108,13 @@ export function PerfilContainer() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const { avatarUrl, ...profileData } = formValues;
       const avatarChanged = avatarPreview !== profile.avatarUrl;
 
       if (avatarChanged) {
         await updateAvatar(avatarPreview);
       }
 
-      await updateProfile(profileData);
+      await updateProfile({ ...formValues, avatarUrl: avatarPreview });
       setIsEditing(false);
     } finally {
       setSaving(false);
@@ -202,6 +196,13 @@ export function PerfilContainer() {
                         placeholder="Apellidos"
                       />
                       <EditableField
+                        label="Documento"
+                        name="dni"
+                        value={formValues.dni}
+                        onChange={handleFieldChange}
+                        placeholder="Documento"
+                      />
+                      <EditableField
                         label="Nacionalidad"
                         name="nacionalidad"
                         value={formValues.nacionalidad}
@@ -239,6 +240,20 @@ export function PerfilContainer() {
                         onChange={handleFieldChange}
                         placeholder="Email personal"
                       />
+                      <EditableField
+                        label="Dirección"
+                        name="direccion"
+                        value={formValues.direccion}
+                        onChange={handleFieldChange}
+                        placeholder="Dirección"
+                      />
+                      <EditableField
+                        label="Ciudad"
+                        name="ciudad"
+                        value={formValues.ciudad}
+                        onChange={handleFieldChange}
+                        placeholder="Ciudad"
+                      />
                     </div>
                   </section>
                 ) : (
@@ -264,6 +279,20 @@ export function PerfilContainer() {
                         value={formValues.emailCorporativo}
                         onChange={handleFieldChange}
                         placeholder="Email corporativo"
+                      />
+                      <EditableField
+                        label="Banco"
+                        name="banco"
+                        value={formValues.banco}
+                        onChange={handleFieldChange}
+                        placeholder="Banco"
+                      />
+                      <EditableField
+                        label="CCI"
+                        name="cci"
+                        value={formValues.cci}
+                        onChange={handleFieldChange}
+                        placeholder="CCI"
                       />
                       <EditableField
                         label="Último Acceso"

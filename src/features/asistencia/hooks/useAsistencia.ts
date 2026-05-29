@@ -1,8 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { asistenciaService, AsistenciaKpis } from "../services/asistenciaService";
 import type { RegistroAsistencia } from "@/types/asistencia.types";
+import type { UserRole } from "@/types/auth.types";
 
-export function useAsistencia() {
+export function useAsistencia(role: UserRole = "admin", userId?: number) {
   const [registros, setRegistros] = useState<RegistroAsistencia[]>([]);
   const [kpis, setKpis] = useState<AsistenciaKpis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -13,14 +14,14 @@ export function useAsistencia() {
   useEffect(() => {
     // Simulación de carga inicial
     const loadData = async () => {
-      const data = asistenciaService.getRegistrosHoy();
-      const stats = asistenciaService.getKpisHoy();
+      const data = asistenciaService.getRegistrosHoy(role, userId);
+      const stats = asistenciaService.getKpisHoy(role, userId);
       setRegistros(data);
       setKpis(stats);
       setIsLoading(false);
     };
     loadData();
-  }, []);
+  }, [role, userId]);
 
   const filteredRegistros = useMemo(() => {
     return registros.filter(r => 

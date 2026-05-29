@@ -36,7 +36,9 @@ export function AsistenciaTable({ registros }: Props) {
                   </Avatar>
                   <div className="leading-tight text-left">
                     <p className="text-xs font-black text-foreground">{r.empleadoNombre}</p>
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">ID: {r.id}</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                      {r.cargo ?? "Sin cargo"} · {r.area ?? "Sin área"} · ID: {r.id}
+                    </p>
                   </div>
                 </td>
                 <td className="px-4 py-3.5 text-center">

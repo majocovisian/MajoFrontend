@@ -8,7 +8,7 @@ const ROLE_KEY = "userRole";
 function readRole(): UserRole | null {
   const value = window.localStorage.getItem(ROLE_KEY);
 
-  if (value === "admin" || value === "supervisor" || value === "employee") {
+  if (value === "admin" || value === "supervisor" || value === "empleado") {
     return value;
   }
 

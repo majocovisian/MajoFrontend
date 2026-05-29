@@ -2,6 +2,7 @@ import * as React from "react";
 import { DarkSelect } from "@/components/ui/dark-select";
 import { DarkCard } from "@/components/ui/dark-card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { TIPOS_EMPLEADO, CARGOS, AREAS, EMPLEADOS_MOCK_LIST, ANIOS, MESES, DIAS_LIST } from "../constants/estadisticas.constants";
 import { EstadisticaFiltros } from "@/types/estadisticas.types";
 
@@ -66,6 +67,14 @@ export function EstadisticasFilters({ filtros, updateFiltro, onApply, onClear }:
             onValueChange={(val) => updateFiltro("dia", val)}
             value={filtros.dia}
           />
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Desde</label>
+            <Input type="date" value={filtros.fechaDesde} onChange={(event) => updateFiltro("fechaDesde", event.target.value)} className="h-10 rounded-xl text-xs font-bold" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Hasta</label>
+            <Input type="date" value={filtros.fechaHasta} onChange={(event) => updateFiltro("fechaHasta", event.target.value)} className="h-10 rounded-xl text-xs font-bold" />
+          </div>
         </div>
 
         <div className="flex gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">

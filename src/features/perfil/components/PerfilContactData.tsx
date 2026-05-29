@@ -26,6 +26,8 @@ export function PerfilContactData({ profile }: Props) {
       <div className="space-y-5">
         <DetailItem label="Teléfono" value={profile.telefono} />
         <DetailItem label="Email Personal" value={profile.emailPersonal} />
+        <DetailItem label="Dirección" value={profile.direccion} />
+        <DetailItem label="Ciudad / País" value={`${profile.ciudad} · ${profile.pais}`} />
       </div>
     </div>
   );

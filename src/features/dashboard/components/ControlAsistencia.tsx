@@ -30,7 +30,7 @@ export function ControlAsistencia() {
   const [dia, setDia] = useState("")
 
   // Master unified role & selection states
-  const [userRole, setUserRole] = useState<string>("employee")
+  const [userRole, setUserRole] = useState<string>("empleado")
   const [selectedEmployee, setSelectedEmployee] = useState<string>("Keneth David")
   const [employeeDb, setEmployeeDb] = useState<Record<string, EmployeeData>>({})
   const [timeFilter, setTimeFilter] = useState("semana")
@@ -54,7 +54,7 @@ export function ControlAsistencia() {
   // Load user role and state map from localStorage on mount (SSR safe)
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const role = localStorage.getItem("userRole") || "employee"
+      const role = localStorage.getItem("userRole") || "empleado"
       setUserRole(role)
 
       // Load documents
@@ -116,7 +116,7 @@ export function ControlAsistencia() {
 
   // Auto-restrict employee selection to self
   useEffect(() => {
-    if (userRole === "employee") {
+    if (userRole === "empleado") {
       setSelectedEmployee("Keneth David")
     } else if (userRole === "supervisor") {
       setSelectedEmployee("Ana Torres")
@@ -317,7 +317,7 @@ export function ControlAsistencia() {
   }
 
   const handleClearFilters = () => {
-    if (userRole !== "employee") {
+    if (userRole !== "empleado") {
       setTipoEmpleado("")
       setCargo("")
       setArea("")
@@ -352,7 +352,7 @@ export function ControlAsistencia() {
       </header>
 
       {/* FILTROS DE BÚSQUEDA / SELECCIONADOR */}
-      {userRole !== "employee" && userRole !== "supervisor" && (
+      {userRole !== "empleado" && userRole !== "supervisor" && (
         <Card className="border border-slate-200 dark:border-[#243049] shadow-lg rounded-xl p-5 bg-white dark:bg-[#151c2c]">
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-[#243049] pb-3">
@@ -360,7 +360,7 @@ export function ControlAsistencia() {
                 <div className="h-2 w-2 rounded-full bg-[#00e5ff] animate-pulse" />
                 <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-widest">Filtros de Búsqueda y Gestión</h3>
               </div>
-              {userRole !== "employee" && (
+              {userRole !== "empleado" && (
                 <Button onClick={handleClearFilters} variant="outline" className="text-slate-700 dark:text-slate-300 font-black text-[10px] px-5 h-8 rounded-md border-slate-200 dark:border-[#243049] bg-slate-100 dark:bg-[#0b0f19] hover:bg-slate-200 dark:hover:bg-[#1e293b] shadow-sm uppercase cursor-pointer">
                   Restablecer Filtros
                 </Button>
@@ -370,7 +370,7 @@ export function ControlAsistencia() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3 mt-3">
             {/* Employee Lock Profile or active Search Combobox */}
-            {userRole === "employee" ? (
+            {userRole === "empleado" ? (
               <div className="col-span-1 md:col-span-3 lg:col-span-4 xl:col-span-5 flex items-center gap-3 bg-slate-100 dark:bg-[#0b0f19]/80 px-4 py-2 rounded-lg border border-slate-200 dark:border-[#243049] shadow-inner">
                 <Lock size={14} className="text-sky-600 dark:text-[#00e5ff]" />
                 <div>

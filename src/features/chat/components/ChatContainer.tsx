@@ -1,16 +1,30 @@
 "use client";
 
 import * as React from "react";
-import { Phone, Video, MoreVertical } from "lucide-react";
+import { Bell, FileText, MoreVertical, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChat } from "../hooks/useChat";
 import { ChatList } from "./ChatList";
 import { ChatInput } from "./ChatInput";
 import { ChatMessageItem } from "./ChatMessage";
 import { ChatDetails } from "./ChatDetails";
-import { TipoChat } from "@/types/chat.types";
+import type { ChatAttachment, ChatMessage, TipoChat } from "@/types/chat.types";
 
 interface Props {
   rol: TipoChat;
@@ -28,22 +42,33 @@ export function ChatContainer({ rol }: Props) {
     sendMessage,
     anularMessage,
     deleteMessage,
+    clearConversation,
     editandoId,
     setEditandoId,
     scrollRef
   } = useChat(rol);
+  const [messageToDelete, setMessageToDelete] = React.useState<ChatMessage | null>(null);
+  const [isProfileOpen, setIsProfileOpen] = React.useState(false);
+  const [isFilesOpen, setIsFilesOpen] = React.useState(false);
+  const [isClearOpen, setIsClearOpen] = React.useState(false);
+  const [notificationsMuted, setNotificationsMuted] = React.useState(false);
 
-  const handleEnviar = (e: React.FormEvent) => {
+  const sharedAttachments = React.useMemo(
+    () => messages.flatMap((message) => message.adjuntos ?? []),
+    [messages]
+  );
+
+  const handleEnviar = (e: React.FormEvent, adjuntos: ChatAttachment[] = []) => {
     e.preventDefault();
-    if (!mensaje.trim()) return;
-    sendMessage(mensaje);
+    if (!mensaje.trim() && adjuntos.length === 0) return;
+    sendMessage(mensaje, adjuntos);
     setMensaje("");
   };
 
-  const titleSidebar = rol === "admin" ? "Chats" : rol === "supervisor" ? "Equipo" : "Canales";
+  const titleSidebar = rol === "admin" ? "Directorio" : rol === "supervisor" ? "Equipo y supervisión" : "Mi equipo";
 
   return (
-    <div className="inset-0 flex bg-white overflow-hidden w-full h-full font-inter">
+    <div className="inset-0 flex h-full w-full overflow-hidden bg-slate-50 font-inter">
       {/* 1. SIDEBAR IZQUIERDA */}
       <ChatList 
         contacts={contacts} 
@@ -55,33 +80,53 @@ export function ChatContainer({ rol }: Props) {
       />
 
       {/* 2. ÁREA CENTRAL */}
-      <div className="flex flex-1 flex-col bg-[#fdfdfe] h-full overflow-hidden">
+      <div className="flex h-full flex-1 flex-col overflow-hidden bg-slate-50">
         {/* Header */}
         {activeChat && (
-          <div className="flex items-center justify-between px-8 py-5 border-b bg-white shrink-0 shadow-sm z-10 text-left">
+          <div className="z-10 flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-8 py-5 text-left shadow-sm">
             <div className="flex items-center gap-4">
               <Avatar className="h-12 w-12 border-2 border-slate-50 shadow-md">
                 <AvatarImage src={activeChat.avatar} />
                 <AvatarFallback>{activeChat.nombre[0]}</AvatarFallback>
               </Avatar>
               <div>
-                <p className="font-[1000] text-slate-900 text-lg uppercase tracking-tight leading-tight">{activeChat.nombre}</p>
-                <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase">
+                <p className="text-lg font-black uppercase leading-tight tracking-tight text-slate-900">{activeChat.nombre}</p>
+                <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase text-slate-400">
                   <div className={`h-2 w-2 rounded-full ${activeChat.online ? "bg-green-500 animate-pulse" : "bg-slate-300"}`} /> 
                   {activeChat.online ? "En línea" : "Desconectado"}
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">{activeChat.tipo}</span>
+                  {activeChat.equipo && <span>{activeChat.equipo}</span>}
                 </div>
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="ghost" size="icon" className="text-slate-400 hover:text-[#6c74eb]"><Phone className="h-5 w-5"/></Button>
-              <Button variant="ghost" size="icon" className="text-slate-400 hover:text-[#6c74eb]"><Video className="h-5 w-5"/></Button>
-              <Button variant="ghost" size="icon" className="text-slate-400"><MoreVertical className="h-5 w-5"/></Button>
+              <Button variant="outline" size="icon" title="Ver perfil" onClick={() => setIsProfileOpen(true)} className="rounded-full border-slate-200 text-slate-500 hover:text-[#004a99]"><UserRound className="h-4 w-4"/></Button>
+              <Button variant="outline" size="icon" title="Archivos compartidos" onClick={() => setIsFilesOpen(true)} className="rounded-full border-slate-200 text-slate-500 hover:text-[#004a99]"><FileText className="h-4 w-4"/></Button>
+              <Button
+                variant="outline"
+                size="icon"
+                title={notificationsMuted ? "Activar notificaciones" : "Silenciar notificaciones"}
+                onClick={() => setNotificationsMuted((prev) => !prev)}
+                className={`rounded-full border-slate-200 hover:text-amber-500 ${notificationsMuted ? "bg-amber-50 text-amber-600" : "text-slate-500"}`}
+              >
+                <Bell className="h-4 w-4"/>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" title="Más opciones" className="text-slate-400"><MoreVertical className="h-5 w-5"/></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="rounded-2xl text-xs font-bold">
+                  <DropdownMenuItem onClick={() => setIsProfileOpen(true)} className="gap-2"><UserRound className="h-4 w-4" /> Ver perfil</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setIsFilesOpen(true)} className="gap-2"><FileText className="h-4 w-4" /> Archivos compartidos</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setIsClearOpen(true)} className="gap-2 text-red-600"><Trash2 className="h-4 w-4" /> Borrar conversación</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         )}
 
         {/* CONTENEDOR DE MENSAJES */}
-        <div className="flex-1 overflow-hidden relative">
+        <div className="relative flex-1 overflow-hidden">
           <ScrollArea className="h-full px-8" ref={scrollRef}>
             <div className="max-w-4xl mx-auto py-8 space-y-6">
               {messages.map((msg) => (
@@ -90,7 +135,7 @@ export function ChatContainer({ rol }: Props) {
                   msg={msg} 
                   onEdit={(m) => { setEditandoId(m.id); setMensaje(m.texto); }} 
                   onAnular={anularMessage} 
-                  onDelete={deleteMessage} 
+                  onDelete={setMessageToDelete} 
                 />
               ))}
             </div>
@@ -108,7 +153,163 @@ export function ChatContainer({ rol }: Props) {
       </div>
 
       {/* 3. INFO DERECHA */}
-      <ChatDetails contact={activeChat} />
+      <ChatDetails
+        contact={activeChat}
+        onOpenProfile={() => setIsProfileOpen(true)}
+        onOpenFiles={() => setIsFilesOpen(true)}
+        onToggleNotifications={() => setNotificationsMuted((prev) => !prev)}
+        notificationsMuted={notificationsMuted}
+      />
+
+      <DeleteMessageDialog
+        message={messageToDelete}
+        onClose={() => setMessageToDelete(null)}
+        onDeleteForMe={(id) => {
+          deleteMessage(id);
+          setMessageToDelete(null);
+        }}
+        onDeleteForAll={(id) => {
+          anularMessage(id);
+          setMessageToDelete(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={isClearOpen}
+        title="Borrar conversación"
+        description="Se limpiará el historial de este chat en esta sesión simulada."
+        confirmText="Borrar conversación"
+        onClose={() => setIsClearOpen(false)}
+        onConfirm={() => {
+          clearConversation();
+          setIsClearOpen(false);
+        }}
+      />
+
+      <InfoDialog
+        open={isProfileOpen}
+        title="Perfil del contacto"
+        onClose={() => setIsProfileOpen(false)}
+      >
+        {activeChat && (
+          <div className="grid gap-3 text-sm">
+            <InfoRow label="Nombre" value={activeChat.nombre} />
+            <InfoRow label="Tipo" value={activeChat.tipo} />
+            <InfoRow label="Cargo" value={activeChat.cargo ?? "Canal"} />
+            <InfoRow label="Equipo" value={activeChat.equipo ?? "Administración"} />
+            <InfoRow label="Correo" value={activeChat.email ?? `${activeChat.id}@majo.pe`} />
+            <InfoRow label="Permiso admin" value={activeChat.puedeHablarConAdmin ? `Autorizado por ${activeChat.permisoAdminOtorgadoPor}` : "No aplica / sin permiso"} />
+          </div>
+        )}
+      </InfoDialog>
+
+      <InfoDialog
+        open={isFilesOpen}
+        title="Archivos compartidos"
+        onClose={() => setIsFilesOpen(false)}
+      >
+        <div className="space-y-2">
+          {sharedAttachments.length > 0 ? (
+            sharedAttachments.map((attachment) => (
+              <a key={attachment.id} href={attachment.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs font-bold text-slate-700">
+                <span className="truncate">{attachment.name}</span>
+                <span className="shrink-0 text-slate-400">{attachment.size}</span>
+              </a>
+            ))
+          ) : (
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">
+              No hay archivos compartidos en esta conversación.
+            </p>
+          )}
+        </div>
+      </InfoDialog>
+    </div>
+  );
+}
+
+function DeleteMessageDialog({
+  message,
+  onClose,
+  onDeleteForMe,
+  onDeleteForAll,
+}: {
+  message: ChatMessage | null;
+  onClose: () => void;
+  onDeleteForMe: (id: number) => void;
+  onDeleteForAll: (id: number) => void;
+}) {
+  return (
+    <Dialog open={Boolean(message)} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="rounded-3xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-black uppercase text-[#004a99]">Eliminar mensaje</DialogTitle>
+          <DialogDescription>Elige si quieres quitarlo solo de tu vista o anularlo para todos.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:justify-between">
+          <Button variant="outline" className="rounded-full font-bold" onClick={onClose}>Cancelar</Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="rounded-full font-black" onClick={() => message && onDeleteForMe(message.id)}>
+              Para mí
+            </Button>
+            <Button className="rounded-full bg-red-600 font-black text-white hover:bg-red-700" onClick={() => message && onDeleteForAll(message.id)}>
+              Para todos
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmText,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  title: string;
+  description: string;
+  confirmText: string;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="rounded-3xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-black uppercase text-[#004a99]">{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" className="rounded-full font-bold" onClick={onClose}>Cancelar</Button>
+          <Button className="rounded-full bg-red-600 font-black text-white hover:bg-red-700" onClick={onConfirm}>{confirmText}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function InfoDialog({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="rounded-3xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-black uppercase text-[#004a99]">{title}</DialogTitle>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="mt-1 font-black text-slate-800">{value}</p>
     </div>
   );
 }

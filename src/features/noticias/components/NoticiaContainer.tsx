@@ -1,43 +1,48 @@
 "use client";
 
 import * as React from "react";
-import { LayoutGrid, Trophy, ChevronRight, Calendar as CalendarIcon, FileText, HelpCircle, Edit3, X } from "lucide-react";
+import Link from "next/link";
+import { LayoutGrid, Trophy, ChevronRight, Calendar as CalendarIcon, FileText, HelpCircle, Edit3, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNoticias } from "../hooks/useNoticias";
-import { useFormNoticia } from "../hooks/useFormNoticia";
+import { useClock } from "@/hooks/use-clock";
 import { NoticiaBanner } from "./NoticiaBanner";
 import { NoticiaCard } from "./NoticiaCard";
 import { NoticiaJokes } from "./NoticiaJokes";
-import { BasesModal, AdminNoticiasModal } from "./NoticiaModals";
+import { BasesModal, AdminNoticiasModal, BannerEditorModal, RequirementsModal } from "./NoticiaModals";
+import type { Noticia } from "@/types/noticia.types";
 
 export function NoticiaContainer() {
   const {
     banner,
     noticias,
     jokes,
+    pendingJokes,
+    categorias,
+    eliteDia,
+    holidayInfo,
     isLoading,
-    currentTime,
     handlePostJoke,
+    approveJoke,
+    rejectJoke,
+    addNoticia,
+    updateNoticia,
+    handleDeleteNoticia,
     setBanner,
-    setNoticias
   } = useNoticias();
 
-  const { handleSubmitNoticia } = useFormNoticia();
+  const { formattedTime, formattedDate } = useClock();
 
   const [showBases, setShowBases] = React.useState(false);
-  const [showAdmin, setShowAdmin] = React.useState(false);
+  const [showCreate, setShowCreate] = React.useState(false);
+  const [showBannerEditor, setShowBannerEditor] = React.useState(false);
   const [showRanking, setShowRanking] = React.useState(false);
+  const [editingNews, setEditingNews] = React.useState<Noticia | null>(null);
+  const [requirementsNews, setRequirementsNews] = React.useState<Noticia | null>(null);
 
-  const formattedTime = currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-  const formattedDate = currentTime.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-
-  // MOCK RANKING PARA EL WIDGET
-  const miniRanking = [
-    { pos: 1, name: "Elena Rodríguez", sales: 42 },
-    { pos: 2, name: "Marcos Silva", sales: 40 },
-    { pos: 3, name: "Ana Belén", sales: 38 },
-  ];
+  const miniRanking = eliteDia.slice(0, 3);
+  const isAdmin = true;
 
   if (isLoading) {
     return (
@@ -63,21 +68,28 @@ export function NoticiaContainer() {
         <div className="flex items-center gap-4">
           <div className="p-2 text-slate-600 text-left"><LayoutGrid size={28} /></div>
           <div className="text-left">
-            <h1 className="text-[#38bdf8] text-4xl font-black tracking-tighter uppercase leading-none">Noticias</h1>
+          <h1 className="text-[#004a99] text-4xl font-black tracking-tighter uppercase leading-none">Noticias</h1>
             <div className="flex items-center gap-2 mt-1">
               <p className="text-slate-500 text-xs font-semibold">Covisian Social Network</p>
-              <button 
-                onClick={() => setShowAdmin(true)} 
-                title="Administrar noticias"
+              <button
+                onClick={() => setShowBannerEditor(true)}
+                title="Editar banner principal"
                 className="bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
               >
-                <Edit3 size={10}/> Administrar
+                <Edit3 size={10}/> Editar banner
+              </button>
+              <button
+                onClick={() => setShowCreate(true)}
+                title="Crear nueva noticia"
+                className="bg-[#004a99] hover:bg-[#0061bd] text-white px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
+              >
+                <Plus size={10}/> Crear noticia
               </button>
             </div>
           </div>
         </div>
         <div className="text-right">
-          <h2 className="text-[#0070f3] text-3xl font-black leading-none tracking-tighter">{formattedTime}</h2>
+          <h2 className="text-[#004a99] text-3xl font-black leading-none tracking-tighter">{formattedTime}</h2>
           <p className="text-slate-500 text-[10px] font-bold mt-1 uppercase">{formattedDate}</p>
         </div>
       </div>
@@ -101,7 +113,10 @@ export function NoticiaContainer() {
                     <p className="text-[11px] font-black text-slate-900 uppercase">{user.name}</p>
                     <p className="text-[9px] text-slate-400 font-bold uppercase">Meta Cumplida</p>
                   </div>
-                  <span className="text-xl font-black text-[#0052a1]">{user.sales}</span>
+                  <div className="text-right">
+                    <span className="text-xl font-black text-[#0052a1]">{user.sales}</span>
+                    <p className="text-[9px] font-bold uppercase text-slate-400">{user.area}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -114,20 +129,29 @@ export function NoticiaContainer() {
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
           {noticias.map((news) => (
-            <NoticiaCard key={news.id} news={news} />
+            <NoticiaCard
+              key={news.id}
+              news={news}
+              isAdmin={isAdmin}
+              onViewRequirements={setRequirementsNews}
+              onEdit={setEditingNews}
+              onDelete={handleDeleteNoticia}
+            />
           ))}
         </div>
 
         <div className="w-full lg:w-[360px] flex flex-col gap-4 text-center">
           <div className="bg-white rounded-[28px] p-6 border border-slate-200 shadow-lg flex-1 flex flex-col justify-center">
              <div className="mx-auto w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-3"><CalendarIcon size={24}/></div>
-             <p className="text-[10px] font-black text-blue-600 uppercase mb-1">Hoy se celebra</p>
-             <h4 className="text-2xl font-[1000] uppercase text-slate-900 leading-tight">Día del Trabajador</h4>
+             <p className="text-[10px] font-black text-blue-600 uppercase mb-1">Hoy en España</p>
+             <h4 className="text-2xl font-[1000] uppercase text-slate-900 leading-tight">
+              {holidayInfo.todayHoliday ? holidayInfo.todayHoliday.localName : "Sin feriado nacional"}
+             </h4>
           </div>
           <div className="bg-slate-900 rounded-[28px] p-6 text-white shadow-xl text-left">
              <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Próximo Feriado</p>
-             <h4 className="text-xl font-black uppercase text-blue-400 leading-none mb-4">San Pedro y San Pablo</h4>
-             <div className="flex items-end gap-2"><span className="text-4xl font-[1000] leading-none text-white">60</span><span className="text-[10px] font-black text-slate-500 uppercase mb-1">Días</span></div>
+             <h4 className="text-xl font-black uppercase text-blue-400 leading-none mb-4">{holidayInfo.nextHoliday?.localName ?? "Cargando calendario"}</h4>
+             <p className="text-sm font-bold capitalize text-slate-300">{holidayInfo.formatHolidayDate(holidayInfo.nextHoliday?.date)}</p>
           </div>
         </div>
       </div>
@@ -136,33 +160,60 @@ export function NoticiaContainer() {
       <div className="flex flex-col lg:flex-row gap-6">
         <NoticiaJokes 
           jokes={jokes} 
-          onPostJoke={(text) => handlePostJoke(text, "Keneth David", "KD")} 
+          pendingJokes={pendingJokes}
+          onPostJoke={(text, rolAutor) => handlePostJoke(text, "Keneth David", "KD", rolAutor)}
+          onApproveJoke={approveJoke}
+          onRejectJoke={rejectJoke}
         />
 
         <div className="w-full lg:w-[360px] space-y-4 pt-4 lg:pt-10 text-slate-800 text-left">
-          <button title="Ver Políticas Internas" className="w-full flex items-center p-5 bg-white rounded-3xl border border-slate-200 shadow-sm hover:bg-slate-50 transition-all font-black text-[11px] uppercase tracking-tight">
+          <Link href="/noticias/politicas" title="Ver Políticas Internas" className="w-full flex items-center p-5 bg-white rounded-3xl border border-slate-200 shadow-sm hover:bg-slate-50 transition-all font-black text-[11px] uppercase tracking-tight">
             <FileText size={24} className="text-[#0089bd] mr-4" /> POLÍTICAS INTERNAS <ChevronRight size={18} className="ml-auto text-slate-300"/>
-          </button>
-          <button title="Ver Central de Ayuda IT" className="w-full flex items-center p-5 bg-white rounded-3xl border border-slate-200 shadow-sm hover:bg-slate-50 transition-all font-black text-[11px] uppercase tracking-tight">
+          </Link>
+          <Link href="/noticias/ayuda" title="Ver Central de Ayuda IT" className="w-full flex items-center p-5 bg-white rounded-3xl border border-slate-200 shadow-sm hover:bg-slate-50 transition-all font-black text-[11px] uppercase tracking-tight">
             <HelpCircle size={24} className="text-[#0089bd] mr-4" /> CENTRAL DE AYUDA IT <ChevronRight size={18} className="ml-auto text-slate-300"/>
-          </button>
+          </Link>
         </div>
       </div>
 
       {/* MODALES */}
-      {showBases && <BasesModal onClose={() => setShowBases(false)} />}
-      
-      {showAdmin && banner && (
-        <AdminNoticiasModal 
-          onClose={() => setShowAdmin(false)} 
+      {showBases && banner && <BasesModal banner={banner} onClose={() => setShowBases(false)} />}
+
+      {requirementsNews && (
+        <RequirementsModal
+          title={requirementsNews.titulo}
+          category={requirementsNews.categoria}
+          description={requirementsNews.descripcion}
+          requisitos={requirementsNews.requisitos ?? []}
+          onClose={() => setRequirementsNews(null)}
+        />
+      )}
+
+      {showBannerEditor && banner && (
+        <BannerEditorModal
+          onClose={() => setShowBannerEditor(false)}
           banner={banner}
           setBanner={setBanner}
-          noticias={noticias}
-          setNoticias={setNoticias}
-          onSave={() => {
-            handleSubmitNoticia({});
-            setShowAdmin(false);
-          }}
+          categorias={categorias}
+        />
+      )}
+
+      {showCreate && banner && (
+        <AdminNoticiasModal 
+          onClose={() => setShowCreate(false)}
+          categorias={categorias}
+          onSave={(noticia) => addNoticia(noticia as Omit<Noticia, "id" | "tipo" | "activa" | "createdAt">)}
+          fallbackImage={banner.image}
+        />
+      )}
+
+      {editingNews && banner && (
+        <AdminNoticiasModal
+          onClose={() => setEditingNews(null)}
+          categorias={categorias}
+          noticia={editingNews}
+          onSave={(noticia) => updateNoticia(noticia as Noticia)}
+          fallbackImage={banner.image}
         />
       )}
 
@@ -175,11 +226,11 @@ export function NoticiaContainer() {
               <button title="Cerrar ranking" onClick={() => setShowRanking(false)}><X/></button>
             </div>
             <div className="p-6 overflow-y-auto bg-slate-50 space-y-2">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="bg-white p-4 rounded-xl flex justify-between items-center border border-slate-200">
-                  <span className="font-black text-slate-400">#{i + 1}</span>
-                  <span className="font-bold text-slate-800">Colaborador Destacado {i + 1}</span>
-                  <span className="font-black text-blue-600">{(20 - i) * 2} Ventas</span>
+              {eliteDia.map((item) => (
+                <div key={item.pos} className="bg-white p-4 rounded-xl flex justify-between items-center border border-slate-200">
+                  <span className="font-black text-slate-400">#{item.pos}</span>
+                  <span className="font-bold text-slate-800">{item.name}</span>
+                  <span className="font-black text-blue-600">{item.sales} Ventas</span>
                 </div>
               ))}
             </div>

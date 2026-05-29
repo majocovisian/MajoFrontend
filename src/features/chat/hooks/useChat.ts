@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { chatService } from "../services/chatService";
-import { ChatContact, ChatMessage, TipoChat } from "@/types/chat.types";
+import type { ChatAttachment, ChatContact, ChatMessage, TipoChat } from "@/types/chat.types";
 
 export function useChat(tipo: TipoChat) {
   const initialContacts = chatService.getContacts(tipo);
@@ -32,8 +32,8 @@ export function useChat(tipo: TipoChat) {
     }
   }, [activeChat]);
 
-  const sendMessage = useCallback((texto: string) => {
-    if (!texto.trim()) return;
+  const sendMessage = useCallback((texto: string, adjuntos: ChatAttachment[] = []) => {
+    if (!texto.trim() && adjuntos.length === 0) return;
 
     setMessages(prev => {
       let updated: ChatMessage[];
@@ -43,9 +43,10 @@ export function useChat(tipo: TipoChat) {
       } else {
         const newMsg: ChatMessage = {
           id: Date.now(),
-          texto,
+          texto: texto.trim() || "Archivo adjunto",
           remitente: "usuario",
-          hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          adjuntos,
         };
         updated = [...prev, newMsg];
       }
@@ -72,9 +73,18 @@ export function useChat(tipo: TipoChat) {
     });
   }, [activeChat]);
 
-  const filteredContacts = contacts.filter(c => 
-    c.nombre.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const clearConversation = useCallback(() => {
+    setMessages([]);
+    if (activeChat) chatService.saveChatHistory(activeChat.id, []);
+  }, [activeChat]);
+
+  const filteredContacts = contacts.filter(c => {
+    const term = busqueda.toLowerCase();
+    return [c.nombre, c.cargo ?? "", c.equipo ?? "", c.supervisor ?? "", c.canal]
+      .join(" ")
+      .toLowerCase()
+      .includes(term);
+  });
 
   return {
     contacts: filteredContacts,
@@ -86,6 +96,7 @@ export function useChat(tipo: TipoChat) {
     sendMessage,
     anularMessage,
     deleteMessage,
+    clearConversation,
     editandoId,
     setEditandoId,
     scrollRef,

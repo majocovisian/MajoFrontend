@@ -1,4 +1,15 @@
 export type TipoNoticia = "banner" | "card" | "chiste";
+export type ImportanciaNoticia = "Alta" | "Media" | "Baja";
+export type CategoriaNoticia =
+  | "Alerta de prevención"
+  | "Crecimiento"
+  | "Evento exclusivo"
+  | "Sorteo"
+  | "Reconocimiento"
+  | "Comunicado RRHH"
+  | "Capacitación"
+  | "Beneficios"
+  | "Tecnología";
 
 export interface Noticia {
   id: number;
@@ -8,10 +19,16 @@ export interface Noticia {
   tag?: string;
   color?: string;
   tipo: TipoNoticia;
+  categoria: CategoriaNoticia;
+  importancia: ImportanciaNoticia;
+  posicion: number;
+  requisitos?: string[];
   activa: boolean;
   autorId?: number;
   createdAt: string;
 }
+
+export type EstadoChiste = "Publicado" | "Pendiente" | "Rechazado";
 
 export interface Chiste {
   id: number;
@@ -21,6 +38,9 @@ export interface Chiste {
   text: string;
   likes: number;
   dislikes: number;
+  rolAutor: "admin" | "supervisor" | "empleado";
+  estado: EstadoChiste;
+  motivoRevision?: string;
 }
 
 export interface BannerPrincipal {
@@ -28,4 +48,20 @@ export interface BannerPrincipal {
   description: string;
   image: string;
   tag: string;
+  categoria: CategoriaNoticia;
+  requisitos?: string[];
+}
+
+export interface EliteDia {
+  pos: number;
+  name: string;
+  area: string;
+  sales: number;
+}
+
+export interface FeriadoPublico {
+  date: string;
+  localName: string;
+  name: string;
+  global?: boolean;
 }

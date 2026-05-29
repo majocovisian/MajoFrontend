@@ -1,5 +1,8 @@
-import { bannerPrincipalMock, noticiasCardsMock, chistesMock } from "@/mocks/noticia.mock";
-import { Noticia, Chiste, BannerPrincipal } from "@/types/noticia.types";
+import { bannerPrincipalMock, categoriasNoticia, chistesMock, eliteDiaMock, noticiasCardsMock } from "@/mocks/noticia.mock";
+import type { BannerPrincipal, Chiste, FeriadoPublico, Noticia } from "@/types/noticia.types";
+
+const NAGER_DATE_API_URL = process.env.NEXT_PUBLIC_NAGER_DATE_API_URL ?? "https://date.nager.at";
+const NAGER_DATE_COUNTRY = process.env.NEXT_PUBLIC_NAGER_DATE_COUNTRY ?? "ES";
 
 export const noticiasService = {
   getBannerPrincipal: (): BannerPrincipal => {
@@ -7,11 +10,23 @@ export const noticiasService = {
   },
 
   getNoticias: (): Noticia[] => {
-    return noticiasCardsMock.filter(n => n.activa);
+    return noticiasCardsMock
+      .filter(n => n.activa)
+      .sort((a, b) => a.posicion - b.posicion);
   },
 
   getChistes: (): Chiste[] => {
     return chistesMock;
+  },
+
+  getCategorias: () => categoriasNoticia,
+
+  getEliteDia: () => eliteDiaMock,
+
+  getFeriadosEspana: async (year: number): Promise<FeriadoPublico[]> => {
+    const response = await fetch(`${NAGER_DATE_API_URL}/api/v3/PublicHolidays/${year}/${NAGER_DATE_COUNTRY}`);
+    if (!response.ok) throw new Error("No se pudieron cargar los feriados de España.");
+    return response.json() as Promise<FeriadoPublico[]>;
   },
 
   // Simulación de persistencia local para demo

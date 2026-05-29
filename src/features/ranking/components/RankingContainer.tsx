@@ -1,16 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Sparkles, Users, DollarSign, Medal } from "lucide-react";
+import { Users, DollarSign, Medal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TipoRanking } from "@/types/ranking.types";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useRanking } from "../hooks/useRanking";
 import { RankingKpis } from "./RankingKpis";
 import { RankingPodio } from "./RankingPodio";
 import { RankingTable } from "./RankingTable";
 
 export function RankingContainer() {
+  const { role, user } = useLayoutSession();
   const {
     activeTab,
     setActiveTab,
@@ -19,32 +21,23 @@ export function RankingContainer() {
     data,
     top3,
     metrics,
-  } = useRanking();
+  } = useRanking(role, user.id);
 
   return (
     <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-slate-50 dark:bg-[#0b0f19]">
-      {/* FONDO OLIMPO MAJESTUOSO */}
-      <div className="absolute inset-0 rounded-2xl bg-slate-50 pointer-events-none -z-20 dark:bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] dark:from-sky-900/40 dark:via-[#004a99] dark:to-slate-900" />
-      <div className="absolute top-0 inset-x-0 hidden h-64 bg-gradient-to-b from-yellow-300/10 to-transparent pointer-events-none -z-10 rounded-t-2xl dark:block" />
-      <div className="absolute -top-24 -left-24 hidden w-96 h-96 bg-sky-400/20 rounded-full blur-[100px] pointer-events-none -z-10 dark:block" />
-      <div className="absolute top-1/4 -right-24 hidden w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] pointer-events-none -z-10 dark:block" />
-
-      {/* Estrellas decorativas */}
-      <div className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-2xl -z-10 dark:block">
-        {[...Array(6)].map((_, i) => (
-          <Sparkles key={i} size={12 + i * 4} className="absolute text-yellow-100/20 animate-pulse"
-            style={{ top: `${10 + i * 15}%`, left: `${5 + i * 17}%`, animationDelay: `${i * 0.4}s` }} />
-        ))}
-      </div>
-
       {/* HEADER */}
-      <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 dark:border-white/20">
+      <header className="flex flex-wrap justify-between items-start gap-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="space-y-1 text-left">
           <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
             Ranking de Empleados
           </h1>
           <p className="text-sm text-slate-500 font-medium">
-            Panel de Rendimiento — <span className="font-black text-[#0061bd]">Covisian</span>
+            {role === "supervisor"
+              ? "Ranking filtrado solo para mi equipo"
+              : activeTab === "asistencia"
+                ? "Asistencia de empleados y supervisores"
+                : "Ventas solo de empleados"}{" "}
+            — <span className="font-black text-[#0061bd]">Covisian</span>
           </p>
         </div>
         <div className="text-right">

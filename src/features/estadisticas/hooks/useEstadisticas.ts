@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { estadisticasService } from "../services/estadisticasService";
 import { EstadisticaFiltros } from "@/types/estadisticas.types";
+import type { UserRole } from "@/types/auth.types";
 
-export function useEstadisticas() {
+export function useEstadisticas(role: UserRole = "admin") {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showStats, setShowStats] = useState(false);
 
@@ -15,6 +16,8 @@ export function useEstadisticas() {
     anio: "2025",
     mes: "10",
     dia: "",
+    fechaDesde: "",
+    fechaHasta: "",
   });
 
   useEffect(() => {
@@ -36,16 +39,18 @@ export function useEstadisticas() {
       anio: "2025",
       mes: "10",
       dia: "",
+      fechaDesde: "",
+      fechaHasta: "",
     });
   };
 
   const filteredCalendarData = useMemo(() => {
-    return estadisticasService.getCalendarData(filtros);
-  }, [filtros]);
+    return estadisticasService.getCalendarData(filtros, role);
+  }, [filtros, role]);
 
   const metrics = useMemo(() => {
-    return estadisticasService.getMetrics();
-  }, []);
+    return estadisticasService.getMetrics(role);
+  }, [role]);
 
   const formattedTime = currentTime.toLocaleTimeString("es-PE", {
     hour: "2-digit",

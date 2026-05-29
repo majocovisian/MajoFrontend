@@ -26,6 +26,7 @@ export function PerfilPersonalData({ profile }: Props) {
       <div className="space-y-5">
         <DetailItem label="Nombres" value={profile.nombres} />
         <DetailItem label="Apellidos" value={profile.apellidos} />
+        <DetailItem label="Documento" value={`${profile.tipoDocumento} ${profile.dni}`} />
         <DetailItem label="Nacionalidad" value={profile.nacionalidad} />
         <DetailItem label="Fecha Nacimiento" value={profile.fechaNacimiento} />
       </div>

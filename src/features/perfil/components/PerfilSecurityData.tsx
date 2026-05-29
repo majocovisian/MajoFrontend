@@ -27,6 +27,8 @@ export function PerfilSecurityData({ profile }: Props) {
       <div className="space-y-5">
         <DetailItem label="Usuario Sistema" value={profile.usuarioSistema} />
         <DetailItem label="Email Corporativo" value={profile.emailCorporativo} />
+        <DetailItem label="Banco" value={profile.banco} />
+        <DetailItem label="CCI" value={profile.cci} />
         <DetailItem label="Último Acceso" value={profile.ultimoAcceso} />
       </div>
 

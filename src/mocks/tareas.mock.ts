@@ -25,21 +25,21 @@ export const tareaPersonasMock: TareaPersona[] = [
   {
     id: "emp-ana",
     nombre: "Ana Martínez",
-    rol: "employee",
+    rol: "empleado",
     departamento: "Operaciones",
     email: "ana.martinez@majo.pe",
   },
   {
     id: "emp-roberto",
     nombre: "Roberto Pérez",
-    rol: "employee",
+    rol: "empleado",
     departamento: "Administración",
     email: "roberto.perez@majo.pe",
   },
   {
     id: "emp-maria",
     nombre: "María Quispe",
-    rol: "employee",
+    rol: "empleado",
     departamento: "Ventas",
     email: "maria.quispe@majo.pe",
   },
@@ -109,7 +109,7 @@ export const tareasMock: Tarea[] = [
       {
         id: "act-1025-2",
         autor: roberto.nombre,
-        rol: "employee",
+        rol: "empleado",
         tipo: "iniciada",
         mensaje: "La tarea fue tomada por el empleado.",
         fecha: "2026-05-22 08:45",

@@ -1,9 +1,14 @@
 export interface Empleado {
   id: number;
   name: string;
+  apellidos?: string;
   type: string;
   role: string;
+  password?: string;
   area: string;
+  equipoId?: string;
+  equipoNombre?: string;
+  supervisorId?: number;
   status: "Activo" | "Inactivo";
   horario: string;
   photo: string;
@@ -11,6 +16,10 @@ export interface Empleado {
   fechaIngreso?: string;
   origenRegistro?: "admin" | "auto_registro";
   usuarioRed?: string;
+  dni?: string;
+  tipoDocumento?: "DNI" | "Carnet Extranjería" | "Pasaporte";
+  fechaNacimiento?: string;
+  emailPersonal?: string;
   email?: string;
   telefono?: string;
   direccion?: string;
@@ -21,6 +30,7 @@ export interface Empleado {
   institucion?: string;
   carrera?: string;
   practicaInicio?: string;
+  relacionLaboral?: "regular" | "practicante";
   hijos?: Array<{ id: number; nombre: string; edad: string; dni: string }>;
 }
 

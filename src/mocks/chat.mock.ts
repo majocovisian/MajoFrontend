@@ -195,6 +195,18 @@ export const mockEquipoChannels: ChatContact[] = [
   },
 ];
 
+export const supervisorGroupChannel: ChatContact = {
+  id: "group-supervisores",
+  nombre: "Supervisores",
+  avatar: "",
+  tipo: "equipo",
+  canal: "supervisores",
+  cargo: "Canal grupal",
+  equipo: "Mesa de supervisión",
+  online: true,
+  lastMessage: "Canal privado de supervisores.",
+};
+
 export const supervisores = mockSupervisoresChat.map((supervisor) => ({
   id: supervisor.id,
   nombre: supervisor.nombre,

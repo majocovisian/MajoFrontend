@@ -31,7 +31,7 @@ export function EmpleadoDashboard() {
 
   // Obtener rol de usuario al montar
   useEffect(() => {
-    const role = typeof window !== "undefined" ? localStorage.getItem("userRole") || "employee" : "employee"
+    const role = typeof window !== "undefined" ? localStorage.getItem("userRole") || "empleado" : "empleado"
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsSupervisor(role === 'supervisor' || role === 'admin')
   }, [])

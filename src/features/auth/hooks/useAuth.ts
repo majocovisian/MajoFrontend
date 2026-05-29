@@ -2,26 +2,24 @@
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "./useSession";
-import { empleadosPrueba } from "@/mocks/auth.mock";
+import { authService } from "../services/authService";
 
 export function useAuth() {
   const router = useRouter();
-  const { getRole, setRole, clearSession } = useSession();
+  const { getRole, setSession, clearSession } = useSession();
 
   const login = useCallback(
     (email: string, password: string): boolean => {
       if (!email || !password) return false;
 
-      const match = empleadosPrueba.find(
-        (u) => u.email === email && u.password === password
-      );
+      const user = authService.loginLocal({ email, password });
+      if (!user) return false;
 
-      const role = match ? match.role : "employee";
-      setRole(role);
+      setSession(user);
       router.push("/menu_principal");
       return true;
     },
-    [setRole, router]
+    [setSession, router]
   );
 
   const logout = useCallback(() => {

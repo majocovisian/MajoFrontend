@@ -1,7 +1,7 @@
 export const ROLES = {
   ADMIN: "admin",
   SUPERVISOR: "supervisor",
-  EMPLEADO: "employee",
+  EMPLEADO: "empleado",
 } as const;
 
 export const CAMPANIAS = {

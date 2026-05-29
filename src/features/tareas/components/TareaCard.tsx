@@ -64,7 +64,7 @@ export function TareaCard({
   onView,
 }: Props) {
   const canWork = role !== "admin" && ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
-  const canReview = role !== "employee" && tarea.estado === "En Revisión";
+  const canReview = role !== "empleado" && tarea.estado === "En Revisión";
   const canAdminManage = role === "admin" && !["Completada", "Cancelada"].includes(tarea.estado);
 
   return (

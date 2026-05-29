@@ -4,6 +4,7 @@ import type { UserRole } from "@/types/auth.types";
 export type LayoutRole = UserRole;
 
 export interface LayoutUser {
+  id?: number;
   name: string;
   shortName: string;
   initials: string;

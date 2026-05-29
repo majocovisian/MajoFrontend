@@ -13,7 +13,7 @@ function getPersonaForRole(role: LayoutRole): TareaPersona {
 function canSeeTask(role: LayoutRole, persona: TareaPersona, tarea: Tarea) {
   if (role === "admin") return true;
   if (role === "supervisor") {
-    return tarea.supervisor.id === persona.id || tarea.asignadoA.id === persona.id;
+    return tarea.supervisor.id === persona.id || tarea.asignadoA.id === persona.id || tarea.asignadoPor.id === persona.id;
   }
 
   return tarea.asignadoA.id === persona.id;

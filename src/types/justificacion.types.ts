@@ -1,5 +1,5 @@
 export type EstadoJustificacion = "Pendiente" | "Aprobado" | "Desaprobado";
-export type RolSolicitanteJustificacion = "employee" | "supervisor";
+export type RolSolicitanteJustificacion = "empleado" | "supervisor";
 
 export interface DocumentoJustificacion {
   originalName: string;

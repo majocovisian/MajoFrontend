@@ -20,29 +20,33 @@ export function RankingTable({ data, tipo }: Props) {
   const areas = ["todas", ...Array.from(new Set(data.map(d => d.area)))];
 
   const filtered = data.filter(item => {
-    const matchSearch = item.nombre.toLowerCase().includes(search.toLowerCase());
+    const term = search.toLowerCase();
+    const matchSearch = [item.nombre, item.cargo, item.area, item.tipoEmpleado]
+      .join(" ")
+      .toLowerCase()
+      .includes(term);
     const matchArea = areaFilter === "todas" || item.area === areaFilter;
     return matchSearch && matchArea;
   });
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
-            placeholder="Buscar empleado..."
+            placeholder="Buscar nombre, cargo o área..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-11 h-10 text-[13px] bg-white/90 border-none shadow-md rounded-xl font-medium placeholder:text-slate-400"
+            className="h-11 rounded-md border-slate-200 bg-white pl-11 text-[13px] font-medium shadow-sm placeholder:text-slate-400 dark:border-slate-800 dark:bg-slate-900"
           />
         </div>
         <Select value={areaFilter} onValueChange={setAreaFilter}>
-          <SelectTrigger className="w-[140px] h-8 text-[10px] font-black bg-white/90 border-none shadow-md rounded-xl uppercase">
+          <SelectTrigger className="h-11 w-full rounded-md border-slate-200 bg-white text-[10px] font-black uppercase shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-[180px]">
             <Filter size={12} className="mr-1 text-slate-400" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-xl border-none shadow-xl">
+          <SelectContent className="rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
             {areas.map(a => (
               <SelectItem key={a} value={a} className="text-[11px] font-bold uppercase">
                 {a === "todas" ? "Todas las Áreas" : a}
@@ -52,12 +56,13 @@ export function RankingTable({ data, tipo }: Props) {
         </Select>
       </div>
 
-      <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
+      <Card className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <table className="w-full">
-          <thead className="bg-slate-50/80 border-b border-slate-100">
+          <thead className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950">
             <tr className="text-[11px] font-black text-slate-500 uppercase tracking-tight">
               <th className="px-4 py-3 text-center w-12">#</th>
               <th className="px-3 py-3 text-left">Nombre</th>
+              <th className="px-3 py-3 text-left hidden lg:table-cell">Cargo</th>
               <th className="px-3 py-3 text-center">Valor</th>
               <th className="px-3 py-3 text-center hidden md:table-cell">Área</th>
               <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
@@ -66,12 +71,12 @@ export function RankingTable({ data, tipo }: Props) {
           <tbody className="divide-y divide-slate-100">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-[11px] font-bold text-slate-400 uppercase">
+                <td colSpan={6} className="px-6 py-8 text-center text-[11px] font-bold text-slate-400 uppercase">
                   No se encontraron resultados
                 </td>
               </tr>
             ) : filtered.map((item) => (
-              <tr key={item.pos} className="hover:bg-slate-50 transition-all group text-left">
+              <tr key={`${item.pos}-${item.nombre}`} className="group text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/60">
                 <td className="px-4 py-3 text-center">
                   <div className={`h-7 w-7 rounded-lg mx-auto flex items-center justify-center font-black text-[11px] shadow-sm
                     ${item.pos === 1 ? "bg-yellow-400 text-white drop-shadow-md" : item.pos === 2 ? "bg-slate-300 text-slate-800" : item.pos === 3 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400"}`}>
@@ -83,8 +88,14 @@ export function RankingTable({ data, tipo }: Props) {
                     <Avatar className="h-8 w-8 border border-slate-100">
                       <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500">{item.avatar}</AvatarFallback>
                     </Avatar>
-                    <span className="text-[13px] font-black text-slate-900 tracking-tight">{item.nombre}</span>
+                    <div className="min-w-0">
+                      <span className="block truncate text-[13px] font-black text-slate-900 tracking-tight dark:text-white">{item.nombre}</span>
+                      <span className="mt-0.5 block truncate text-[10px] font-bold uppercase text-slate-400 lg:hidden">{item.cargo}</span>
+                    </div>
                   </div>
+                </td>
+                <td className="hidden px-3 py-3 text-left lg:table-cell">
+                  <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{item.cargo}</span>
                 </td>
                 <td className="px-3 py-3 text-center">
                   <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>

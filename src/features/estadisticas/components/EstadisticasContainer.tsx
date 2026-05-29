@@ -3,12 +3,14 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useEstadisticas } from "../hooks/useEstadisticas";
 import { EstadisticasFilters } from "./EstadisticasFilters";
 import { EstadisticasKpis } from "./EstadisticasKpis";
 import { EstadisticasCalendar } from "./EstadisticasCalendar";
 
 export function EstadisticasContainer() {
+  const { role } = useLayoutSession();
   const {
     filtros,
     updateFiltro,
@@ -19,7 +21,7 @@ export function EstadisticasContainer() {
     metrics,
     formattedTime,
     formattedDate,
-  } = useEstadisticas();
+  } = useEstadisticas(role);
 
   return (
     <div className="w-full min-h-[calc(100vh-1rem)] p-5 md:p-8 flex flex-col gap-5 font-inter text-slate-900 dark:text-white">
@@ -30,7 +32,7 @@ export function EstadisticasContainer() {
             Estadísticas
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-300 font-medium">
-            Panel de análisis —{" "}
+            {role === "supervisor" ? "Estadística e historial de mi equipo" : "Panel de análisis general"} —{" "}
             <span className="font-black text-[#0061bd]">Keneth David</span>
           </p>
         </div>

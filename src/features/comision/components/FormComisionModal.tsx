@@ -7,11 +7,19 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
 import { EstadoVenta } from "@/types/comision.types";
 
+// Definimos una interfaz clara para el formData en lugar de usar 'any'
+interface SaleFormData {
+  dni: string;
+  campana: string;
+  nombre: string;
+  estado?: EstadoVenta | string;
+}
+
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  formData: any;
-  setField: (field: string, value: string) => void;
+  formData: SaleFormData;
+  setField: (field: keyof SaleFormData, value: string) => void; 
   editingSaleId: number | null;
   onSave: () => void;
 }
@@ -74,29 +82,6 @@ export function FormComisionModal({ isOpen, onOpenChange, formData, setField, ed
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="donante" className="text-xs font-bold text-gray-700 uppercase">OPERADOR DONANTE</Label>
-              <Input
-                id="donante"
-                placeholder="Operador actual"
-                value={formData.operadorDonante}
-                onChange={(e) => setField("operadorDonante", e.target.value)}
-                className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contrata" className="text-xs font-bold text-gray-700 uppercase">OPERADOR CONTRATA</Label>
-              <Input
-                id="contrata"
-                placeholder="Nuevo operador"
-                value={formData.operadorContrata}
-                onChange={(e) => setField("operadorContrata", e.target.value)}
-                className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
-              />
-            </div>
-          </div>
-
           {editingSaleId && (
             <div className="space-y-2 pt-2 border-t border-gray-100">
               <Label htmlFor="estado" className="text-xs font-bold text-gray-700 uppercase">ESTADO DE LA VENTA</Label>
@@ -107,7 +92,7 @@ export function FormComisionModal({ isOpen, onOpenChange, formData, setField, ed
                 <SelectContent>
                   <SelectItem value="FIRMADO" className="text-amber-600 font-bold">FIRMADO</SelectItem>
                   <SelectItem value="CIERRE COMPLETO" className="text-emerald-600 font-bold">CIERRE COMPLETO</SelectItem>
-                  <SelectItem value="Cancelada" className="text-red-600 font-bold">CANCELADA</SelectItem>
+                  <SelectItem value="CANCELADA" className="text-red-600 font-bold">CANCELADA</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -41,6 +41,7 @@ export function LoginForm({ className }: { className?: string }) {
               src="/images/logo-completo.png"
               alt="Logo Majo"
               fill
+              priority
               className="object-contain"
             />
           </div>

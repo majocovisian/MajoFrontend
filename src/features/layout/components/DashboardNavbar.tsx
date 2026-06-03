@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, Moon, Newspaper, Search, Settings, ShieldCheck, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -18,6 +19,15 @@ export function DashboardNavbar() {
   const pathname = usePathname();
   const isCollapsed = state === "collapsed";
   const isLight = theme !== "dark";
+  
+  const [mounted, setMounted] = useState(false);
+
+  // 🟢 CONTROL DE HIDRATACIÓN: 
+  // Evita que choquen los datos de Rolando Gonzales y Keneth David al cargar la página
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const currentItem = LAYOUT_NAV_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.href === pathname
   );
@@ -104,15 +114,18 @@ export function DashboardNavbar() {
           <div className="hidden min-w-0 flex-col items-end lg:flex">
             <span className="flex max-w-36 items-center gap-1 truncate text-xs font-black uppercase leading-none text-white">
               <ShieldCheck size={13} className="shrink-0 text-blue-100" />
-              {user.roleLabel}
+              {!mounted ? "Cargando..." : user?.roleLabel}
             </span>
             <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-blue-100/85 dark:text-slate-300">
-              {user.shortName}
+              {!mounted ? "---" : user?.shortName}
             </span>
           </div>
+          
           <Avatar className="h-9 w-9 border-2 border-blue-300/40 shadow-md dark:border-slate-600">
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
-            <AvatarFallback>{user.initials}</AvatarFallback>
+            <AvatarImage src={user?.avatarUrl} alt={user?.name} />
+            <AvatarFallback className="bg-blue-700 text-white font-bold text-xs">
+              {!mounted ? "--" : user?.initials}
+            </AvatarFallback>
           </Avatar>
         </div>
       </div>

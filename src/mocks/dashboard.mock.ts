@@ -1,3 +1,5 @@
+import type { EmployeeData } from "@/types/dashboard.types";
+
 export const kpiDataMock = [
   { label: "Empleados Activos", value: "70", trend: "+2 este mes", trendUp: true },
   { label: "Asistencia Hoy", value: "94.3%", trend: "+1.2% vs ayer", trendUp: true },
@@ -49,7 +51,7 @@ export const topRankingMock = [
 ];
 
 // Default mock database containing role details, stats, calendar, and timestamps
-export const defaultEmployeeDataMock: Record<string, any> = {
+export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
   "Keneth David": {
     cargo: "Asesor de Ventas",
     area: "RRHH",
@@ -59,6 +61,11 @@ export const defaultEmployeeDataMock: Record<string, any> = {
     bathSeconds: 164, // 2:44
     breakStartTime: 0,
     bathStartTime: 0,
+    breakSeconds: 900,
+    lunchSeconds: 3000,
+    workingSeconds: 0,
+    overtimeSeconds: 0,
+    overtimeStartTime: 0,
     registeredTimes: {
       entrada: "--:--",
       breakInicio: "--:--",
@@ -75,7 +82,9 @@ export const defaultEmployeeDataMock: Record<string, any> = {
       tardanzas: "1",
       faltas: "3",
       tiempoTardanza: "01:05:00",
-      excesoBano: "2:44"
+      excesoBano: "2:44",
+      horasLaboralesMes: "168 hrs",
+      horasExtrasMes: "12 hrs"
     },
     calendar: [
       { dia: 2, valor: "08:00", tipo: "asistencia", mes: "10", anio: "2025" },
@@ -94,6 +103,11 @@ export const defaultEmployeeDataMock: Record<string, any> = {
     bathSeconds: 120, // 2:00
     breakStartTime: 0,
     bathStartTime: 0,
+    breakSeconds: 900,
+    lunchSeconds: 1800,
+    workingSeconds: 0,
+    overtimeSeconds: 0,
+    overtimeStartTime: 0,
     registeredTimes: {
       entrada: "--:--",
       breakInicio: "--:--",
@@ -110,7 +124,9 @@ export const defaultEmployeeDataMock: Record<string, any> = {
       tardanzas: "0",
       faltas: "1",
       tiempoTardanza: "00:45:00",
-      excesoBano: "2:00"
+      excesoBano: "2:00",
+      horasLaboralesMes: "172 hrs",
+      horasExtrasMes: "6 hrs"
     },
     calendar: [
       { dia: 2, valor: "07:50", tipo: "asistencia", mes: "10", anio: "2025" },
@@ -127,6 +143,11 @@ export const defaultEmployeeDataMock: Record<string, any> = {
     bathSeconds: 300, // 5:00
     breakStartTime: 0,
     bathStartTime: 0,
+    breakSeconds: 600,
+    lunchSeconds: 2600,
+    workingSeconds: 0,
+    overtimeSeconds: 0,
+    overtimeStartTime: 0,
     registeredTimes: {
       entrada: "--:--",
       breakInicio: "--:--",
@@ -143,7 +164,9 @@ export const defaultEmployeeDataMock: Record<string, any> = {
       tardanzas: "2",
       faltas: "3",
       tiempoTardanza: "00:53:20",
-      excesoBano: "5:00"
+      excesoBano: "5:00",
+      horasLaboralesMes: "158 hrs",
+      horasExtrasMes: "18 hrs"
     },
     calendar: [
       { dia: 3, valor: "08:30", tipo: "tardanza", mes: "10", anio: "2025" },
@@ -159,6 +182,11 @@ export const defaultEmployeeDataMock: Record<string, any> = {
     bathSeconds: 90, // 1:30
     breakStartTime: 0,
     bathStartTime: 0,
+    breakSeconds: 900,
+    lunchSeconds: 2700,
+    workingSeconds: 0,
+    overtimeSeconds: 0,
+    overtimeStartTime: 0,
     registeredTimes: {
       entrada: "--:--",
       breakInicio: "--:--",
@@ -175,7 +203,9 @@ export const defaultEmployeeDataMock: Record<string, any> = {
       tardanzas: "0",
       faltas: "0",
       tiempoTardanza: "01:00:00",
-      excesoBano: "1:30"
+      excesoBano: "1:30",
+      horasLaboralesMes: "176 hrs",
+      horasExtrasMes: "4 hrs"
     },
     calendar: [
       { dia: 2, valor: "07:45", tipo: "asistencia", mes: "10", anio: "2025" },

@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { LoginForm } from "@/features/auth/components/LoginForm"
+import Script from 'next/script'
 
 export default function LoginPage() {
   return (

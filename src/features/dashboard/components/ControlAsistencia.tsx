@@ -89,9 +89,23 @@ export function ControlAsistencia() {
           // Sync running wall-clock stopwatch times when returning
           Object.keys(updated).forEach((emp) => {
             const data = updated[emp]
-            if (data.shiftState === "BREAK" || data.shiftState === "LUNCH") {
+            if (data.shiftState === "WORKING") {
+              if (data.workingStartTime) {
+                const elapsed = Math.floor((now - data.workingStartTime) / 1000)
+                data.workingSeconds = (data.workingSeconds || 0) + elapsed
+                data.workingStartTime = now
+              }
+            } else if (data.shiftState === "BREAK") {
               if (data.breakStartTime) {
                 const elapsed = Math.floor((now - data.breakStartTime) / 1000)
+                data.breakSeconds = (data.breakSeconds || 900) + elapsed
+                data.breakLunchSeconds = (data.breakLunchSeconds || 3900) + elapsed
+                data.breakStartTime = now // reset start time to prevent double accumulations
+              }
+            } else if (data.shiftState === "LUNCH") {
+              if (data.breakStartTime) {
+                const elapsed = Math.floor((now - data.breakStartTime) / 1000)
+                data.lunchSeconds = (data.lunchSeconds || 3000) + elapsed
                 data.breakLunchSeconds = (data.breakLunchSeconds || 3900) + elapsed
                 data.breakStartTime = now // reset start time to prevent double accumulations
               }
@@ -100,6 +114,12 @@ export function ControlAsistencia() {
                 const elapsed = Math.floor((now - data.bathStartTime) / 1000)
                 data.bathSeconds = (data.bathSeconds || 164) + elapsed
                 data.bathStartTime = now
+              }
+            } else if (data.shiftState === "OVERTIME") {
+              if (data.overtimeStartTime) {
+                const elapsed = Math.floor((now - data.overtimeStartTime) / 1000)
+                data.overtimeSeconds = (data.overtimeSeconds || 0) + elapsed
+                data.overtimeStartTime = now
               }
             }
           })
@@ -131,11 +151,22 @@ export function ControlAsistencia() {
         const updated = { ...prev }
         Object.keys(updated).forEach((empName) => {
           const data = updated[empName]
-          if (data.shiftState === "BREAK" || data.shiftState === "LUNCH") {
+          if (data.shiftState === "WORKING") {
+            data.workingSeconds = (data.workingSeconds || 0) + 1
+            changed = true
+          } else if (data.shiftState === "BREAK") {
+            data.breakSeconds = (data.breakSeconds || 0) + 1
+            data.breakLunchSeconds = (data.breakLunchSeconds || 0) + 1
+            changed = true
+          } else if (data.shiftState === "LUNCH") {
+            data.lunchSeconds = (data.lunchSeconds || 0) + 1
             data.breakLunchSeconds = (data.breakLunchSeconds || 0) + 1
             changed = true
           } else if (data.shiftState === "BATH") {
             data.bathSeconds = (data.bathSeconds || 0) + 1
+            changed = true
+          } else if (data.shiftState === "OVERTIME") {
+            data.overtimeSeconds = (data.overtimeSeconds || 0) + 1
             changed = true
           }
         })
@@ -247,15 +278,51 @@ export function ControlAsistencia() {
     } else if (action === "baño_fin") {
       newState = "WORKING"
       newReg.bañoFin = timeString
+    } else if (action === "horas_extras") {
+      if (shiftState === "ENDED") {
+        newState = "OVERTIME"
+      } else if (shiftState === "OVERTIME") {
+        newState = "ENDED"
+      }
     }
 
+
+    const workingStartTimeVal =
+      action === "entrada" || action === "break_fin" || action === "almuerzo_fin" || action === "baño_fin"
+        ? Date.now()
+        : action === "break_start" || action === "almuerzo_start" || action === "baño_start" || action === "salida"
+        ? 0
+        : empData.workingStartTime;
+
+    const breakStartTimeVal =
+      action === "break_start" || action === "almuerzo_start"
+        ? Date.now()
+        : action === "break_fin" || action === "almuerzo_fin"
+        ? 0
+        : empData.breakStartTime;
+
+    const bathStartTimeVal =
+      action === "baño_start"
+        ? Date.now()
+        : action === "baño_fin"
+        ? 0
+        : empData.bathStartTime;
+
+    const overtimeStartTimeVal =
+      action === "horas_extras" && shiftState === "ENDED"
+        ? Date.now()
+        : action === "horas_extras" && shiftState === "OVERTIME"
+        ? 0
+        : empData.overtimeStartTime;
 
     saveEmployeeFields({
       shiftState: newState,
       registeredTimes: newReg,
       calendar: newCalendar,
-      breakStartTime: empData.breakStartTime,
-      bathStartTime: empData.bathStartTime
+      breakStartTime: breakStartTimeVal,
+      bathStartTime: bathStartTimeVal,
+      workingStartTime: workingStartTimeVal,
+      overtimeStartTime: overtimeStartTimeVal
     })
   }
 
@@ -479,7 +546,7 @@ export function ControlAsistencia() {
           <LogIn size={14} /> Panel de Acciones de Jornada
         </h3>
         
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           
           {/* ENTRADA BUTTON */}
           <Button
@@ -509,6 +576,23 @@ export function ControlAsistencia() {
             <LogOut size={22} className={shiftState === "WORKING" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
             <span>SALIDA</span>
             {shiftState === "ENDED" && <span className="text-[8px] font-medium opacity-65">Marcado ✓</span>}
+          </Button>
+
+          {/* HORAS EXTRAS BUTTON */}
+          <Button
+            onClick={() => handleMarkAction("horas_extras")}
+            disabled={shiftState !== "ENDED" && shiftState !== "OVERTIME"}
+            className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
+              shiftState === "ENDED"
+                ? "bg-gradient-to-br from-indigo-500 to-blue-700 hover:from-indigo-400 hover:to-blue-600 text-white shadow-indigo-950/20"
+                : shiftState === "OVERTIME"
+                ? "bg-gradient-to-br from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white animate-pulse"
+                : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+            }`}
+          >
+            <Clock size={22} className={shiftState === "ENDED" || shiftState === "OVERTIME" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
+            <span>{shiftState === "OVERTIME" ? "FIN H. EXTRAS" : "HORAS EXTRAS"}</span>
+            {shiftState === "OVERTIME" && <span className="text-[8px] font-mono tracking-widest text-emerald-200">Corriendo...</span>}
           </Button>
 
           {/* BAÑO BUTTON */}
@@ -589,20 +673,24 @@ export function ControlAsistencia() {
           <Clock size={14} /> Historial de Timestamps del Día de Hoy
         </h3>
         
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
-            { label: "Entrada", time: empData.registeredTimes.entrada || "--:--", color: "border-emerald-500/30" },
-            { label: "Break Inicio", time: empData.registeredTimes.breakInicio || "--:--", color: "border-amber-500/30" },
-            { label: "Break Fin", time: empData.registeredTimes.breakFin || "--:--", color: "border-amber-500/30" },
-            { label: "Almuerzo Inicio", time: empData.registeredTimes.almuerzoInicio || "--:--", color: "border-cyan-500/30" },
-            { label: "Almuerzo Fin", time: empData.registeredTimes.almuerzoFin || "--:--", color: "border-cyan-500/30" },
-            { label: "Baño Entrada", time: empData.registeredTimes.bañoInicio || "--:--", color: "border-purple-500/30" },
-            { label: "Baño Retorno", time: empData.registeredTimes.bañoFin || "--:--", color: "border-purple-500/30" },
-            { label: "Salida", time: empData.registeredTimes.salida || "--:--", color: "border-rose-500/30" }
+            { label: "Entrada", value: empData.registeredTimes.entrada || "--:--", color: "border-emerald-500/30", isActive: false },
+            { label: "Break", value: formatTimeHMS(empData.breakSeconds || 0), color: "border-amber-500/30", isActive: shiftState === "BREAK" },
+            { label: "Almuerzo", value: formatTimeHMS(empData.lunchSeconds || 0), color: "border-cyan-500/30", isActive: shiftState === "LUNCH" },
+            { label: "Baño", value: formatTimeHMS(empData.bathSeconds || 0), color: "border-purple-500/30", isActive: shiftState === "BATH" },
+            { label: "Horas Laborales", value: formatTimeHMS(empData.workingSeconds || 0), color: "border-sky-500/30", isActive: shiftState === "WORKING" },
+            { label: "Horas Extras", value: formatTimeHMS(empData.overtimeSeconds || 0), color: "border-indigo-500/30", isActive: shiftState === "OVERTIME" },
+            { label: "Salida", value: empData.registeredTimes.salida || "--:--", color: "border-rose-500/30", isActive: false }
           ].map((t, idx) => (
-            <div key={idx} className={`bg-slate-50 dark:bg-[#0b0f19] border-t-4 ${t.color} rounded-lg p-3 text-center shadow-inner flex flex-col justify-center`}>
-              <span className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest leading-none mb-1.5">{t.label}</span>
-              <span className="text-xs font-bold text-slate-800 dark:text-white font-mono">{t.time}</span>
+            <div key={idx} className={`bg-slate-50 dark:bg-[#0b0f19] border-t-4 ${t.color} rounded-lg p-3 text-center shadow-inner flex flex-col justify-center relative`}>
+              <span className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest leading-none mb-1.5 flex items-center justify-center gap-1">
+                {t.label}
+                {t.isActive && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+              </span>
+              <span className={`text-xs font-bold font-mono ${t.isActive ? "text-emerald-500 dark:text-emerald-400 font-bold" : "text-slate-800 dark:text-white"}`}>
+                {t.value}
+              </span>
             </div>
           ))}
         </div>

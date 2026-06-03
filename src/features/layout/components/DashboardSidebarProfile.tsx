@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { LayoutUser } from "../types/layout.types";
@@ -11,6 +12,12 @@ export function DashboardSidebarProfile({
   isCollapsed: boolean;
   user: LayoutUser;
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <div className={cn("py-4 transition-all", isCollapsed && "px-0")}>
       <div
@@ -22,10 +29,13 @@ export function DashboardSidebarProfile({
         <Avatar className="h-10 w-10 shrink-0 border-2 border-[#004a99]/20 shadow-sm dark:border-blue-400/20">
           <AvatarImage src={user.avatarUrl} alt={user.name} />
           <AvatarFallback className="bg-[#004a99] text-white">
-            {user.initials}
+            {/* 🟢 Si no se ha montado, muestra un indicador neutro para que coincida con el servidor */}
+            {!mounted ? "--" : user.initials}
           </AvatarFallback>
         </Avatar>
-        {!isCollapsed && (
+        
+        {/* 🟢 Protegemos todo el bloque de texto dinámico con la validación de montado */}
+        {!isCollapsed && mounted && (
           <div className="min-w-0 overflow-hidden">
             <span className="block truncate text-[13px] font-black leading-none text-slate-900 dark:text-white">
               {user.shortName}

@@ -31,23 +31,16 @@ export function EmpleadoComisionView() {
   };
 
   const kpis = [
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "#8ec3f8", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "#dcfce7", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
-    { title: "Tasa de Conversión", value: `${conversionRate}%`, icon: <Percent size={24} />, bg: "white", textColor: "text-slate-800", iconBg: "bg-slate-800" },
-  ];
-
-  // Fix bg format for consistency with component implementation (which expects class names or handled in style)
-  // Let's use classes as in ComisionKpis.tsx update
-  const kpisFixed = [
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-[#8ec3f8]", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-[#dcfce7]", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
+    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
+    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
     { title: "Tasa de Conversión", value: `${conversionRate}%`, icon: <Percent size={24} />, bg: "bg-white", textColor: "text-slate-800", iconBg: "bg-slate-800" },
   ];
 
   return (
     <div className="px-6 pb-6 animate-in fade-in duration-300">
-      <div className="mt-4 mb-6">
-        <ComisionKpis data={kpisFixed} />
+      {/* CORREGIDO: Añadido el contenedor Grid responsivo de 3 columnas para alinear los KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 mb-6">
+        <ComisionKpis data={kpis} />
       </div>
 
       <Card className="bg-white/95 backdrop-blur-sm border-none shadow-xl rounded-2xl overflow-hidden">

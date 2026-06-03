@@ -18,7 +18,8 @@ export const comisionService = {
     const total = ventasMock.length;
     const firmadas = ventasMock.filter(s => s.estado === "FIRMADO").length;
     const cierres = ventasMock.filter(s => s.estado === "CIERRE COMPLETO").length;
-    const canceladas = ventasMock.filter(s => s.estado === "Cancelada").length;
+    // CORREGIDO: "Cancelada" -> "CANCELADA"
+    const canceladas = ventasMock.filter(s => s.estado === "CANCELADA").length;
 
     return {
       ventasTotales: total,
@@ -30,7 +31,6 @@ export const comisionService = {
 
   saveVenta: async (venta: Partial<Venta>): Promise<{ success: boolean; data?: Venta }> => {
     console.log("Servicio: Guardando venta", venta);
-    // Simulación de persistencia
     return { success: true };
   }
 };

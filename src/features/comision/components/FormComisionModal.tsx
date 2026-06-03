@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
 import { EstadoVenta } from "@/types/comision.types";
 
-// Definimos una interfaz clara para el formData en lugar de usar 'any'
+// 1. Definimos una interfaz clara para el formData en lugar de usar 'any'
 interface SaleFormData {
   dni: string;
   campana: string;
@@ -18,8 +18,8 @@ interface SaleFormData {
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  formData: SaleFormData;
-  setField: (field: keyof SaleFormData, value: string) => void; 
+  formData: SaleFormData; // Cambiado de 'any' a un tipo estructurado
+  setField: (field: keyof SaleFormData, value: string) => void; // Mayor control de tipado en las llaves
   editingSaleId: number | null;
   onSave: () => void;
 }
@@ -92,6 +92,7 @@ export function FormComisionModal({ isOpen, onOpenChange, formData, setField, ed
                 <SelectContent>
                   <SelectItem value="FIRMADO" className="text-amber-600 font-bold">FIRMADO</SelectItem>
                   <SelectItem value="CIERRE COMPLETO" className="text-emerald-600 font-bold">CIERRE COMPLETO</SelectItem>
+                  {/* Corregido de "Cancelada" a "CANCELADA" para mantener consistencia */}
                   <SelectItem value="CANCELADA" className="text-red-600 font-bold">CANCELADA</SelectItem>
                 </SelectContent>
               </Select>

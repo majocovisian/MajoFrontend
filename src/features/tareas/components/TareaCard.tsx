@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AlertTriangle,
   CalendarDays,
@@ -20,6 +22,7 @@ import type { EstadoTarea, PrioridadTarea, Tarea } from "@/types/tarea.types";
 interface Props {
   tarea: Tarea;
   role: LayoutRole;
+  currentUserId: string; // ID del usuario logueado
   onStart: () => void;
   onSubmit: () => void;
   onReview: () => void;
@@ -56,6 +59,7 @@ const estadoAccent: Record<EstadoTarea, string> = {
 export function TareaCard({
   tarea,
   role,
+  currentUserId,
   onStart,
   onSubmit,
   onReview,
@@ -63,9 +67,9 @@ export function TareaCard({
   onDelete,
   onView,
 }: Props) {
-  const canWork = role !== "admin" && ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
+  const isOwner = tarea.asignadoA.id === currentUserId;
+  const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
   const canReview = role !== "empleado" && tarea.estado === "En Revisión";
-  const canAdminManage = role === "admin" && !["Completada", "Cancelada"].includes(tarea.estado);
 
   return (
     <Card
@@ -90,8 +94,22 @@ export function TareaCard({
         </div>
 
         <div className="mt-4 grid gap-2 rounded-md border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-          <Info icon={UserRound} label="Asignado" value={tarea.asignadoA.nombre} />
-          <Info icon={CalendarDays} label="Vence" value={tarea.fechaVencimiento} />
+          <div className="grid grid-cols-[96px_1fr] items-center gap-3">
+             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+               <UserRound size={13} /> Asignado
+             </span>
+             <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
+               {tarea.asignadoA.nombre}
+             </span>
+          </div>
+          <div className="grid grid-cols-[96px_1fr] items-center gap-3">
+             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+               <CalendarDays size={13} /> Vence
+             </span>
+             <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
+               {tarea.fechaVencimiento}
+             </span>
+          </div>
         </div>
 
         <div className="mt-3 space-y-2">
@@ -102,72 +120,45 @@ export function TareaCard({
           <Progress value={tarea.progreso} indicatorClassName="bg-[#004a99]" className="h-2 bg-slate-100" />
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <Badge className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-black uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
-            <AlertTriangle size={12} className={prioridadStyles[tarea.prioridad]} />
-            {tarea.prioridad}
-          </Badge>
-          <Badge className="truncate rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold text-slate-500 dark:border-slate-800 dark:bg-slate-950">
-            {tarea.categoria}
-          </Badge>
-        </div>
-
         <div className="mt-auto border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="h-8 rounded-md px-2 text-[10px] font-black uppercase" onClick={onView}>
-              <Eye size={14} />
-              Ver
+              <Eye size={14} /> Ver
             </Button>
-            {canWork && tarea.estado === "Pendiente" && (
+            
+            {/* Solo el asignado puede trabajar */}
+            {isOwner && canWork && tarea.estado === "Pendiente" && (
               <Button size="icon" className="h-8 w-8 rounded-md bg-[#004a99] text-white hover:bg-[#0061bd]" onClick={onStart} title="Iniciar">
                 <PlayCircle size={14} />
               </Button>
             )}
-            {canWork && (
+            {isOwner && canWork && (
               <Button size="icon" className="h-8 w-8 rounded-md bg-emerald-600 text-white hover:bg-emerald-700" onClick={onSubmit} title="Entregar">
                 <FileUp size={14} />
               </Button>
             )}
+
+            {/* Solo supervisor/admin puede revisar */}
             {canReview && (
               <Button size="icon" className="h-8 w-8 rounded-md bg-[#004a99] text-white hover:bg-[#0061bd]" onClick={onReview} title="Revisar">
                 <CheckCircle2 size={14} />
               </Button>
             )}
-            {canAdminManage && (
-              <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" onClick={onCancel} title="Cancelar">
-                <RotateCcw size={14} />
-              </Button>
-            )}
-            {role === "admin" && (
-              <Button variant="outline" size="icon" className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50" onClick={onDelete} title="Eliminar">
-                <Trash2 size={14} />
-              </Button>
+
+            {/* Controles de gestión para Admin y Supervisor */}
+            {(role === "admin" || role === "supervisor") && (
+              <>
+                <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" onClick={onCancel} title="Cancelar">
+                  <RotateCcw size={14} />
+                </Button>
+                <Button variant="outline" size="icon" className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50" onClick={onDelete} title="Eliminar">
+                  <Trash2 size={14} />
+                </Button>
+              </>
             )}
           </div>
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function Info({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="grid grid-cols-[96px_1fr] items-center gap-3">
-      <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-        <Icon size={13} />
-        {label}
-      </span>
-      <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-        {value}
-      </span>
-    </div>
   );
 }

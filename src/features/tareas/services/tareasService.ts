@@ -39,39 +39,44 @@ export const tareasService = {
     return tareaPersonasMock;
   },
 
-  createTarea: async (input: CrearTareaInput, autor: TareaPersona): Promise<Tarea> => {
+  createTarea: async (input: CrearTareaInput, autor: TareaPersona): Promise<Tarea[]> => {
     await wait();
-    const asignadoA = tareaPersonasMock.find((persona) => persona.id === input.asignadoAId);
-    const supervisor = tareaPersonasMock.find((persona) => persona.id === input.supervisorId);
 
-    if (!asignadoA || !supervisor) {
-      throw new Error("No se encontró el asignado o supervisor de la tarea.");
-    }
+    // Creamos una tarea independiente por CADA persona seleccionada
+    const nuevasTareas = input.asignadosIds.map((asignadoId, index): Tarea => {
+      const asignadoA = tareaPersonasMock.find((persona) => persona.id === asignadoId);
 
-    return {
-      id: `TAR-${Date.now().toString().slice(-5)}`,
-      titulo: input.titulo,
-      descripcion: input.descripcion,
-      categoria: input.categoria,
-      prioridad: input.prioridad,
-      estado: "Pendiente",
-      progreso: 0,
-      asignadoA,
-      asignadoPor: autor,
-      supervisor,
-      fechaCreacion: new Date().toISOString().slice(0, 10),
-      fechaVencimiento: input.fechaVencimiento,
-      etiquetas: input.etiquetas,
-      entregableEsperado: input.entregableEsperado,
-      evidencias: [],
-      actividad: [
-        makeActivity(
-          autor,
-          "creada",
-          `Tarea creada y asignada a ${asignadoA.nombre}.`
-        ),
-      ],
-    };
+      if (!asignadoA) {
+        throw new Error(`No se encontró el asignado con ID ${asignadoId}.`);
+      }
+
+      return {
+        id: `TAR-${Date.now().toString().slice(-4)}${index}`, // Genera IDs únicos
+        titulo: input.titulo,
+        descripcion: input.descripcion,
+        categoria: input.categoria,
+        prioridad: input.prioridad,
+        estado: "Pendiente",
+        progreso: 0,
+        asignadoA,
+        asignadoPor: autor,
+        supervisor: autor, // El autor (supervisor/admin) es automáticamente el supervisor
+        fechaCreacion: new Date().toISOString().slice(0, 10),
+        fechaVencimiento: input.fechaVencimiento,
+        etiquetas: ["asignación"], // Etiqueta por defecto
+        entregableEsperado: "Cumplir con lo descrito en la tarea.", // Entregable por defecto
+        evidencias: [],
+        actividad: [
+          makeActivity(
+            autor,
+            "creada",
+            `Tarea creada y asignada a ${asignadoA.nombre}.`
+          ),
+        ],
+      };
+    });
+
+    return nuevasTareas; 
   },
 
   updateTareaStatus: async (
@@ -159,7 +164,8 @@ export const tareasService = {
     };
   },
 
-  deleteTarea: async (): Promise<void> => {
+  deleteTarea: async (id: Tarea["id"]): Promise<void> => {
     await wait();
+    console.log(`🗑️ Tarea ${id} eliminada exitosamente en el servidor simulado.`);
   },
 };

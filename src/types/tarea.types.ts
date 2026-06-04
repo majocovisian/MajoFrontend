@@ -72,9 +72,6 @@ export interface CrearTareaInput {
   descripcion: string;
   categoria: CategoriaTarea;
   prioridad: PrioridadTarea;
-  asignadoAId: string;
-  supervisorId: string;
   fechaVencimiento: string;
-  entregableEsperado: string;
-  etiquetas: string[];
+  asignadosIds: string[]; 
 }

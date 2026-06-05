@@ -105,6 +105,7 @@ export function DashboardNavbar() {
 
           <DashboardNotificationsPopover />
 
+          {/* Boton Ajustes desactivado temporalmente 
           <button
             type="button"
             className="flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 hover:text-blue-100"
@@ -112,7 +113,7 @@ export function DashboardNavbar() {
             aria-label="Ajustes"
           >
             <Settings size={18} />
-          </button>
+          </button>*/}
         </div>
 
         {/* 4. Bloque del Usuario con validación y Skeleton integrado */}

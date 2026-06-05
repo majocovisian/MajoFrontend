@@ -700,7 +700,7 @@ export function ControlAsistencia() {
                 {viewingPrevMonth ? "Volver al mes actual" : "Mes anterior"}
               </button>
 
-              {/* Día, Semana, Año filters */}
+              {/* Día, Semana, Año filters Eliminado 
               <Tabs value={timeFilter} onValueChange={setTimeFilter} className="h-9">
                 <TabsList className="bg-slate-100 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] h-9 p-1 rounded-lg">
                   {[
@@ -712,6 +712,7 @@ export function ControlAsistencia() {
                   ))}
                 </TabsList>
               </Tabs>
+              */}
             </div>
           </div>
 

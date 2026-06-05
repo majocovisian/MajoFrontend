@@ -142,6 +142,8 @@ export function AdminEmpleados() {
                 </span>
               )}
             </Button>
+            
+            {/* Boton agregar supervisor desactivado 
             <Button
               onClick={() => handleOpenAddEdit(undefined, "supervisor")}
               variant="outline"
@@ -149,6 +151,7 @@ export function AdminEmpleados() {
             >
               <UserPlus className="mr-2 h-4 w-4" /> Nuevo supervisor
             </Button>
+            */}
             <Button
               onClick={() => handleOpenAddEdit(undefined, "normal")}
               className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md transition hover:bg-[#0056b3]"

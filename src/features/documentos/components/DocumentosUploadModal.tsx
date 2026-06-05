@@ -107,47 +107,6 @@ export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
               </Select>
             </Field>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Área / campaña">
-                <Select value={selectedArea} onValueChange={setSelectedArea}>
-                  <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
-                    <SelectValue placeholder="Área" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AREAS_DOCUMENTOS.map((area) => (
-                      <SelectItem key={area.id} value={area.id}>
-                        {area.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field label="Periodo">
-                <Select value={selectedMes} onValueChange={setSelectedMes}>
-                  <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
-                    <SelectValue placeholder="Mes" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MESES_DOCUMENTOS.map((mes) => (
-                      <SelectItem key={mes.id} value={mes.id}>
-                        {mes.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            </div>
-
-            <Field label="Descripción">
-              <Textarea
-                value={descripcion}
-                onChange={(event) => setDescripcion(event.target.value)}
-                placeholder="Contexto del archivo, objetivo o instrucción para el equipo..."
-                className="min-h-24 rounded-2xl border-slate-200 bg-white"
-              />
-            </Field>
-
             <Field label="Archivo">
               <input
                 title="Seleccionar archivo"

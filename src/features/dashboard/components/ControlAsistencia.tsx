@@ -42,6 +42,12 @@ export function ControlAsistencia() {
   const [documentsList, setDocumentsList] = useState<DocumentInfo[]>([])
   const [receiptsList, setReceiptsList] = useState<ReceiptInfo[]>([])
 
+  // Previous month toggle
+  const [viewingPrevMonth, setViewingPrevMonth] = useState(false)
+
+  // Day detail modal
+  const [selectedDayInfo, setSelectedDayInfo] = useState<{ day: number; mes: string; anio: string } | null>(null)
+
   // Document upload form state
   const [newDocName, setNewDocName] = useState("")
   const [newDocCategory, setNewDocCategory] = useState("Otros")
@@ -155,9 +161,21 @@ export function ControlAsistencia() {
   const formattedTime = currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true })
   const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
-  const monthLabel = MESES.find((item) => item.value === mes)?.label ?? "Octubre"
-  const daysInMonth = getDaysInMonth(Number(anio), Number(mes))
-  const firstWeekday = new Date(Number(anio), Number(mes) - 1, 1).getDay()
+  // Compute the displayed month (current or previous)
+  const displayedMes = useMemo(() => {
+    if (!viewingPrevMonth) return mes
+    const prev = Number(mes) - 1
+    return prev < 1 ? "12" : String(prev)
+  }, [mes, viewingPrevMonth])
+
+  const displayedAnio = useMemo(() => {
+    if (!viewingPrevMonth) return anio
+    return Number(mes) - 1 < 1 ? String(Number(anio) - 1) : anio
+  }, [mes, anio, viewingPrevMonth])
+
+  const monthLabel = MESES.find((item) => item.value === displayedMes)?.label ?? "Octubre"
+  const daysInMonth = getDaysInMonth(Number(displayedAnio), Number(displayedMes))
+  const firstWeekday = new Date(Number(displayedAnio), Number(displayedMes) - 1, 1).getDay()
 
   // Filter dynamic list of employees for search
   const filteredEmployees = useMemo(() => {
@@ -175,7 +193,7 @@ export function ControlAsistencia() {
   const filteredCalendarData = useMemo(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (empData?.calendar || []).filter((item: any) => {
-      if (item.mes !== mes || item.anio !== anio) return false
+      if (item.mes !== displayedMes || item.anio !== displayedAnio) return false
       if (timeFilter === "dia") {
         const targetDay = dia ? Number(dia) : 22
         return item.dia === targetDay
@@ -185,7 +203,7 @@ export function ControlAsistencia() {
       }
       return true
     })
-  }, [mes, anio, dia, timeFilter, empData])
+  }, [displayedMes, displayedAnio, dia, timeFilter, empData])
 
   // Helper to save database changes
   const saveEmployeeFields = (fields: Partial<EmployeeData>) => {
@@ -653,24 +671,48 @@ export function ControlAsistencia() {
           <div className="p-4 border-b border-slate-200 dark:border-[#243049] flex flex-col gap-4 sm:flex-row justify-between items-start sm:items-center bg-white dark:bg-[#151c2c]">
             <div className="space-y-1">
               <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-sky-600 dark:text-[#00e5ff]">Registro Mensual</p>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">{monthLabel} {anio}</h2>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                {monthLabel} {displayedAnio}
+                {viewingPrevMonth && (
+                  <span className="text-[9px] font-black uppercase tracking-widest bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-700/40 px-2 py-0.5 rounded-full">
+                    Mes anterior
+                  </span>
+                )}
+              </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Visualizando registros de: <span className="font-bold text-slate-700 dark:text-slate-200">{selectedEmployee}</span>
               </p>
             </div>
             
-            {/* Día, Semana, Año filters */}
-            <Tabs value={timeFilter} onValueChange={setTimeFilter} className="h-9">
-              <TabsList className="bg-slate-100 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] h-9 p-1 rounded-lg">
-                {[
-                  { value: "dia", label: "Día" },
-                  { value: "semana", label: "Semana" },
-                  { value: "año", label: "Año" }
-                ].map((tab) => (
-                  <TabsTrigger key={tab.value} value={tab.value} className="h-7 px-4 text-[10px] sm:text-xs font-black data-[state=active]:bg-white dark:data-[state=active]:bg-[#151c2c] data-[state=active]:text-sky-600 dark:data-[state=active]:text-[#00e5ff] cursor-pointer text-slate-400">{tab.label}</TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <div className="flex items-center gap-3">
+              {/* Botón mes anterior */}
+              <button
+                onClick={() => setViewingPrevMonth((v) => !v)}
+                className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-3 h-9 rounded-lg border transition-all cursor-pointer ${
+                  viewingPrevMonth
+                    ? "bg-amber-500 dark:bg-amber-600 text-white border-amber-600 dark:border-amber-500 shadow-md"
+                    : "bg-white dark:bg-[#0b0f19] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#243049] hover:bg-slate-100 dark:hover:bg-[#1a2336]"
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                {viewingPrevMonth ? "Volver al mes actual" : "Mes anterior"}
+              </button>
+
+              {/* Día, Semana, Año filters */}
+              <Tabs value={timeFilter} onValueChange={setTimeFilter} className="h-9">
+                <TabsList className="bg-slate-100 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] h-9 p-1 rounded-lg">
+                  {[
+                    { value: "dia", label: "Día" },
+                    { value: "semana", label: "Semana" },
+                    { value: "año", label: "Año" }
+                  ].map((tab) => (
+                    <TabsTrigger key={tab.value} value={tab.value} className="h-7 px-4 text-[10px] sm:text-xs font-black data-[state=active]:bg-white dark:data-[state=active]:bg-[#151c2c] data-[state=active]:text-sky-600 dark:data-[state=active]:text-[#00e5ff] cursor-pointer text-slate-400">{tab.label}</TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            </div>
           </div>
 
           {/* Week days labels */}
@@ -692,25 +734,23 @@ export function ControlAsistencia() {
               return (
                 <div
                   key={index}
-                  className={`p-3 md:p-4 transition-all relative flex flex-col justify-between group ${
-                    esDiaValido ? "hover:bg-slate-50 dark:hover:bg-[#1a2336]" : "bg-transparent opacity-20"
+                  onClick={() => {
+                    if (esDiaValido) setSelectedDayInfo({ day: dayNumber, mes: displayedMes, anio: displayedAnio })
+                  }}
+                  className={`p-3 md:p-4 transition-all relative flex flex-col justify-between ${
+                    esDiaValido ? "hover:bg-slate-50 dark:hover:bg-[#1a2336] cursor-pointer" : "bg-transparent opacity-20"
                   } ${
                     isSelectedDay ? "ring-2 ring-sky-500 dark:ring-[#00e5ff] rounded-lg shadow-lg z-10 bg-slate-50 dark:bg-[#1a2336]" : ""
                   }`}
                 >
                   <div className="flex justify-between items-start w-full leading-none">
                     <span className={`text-[10px] font-black ${
-                      dayNumber === 22 && shiftState !== "NOT_STARTED"
+                      dayNumber === 22 && shiftState !== "NOT_STARTED" && !viewingPrevMonth
                         ? "text-sky-600 dark:text-[#00e5ff] underline decoration-sky-600 dark:decoration-[#00e5ff] decoration-2"
                         : "text-slate-400"
                     }`}>
                       {esDiaValido ? dayNumber : ""}
                     </span>
-                    {esDiaValido && (
-                      <button aria-label="Editar o agregar marcación" title="Editar registro" className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-sky-600 dark:hover:text-[#00e5ff] cursor-pointer">
-                        <Pencil size={11} />
-                      </button>
-                    )}
                   </div>
 
                   <div className="w-full flex flex-col justify-center mt-3 flex-1">
@@ -994,6 +1034,93 @@ export function ControlAsistencia() {
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL DETALLE DEL DÍA */}
+      <Dialog open={!!selectedDayInfo} onOpenChange={(open) => { if (!open) setSelectedDayInfo(null) }}>
+        <DialogContent className="max-w-md bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-xl shadow-2xl p-6">
+          <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
+            <DialogTitle className="text-xl font-black text-sky-600 dark:text-[#00e5ff] flex items-center gap-2">
+              <Clock size={22} />
+              Registros del día {selectedDayInfo?.day}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {selectedDayInfo && (
+                <>
+                  {MESES.find(m => m.value === selectedDayInfo.mes)?.label} {selectedDayInfo.anio} · <span className="font-bold text-slate-600 dark:text-slate-300">{selectedEmployee}</span>
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="mt-4 space-y-3">
+            {(() => {
+              if (!selectedDayInfo) return null
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const dayEntry = (empData?.calendar || []).find((c: any) => c.dia === selectedDayInfo.day && c.mes === selectedDayInfo.mes && c.anio === selectedDayInfo.anio)
+              const reg = empData?.registeredTimes || {}
+
+              // Only show registeredTimes for the actual current day (day 22 in current month)
+              const isCurrentActiveDay = selectedDayInfo.day === 22 && selectedDayInfo.mes === mes && selectedDayInfo.anio === anio
+
+              const records = [
+                { label: "Entrada", icon: <LogIn size={15} className="text-emerald-500" />, value: isCurrentActiveDay ? reg.entrada : dayEntry ? "08:00 AM" : null, color: "emerald" },
+                { label: "Inicio Break", icon: <Coffee size={15} className="text-amber-500" />, value: isCurrentActiveDay ? reg.breakInicio : dayEntry ? "10:30 AM" : null, color: "amber" },
+                { label: "Fin Break", icon: <Coffee size={15} className="text-amber-400" />, value: isCurrentActiveDay ? reg.breakFin : dayEntry ? "10:45 AM" : null, color: "amber" },
+                { label: "Inicio Almuerzo", icon: <Utensils size={15} className="text-orange-500" />, value: isCurrentActiveDay ? reg.almuerzoInicio : dayEntry ? "01:00 PM" : null, color: "orange" },
+                { label: "Fin Almuerzo", icon: <Utensils size={15} className="text-orange-400" />, value: isCurrentActiveDay ? reg.almuerzoFin : dayEntry ? "02:00 PM" : null, color: "orange" },
+                { label: "Inicio Baño", icon: <Smile size={15} className="text-purple-500" />, value: isCurrentActiveDay ? reg.bañoInicio : null, color: "purple" },
+                { label: "Fin Baño", icon: <Smile size={15} className="text-purple-400" />, value: isCurrentActiveDay ? reg.bañoFin : null, color: "purple" },
+                { label: "Salida", icon: <LogOut size={15} className="text-rose-500" />, value: isCurrentActiveDay ? reg.salida : dayEntry ? "06:00 PM" : null, color: "rose" },
+              ]
+
+              const hasAny = records.some(r => r.value)
+
+              if (!hasAny && !dayEntry) {
+                return (
+                  <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
+                    <XCircle size={36} className="text-slate-300 dark:text-slate-600" />
+                    <p className="text-sm font-bold text-slate-400 dark:text-slate-500">Sin registros para este día</p>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-600">El colaborador no marcó asistencia.</p>
+                  </div>
+                )
+              }
+
+              return (
+                <div className="flex flex-col gap-2">
+                  {dayEntry && (
+                    <div className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border w-fit mb-1 ${
+                      dayEntry.tipo === "asistencia"
+                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30"
+                        : dayEntry.tipo === "tardanza"
+                        ? "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-600/30"
+                        : "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-600/30"
+                    }`}>
+                      Estado: {dayEntry.tipo}
+                    </div>
+                  )}
+                  {records.map((r, i) => r.value ? (
+                    <div key={i} className="flex items-center justify-between bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg px-4 py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        {r.icon}
+                        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{r.label}</span>
+                      </div>
+                      <span className="text-xs font-black text-slate-800 dark:text-white font-mono tabular-nums">{r.value}</span>
+                    </div>
+                  ) : null)}
+                </div>
+              )
+            })()}
+          </div>
+
+          <div className="flex justify-end mt-5 pt-4 border-t border-slate-200 dark:border-[#243049]">
+            <DialogClose asChild>
+              <Button type="button" variant="outline" className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-5 border-slate-200 dark:border-[#243049] bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-[#1e293b] cursor-pointer">
+                Cerrar
+              </Button>
+            </DialogClose>
+          </div>
         </DialogContent>
       </Dialog>
 

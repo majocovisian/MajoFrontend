@@ -1,57 +1,37 @@
+import { initialEmployeesData } from "@/mocks/empleados.mock";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
+import type { Empleado } from "@/types/empleado.types";
 
-export const tareaPersonasMock: TareaPersona[] = [
-  {
-    id: "admin-keneth",
-    nombre: "Keneth David",
-    rol: "admin",
-    departamento: "Dirección Operativa",
-    email: "Carlos@gmail.com",
-  },
-  {
-    id: "sup-carlos",
-    nombre: "Carlos Mendoza",
-    rol: "supervisor",
-    departamento: "Operaciones",
-    email: "super@gmail.com",
-  },
-  {
-    id: "sup-lucia",
-    nombre: "Lucía Torres",
-    rol: "supervisor",
-    departamento: "Calidad",
-    email: "lucia.torres@majo.pe",
-  },
-  {
-    id: "emp-ana",
-    nombre: "Ana Martínez",
-    rol: "empleado",
-    departamento: "Operaciones",
-    email: "ana.martinez@majo.pe",
-  },
-  {
-    id: "emp-roberto",
-    nombre: "Roberto Pérez",
-    rol: "empleado",
-    departamento: "Administración",
-    email: "roberto.perez@majo.pe",
-  },
-  {
-    id: "emp-maria",
-    nombre: "María Quispe",
-    rol: "empleado",
-    departamento: "Ventas",
-    email: "maria.quispe@majo.pe",
-  },
-];
+// 1. EL TRADUCTOR: Convierte nuestro Empleado al formato que exige la Tarea
+const mapEmpleadoATareaPersona = (emp: Empleado): TareaPersona => {
+  let rolFormateado: "admin" | "supervisor" | "empleado" = "empleado";
+  if (emp.type === "Administrador") rolFormateado = "admin";
+  if (emp.type === "Supervisor") rolFormateado = "supervisor";
 
-const admin = tareaPersonasMock[0];
-const supervisorOperaciones = tareaPersonasMock[1];
-const supervisorCalidad = tareaPersonasMock[2];
-const ana = tareaPersonasMock[3];
-const roberto = tareaPersonasMock[4];
-const maria = tareaPersonasMock[5];
+  return {
+    id: String(emp.id), // Convertimos a string para evitar choques con el ID de la tarea
+    nombre: `${emp.name} ${emp.apellidos || ""}`.trim(),
+    rol: rolFormateado,
+    departamento: emp.area || "General",
+    email: emp.email || "",
+  };
+};
 
+// 2. EXPORTAMOS LA LISTA DINÁMICA: Solo usamos empleados activos
+export const tareaPersonasMock: TareaPersona[] = initialEmployeesData
+  .filter((emp) => emp.status === "Activo")
+  .map(mapEmpleadoATareaPersona);
+
+// Extraemos a nuestros usuarios reales para asignarles las tareas
+const admin = tareaPersonasMock.find((p) => p.id === "1") || tareaPersonasMock[0]; // Carlos Espinoza
+const supervisorSlamin = tareaPersonasMock.find((p) => p.id === "2") || tareaPersonasMock[1]; // Luis Martínez
+const supervisorComun = tareaPersonasMock.find((p) => p.id === "8") || tareaPersonasMock[2]; // Carlos Ruiz
+
+const empLeonardo = tareaPersonasMock.find((p) => p.id === "3") || tareaPersonasMock[3]; // Leonardo Ríos
+const empEdson = tareaPersonasMock.find((p) => p.id === "4") || tareaPersonasMock[4]; // Edson Cahuana
+const empHector = tareaPersonasMock.find((p) => p.id === "5") || tareaPersonasMock[5]; // Hector Palacios
+
+// 3. LAS TAREAS FALSAS: Conectadas a nuestra base de datos simulada
 export const tareasMock: Tarea[] = [
   {
     id: "TAR-1024",
@@ -61,11 +41,11 @@ export const tareasMock: Tarea[] = [
     prioridad: "Alta",
     estado: "Pendiente",
     progreso: 15,
-    asignadoA: ana,
-    asignadoPor: admin,
-    supervisor: supervisorOperaciones,
+    asignadoA: empLeonardo, // Asignado a Leonardo
+    asignadoPor: admin, // Asignado por Carlos Espinoza
+    supervisor: supervisorSlamin, // Revisa Luis Martínez
     fechaCreacion: "2026-05-21",
-    fechaVencimiento: "2026-05-29",
+    fechaVencimiento: "2026-06-05",
     etiquetas: ["facturación", "control"],
     entregableEsperado: "Reporte PDF con incidencias y comprobantes revisados.",
     evidencias: [],
@@ -75,7 +55,7 @@ export const tareasMock: Tarea[] = [
         autor: admin.nombre,
         rol: "admin",
         tipo: "creada",
-        mensaje: "Tarea creada y asignada a Ana Martínez.",
+        mensaje: `Tarea creada y asignada a ${empLeonardo.nombre}.`,
         fecha: "2026-05-21 09:20",
       },
     ],
@@ -88,11 +68,11 @@ export const tareasMock: Tarea[] = [
     prioridad: "Media",
     estado: "En Progreso",
     progreso: 58,
-    asignadoA: roberto,
+    asignadoA: empEdson, // Asignado a Edson
     asignadoPor: admin,
-    supervisor: supervisorCalidad,
+    supervisor: supervisorComun,
     fechaCreacion: "2026-05-20",
-    fechaVencimiento: "2026-05-30",
+    fechaVencimiento: "2026-06-10",
     etiquetas: ["calidad", "auditoría"],
     entregableEsperado: "Archivo Excel actualizado y comentario de cierre.",
     comentarioRevision: "Priorizar observaciones críticas antes del viernes.",
@@ -108,7 +88,7 @@ export const tareasMock: Tarea[] = [
       },
       {
         id: "act-1025-2",
-        autor: roberto.nombre,
+        autor: empEdson.nombre,
         rol: "empleado",
         tipo: "iniciada",
         mensaje: "La tarea fue tomada por el empleado.",
@@ -124,9 +104,9 @@ export const tareasMock: Tarea[] = [
     prioridad: "Crítica",
     estado: "En Revisión",
     progreso: 92,
-    asignadoA: supervisorOperaciones,
+    asignadoA: supervisorSlamin, // Asignado directo al Supervisor Luis
     asignadoPor: admin,
-    supervisor: supervisorCalidad,
+    supervisor: admin,
     fechaCreacion: "2026-05-18",
     fechaVencimiento: "2026-05-27",
     entregadoEn: "2026-05-26 17:40",
@@ -153,7 +133,7 @@ export const tareasMock: Tarea[] = [
       },
       {
         id: "act-1026-2",
-        autor: supervisorOperaciones.nombre,
+        autor: supervisorSlamin.nombre,
         rol: "supervisor",
         tipo: "enviada",
         mensaje: "Entrega enviada para revisión.",
@@ -169,9 +149,9 @@ export const tareasMock: Tarea[] = [
     prioridad: "Alta",
     estado: "Devuelta",
     progreso: 70,
-    asignadoA: maria,
+    asignadoA: empHector, // Asignado a Hector
     asignadoPor: admin,
-    supervisor: supervisorOperaciones,
+    supervisor: supervisorComun, // Revisa Carlos Ruiz
     fechaCreacion: "2026-05-17",
     fechaVencimiento: "2026-05-28",
     etiquetas: ["rrhh", "datos"],
@@ -198,7 +178,7 @@ export const tareasMock: Tarea[] = [
       },
       {
         id: "act-1027-2",
-        autor: supervisorOperaciones.nombre,
+        autor: supervisorComun.nombre,
         rol: "supervisor",
         tipo: "devuelta",
         mensaje: "Tarea devuelta por datos faltantes.",
@@ -214,9 +194,9 @@ export const tareasMock: Tarea[] = [
     prioridad: "Baja",
     estado: "Completada",
     progreso: 100,
-    asignadoA: ana,
+    asignadoA: empLeonardo, // Asignado a Leonardo nuevamente
     asignadoPor: admin,
-    supervisor: supervisorCalidad,
+    supervisor: supervisorSlamin,
     fechaCreacion: "2026-05-12",
     fechaVencimiento: "2026-05-22",
     entregadoEn: "2026-05-21 16:10",
@@ -245,7 +225,7 @@ export const tareasMock: Tarea[] = [
       },
       {
         id: "act-1028-2",
-        autor: supervisorCalidad.nombre,
+        autor: supervisorSlamin.nombre,
         rol: "supervisor",
         tipo: "aprobada",
         mensaje: "Entrega aprobada por supervisión.",

@@ -35,8 +35,9 @@ export function ComisionTable({ ventas, showAsesor = false, onView, onEdit }: Pr
               <TableCell className="py-4 text-gray-600 font-medium text-sm">{sale.nombreCliente}</TableCell>
               <TableCell className="py-4 text-gray-600 font-medium text-sm">{sale.campana}</TableCell>
               <TableCell className="py-4">
+                {/* CORREGIDO: sale.estado === 'CANCELADA' */}
                 <Badge className={`font-bold border-none shadow-none text-[9px] px-2 py-0.5 tracking-wider
-                  ${sale.estado === 'CIERRE COMPLETO' ? 'bg-emerald-100 text-emerald-600' : sale.estado === 'Cancelada' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}
+                  ${sale.estado === 'CIERRE COMPLETO' ? 'bg-emerald-100 text-emerald-600' : sale.estado === 'CANCELADA' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}
                 `}>
                   {sale.estado}
                 </Badge>

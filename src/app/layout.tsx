@@ -19,19 +19,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="es" className={`${inter.variable} h-full antialiased dark`} suppressHydrationWarning>
-            
-            <body className="h-full bg-white dark:bg-slate-950 font-sans transition-colors duration-300">
+        <html lang="es" suppressHydrationWarning>
+            <body className="h-full bg-white dark:bg-slate-950 font-sans" suppressHydrationWarning>
                 <ThemeProvider>
-                    <div
-                        className="fixed inset-0 z-[-1] opacity-100 dark:opacity-20 pointer-events-none transition-opacity duration-300"
-                        style={{
-                            backgroundImage: "url('/images/edificioFondo.jpeg')",
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            backgroundRepeat: 'no-repeat'
-                        }}
-                    />
                     {children}
                 </ThemeProvider>
             </body>

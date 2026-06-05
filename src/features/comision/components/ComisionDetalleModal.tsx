@@ -63,8 +63,9 @@ export function ComisionDetalleModal({ isOpen, onOpenChange, sale }: Props) {
 
           <div className="pt-4 border-t border-gray-100">
             <p className="text-xs font-bold text-gray-500 uppercase mb-2">ESTADO ACTUAL</p>
+            {/* CORREGIDO: sale.estado === 'CANCELADA' */}
             <Badge className={`font-bold border-none shadow-none text-xs px-3 py-1 tracking-wider
-              ${sale.estado === 'CIERRE COMPLETO' ? 'bg-emerald-100 text-emerald-600' : sale.estado === 'Cancelada' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}
+              ${sale.estado === 'CIERRE COMPLETO' ? 'bg-emerald-100 text-emerald-600' : sale.estado === 'CANCELADA' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}
             `}>
               {sale.estado}
             </Badge>

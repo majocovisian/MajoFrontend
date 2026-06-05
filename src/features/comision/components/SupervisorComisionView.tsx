@@ -49,8 +49,8 @@ export function SupervisorComisionView() {
   ];
 
   const kpisConversion = [
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-[#8ec3f8]", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-[#dcfce7]", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
+    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
+    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
     { title: "Tasa de Conversión", value: `${conversionRate}%`, icon: <Percent size={24} />, bg: "bg-white", textColor: "text-slate-800", iconBg: "bg-slate-800" },
   ];
 
@@ -108,16 +108,18 @@ export function SupervisorComisionView() {
       ) : (
         <div className="px-6 pb-6 animate-in slide-in-from-right-4 duration-300">
           <div className="flex items-center gap-4 mb-6">
-            <Button variant="outline" size="icon" onClick={handleClearSelection} className="bg-white/80 rounded-full shadow-sm border-white">
+            <Button variant="outline" size="icon" onClick={handleClearSelection} className="bg-white rounded-full shadow-sm border-gray-200 hover:bg-gray-50">
               <ArrowLeft size={18} className="text-[#0061bd]" />
             </Button>
             <div className="text-left">
-              <h2 className="text-2xl font-bold text-white drop-shadow-sm">Vista de conversión</h2>
-              <p className="text-white/80 font-medium text-sm">Asesor: {selectedAsesor.nombre}</p>
+              {/* CORREGIDO: Cambiado text-white a clases oscuras para el fondo blanco */}
+              <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Vista de conversión</h2>
+              <p className="text-gray-500 font-semibold text-sm">Asesor: {selectedAsesor.nombre}</p>
             </div>
           </div>
 
-          <div className="mb-6">
+          {/* CORREGIDO: Añadido Grid responsivo de 3 columnas para alinear los KPIs de conversión */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
             <ComisionKpis data={kpisConversion} />
           </div>
 

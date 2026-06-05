@@ -24,7 +24,6 @@ export function AsistenciaTable({ registros }: Props) {
               <th className="px-4 py-5 text-center uppercase">Almuerzo</th>
               <th className="px-4 py-4 text-center uppercase">Baño</th>
               <th className="px-4 py-5 text-center uppercase">Salida</th>
-              <th className="px-8 py-5 text-right uppercase">Acción</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/30">
@@ -54,11 +53,6 @@ export function AsistenciaTable({ registros }: Props) {
                 <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">--:-- / --:--</td>
                 <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">--:--:--</td>
                 <td className="px-4 py-3.5 text-xs font-black text-foreground uppercase text-center tabular-nums">{r.horaSalida}</td>
-                <td className="px-8 py-3.5 text-right">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary rounded-full hover:bg-primary/5 transition-colors">
-                    <MoreHorizontal size={18} />
-                  </Button>
-                </td>
               </tr>
             ))}
           </tbody>

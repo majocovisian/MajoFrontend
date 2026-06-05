@@ -65,7 +65,8 @@ export function useFormComision(onSuccess?: () => void) {
     }
   };
 
-  const setField = (field: string, value: string) => {
+  // CORREGIDO: Tipado estricto keyof typeof formData en lugar de string
+  const setField = (field: keyof typeof formData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 

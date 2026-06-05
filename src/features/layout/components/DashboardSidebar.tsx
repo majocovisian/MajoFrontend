@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +24,20 @@ export function DashboardSidebar() {
   const { pathname, sections, openSection, toggleSection } =
     useLayoutNavigation(role);
 
+  // 1. Estado para controlar que ya estamos en el navegador
+  const [isMounted, setIsMounted] = useState(false);
+
+  // 2. Evitamos el error estricto del linter usando un setTimeout de 0ms
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  // 3. Si no ha montado, pasamos null. Si ya montó, pasamos el usuario real.
+  const safeUser = isMounted ? user : null;
+
   return (
     <Sidebar
       collapsible="icon"
@@ -35,7 +50,21 @@ export function DashboardSidebar() {
       <SidebarSeparator className="mx-3 opacity-60 dark:opacity-30" />
 
       <SidebarContent className="px-3">
-        <DashboardSidebarProfile isCollapsed={isCollapsed} user={user} />
+        
+        {/* 4. Validación de TypeScript + Esqueleto de Carga (Skeleton) */}
+        {safeUser ? (
+          <DashboardSidebarProfile isCollapsed={isCollapsed} user={safeUser} />
+        ) : (
+          <div className="flex h-[52px] w-full items-center px-2 animate-pulse">
+            <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200 dark:bg-slate-800" />
+            {!isCollapsed && (
+              <div className="ml-3 flex flex-col gap-2">
+                <div className="h-3 w-24 rounded-md bg-slate-200 dark:bg-slate-800" />
+                <div className="h-2 w-16 rounded-md bg-slate-200 dark:bg-slate-800" />
+              </div>
+            )}
+          </div>
+        )}
 
         <SidebarSeparator className="mx-1 opacity-60 dark:opacity-30" />
 

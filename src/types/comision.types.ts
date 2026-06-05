@@ -1,8 +1,8 @@
 export type EstadoVenta =
-  | "Activa"
+  | "ACTIVA"        
   | "FIRMADO"
   | "CIERRE COMPLETO"
-  | "Cancelada";
+  | "CANCELADA";      
 
 export interface Venta {
   id: number;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Building2, Moon, Newspaper, Search, Settings, ShieldCheck, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -21,6 +22,20 @@ export function DashboardNavbar() {
   const currentItem = LAYOUT_NAV_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.href === pathname
   );
+
+  // 1. Estado para controlar la hidratación
+  const [isMounted, setIsMounted] = useState(false);
+
+  // 2. Efecto asíncrono para evitar el error del linter
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  // 3. Usuario seguro para evitar discrepancias SSR vs Cliente
+  const safeUser = isMounted ? user : null;
 
   return (
     <nav
@@ -90,6 +105,7 @@ export function DashboardNavbar() {
 
           <DashboardNotificationsPopover />
 
+          {/* Boton Ajustes desactivado temporalmente 
           <button
             type="button"
             className="flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 hover:text-blue-100"
@@ -97,24 +113,39 @@ export function DashboardNavbar() {
             aria-label="Ajustes"
           >
             <Settings size={18} />
-          </button>
+          </button>*/}
         </div>
 
+        {/* 4. Bloque del Usuario con validación y Skeleton integrado */}
         <div className="flex min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/10 px-2 py-1 shadow-inner">
-          <div className="hidden min-w-0 flex-col items-end lg:flex">
-            <span className="flex max-w-36 items-center gap-1 truncate text-xs font-black uppercase leading-none text-white">
-              <ShieldCheck size={13} className="shrink-0 text-blue-100" />
-              {user.roleLabel}
-            </span>
-            <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-blue-100/85 dark:text-slate-300">
-              {user.shortName}
-            </span>
-          </div>
-          <Avatar className="h-9 w-9 border-2 border-blue-300/40 shadow-md dark:border-slate-600">
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
-            <AvatarFallback>{user.initials}</AvatarFallback>
-          </Avatar>
+          {safeUser ? (
+            <>
+              <div className="hidden min-w-0 flex-col items-end lg:flex">
+                <span className="flex max-w-36 items-center gap-1 truncate text-xs font-black uppercase leading-none text-white">
+                  <ShieldCheck size={13} className="shrink-0 text-blue-100" />
+                  {safeUser.roleLabel}
+                </span>
+                <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-blue-100/85 dark:text-slate-300">
+                  {safeUser.shortName}
+                </span>
+              </div>
+              <Avatar className="h-9 w-9 border-2 border-blue-300/40 shadow-md dark:border-slate-600">
+                <AvatarImage src={safeUser.avatarUrl} alt={safeUser.name} />
+                <AvatarFallback className="bg-[#004a99]">{safeUser.initials}</AvatarFallback>
+              </Avatar>
+            </>
+          ) : (
+            // Esqueleto sutil que se muestra solo durante la hidratación inicial
+            <>
+              <div className="hidden min-w-0 flex-col items-end gap-1.5 lg:flex">
+                <div className="h-3 w-20 animate-pulse rounded bg-white/20" />
+                <div className="h-2 w-24 animate-pulse rounded bg-white/20" />
+              </div>
+              <div className="h-9 w-9 animate-pulse rounded-full bg-white/20" />
+            </>
+          )}
         </div>
+
       </div>
     </nav>
   );

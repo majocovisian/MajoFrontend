@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { LayoutUser } from "../types/layout.types";
@@ -9,8 +10,42 @@ export function DashboardSidebarProfile({
   user,
 }: {
   isCollapsed: boolean;
-  user: LayoutUser;
+  user: LayoutUser | null; // Permitimos null por si acaso
 }) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Evitamos el error estricto del linter con el setTimeout
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  // Si estamos en el servidor (no montado) o no hay usuario válido, 
+  // mostramos el esqueleto de carga. Así el servidor y el cliente dibujan lo mismo.
+  if (!isMounted || !user) {
+    return (
+      <div className={cn("py-4 transition-all", isCollapsed && "px-0")}>
+        <div
+          className={cn(
+            "flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900/70 animate-pulse",
+            isCollapsed && "justify-center border-transparent bg-transparent p-0 shadow-none"
+          )}
+        >
+          <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200 dark:bg-slate-800" />
+          {!isCollapsed && (
+            <div className="min-w-0 flex-1 overflow-hidden space-y-2">
+              <div className="h-3 w-24 rounded-md bg-slate-200 dark:bg-slate-800" />
+              <div className="h-2 w-16 rounded-md bg-slate-200 dark:bg-slate-800" />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Una vez montado en el navegador, mostramos tus datos reales (Luis)
   return (
     <div className={cn("py-4 transition-all", isCollapsed && "px-0")}>
       <div

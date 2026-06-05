@@ -20,8 +20,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="es" suppressHydrationWarning>
-            <body className="h-full bg-white dark:bg-slate-950 font-sans">
-                {/* Intentaremos un enfoque más seguro sin pasar configuraciones complejas */}
+            <body className="h-full bg-white dark:bg-slate-950 font-sans" suppressHydrationWarning>
                 <ThemeProvider>
                     {children}
                 </ThemeProvider>

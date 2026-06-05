@@ -12,6 +12,18 @@ export function useSession() {
     return value === "admin" || value === "supervisor" || value === "empleado" ? value : null;
   }, []);
 
+  // 👇 NUEVA FUNCIÓN AGREGADA: Extrae y lee el usuario guardado
+  const getUser = useCallback((): AuthUser | null => {
+    if (typeof window === "undefined") return null;
+    const value = localStorage.getItem(USER_KEY);
+    if (!value) return null;
+    try {
+      return JSON.parse(value) as AuthUser;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const setSession = useCallback((user: AuthUser) => {
     localStorage.setItem(ROLE_KEY, user.rol);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -24,5 +36,6 @@ export function useSession() {
     window.dispatchEvent(new Event("majo:session-change"));
   }, []);
 
-  return { getRole, setSession, clearSession };
+  // 👇 AHORA SÍ EXPORTAMOS getUser AL FINAL
+  return { getRole, getUser, setSession, clearSession };
 }

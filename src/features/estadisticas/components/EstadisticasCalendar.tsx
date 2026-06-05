@@ -28,6 +28,7 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [newTime, setNewTime] = useState("");
+  const [justificacionText, setJustificacionText] = useState("");
   const [actionType, setActionType] = useState<"editar" | "justificar" | null>(
     null,
   );
@@ -53,6 +54,7 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
     e.stopPropagation();
     setSelectedDay(day);
     setNewTime("");
+    setJustificacionText("");
     setActionType(null);
     setIsEditModalOpen(true);
   };
@@ -63,14 +65,43 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
   };
 
   const handleSave = () => {
+    if (!selectedDay || !actionType) return;
+
     setCalendarData((prev) =>
-      prev.map((item) =>
-        item.dia === selectedDay
-          ? { ...item, valor: "ASISTIÓ", tipo: "asistencia" }
-          : item,
-      ),
+      prev.map((item) => {
+        if (item.dia !== selectedDay) return item;
+
+        if (actionType === "editar" && newTime) {
+          return {
+            ...item,
+            valor: "ASISTIO",
+            tipo: "asistencia",
+            horaEntrada: newTime,
+          };
+        }
+
+        if (actionType === "justificar" && justificacionText) {
+          return {
+            ...item,
+            valor: "JUSTIFICADO",
+            tipo: "justificado",
+            justificacion: justificacionText,
+          };
+        }
+
+        return item;
+      }),
     );
+
     setIsEditModalOpen(false);
+    setActionType(null);
+    setNewTime("");
+    setJustificacionText("");
+  };
+
+  const getDayData = (day: number | null) => {
+    if (!day) return null;
+    return calendarData.find((d) => d.dia === day);
   };
 
   return (
@@ -91,7 +122,11 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
             <div
               key={index}
               onClick={() => esDiaValido && handleOpenDetails(dayNumber)}
-              className={`p-3 md:p-4 relative flex flex-col group ${esDiaValido ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800" : ""}`}
+              className={`p-3 md:p-4 relative flex flex-col group ${
+                esDiaValido
+                  ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
+                  : ""
+              }`}
             >
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
                 {esDiaValido ? dayNumber : ""}
@@ -100,7 +135,11 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
                 <div className="flex-1 flex flex-col justify-center">
                   {info ? (
                     <div
-                      className={`text-[9px] font-black rounded-md text-center py-1 w-full border ${info.tipo === "asistencia" ? "bg-green-100 text-green-700 border-green-200" : "bg-red-100 text-red-600 border-red-200"}`}
+                      className={`text-[9px] font-black rounded-md text-center py-1 w-full border ${
+                        info.tipo === "asistencia"
+                          ? "bg-green-100 text-green-700 border-green-200"
+                          : "bg-red-100 text-red-600 border-red-200"
+                      }`}
                     >
                       {info.valor}
                     </div>
@@ -122,6 +161,7 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
         })}
       </div>
 
+      {/* MODAL DE EDICIÓN */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="sm:max-w-[600px] rounded-2xl">
           <DialogHeader className="border-b pb-4">
@@ -139,12 +179,24 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
                 <Label className="text-slate-500">Nueva hora de entrada</Label>
                 <Input
                   type="time"
+                  value={newTime}
+                  onChange={(e) => setNewTime(e.target.value)}
                   className="mt-2 h-12 text-lg border-slate-200 focus:border-blue-500"
                 />
               </div>
             )}
 
-            {actionType === "justificar" && <JustificacionForm />}
+            {actionType === "justificar" && (
+              <div className="animate-in fade-in duration-300">
+                <Label className="text-slate-500">Motivo de justificación</Label>
+                <textarea
+                  value={justificacionText}
+                  onChange={(e) => setJustificacionText(e.target.value)}
+                  className="mt-2 w-full h-24 p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Escriba el motivo de la justificación..."
+                />
+              </div>
+            )}
           </div>
 
           <DialogFooter className="gap-2">
@@ -153,12 +205,100 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
             </Button>
             <Button
               onClick={handleSave}
-              disabled={!actionType}
+              disabled={!actionType || (actionType === "editar" && !newTime) || (actionType === "justificar" && !justificacionText)}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               Guardar Cambios
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL DE DETALLES MEJORADO Y FUNCIONAL */}
+      <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
+        <DialogContent className="sm:max-w-[420px] rounded-2xl">
+          <DialogHeader className="border-b pb-4">
+            <DialogTitle className="text-xl flex items-center gap-2">
+              {(() => {
+                const dayData = getDayData(selectedDay);
+                if (dayData?.tipo === "asistencia") {
+                  return <CheckCircle2 className="text-green-500" />;
+                }
+                if (dayData?.tipo === "justificado") {
+                  return <Clock className="text-amber-500" />;
+                }
+                return <Clock className="text-slate-400" />;
+              })()}
+              Registro Día {selectedDay}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="py-6 space-y-4">
+            {(() => {
+              const dayData = getDayData(selectedDay);
+
+              if (!dayData) {
+                return (
+                  <div className="text-center py-8 text-slate-500">
+                    📅 Día libre sin registro
+                  </div>
+                );
+              }
+
+              if (dayData.tipo === "justificado") {
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
+                      <span className="text-amber-700 flex items-center gap-2">
+                        <Clock size={16} /> Estado
+                      </span>
+                      <span className="font-bold text-amber-700">
+                        Justificado
+                      </span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-lg">
+                      <span className="text-slate-500 block mb-2">
+                        Motivo:
+                      </span>
+                      <p className="text-slate-700">
+                        {dayData.justificacion || "Sin motivo especificado"}
+                      </p>
+                    </div>
+                  </div>
+                );
+              }
+
+              // Asistencia normal
+              return (
+                <>
+                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <span className="text-slate-500 flex items-center gap-2">
+                      <Clock size={16} /> Entrada
+                    </span>
+                    <span className="font-bold">
+                      {dayData.horaEntrada || "08:00 AM"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <span className="text-slate-500 flex items-center gap-2">
+                      <Coffee size={16} /> Break
+                    </span>
+                    <span className="font-bold">
+                      {dayData.horaBreak || "01:00 PM"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <span className="text-slate-500 flex items-center gap-2">
+                      <LogOut size={16} /> Salida
+                    </span>
+                    <span className="font-bold">
+                      {dayData.horaSalida || "05:00 PM"}
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

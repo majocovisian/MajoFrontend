@@ -1,7 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { PlusCircle, Search, ShieldCheck, UsersRound } from "lucide-react";
+import {
+  PlusCircle,
+  Search,
+  ShieldCheck,
+  UsersRound,
+  Users,
+  Layers,
+  Merge,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -11,13 +20,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClock } from "@/hooks/use-clock";
-import type { Equipo } from "@/types/equipo.types";
+import type { Equipo, GrupoFusionado } from "@/types/equipo.types";
 import { useEquipos } from "../hooks/useEquipos";
 import { EquipoCard } from "./EquipoCard";
 import { EquipoDeleteConfirmModal } from "./EquipoDeleteConfirmModal";
 import { EquipoDetailsModal } from "./EquipoDetailsModal";
 import { EquipoFormModal } from "./EquipoFormModal";
+import { FusionarEquiposModal } from "./FusionarEquiposModal";
+import { GrupoFusionadoCard } from "./GrupoFusionadoCard";
+import { GrupoFusionadoDetailsModal } from "./GrupoFusionadoDetailsModal";
+import { EditarGrupoFusionadoModal } from "./EditarGrupoFusionadoModal";
 
 interface Props {
   canManage?: boolean;
@@ -39,6 +53,12 @@ export function AdminEquipos({ canManage = true }: Props) {
     createEquipo,
     updateEquipo,
     deleteEquipo,
+    fusionarEquipos,
+    gruposFusionados,
+    eliminarGrupoFusionado, // 👈 Esta viene del hook
+    getOrigenEmpleado,
+    editarGrupoFusionado,
+    eliminarEquipoDelGrupo,
   } = useEquipos();
 
   const { formattedTime, formattedDate } = useClock();
@@ -46,9 +66,18 @@ export function AdminEquipos({ canManage = true }: Props) {
   const [editEquipo, setEditEquipo] = React.useState<Equipo | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<Equipo | null>(null);
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
+  const [activeTab, setActiveTab] = React.useState("unicos");
+  const [isFusionOpen, setIsFusionOpen] = React.useState(false);
+  const [viewGrupo, setViewGrupo] = React.useState<GrupoFusionado | null>(null);
+  const [editGrupo, setEditGrupo] = React.useState<GrupoFusionado | null>(null);
 
   const activos = equipos.filter((equipo) => equipo.estado === "Activo").length;
-  const miembros = equipos.reduce((total, equipo) => total + equipo.miembros.length, 0);
+  const miembros = equipos.reduce(
+    (total, equipo) => total + equipo.miembros.length,
+    0,
+  );
+
+  // 👈 NO necesitas redefinir eliminarGrupoFusionado aquí, ya viene del hook
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
@@ -65,35 +94,61 @@ export function AdminEquipos({ canManage = true }: Props) {
               Gestión de equipos
             </h1>
             <p className="mt-1 text-sm font-medium text-slate-500">
-              {canManage ? "Vista admin · todos los equipos y supervisores" : "Vista supervisor · lectura de equipos"}
+              {canManage
+                ? "Vista admin · todos los equipos y supervisores"
+                : "Vista supervisor · lectura de equipos"}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
           {canManage && (
-            <Button className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]" onClick={() => setIsCreateOpen(true)}>
-              <PlusCircle size={16} />
-              Nuevo equipo
-            </Button>
+            <>
+              <Button
+                className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
+                onClick={() => setIsCreateOpen(true)}
+              >
+                <PlusCircle size={16} />
+                Nuevo equipo
+              </Button>
+
+              <Button
+                variant="outline"
+                className="rounded-md border-[#004a99] font-black uppercase text-[#004a99] hover:bg-[#004a99] hover:text-white"
+                onClick={() => setIsFusionOpen(true)}
+              >
+                <Merge size={16} className="mr-2" />
+                Fusionar equipos
+              </Button>
+            </>
           )}
           <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">{formattedTime}</p>
-            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">{formattedDate}</p>
+            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+              {formattedTime}
+            </p>
+            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+              {formattedDate}
+            </p>
           </div>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-4 gap-4">
         <Kpi label="Equipos" value={equipos.length} />
         <Kpi label="Activos" value={activos} />
         <Kpi label="Integrantes" value={miembros} />
+        <Kpi label="Equipos agrupados" value={gruposFusionados.length} />
       </div>
 
+      {/* Filtros */}
       <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-3 lg:grid-cols-[1fr_180px_190px]">
           <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
             <Input
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -108,7 +163,9 @@ export function AdminEquipos({ canManage = true }: Props) {
             <SelectContent>
               <SelectItem value="todas">Todas las campañas</SelectItem>
               {campanias.map((campania) => (
-                <SelectItem key={campania} value={campania}>{campania}</SelectItem>
+                <SelectItem key={campania} value={campania}>
+                  {campania}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -126,27 +183,86 @@ export function AdminEquipos({ canManage = true }: Props) {
         </div>
       </section>
 
-      {filteredEquipos.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <ShieldCheck size={34} className="text-slate-300" />
-          <p className="mt-3 text-sm font-black uppercase text-slate-500">Sin equipos encontrados</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {filteredEquipos.map((equipo) => (
-            <EquipoCard
-              key={equipo.id}
-              equipo={equipo}
-              canManage={canManage}
-              onView={() => setViewEquipo(equipo)}
-              onEdit={() => setEditEquipo(equipo)}
-              onDelete={() => setDeleteTarget(equipo)}
-            />
-          ))}
-        </div>
-      )}
+      {/* TABS */}
+      <Tabs
+        defaultValue="unicos"
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+      >
+        <TabsList className="bg-slate-100 dark:bg-slate-800">
+          <TabsTrigger value="unicos" className="gap-2">
+            <Users size={16} />
+            Equipos únicos
+          </TabsTrigger>
+          <TabsTrigger value="grupos" className="gap-2">
+            <Layers size={16} />
+            Grupos de equipos
+          </TabsTrigger>
+        </TabsList>
 
-      <EquipoDetailsModal equipo={viewEquipo} isOpen={Boolean(viewEquipo)} onClose={() => setViewEquipo(null)} />
+        {/* TAB 1: EQUIPOS ÚNICOS */}
+        <TabsContent value="unicos" className="space-y-4">
+          {filteredEquipos.length === 0 ? (
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <ShieldCheck size={34} className="text-slate-300" />
+              <p className="mt-3 text-sm font-black uppercase text-slate-500">
+                Sin equipos encontrados
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              {filteredEquipos.map((equipo) => (
+                <EquipoCard
+                  key={equipo.id}
+                  equipo={equipo}
+                  canManage={canManage}
+                  onView={() => setViewEquipo(equipo)}
+                  onEdit={() => setEditEquipo(equipo)}
+                  onDelete={() => setDeleteTarget(equipo)}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* TAB 2: GRUPOS DE EQUIPOS */}
+        <TabsContent value="grupos" className="space-y-4">
+          {gruposFusionados.length === 0 ? (
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <Layers size={34} className="text-slate-300" />
+              <p className="mt-3 text-sm font-black uppercase text-slate-500">
+                No hay grupos fusionados
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Usa el botón Fusionar equipos para crear grupos
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              {gruposFusionados.map((grupo) => (
+                <GrupoFusionadoCard
+                  key={grupo.id}
+                  grupo={grupo}
+                  empleados={empleadosPool}
+                  getOrigenEmpleado={getOrigenEmpleado}
+                  canManage={canManage}
+                  onVerDetalle={(g) => setViewGrupo(g)}
+                  onEditar={(g) => setEditGrupo(g)}
+                  onEliminar={eliminarGrupoFusionado} // 👈 Usa la del hook
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      {/* MODALES */}
+      <EquipoDetailsModal
+        equipo={viewEquipo}
+        isOpen={Boolean(viewEquipo)}
+        onClose={() => setViewEquipo(null)}
+      />
 
       <EquipoFormModal
         key="create-equipo"
@@ -186,6 +302,36 @@ export function AdminEquipos({ canManage = true }: Props) {
           setDeleteTarget(null);
         }}
       />
+
+      <FusionarEquiposModal
+        isOpen={isFusionOpen}
+        onClose={() => setIsFusionOpen(false)}
+        equipos={equipos}
+        supervisores={supervisoresEquipo}
+        onFusionar={(nombre, supervisoresIds) => {
+          fusionarEquipos({ nombre, supervisoresIds });
+          setIsFusionOpen(false);
+        }}
+      />
+
+      <GrupoFusionadoDetailsModal
+        grupo={viewGrupo}
+        empleados={empleadosPool}
+        getOrigenEmpleado={getOrigenEmpleado}
+        isOpen={Boolean(viewGrupo)}
+        onClose={() => setViewGrupo(null)}
+      />
+
+      <EditarGrupoFusionadoModal
+        isOpen={Boolean(editGrupo)}
+        onClose={() => setEditGrupo(null)}
+        grupo={editGrupo}
+        equipos={equipos}
+        supervisores={supervisoresEquipo}
+        onGuardar={editarGrupoFusionado}
+        onEliminarEquipo={eliminarEquipoDelGrupo}
+        onEliminarGrupo={eliminarGrupoFusionado} // 👈 AGREGAR ESTA LÍNEA
+      />
     </div>
   );
 }
@@ -194,8 +340,12 @@ function Kpi({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex min-h-24 items-center justify-between rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
-        <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{value}</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+          {label}
+        </p>
+        <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">
+          {value}
+        </p>
       </div>
       <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#004a99]/10 text-[#004a99]">
         <UsersRound size={22} />

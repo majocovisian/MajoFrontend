@@ -1,15 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AdminEmpleados } from "./_components/adminEmpleados";
+import { AdminEmpleados } from "@/features/empleados/components/AdminEmpleados";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
 
 export default function EmpleadosPage() {
-  const [role, setRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedRole = localStorage.getItem("userRole");
-    setRole(storedRole);
-  }, []);
+  const role = useClientRole();
 
   if (!role) {
     return <div className="p-8 font-inter">Cargando...</div>;
@@ -20,7 +15,11 @@ export default function EmpleadosPage() {
   }
 
   if (role === "supervisor") {
-    return <div className="p-8 font-inter">Vista de supervisor de empleados</div>;
+    return (
+      <div className="p-8 font-inter text-red-500">
+        No tienes permisos para ver esta página.
+      </div>
+    );
   }
 
   return (

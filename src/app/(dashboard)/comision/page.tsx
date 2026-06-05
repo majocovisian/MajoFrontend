@@ -1,37 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { SupervisorComision } from "./_components/supervisorComision";
-import { EmpleadoComision } from "./_components/empleadoComision";
-import { AdminComision } from "./_components/adminComision";
+import { ComisionContainer } from "@/features/comision/components/ComisionContainer";
 
 export default function ComisionPage() {
-  const [role, setRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedRole = localStorage.getItem("userRole");
-    setRole(storedRole);
-  }, []);
-
-  if (!role) {
-    return <div className="p-8 font-inter">Cargando...</div>;
-  }
-
-  if (role === "admin") {
-    return <AdminComision />;
-  }
-
-  if (role === "supervisor") {
-    return <SupervisorComision />;
-  }
-
-  if (role === "empleado" || role === "employee") {
-    return <EmpleadoComision />;
-  }
-
   return (
-    <div className="p-8 font-inter text-red-500 font-bold">
-      Esta sección es exclusiva para Administradores, Supervisores y Empleados.
+    <div className="relative w-full h-full bg-white overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-[300px] bg-white z-0" />
+      <div className="absolute top-[300px] left-0 w-full h-full bg-white z-0" />
+      
+      <ComisionContainer />
     </div>
   );
 }

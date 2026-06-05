@@ -1,0 +1,40 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  DASHBOARD_SIDEBAR_ICON_WIDTH,
+  DASHBOARD_SIDEBAR_WIDTH,
+} from "../constants/layout.constants";
+import { DashboardNavbar } from "./DashboardNavbar";
+import { DashboardSidebar } from "./DashboardSidebar";
+
+export function DashboardLayoutShell({ children }: { children: ReactNode }) {
+  return (
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": DASHBOARD_SIDEBAR_WIDTH,
+          "--sidebar-width-icon": DASHBOARD_SIDEBAR_ICON_WIDTH,
+        } as React.CSSProperties
+      }
+    >
+      <TooltipProvider delayDuration={0}>
+        <div className="flex h-screen w-full overflow-hidden bg-slate-100 text-slate-950 dark:bg-[#0b0f19] dark:text-slate-50">
+          <DashboardSidebar />
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="h-16 shrink-0 md:w-full">
+              <DashboardNavbar />
+            </div>
+
+            <main className="flex-1 overflow-y-auto border-t border-slate-200/70 bg-slate-100 dark:border-slate-800 dark:bg-[#0b0f19]">
+              {children}
+            </main>
+          </div>
+        </div>
+      </TooltipProvider>
+    </SidebarProvider>
+  );
+}

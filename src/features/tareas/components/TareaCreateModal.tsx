@@ -1,0 +1,239 @@
+"use client";
+
+import * as React from "react";
+import { ClipboardPlus, X, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import type {
+  CategoriaTarea,
+  PrioridadTarea,
+  TareaPersona,
+  CrearTareaInput,
+} from "@/types/tarea.types";
+
+const categorias: CategoriaTarea[] = [
+  "Operaciones",
+  "RRHH",
+  "Calidad",
+  "Administración",
+  "Soporte",
+  "Comercial",
+];
+
+const prioridades: PrioridadTarea[] = ["Baja", "Media", "Alta", "Crítica"];
+
+// Tipo local para manejar el nuevo formato del formulario con múltiples asignados
+export interface NuevoCrearTareaInput {
+  titulo: string;
+  descripcion: string;
+  categoria: CategoriaTarea;
+  prioridad: PrioridadTarea;
+  fechaVencimiento: string;
+  asignadosIds: string[]; // <-- AHORA ES UN ARREGLO DE IDs
+}
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  personas: TareaPersona[];
+  onCreate: (input: NuevoCrearTareaInput) => void; // Actualizamos lo que devuelve
+}
+
+export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props) {
+  const asignables = personas.filter((p) => p.rol !== "admin" && p.rol !== "supervisor");
+  const fallbackAsignables = asignables.length > 0 ? asignables : personas;
+
+  // Formulario simplificado
+  const [form, setForm] = React.useState<NuevoCrearTareaInput>({
+    titulo: "",
+    descripcion: "",
+    categoria: "Operaciones",
+    prioridad: "Media",
+    fechaVencimiento: "2026-06-05",
+    asignadosIds: [], // Inicialmente vacío, el usuario debe seleccionar
+  });
+
+  const update = <K extends keyof NuevoCrearTareaInput>(key: K, value: NuevoCrearTareaInput[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  // Función para agregar/quitar personas del arreglo
+  const toggleAsignado = (id: string) => {
+    setForm((prev) => {
+      const yaEstaAsignado = prev.asignadosIds.includes(id);
+      if (yaEstaAsignado) {
+        return { ...prev, asignadosIds: prev.asignadosIds.filter((x) => x !== id) };
+      } else {
+        return { ...prev, asignadosIds: [...prev.asignadosIds, id] };
+      }
+    });
+  };
+
+  const handleCreate = () => {
+    onCreate(form);
+    // Limpiamos al crear
+    setForm({
+      titulo: "",
+      descripcion: "",
+      categoria: "Operaciones",
+      prioridad: "Media",
+      fechaVencimiento: "2026-06-05",
+      asignadosIds: [],
+    });
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="!w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(600px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+            <ClipboardPlus size={20} />
+            Nueva tarea
+          </DialogTitle>
+          <DialogDescription>
+            Asigna una nueva actividad a uno o varios miembros de tu equipo.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid max-h-[70vh] gap-5 overflow-y-auto p-6 md:grid-cols-2">
+          <Field label="Título" className="md:col-span-2">
+            <Input
+              value={form.titulo}
+              onChange={(e) => update("titulo", e.target.value)}
+              placeholder="Ej. Revisar reporte operativo"
+            />
+          </Field>
+
+          {/* NUEVO SELECTOR MÚLTIPLE */}
+          <Field label="Asignado a" className="md:col-span-2">
+            <div className="space-y-3">
+              {/* Dropdown para elegir */}
+              <Select onValueChange={toggleAsignado} value="">
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecciona uno o más miembros..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {fallbackAsignables.map((persona) => {
+                    const isSelected = form.asignadosIds.includes(persona.id);
+                    return (
+                      <SelectItem key={persona.id} value={persona.id} className="cursor-pointer">
+                        <div className="flex items-center justify-between w-full">
+                          <span>{persona.nombre}</span>
+                          {isSelected && <Check size={14} className="text-[#004a99]" />}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+
+              {/* Área de Badges (Los que ya seleccionaste) */}
+              {form.asignadosIds.length > 0 && (
+                <div className="flex flex-wrap gap-2 rounded-md border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/50">
+                  {form.asignadosIds.map((id) => {
+                    const persona = fallbackAsignables.find((p) => p.id === id);
+                    if (!persona) return null;
+                    return (
+                      <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
+                        {persona.nombre}
+                        <X
+                          size={12}
+                          className="cursor-pointer rounded-full bg-white/20 hover:bg-white/40"
+                          onClick={() => toggleAsignado(id)}
+                        />
+                      </Badge>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </Field>
+
+          <Field label="Categoría">
+            <Select value={form.categoria} onValueChange={(v) => update("categoria", v as CategoriaTarea)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categorias.map((c) => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field label="Prioridad">
+            <Select value={form.prioridad} onValueChange={(v) => update("prioridad", v as PrioridadTarea)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {prioridades.map((p) => (
+                  <SelectItem key={p} value={p}>{p}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field label="Fecha de vencimiento" className="md:col-span-2">
+            <Input
+              type="date"
+              value={form.fechaVencimiento}
+              onChange={(e) => update("fechaVencimiento", e.target.value)}
+            />
+          </Field>
+
+          <Field label="Descripción" className="md:col-span-2">
+            <Textarea
+              value={form.descripcion}
+              onChange={(e) => update("descripcion", e.target.value)}
+              className="min-h-24"
+              placeholder="Detalla lo que el equipo debe realizar..."
+            />
+          </Field>
+        </div>
+
+        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+          <Button variant="outline" className="rounded-md font-bold" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button
+            className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
+            onClick={handleCreate}
+            disabled={!form.titulo || !form.descripcion || form.asignadosIds.length === 0}
+          >
+            Crear tarea
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Field({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={className}>
+      <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+        {label}
+      </Label>
+      {children}
+    </div>
+  );
+}

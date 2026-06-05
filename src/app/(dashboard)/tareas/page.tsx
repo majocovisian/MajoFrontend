@@ -1,5 +1,6 @@
 "use client";
 
+<<<<<<< HEAD
 import { useEffect, useState } from "react";
 import { AdminTareas } from "@/app/(dashboard)/tareas/_components/adminTareas";
 import { SupervisorTareas } from "@/app/(dashboard)/tareas/_components/supervisorTareas";
@@ -33,3 +34,14 @@ export default function ReportePage() {
     </div>
   );
 }
+=======
+import { TareasContainer } from "@/features/tareas/components/TareasContainer";
+
+export default function TareasPage() {
+  return (
+    <div className="relative w-full h-full min-h-screen bg-slate-50">
+      <TareasContainer />
+    </div>
+  );
+}
+>>>>>>> origin/feature/Luis

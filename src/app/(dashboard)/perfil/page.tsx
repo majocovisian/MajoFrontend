@@ -1,19 +1,11 @@
-"use client"
-import * as React from "react"
-import { useEffect, useState } from "react"
-import { UserPerfil } from "./_components/userPerfil"
+"use client";
 
-export default function PerfilEjecutivoPage() {
-  const [role, setRole] = useState<string | null>(null);
+import { PerfilContainer } from "@/features/perfil/components/PerfilContainer";
 
-  useEffect(() => {
-    const storedRole = localStorage.getItem("userRole");
-    setRole(storedRole);
-  }, []);
-
-  if (!role) {
-    return <div className="p-8 font-inter">Cargando...</div>;
-  }
-
-  return <UserPerfil role={role} />
+export default function PerfilPage() {
+  return (
+    <div className="relative w-full h-full min-h-screen bg-slate-50">
+      <PerfilContainer />
+    </div>
+  );
 }

@@ -6,24 +6,56 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileUp, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function JustificacionForm() {
+interface JustificacionFormData {
+  departamento: string;
+  fecha: string;
+  motivo: string;
+  solicita: string;
+  detalle: string;
+  archivos: File[];
+}
+
+interface Props {
+  value?: JustificacionFormData;
+  onChange?: (data: JustificacionFormData) => void;
+}
+
+export function JustificacionForm({ value, onChange }: Props) {
   const [isUploading, setIsUploading] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(value?.archivos || []);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [formData, setFormData] = useState<Omit<JustificacionFormData, 'archivos'>>({
+    departamento: value?.departamento || '',
+    fecha: value?.fecha || '',
+    motivo: value?.motivo || '',
+    solicita: value?.solicita || '',
+    detalle: value?.detalle || '',
+  });
+
+  const handleInputChange = (field: keyof typeof formData, val: string) => {
+    const newFormData = { ...formData, [field]: val };
+    setFormData(newFormData);
+    onChange?.({ ...newFormData, archivos: files });
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const selectedFiles = Array.from(e.target.files);
       setIsUploading(true);
       setTimeout(() => {
-        setFiles(prev => [...prev, ...selectedFiles]);
+        const newFiles = [...files, ...selectedFiles];
+        setFiles(newFiles);
+        onChange?.({ ...formData, archivos: newFiles });
         setIsUploading(false);
       }, 1000);
     }
   };
 
   const removeFile = (index: number) => {
-    setFiles(prev => prev.filter((_, i) => i !== index));
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
+    onChange?.({ ...formData, archivos: newFiles });
   };
 
   return (
@@ -31,28 +63,47 @@ export function JustificacionForm() {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1">
           <Label className="text-xs text-slate-500">Departamento</Label>
-          <Input className="h-10 text-sm" />
+          <Input 
+            className="h-10 text-sm" 
+            value={formData.departamento}
+            onChange={(e) => handleInputChange('departamento', e.target.value)}
+          />
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-slate-500">Fecha de Creación</Label>
-          <Input type="date" className="h-10 text-sm" />
+          <Input 
+            type="date" 
+            className="h-10 text-sm"
+            value={formData.fecha}
+            onChange={(e) => handleInputChange('fecha', e.target.value)}
+          />
         </div>
       </div>
 
       <div className="space-y-1">
         <Label className="text-xs text-slate-500">Motivo</Label>
-        <Input className="h-10 text-sm" />
+        <Input 
+          className="h-10 text-sm"
+          value={formData.motivo}
+          onChange={(e) => handleInputChange('motivo', e.target.value)}
+        />
       </div>
 
       <div className="space-y-1">
         <Label className="text-xs text-slate-500">Solicita</Label>
-        <Input className="h-10 text-sm" />
+        <Input 
+          className="h-10 text-sm"
+          value={formData.solicita}
+          onChange={(e) => handleInputChange('solicita', e.target.value)}
+        />
       </div>
 
       <div className="space-y-1">
         <Label className="text-xs text-slate-500">Detalle</Label>
         <Textarea 
-          className="w-full min-h-[80px] p-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none" 
+          className="w-full min-h-[80px] p-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none"
+          value={formData.detalle}
+          onChange={(e) => handleInputChange('detalle', e.target.value)}
         />
       </div>
 

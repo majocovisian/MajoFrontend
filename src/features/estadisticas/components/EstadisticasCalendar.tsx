@@ -32,6 +32,14 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
   const [actionType, setActionType] = useState<"editar" | "justificar" | null>(
     null,
   );
+  const [justificacionData, setJustificacionData] = useState({
+    departamento: '',
+    fecha: '',
+    motivo: '',
+    solicita: '',
+    detalle: '',
+    archivos: [] as File[],
+  });
 
   useEffect(() => {
     setCalendarData(data);
@@ -55,6 +63,14 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
     setSelectedDay(day);
     setNewTime("");
     setJustificacionText("");
+    setJustificacionData({
+      departamento: '',
+      fecha: '',
+      motivo: '',
+      solicita: '',
+      detalle: '',
+      archivos: [],
+    });
     setActionType(null);
     setIsEditModalOpen(true);
   };
@@ -80,12 +96,12 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
           };
         }
 
-        if (actionType === "justificar" && justificacionText) {
+        if (actionType === "justificar" && justificacionData.motivo && justificacionData.detalle) {
           return {
             ...item,
             valor: "JUSTIFICADO",
             tipo: "justificado",
-            justificacion: justificacionText,
+            justificacion: `${justificacionData.motivo} - ${justificacionData.detalle}`,
           };
         }
 
@@ -96,7 +112,14 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
     setIsEditModalOpen(false);
     setActionType(null);
     setNewTime("");
-    setJustificacionText("");
+    setJustificacionData({
+      departamento: '',
+      fecha: '',
+      motivo: '',
+      solicita: '',
+      detalle: '',
+      archivos: [],
+    });
   };
 
   const getDayData = (day: number | null) => {
@@ -189,11 +212,9 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
             {actionType === "justificar" && (
               <div className="animate-in fade-in duration-300">
                 <Label className="text-slate-500">Motivo de justificación</Label>
-                <textarea
-                  value={justificacionText}
-                  onChange={(e) => setJustificacionText(e.target.value)}
-                  className="mt-2 w-full h-24 p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Escriba el motivo de la justificación..."
+                <JustificacionForm 
+                  value={justificacionData}
+                  onChange={setJustificacionData}
                 />
               </div>
             )}
@@ -205,7 +226,11 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
             </Button>
             <Button
               onClick={handleSave}
-              disabled={!actionType || (actionType === "editar" && !newTime) || (actionType === "justificar" && !justificacionText)}
+              disabled={
+                !actionType || 
+                (actionType === "editar" && !newTime) || 
+                (actionType === "justificar" && (!justificacionData.motivo || !justificacionData.detalle))
+              }
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               Guardar Cambios

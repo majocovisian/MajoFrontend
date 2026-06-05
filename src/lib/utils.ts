@@ -4,8 +4,6 @@ import { twMerge } from "tailwind-merge"
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
-<<<<<<< HEAD
-=======
 
 export function formatDate(date: string | Date, locale: string = "es-PE"): string {
   if (!date) return "";
@@ -23,4 +21,3 @@ export function formatCurrency(amount: number, currency: string = "PEN"): string
     currency: currency,
   }).format(amount);
 }
->>>>>>> origin/feature/Luis

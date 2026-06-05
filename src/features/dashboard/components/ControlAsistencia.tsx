@@ -89,37 +89,37 @@ export function ControlAsistencia() {
           // Sync running wall-clock stopwatch times when returning
           Object.keys(updated).forEach((emp) => {
             const data = updated[emp]
-            if (data.shiftState === "WORKING") {
-              if (data.workingStartTime) {
-                const elapsed = Math.floor((now - data.workingStartTime) / 1000)
-                data.workingSeconds = (data.workingSeconds || 0) + elapsed
-                data.workingStartTime = now
-              }
-            } else if (data.shiftState === "BREAK") {
-              if (data.breakStartTime) {
-                const elapsed = Math.floor((now - data.breakStartTime) / 1000)
-                data.breakSeconds = (data.breakSeconds || 900) + elapsed
-                data.breakLunchSeconds = (data.breakLunchSeconds || 3900) + elapsed
-                data.breakStartTime = now // reset start time to prevent double accumulations
-              }
-            } else if (data.shiftState === "LUNCH") {
-              if (data.breakStartTime) {
-                const elapsed = Math.floor((now - data.breakStartTime) / 1000)
-                data.lunchSeconds = (data.lunchSeconds || 3000) + elapsed
-                data.breakLunchSeconds = (data.breakLunchSeconds || 3900) + elapsed
-                data.breakStartTime = now // reset start time to prevent double accumulations
-              }
-            } else if (data.shiftState === "BATH") {
-              if (data.bathStartTime) {
-                const elapsed = Math.floor((now - data.bathStartTime) / 1000)
-                data.bathSeconds = (data.bathSeconds || 164) + elapsed
-                data.bathStartTime = now
-              }
-            } else if (data.shiftState === "OVERTIME") {
-              if (data.overtimeStartTime) {
-                const elapsed = Math.floor((now - data.overtimeStartTime) / 1000)
-                data.overtimeSeconds = (data.overtimeSeconds || 0) + elapsed
-                data.overtimeStartTime = now
+            const isActiveShift = ["WORKING", "BREAK", "LUNCH", "BATH"].includes(data.shiftState)
+            if (isActiveShift) {
+              const startTime = data.shiftState === "WORKING" ? data.workingStartTime 
+                              : (data.shiftState === "BATH" ? data.bathStartTime : data.breakStartTime)
+              if (startTime) {
+                const elapsed = Math.floor((now - startTime) / 1000)
+                if (data.shiftState === "WORKING") {
+                  data.workingSeconds = (data.workingSeconds || 0) + elapsed
+                  data.workingStartTime = now
+                } else if (data.shiftState === "BREAK") {
+                  data.breakSeconds = (data.breakSeconds || 0) + elapsed
+                  data.breakLunchSeconds = (data.breakLunchSeconds || 0) + elapsed
+                  data.breakStartTime = now
+                } else if (data.shiftState === "LUNCH") {
+                  data.lunchSeconds = (data.lunchSeconds || 0) + elapsed
+                  data.breakLunchSeconds = (data.breakLunchSeconds || 0) + elapsed
+                  data.breakStartTime = now
+                } else if (data.shiftState === "BATH") {
+                  data.bathSeconds = (data.bathSeconds || 0) + elapsed
+                  data.bathStartTime = now
+                }
+
+                // Auto-calculate and sync overtime if it was after 3 PM (15:00)
+                const threePMToday = new Date()
+                threePMToday.setHours(15, 0, 0, 0)
+                const threePMTime = threePMToday.getTime()
+                if (now > threePMTime) {
+                  const startLimit = Math.max(startTime, threePMTime)
+                  const elapsedOvertime = Math.max(0, Math.floor((now - startLimit) / 1000))
+                  data.overtimeSeconds = (data.overtimeSeconds || 0) + elapsedOvertime
+                }
               }
             }
           })
@@ -151,6 +151,16 @@ export function ControlAsistencia() {
         const updated = { ...prev }
         Object.keys(updated).forEach((empName) => {
           const data = updated[empName]
+          const nowTime = new Date()
+          const isPastThreePM = nowTime.getHours() >= 15
+
+          // Auto-calculate overtime after 3 PM if in active shift
+          const isActiveShift = ["WORKING", "BREAK", "LUNCH", "BATH"].includes(data.shiftState)
+          if (isActiveShift && isPastThreePM) {
+            data.overtimeSeconds = (data.overtimeSeconds || 0) + 1
+            changed = true
+          }
+
           if (data.shiftState === "WORKING") {
             data.workingSeconds = (data.workingSeconds || 0) + 1
             changed = true
@@ -164,9 +174,6 @@ export function ControlAsistencia() {
             changed = true
           } else if (data.shiftState === "BATH") {
             data.bathSeconds = (data.bathSeconds || 0) + 1
-            changed = true
-          } else if (data.shiftState === "OVERTIME") {
-            data.overtimeSeconds = (data.overtimeSeconds || 0) + 1
             changed = true
           }
         })
@@ -246,6 +253,22 @@ export function ControlAsistencia() {
     if (action === "entrada") {
       newState = "WORKING"
       newReg.entrada = timeString
+      // Reset daily shift values on re-entry (allows multiple shifts/testing without permanent locks)
+      newReg.salida = "--:--"
+      newReg.breakInicio = "--:--"
+      newReg.breakFin = "--:--"
+      newReg.almuerzoInicio = "--:--"
+      newReg.almuerzoFin = "--:--"
+      newReg.bañoInicio = "--:--"
+      newReg.bañoFin = "--:--"
+      
+      empData.workingSeconds = 0
+      empData.breakSeconds = 0
+      empData.lunchSeconds = 0
+      empData.bathSeconds = 0
+      empData.overtimeSeconds = 0
+      empData.breakLunchSeconds = 0
+
       // Insert calendar entry on day 22 for active test visual
       const exists = newCalendar.some((c) => c.dia === 22 && c.mes === mes && c.anio === anio)
       if (!exists) {
@@ -278,14 +301,7 @@ export function ControlAsistencia() {
     } else if (action === "baño_fin") {
       newState = "WORKING"
       newReg.bañoFin = timeString
-    } else if (action === "horas_extras") {
-      if (shiftState === "ENDED") {
-        newState = "OVERTIME"
-      } else if (shiftState === "OVERTIME") {
-        newState = "ENDED"
-      }
     }
-
 
     const workingStartTimeVal =
       action === "entrada" || action === "break_fin" || action === "almuerzo_fin" || action === "baño_fin"
@@ -308,12 +324,7 @@ export function ControlAsistencia() {
         ? 0
         : empData.bathStartTime;
 
-    const overtimeStartTimeVal =
-      action === "horas_extras" && shiftState === "ENDED"
-        ? Date.now()
-        : action === "horas_extras" && shiftState === "OVERTIME"
-        ? 0
-        : empData.overtimeStartTime;
+    const overtimeStartTimeVal = 0;
 
     saveEmployeeFields({
       shiftState: newState,
@@ -322,7 +333,13 @@ export function ControlAsistencia() {
       breakStartTime: breakStartTimeVal,
       bathStartTime: bathStartTimeVal,
       workingStartTime: workingStartTimeVal,
-      overtimeStartTime: overtimeStartTimeVal
+      overtimeStartTime: overtimeStartTimeVal,
+      workingSeconds: action === "entrada" ? 0 : empData.workingSeconds,
+      breakSeconds: action === "entrada" ? 0 : empData.breakSeconds,
+      lunchSeconds: action === "entrada" ? 0 : empData.lunchSeconds,
+      bathSeconds: action === "entrada" ? 0 : empData.bathSeconds,
+      overtimeSeconds: action === "entrada" ? 0 : empData.overtimeSeconds,
+      breakLunchSeconds: action === "entrada" ? 0 : empData.breakLunchSeconds
     })
   }
 
@@ -379,6 +396,12 @@ export function ControlAsistencia() {
       if (timeFilter === "dia") return "0:05"
       if (timeFilter === "semana") return formatTimeMS(empData.bathSeconds)
       return empData.metrics.excesoBano
+    }
+    if (metricType === "Horas Laborales Mes") {
+      return empData.metrics.horasLaboralesMes || "0 hrs"
+    }
+    if (metricType === "Horas Extras Mes") {
+      return empData.metrics.horasExtrasMes || "0 hrs"
     }
     return ""
   }
@@ -546,53 +569,36 @@ export function ControlAsistencia() {
           <LogIn size={14} /> Panel de Acciones de Jornada
         </h3>
         
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           
           {/* ENTRADA BUTTON */}
           <Button
             onClick={() => handleMarkAction("entrada")}
-            disabled={shiftState !== "NOT_STARTED"}
+            disabled={shiftState !== "NOT_STARTED" && shiftState !== "ENDED"}
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
-              shiftState === "NOT_STARTED"
+              shiftState === "NOT_STARTED" || shiftState === "ENDED"
                 ? "bg-gradient-to-br from-emerald-500 to-teal-700 hover:from-emerald-400 hover:to-teal-600 text-white shadow-emerald-950/20"
                 : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
             }`}
           >
-            <LogIn size={22} className={shiftState === "NOT_STARTED" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
+            <LogIn size={22} className={shiftState === "NOT_STARTED" || shiftState === "ENDED" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
             <span>ENTRADA</span>
-            {shiftState !== "NOT_STARTED" && <span className="text-[8px] font-medium opacity-65">Marcado ✓</span>}
+            {shiftState !== "NOT_STARTED" && shiftState !== "ENDED" && <span className="text-[8px] font-medium opacity-65">Marcado ✓</span>}
           </Button>
 
           {/* SALIDA BUTTON */}
           <Button
             onClick={() => handleMarkAction("salida")}
-            disabled={shiftState !== "WORKING"}
+            disabled={!["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState)}
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
-              shiftState === "WORKING"
+              ["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState)
                 ? "bg-gradient-to-br from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 text-white shadow-rose-950/20"
                 : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
             }`}
           >
-            <LogOut size={22} className={shiftState === "WORKING" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
+            <LogOut size={22} className={["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState) ? "text-white" : "text-slate-300 dark:text-slate-600"} />
             <span>SALIDA</span>
             {shiftState === "ENDED" && <span className="text-[8px] font-medium opacity-65">Marcado ✓</span>}
-          </Button>
-
-          {/* HORAS EXTRAS BUTTON */}
-          <Button
-            onClick={() => handleMarkAction("horas_extras")}
-            disabled={shiftState !== "ENDED" && shiftState !== "OVERTIME"}
-            className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
-              shiftState === "ENDED"
-                ? "bg-gradient-to-br from-indigo-500 to-blue-700 hover:from-indigo-400 hover:to-blue-600 text-white shadow-indigo-950/20"
-                : shiftState === "OVERTIME"
-                ? "bg-gradient-to-br from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white animate-pulse"
-                : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
-            }`}
-          >
-            <Clock size={22} className={shiftState === "ENDED" || shiftState === "OVERTIME" ? "text-white" : "text-slate-300 dark:text-slate-600"} />
-            <span>{shiftState === "OVERTIME" ? "FIN H. EXTRAS" : "HORAS EXTRAS"}</span>
-            {shiftState === "OVERTIME" && <span className="text-[8px] font-mono tracking-widest text-emerald-200">Corriendo...</span>}
           </Button>
 
           {/* BAÑO BUTTON */}
@@ -680,7 +686,7 @@ export function ControlAsistencia() {
             { label: "Almuerzo", value: formatTimeHMS(empData.lunchSeconds || 0), color: "border-cyan-500/30", isActive: shiftState === "LUNCH" },
             { label: "Baño", value: formatTimeHMS(empData.bathSeconds || 0), color: "border-purple-500/30", isActive: shiftState === "BATH" },
             { label: "Horas Laborales", value: formatTimeHMS(empData.workingSeconds || 0), color: "border-sky-500/30", isActive: shiftState === "WORKING" },
-            { label: "Horas Extras", value: formatTimeHMS(empData.overtimeSeconds || 0), color: "border-indigo-500/30", isActive: shiftState === "OVERTIME" },
+            { label: "Horas Extras", value: formatTimeHMS(empData.overtimeSeconds || 0), color: "border-indigo-500/30", isActive: ["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState) && currentTime.getHours() >= 15 },
             { label: "Salida", value: empData.registeredTimes.salida || "--:--", color: "border-rose-500/30", isActive: false }
           ].map((t, idx) => (
             <div key={idx} className={`bg-slate-50 dark:bg-[#0b0f19] border-t-4 ${t.color} rounded-lg p-3 text-center shadow-inner flex flex-col justify-center relative`}>
@@ -715,7 +721,11 @@ export function ControlAsistencia() {
               { t: "Tardanza", i: <Clock size={20} className="text-amber-600 dark:text-amber-400" />, bg: "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20" },
               { t: "Faltas", i: <XCircle size={20} className="text-rose-600 dark:text-rose-400" />, bg: "bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20" },
               { t: "Tiempo Tardanza", i: <Clock size={20} className="text-[#4f46e5] dark:text-[#818cf8]" />, bg: "bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/20", runs: shiftState === "BREAK" || shiftState === "LUNCH" },
-              { t: "Exceso de Baño", i: <HelpCircle size={20} className="text-purple-600 dark:text-purple-400" />, bg: "bg-purple-50 dark:bg-purple-500/10 border-purple-200 dark:border-purple-500/20", runs: shiftState === "BATH" }
+              { t: "Exceso de Baño", i: <HelpCircle size={20} className="text-purple-600 dark:text-purple-400" />, bg: "bg-purple-50 dark:bg-purple-500/10 border-purple-200 dark:border-purple-500/20", runs: shiftState === "BATH" },
+              ...(userRole === "empleado" ? [
+                { t: "Horas Laborales Mes", i: <Clock size={20} className="text-sky-600 dark:text-sky-400" />, bg: "bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/20" },
+                { t: "Horas Extras Mes", i: <Clock size={20} className="text-violet-600 dark:text-violet-400" />, bg: "bg-violet-50 dark:bg-violet-500/10 border-violet-200 dark:border-violet-500/20" }
+              ] : [])
             ].map((s, idx) => (
               <Card key={idx} className="border border-slate-200 dark:border-[#243049] shadow-md rounded-xl p-4 bg-white dark:bg-[#151c2c] flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
                 <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3 block">{s.t}</span>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { LayoutGrid, Trophy, ChevronRight, Calendar as CalendarIcon, FileText, HelpCircle, Edit3, Plus, X } from "lucide-react";
+import { LayoutGrid, Trophy, ChevronRight, Calendar as CalendarIcon, FileText, HelpCircle, Edit3, Plus, X, Gift, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNoticias } from "../hooks/useNoticias";
@@ -12,6 +12,8 @@ import { NoticiaCard } from "./NoticiaCard";
 import { NoticiaJokes } from "./NoticiaJokes";
 import { BasesModal, AdminNoticiasModal, BannerEditorModal, RequirementsModal } from "./NoticiaModals";
 import type { Noticia } from "@/types/noticia.types";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
+import { initialEmployeesData } from "@/mocks/empleados.mock";
 
 export function NoticiaContainer() {
   const {
@@ -37,12 +39,56 @@ export function NoticiaContainer() {
   const [showBases, setShowBases] = React.useState(false);
   const [showCreate, setShowCreate] = React.useState(false);
   const [showBannerEditor, setShowBannerEditor] = React.useState(false);
-  const [showRanking, setShowRanking] = React.useState(false);
+  const [showBirthdays, setShowBirthdays] = React.useState(false);
   const [editingNews, setEditingNews] = React.useState<Noticia | null>(null);
   const [requirementsNews, setRequirementsNews] = React.useState<Noticia | null>(null);
 
-  const miniRanking = eliteDia.slice(0, 3);
-  const isAdmin = true;
+  const userRole = useClientRole();
+  const isAdmin = userRole === "admin";
+
+  // Birthday parsing and sorting dynamically relative to current date
+  const birthdaysList = React.useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return initialEmployeesData
+      .filter(emp => emp.fechaNacimiento)
+      .map(emp => {
+        const [year, monthStr, dayStr] = emp.fechaNacimiento!.split("-");
+        const birthMonth = parseInt(monthStr);
+        const birthDay = parseInt(dayStr);
+
+        let nextBirthDate = new Date(today.getFullYear(), birthMonth - 1, birthDay);
+        if (
+          nextBirthDate.getMonth() < today.getMonth() || 
+          (nextBirthDate.getMonth() === today.getMonth() && nextBirthDate.getDate() < today.getDate())
+        ) {
+          nextBirthDate.setFullYear(today.getFullYear() + 1);
+        }
+
+        const diffTime = nextBirthDate.getTime() - today.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        const monthNames = [
+          "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ];
+        
+        return {
+          id: emp.id,
+          name: `${emp.name} ${emp.apellidos || ""}`,
+          area: emp.area,
+          photo: emp.photo,
+          birthdayStr: `${birthDay} de ${monthNames[birthMonth - 1]}`,
+          birthMonth,
+          birthDay,
+          diffDays,
+          nextBirthDate
+        };
+      }).sort((a, b) => a.diffDays - b.diffDays);
+  }, []);
+
+  const upcomingBirthdays = birthdaysList.slice(0, 3);
 
   if (isLoading) {
     return (
@@ -71,20 +117,24 @@ export function NoticiaContainer() {
           <h1 className="text-[#004a99] text-4xl font-black tracking-tighter uppercase leading-none">Noticias</h1>
             <div className="flex items-center gap-2 mt-1">
               <p className="text-slate-500 text-xs font-semibold">Covisian Social Network</p>
-              <button
-                onClick={() => setShowBannerEditor(true)}
-                title="Editar banner principal"
-                className="bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
-              >
-                <Edit3 size={10}/> Editar banner
-              </button>
-              <button
-                onClick={() => setShowCreate(true)}
-                title="Crear nueva noticia"
-                className="bg-[#004a99] hover:bg-[#0061bd] text-white px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
-              >
-                <Plus size={10}/> Crear noticia
-              </button>
+              {isAdmin && (
+                <>
+                  <button
+                    onClick={() => setShowBannerEditor(true)}
+                    title="Editar banner principal"
+                    className="bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
+                  >
+                    <Edit3 size={10}/> Editar banner
+                  </button>
+                  <button
+                    onClick={() => setShowCreate(true)}
+                    title="Crear nueva noticia"
+                    className="bg-[#004a99] hover:bg-[#0061bd] text-white px-2 py-0.5 rounded text-[9px] font-black uppercase flex items-center gap-1 transition-all"
+                  >
+                    <Plus size={10}/> Crear noticia
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -98,29 +148,54 @@ export function NoticiaContainer() {
       <div className="flex flex-col lg:flex-row gap-6">
         {banner && <NoticiaBanner banner={banner} onShowBases={() => setShowBases(true)} />}
 
-        {/* RANKING MINI WIDGET */}
+        {/* CUMPLEAÑOS WIDGET */}
         <div className="w-full lg:w-[360px] shrink-0 text-left">
-          <div className="bg-white rounded-[32px] p-7 border border-slate-200 shadow-xl h-full flex flex-col">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-yellow-50 rounded-lg text-yellow-600"><Trophy size={20} /></div>
-              <h4 className="text-[12px] font-black uppercase tracking-widest">Elite del Día</h4>
-            </div>
-            <div className="space-y-4 flex-1">
-              {miniRanking.map(user => (
-                <div key={user.pos} className="flex items-center gap-4 bg-slate-50/50 p-3.5 rounded-2xl border border-slate-100">
-                  <div className={`h-10 w-10 rounded-full flex items-center justify-center font-black text-sm ${user.pos === 1 ? 'bg-yellow-400 text-white' : 'bg-slate-200 text-slate-700'}`}>{user.pos}</div>
-                  <div className="flex-1">
-                    <p className="text-[11px] font-black text-slate-900 uppercase">{user.name}</p>
-                    <p className="text-[9px] text-slate-400 font-bold uppercase">Meta Cumplida</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xl font-black text-[#0052a1]">{user.sales}</span>
-                    <p className="text-[9px] font-bold uppercase text-slate-400">{user.area}</p>
-                  </div>
+          <div className="bg-white dark:bg-[#151c2c] rounded-[32px] p-7 border border-slate-200 dark:border-[#243049] shadow-xl h-full flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-3 mb-6 bg-gradient-to-r from-pink-500 to-rose-500 text-white p-4 rounded-2xl shadow-md">
+                <div className="p-1.5 bg-white/20 rounded-lg text-white"><Gift size={20} className="animate-bounce" /></div>
+                <div>
+                  <h4 className="text-[12px] font-black uppercase tracking-widest leading-none">Cumpleaños</h4>
+                  <p className="text-[9px] font-bold uppercase text-rose-100 mt-1">Próximas celebraciones</p>
                 </div>
-              ))}
+                <Sparkles size={16} className="ml-auto animate-pulse text-yellow-300" />
+              </div>
+              
+              <div className="space-y-4">
+                {upcomingBirthdays.map((item) => (
+                  <div key={item.id} className="flex items-center gap-4 bg-slate-50/70 dark:bg-[#0b0f19]/50 p-3.5 rounded-2xl border border-slate-100 dark:border-[#243049]/50 hover:scale-[1.02] transition-transform duration-300">
+                    <div className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${
+                      item.diffDays === 0 
+                        ? 'bg-gradient-to-tr from-pink-500 to-rose-500 text-white animate-pulse' 
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    }`}>
+                      {item.name.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">{item.name}</p>
+                      <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate">{item.area}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] font-black text-pink-600 dark:text-pink-400 block">{item.birthdayStr}</span>
+                      <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
+                        {item.diffDays === 0 ? "¡Hoy! 🎉" : item.diffDays === 1 ? "Mañana" : `En ${item.diffDays} días`}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {upcomingBirthdays.length === 0 && (
+                  <p className="text-xs text-slate-400 text-center font-semibold py-4">No hay cumpleaños registrados.</p>
+                )}
+              </div>
             </div>
-            <Button onClick={() => setShowRanking(true)} variant="ghost" className="w-full mt-4 text-[#0070f3] font-black text-[11px] uppercase border-t pt-4">Ver Ranking Completo <ChevronRight size={16}/></Button>
+
+            <Button 
+              onClick={() => setShowBirthdays(true)} 
+              variant="ghost" 
+              className="w-full mt-6 text-pink-600 dark:text-pink-400 font-black text-[11px] uppercase border-t border-slate-100 dark:border-[#243049] pt-4 hover:bg-pink-50 dark:hover:bg-pink-950/20 hover:text-pink-700 dark:hover:text-pink-300 transition-all rounded-xl"
+            >
+              Ver cumpleaños completos <ChevronRight size={16} className="ml-1"/>
+            </Button>
           </div>
         </div>
       </div>
@@ -217,20 +292,42 @@ export function NoticiaContainer() {
         />
       )}
 
-      {/* MODAL RANKING COMPLETO (Sencillo para este feature) */}
-      {showRanking && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md">
-          <div className="bg-white rounded-[40px] w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col text-left">
-            <div className="bg-[#0070f3] p-6 text-white flex justify-between items-center">
-              <h2 className="text-2xl font-black uppercase">Ranking Completo</h2>
-              <button title="Cerrar ranking" onClick={() => setShowRanking(false)}><X/></button>
+      {/* MODAL CUMPLEAÑOS COMPLETOS */}
+      {showBirthdays && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/85 backdrop-blur-md">
+          <div className="bg-white dark:bg-[#151c2c] rounded-[40px] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col text-left border border-slate-200 dark:border-[#243049] shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="bg-gradient-to-r from-pink-500 to-rose-500 p-6 text-white flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl animate-bounce">🎂</span>
+                <h2 className="text-2xl font-[1000] uppercase tracking-tight">Calendario de Cumpleaños</h2>
+              </div>
+              <button 
+                title="Cerrar calendario" 
+                onClick={() => setShowBirthdays(false)}
+                className="hover:bg-white/20 p-2 rounded-full transition-colors text-white"
+              >
+                <X size={20} />
+              </button>
             </div>
-            <div className="p-6 overflow-y-auto bg-slate-50 space-y-2">
-              {eliteDia.map((item) => (
-                <div key={item.pos} className="bg-white p-4 rounded-xl flex justify-between items-center border border-slate-200">
-                  <span className="font-black text-slate-400">#{item.pos}</span>
-                  <span className="font-bold text-slate-800">{item.name}</span>
-                  <span className="font-black text-blue-600">{item.sales} Ventas</span>
+            <div className="p-6 overflow-y-auto bg-slate-50 dark:bg-[#0b0f19] space-y-3 flex-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">Todos los cumpleaños del equipo ({birthdaysList.length})</p>
+              {birthdaysList.map((item) => (
+                <div key={item.id} className="bg-white dark:bg-[#151c2c] p-4 rounded-2xl flex items-center justify-between border border-slate-200 dark:border-[#243049] shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-pink-100 to-rose-100 text-pink-600 dark:from-pink-950/40 dark:to-rose-950/40 dark:text-pink-400 flex items-center justify-center font-black text-sm uppercase">
+                      {item.name.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{item.name}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">{item.area}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xs font-black text-pink-600 dark:text-pink-400 uppercase tracking-wider">{item.birthdayStr}</span>
+                    <p className="text-[9px] font-bold text-slate-400 mt-0.5">
+                      {item.diffDays === 0 ? "¡Es hoy! 🎉" : item.diffDays === 1 ? "Mañana ⏳" : `En ${item.diffDays} días`}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>

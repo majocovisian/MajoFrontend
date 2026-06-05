@@ -321,3 +321,9 @@ html.dark select:disabled, .dark select:disabled {
     clip-path: url(#s-curve);
   }
 }
+
+@keyframes coin-spin {
+  0%   { transform: rotateY(0deg); }
+  18%  { transform: rotateY(360deg); }
+  100% { transform: rotateY(360deg); }
+}

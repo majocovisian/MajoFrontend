@@ -1,6 +1,7 @@
 import * as React from "react";
-import { Trophy, Crown } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Crown } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EntradaRanking } from "@/types/ranking.types";
 
 interface PodioCardProps {
@@ -8,114 +9,186 @@ interface PodioCardProps {
   nombre: string;
   valor: string;
   avatar: string;
-  color: string;
-  height: string;
+  avatarUrl?: string;
+  cargo?: string;
   crown?: boolean;
+  cardHeight: string;
+  baseHeight: string;
+  delay: string;
+  borderColor: string;
+  cardBg: string;
+  badgeBg: string;
+  textColor: string;
+  baseColor: string;
 }
 
-function PodioCard({ pos, nombre, valor, avatar, color, height, crown = false }: PodioCardProps) {
+function PodioCard({
+  pos,
+  nombre,
+  valor,
+  avatar,
+  avatarUrl,
+  cargo,
+  crown = false,
+  cardHeight,
+  baseHeight,
+  delay,
+  borderColor,
+  cardBg,
+  badgeBg,
+  textColor,
+  baseColor,
+}: PodioCardProps) {
   return (
-    <div className="flex flex-col items-center gap-2 group relative">
-      <div className="absolute -top-12 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none z-20 flex flex-col items-center">
-        <div className="bg-white/90 backdrop-blur-sm text-[#004a99] text-[10px] font-black px-3 py-1 rounded-md shadow-xl border border-white/50 uppercase tracking-widest whitespace-nowrap">
-          {pos === 1 ? "¡Líder!" : "Destacado"}
-        </div>
-        <div className="w-2 h-2 bg-white/90 rotate-45 -mt-1 shadow-xl"></div>
-      </div>
-
-      <div className={`relative transition-transform duration-500 ease-out group-hover:-translate-y-4 group-hover:scale-110 z-10`}>
+    <div className="flex flex-col items-center">
+      <div
+        className="relative"
+        style={{
+          animation: "coin-spin 5.5s ease-in-out infinite",
+          animationDelay: delay,
+          transformStyle: "preserve-3d",
+        }}
+      >
         {crown && (
-          <div className="absolute -top-6 left-1/2 -translate-x-1/2 animate-bounce z-20">
-            <Crown size={24} className="text-yellow-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.8)]" />
+          <div className="absolute -top-7 left-1/2 -translate-x-1/2 animate-bounce z-20">
+            <Crown size={22} className="text-yellow-400 fill-yellow-300" />
           </div>
         )}
-        <div className={`relative rounded-full border-4 ${color} shadow-2xl transition-all duration-500 group-hover:shadow-[0_0_30px_rgba(250,204,21,0.5)]`}
-          style={{ padding: "3px" }}>
-          <Avatar className="h-16 w-16">
-            <AvatarFallback className={`text-lg font-black ${pos === 1 ? "bg-gradient-to-br from-yellow-400 to-amber-500 text-white" : pos === 2 ? "bg-gradient-to-br from-slate-300 to-slate-400 text-white" : "bg-gradient-to-br from-amber-600 to-amber-700 text-white"}`}>
-              {avatar}
-            </AvatarFallback>
-          </Avatar>
-          <div className={`absolute -bottom-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-black shadow-md
-            ${pos === 1 ? "bg-yellow-400 text-white" : pos === 2 ? "bg-slate-400 text-white" : "bg-amber-700 text-white"}`}>
-            {pos}
-          </div>
-        </div>
+
+        <Card
+          className={`w-48 ${cardHeight} flex flex-col items-center justify-start pt-5 pb-4 px-3 gap-2 relative shadow-lg`}
+          style={{ background: cardBg, borderColor: borderColor, borderWidth: "1.5px" }}
+        >
+          <CardContent className="flex flex-col items-center gap-2 p-0 w-full">
+            <div className="relative">
+              <Avatar className="h-14 w-14 border-2 border-white/70 shadow">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt={nombre} className="object-cover" />}
+                <AvatarFallback
+                  className="text-base font-black"
+                  style={{ background: badgeBg, color: textColor }}
+                >
+                  {avatar}
+                </AvatarFallback>
+              </Avatar>
+              <div
+                className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-black text-white shadow border-2 border-white"
+                style={{ background: badgeBg }}
+              >
+                {pos}
+              </div>
+            </div>
+
+            <p
+              className="text-[10px] font-black uppercase tracking-wide text-center leading-tight mt-2"
+              style={{ color: textColor }}
+            >
+              {nombre}
+            </p>
+
+            {cargo && (
+              <p className="text-[9px] text-center opacity-60" style={{ color: textColor }}>
+                {cargo}
+              </p>
+            )}
+
+            <p className="text-[12px] font-black text-center" style={{ color: textColor }}>
+              {valor}
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="text-center">
-        <p className="text-[11px] font-black text-slate-900 uppercase leading-tight drop-shadow dark:text-white">{nombre}</p>
-        <p className={`text-sm font-black mt-0.5 tabular-nums drop-shadow
-          ${pos === 1 ? "text-yellow-300" : pos === 2 ? "text-slate-300" : "text-amber-400"}`}>
-          {valor}
-        </p>
-      </div>
-
-      <div className={`w-28 ${height} rounded-t-2xl flex flex-col items-center justify-center shadow-2xl border-t-2
-        ${pos === 1 ? "bg-gradient-to-b from-yellow-400 to-amber-500 border-yellow-300" : pos === 2 ? "bg-gradient-to-b from-slate-300 to-slate-400 border-slate-200" : "bg-gradient-to-b from-amber-600 to-amber-700 border-amber-500"}`}>
-        <Trophy size={24} className={`${pos === 1 ? "text-white drop-shadow-lg" : "text-white/70"}`} />
-        <span className="text-white font-black text-xl mt-1">#{pos}</span>
+      <div
+        className={`w-48 ${baseHeight} rounded-t-none rounded-b-none flex items-center justify-center`}
+        style={{ background: "transparent", borderRadius: "0 0 0 0" }}
+      >
+        <span className="text-white font-black text-lg">#{pos}</span>
       </div>
     </div>
   );
 }
 
+interface EntradaRankingExtended extends EntradaRanking {
+  avatarUrl?: string;
+  cargo?: string;
+}
+
 interface RankingPodioProps {
-  top3: EntradaRanking[];
+  top3: EntradaRankingExtended[];
 }
 
 export function RankingPodio({ top3 }: RankingPodioProps) {
   if (top3.length < 3) return null;
 
+  const configs = [
+    {
+      // 2do lugar
+      pos: 2,
+      data: top3[1],
+      cardHeight: "h-55",
+      baseHeight: "h-10",
+      delay: "0.3s",
+      borderColor: "#94a3b8",
+      cardBg: "linear-gradient(160deg, #f1f5f9 0%, #e2e8f0 60%, #94a3b8 100%)",
+      badgeBg: "#64748b",
+      textColor: "#334155",
+      baseColor: "linear-gradient(to bottom, #94a3b8, #64748b)",
+    },
+    {
+      // 1er lugar
+      pos: 1,
+      data: top3[0],
+      cardHeight: "h-70",
+      baseHeight: "h-10",
+      delay: "0s",
+      borderColor: "#fbbf24",
+      cardBg: "linear-gradient(160deg, #fef9c3 0%, #fde68a 60%, #fbbf24 100%)",
+      badgeBg: "#f59e0b",
+      textColor: "#78350f",
+      baseColor: "linear-gradient(to bottom, #fbbf24, #f59e0b)",
+      crown: true,
+    },
+    {
+      // 3er lugar
+      pos: 3,
+      data: top3[2],
+      cardHeight: "h-45",
+      baseHeight: "h-10",
+      delay: "0.6s",
+      borderColor: "#b45309",
+      cardBg: "linear-gradient(160deg, #fef3c7 0%, #fcd34d 40%, #b45309 100%)",
+      badgeBg: "#b45309",
+      textColor: "#451a03",
+      baseColor: "linear-gradient(to bottom, #d97706, #b45309)",
+    },
+  ];
+
   return (
     <div className="relative">
-      <div className="absolute inset-0 flex items-end justify-center pointer-events-none">
-        <div className="w-96 h-32 bg-yellow-400/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative flex items-end justify-center gap-6 pt-8 pb-2">
-        <PodioCard
-          pos={2}
-          nombre={top3[1].nombre}
-          valor={top3[1].valor}
-          avatar={top3[1].avatar}
-          color="border-slate-300"
-          height="h-28"
-        />
-
-        <div className="relative">
-          <div className="absolute inset-0 pointer-events-none">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="absolute top-1/2 left-1/2 w-0.5 bg-yellow-300/30 animate-ping"
-                style={{
-                  height: "60px",
-                  transformOrigin: "bottom center",
-                  transform: `translate(-50%, -100%) rotate(${i * 45}deg)`,
-                  animationDelay: `${i * 0.15}s`,
-                  animationDuration: "2s"
-                }}
-              />
-            ))}
-          </div>
+      <div
+        className="relative flex items-end justify-center gap-4 pt-10 pb-0"
+        style={{ perspective: "1000px" }}
+      >
+        {configs.map((c) => (
           <PodioCard
-            pos={1}
-            nombre={top3[0].nombre}
-            valor={top3[0].valor}
-            avatar={top3[0].avatar}
-            color="border-yellow-400"
-            height="h-40"
-            crown={true}
+            key={c.pos}
+            pos={c.pos}
+            nombre={c.data.nombre}
+            valor={c.data.valor}
+            avatar={c.data.avatar}
+            avatarUrl={c.data.avatarUrl}
+            cargo={c.data.cargo}
+            crown={c.crown}
+            cardHeight={c.cardHeight}
+            baseHeight={c.baseHeight}
+            delay={c.delay}
+            borderColor={c.borderColor}
+            cardBg={c.cardBg}
+            badgeBg={c.badgeBg}
+            textColor={c.textColor}
+            baseColor={c.baseColor}
           />
-        </div>
-
-        <PodioCard
-          pos={3}
-          nombre={top3[2].nombre}
-          valor={top3[2].valor}
-          avatar={top3[2].avatar}
-          color="border-amber-600"
-          height="h-20"
-        />
+        ))}
       </div>
 
       <div className="h-3 bg-gradient-to-r from-transparent via-slate-300 to-transparent rounded-full mx-8 shadow-md dark:via-white/20" />

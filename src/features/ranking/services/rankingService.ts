@@ -22,7 +22,7 @@ export const rankingService = {
   getMetricasRanking: (): MetricasRanking => {
     return {
       promedioAsistencia: "94.2%",
-      ventasTotales: "$184.5k",
+      ventasTotales: "S/. 184.5k",
       metaMensual: 82,
     };
   }

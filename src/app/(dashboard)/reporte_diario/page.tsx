@@ -139,4 +139,8 @@ export default function ReporteDiarioPage() {
       </div>
     </div>
   )
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> feature/Luis

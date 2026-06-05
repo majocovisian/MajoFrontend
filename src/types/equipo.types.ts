@@ -69,3 +69,24 @@ export interface EquipoFormInput {
   ubicacion: string;
   miembroIds: number[];
 }
+
+// Grupo fusionado (varios supervisores/equipos unidos)
+export interface GrupoFusionado {
+  id: string;
+  nombre: string;
+  supervisoresIds: string[];
+  equiposOriginales: {
+    equipoId: string;
+    equipoNombre: string;
+    supervisorId: string;
+    supervisorNombre: string;
+    empleadosIds: number[];
+  }[];
+  empleadosIds: number[];
+  fechaFusion: string;
+}
+
+export interface FusionFormInput {
+  nombre: string;
+  supervisoresIds: string[];
+}

@@ -57,10 +57,13 @@ export function DashboardSidebarProfile({
         <Avatar className="h-10 w-10 shrink-0 border-2 border-[#004a99]/20 shadow-sm dark:border-blue-400/20">
           <AvatarImage src={user.avatarUrl} alt={user.name} />
           <AvatarFallback className="bg-[#004a99] text-white">
-            {user.initials}
+            {/* 🟢 Si no se ha montado, muestra un indicador neutro para que coincida con el servidor */}
+            {!isMounted ? "--" : user.initials}
           </AvatarFallback>
         </Avatar>
-        {!isCollapsed && (
+        
+        {/* 🟢 Protegemos todo el bloque de texto dinámico con la validación de montado */}
+        {!isCollapsed && isMounted && (
           <div className="min-w-0 overflow-hidden">
             <span className="block truncate text-[13px] font-black leading-none text-slate-900 dark:text-white">
               {user.shortName}

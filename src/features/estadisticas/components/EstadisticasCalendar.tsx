@@ -188,13 +188,11 @@ export function EstadisticasCalendar({ filtros, data }: Props) {
 
             {actionType === "justificar" && (
               <div className="animate-in fade-in duration-300">
-                <Label className="text-slate-500">Motivo de justificación</Label>
-                <textarea
-                  value={justificacionText}
-                  onChange={(e) => setJustificacionText(e.target.value)}
-                  className="mt-2 w-full h-24 p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Escriba el motivo de la justificación..."
+                <Label className="text-slate-500">Motivo de justificación</Label> 
+                <JustificacionForm 
+                
                 />
+                
               </div>
             )}
           </div>

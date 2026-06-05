@@ -19,6 +19,15 @@ export function DashboardNavbar() {
   const pathname = usePathname();
   const isCollapsed = state === "collapsed";
   const isLight = theme !== "dark";
+  
+  const [mounted, setMounted] = useState(false);
+
+  // 🟢 CONTROL DE HIDRATACIÓN: 
+  // Evita que choquen los datos de Rolando Gonzales y Keneth David al cargar la página
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const currentItem = LAYOUT_NAV_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.href === pathname
   );

@@ -237,7 +237,7 @@ export function TareasContainer() {
                     key={tarea.id}
                     tarea={tarea}
                     role={role}
-                    currentUserId={personaActual.id} // <--- NUEVA PROP
+                    currentUserId={personaActual.id}
                     onStart={() => startTarea(tarea)}
                     onSubmit={() => openSubmit(tarea)}
                     onReview={() => openReview(tarea)}

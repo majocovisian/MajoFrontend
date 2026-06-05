@@ -43,6 +43,12 @@ export interface EmployeeData {
   bathSeconds: number;
   breakStartTime: number;
   bathStartTime: number;
+  breakSeconds?: number;
+  lunchSeconds?: number;
+  workingSeconds?: number;
+  overtimeSeconds?: number;
+  overtimeStartTime?: number;
+  workingStartTime?: number;
   registeredTimes: {
     entrada: string;
     breakInicio: string;
@@ -60,6 +66,8 @@ export interface EmployeeData {
     faltas: string;
     tiempoTardanza: string;
     excesoBano: string;
+    horasLaboralesMes?: string;
+    horasExtrasMes?: string;
   };
   calendar: Array<{
     dia: number;

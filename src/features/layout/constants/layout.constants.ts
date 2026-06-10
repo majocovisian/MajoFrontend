@@ -122,7 +122,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Receipt,
         label: "Comisiones y Bonos",
         href: "/comision",
-        roles: ["supervisor"],
+        roles: ["admin", "supervisor"],
       },
       {
         icon: ClipboardList,

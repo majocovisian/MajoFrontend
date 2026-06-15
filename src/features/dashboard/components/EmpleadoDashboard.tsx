@@ -6,6 +6,11 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { AttendanceCalendar } from '@/components/shared/attendanceCalendar'
 import { LogIn, LogOut, Bath, Coffee, Utensils, FileText, Receipt, Clock } from "lucide-react"
+import { BanosModal } from "@/features/banos/components/BanosModal"
+import { useBanoTimer } from "@/features/banos/hooks/useBanoTimer"
+import { banosMock } from "@/mocks/banos.mock"
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession"
+import type { Bano } from "@/types/bano.types"
 
 // 🟢 BUENA PRÁCTICA: Centralizar las reglas de negocio del negocio.
 // Controla qué botón se habilita según el estado actual del flujo.
@@ -13,7 +18,7 @@ function getButtonAuthorization(shiftState: string) {
   return {
     isEntradaHabilitada: shiftState === 'NOT_STARTED',
     isSalidaHabilitada: ['WORKING', 'BREAK', 'LUNCH', 'BATH'].includes(shiftState),
-    isBathHabilitado: ['WORKING', 'BATH'].includes(shiftState),
+    isBathHabilitado: shiftState !== 'ENDED',
     isBreakHabilitado: ['WORKING', 'BREAK'].includes(shiftState),
     isLunchHabilitado: ['WORKING', 'LUNCH'].includes(shiftState),
   }
@@ -21,11 +26,16 @@ function getButtonAuthorization(shiftState: string) {
 
 export function EmpleadoDashboard() {
   const { currentTime } = useClock()
+  const { user } = useLayoutSession()
+  const { isInBano, activeBano, formatDuracion, startBanoUsage, endBanoUsage, getAllRecords } = useBanoTimer()
   
   // Estado inicial limpio
   const [shiftState, setShiftState] = useState<'NOT_STARTED' | 'WORKING' | 'BREAK' | 'LUNCH' | 'BATH' | 'ENDED'>('NOT_STARTED')
   const [history, setHistory] = useState<Array<{ type: string, time: string, border: string }>>([])
   const [timers, setTimers] = useState({ entrada: 0, break: 0, lunch: 0, bath: 1200 })
+  const [banosModalOpen, setBanosModalOpen] = useState(false)
+  const [banoRecords, setBanoRecords] = useState<any[]>([])
+  const [banos, setBanos] = useState<Bano[]>(banosMock)
 
   // 🟢 LA SOLUCIÓN CORRECTA AL RECARGAR: 
   // Cuando la página se monta por primera vez, limpiamos los residuos del localStorage/sessionStorage
@@ -37,6 +47,12 @@ export function EmpleadoDashboard() {
       localStorage.removeItem("shift-state")
       sessionStorage.clear() // Limpieza total de sesión de pruebas
     }
+  }, [])
+
+  // Cargar registros de baños
+  useEffect(() => {
+    const records = getAllRecords()
+    setBanoRecords(records)
   }, [])
 
   // Cronómetros activos
@@ -64,6 +80,41 @@ export function EmpleadoDashboard() {
     const horaActual = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
     setShiftState(nuevoEstado)
     setHistory(prev => [...prev, { type: tipo, time: horaActual, border: colorBorde }])
+  }
+
+  const handleBanoSelected = (bano: Bano) => {
+    startBanoUsage(bano.id, bano.nombre, user?.name || "Empleado")
+    setBanos((prev) =>
+      prev.map((item) =>
+        item.id === bano.id
+          ? { ...item, estado: "ocupado", usuarioActual: user?.name || "Empleado" }
+          : item
+      )
+    )
+    setShiftState('BATH')
+    const horaActual = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
+    setHistory(prev => [...prev, { type: `Baño: ${bano.nombre}`, time: horaActual, border: 'border-l-teal-500' }])
+  }
+
+  const handleRetornarBano = () => {
+    if (isInBano) {
+      const record = endBanoUsage()
+      if (record) {
+        setBanoRecords(prev => [...prev, record])
+      }
+      setShiftState('WORKING')
+      if (activeBano) {
+        setBanos((prev) =>
+          prev.map((item) =>
+            item.id === activeBano.banoId
+              ? { ...item, estado: "desocupado", usuarioActual: null }
+              : item
+          )
+        )
+      }
+      const horaActual = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
+      setHistory(prev => [...prev, { type: 'Retorno Baño', time: horaActual, border: 'border-l-teal-500' }])
+    }
   }
 
   // Evaluamos las reglas de negocio dinámicamente
@@ -123,14 +174,14 @@ export function EmpleadoDashboard() {
           {/* IR AL BAÑO */}
           <Button
             disabled={!auth.isBathHabilitado}
-            onClick={() => handleMarcar(shiftState === 'BATH' ? 'Baño Retorno' : 'Baño Entrada', shiftState === 'BATH' ? 'WORKING' : 'BATH', 'border-l-teal-500')}
+            onClick={() => isInBano ? handleRetornarBano() : setBanosModalOpen(true)}
             className={`h-24 flex flex-col items-center justify-center gap-2 rounded-xl transition-all border ${
-              shiftState === 'BATH' ? 'bg-teal-600 text-white shadow-md animate-pulse' : 'bg-white dark:bg-[#1e293b]'
+              isInBano ? 'bg-teal-600 text-white shadow-md animate-pulse' : 'bg-white dark:bg-[#1e293b]'
             }`}
           >
             <Bath size={20} />
-            <span className="text-xs font-bold uppercase">{shiftState === 'BATH' ? 'Retornar' : 'Ir al Baño'}</span>
-            <span className="text-[10px] font-mono">{formatTimer(timers.bath)}</span>
+            <span className="text-xs font-bold uppercase">{isInBano ? 'Retornar' : 'Ir al Baño'}</span>
+            <span className="text-[10px] font-mono">{isInBano ? formatDuracion : formatTimer(timers.bath)}</span>
           </Button>
 
           {/* INICIAR BREAK */}
@@ -191,6 +242,43 @@ export function EmpleadoDashboard() {
           )}
         </CardContent>
       </Card>
+
+      {/* REGISTROS DE BAÑOS */}
+      {banoRecords.length > 0 && (
+        <Card className="border border-slate-100 dark:border-[#2a374a] shadow-sm rounded-2xl bg-white dark:bg-[#1a2333]">
+          <div className="p-4 bg-slate-50/50 dark:bg-[#141b2d] border-b border-slate-100 dark:border-[#2a374a] flex items-center gap-2">
+            <Bath size={16} className="text-teal-600" />
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">Registro de Uso de Baños</h3>
+          </div>
+          <CardContent className="p-5 space-y-3">
+            {banoRecords.map((record, i) => (
+              <div key={i} className="p-3 bg-teal-50 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/50 rounded-lg">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{record.banoNombre}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">Entrada: {record.horaEntrada}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">Salida: {record.horaSalida || "En uso"}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-teal-600 dark:text-teal-400 font-mono">
+                      {record.duracion ? `${Math.floor(record.duracion / 60)}m ${record.duracion % 60}s` : "En uso"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* MODAL DE SELECCIÓN DE BAÑOS */}
+      <BanosModal
+        open={banosModalOpen}
+        onOpenChange={setBanosModalOpen}
+        banos={banos}
+        currentUserName={user?.name}
+        onBanoSelected={handleBanoSelected}
+      />
     </div>
   )
 }

@@ -13,6 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog"
+import { BanosModal } from "@/features/banos/components/BanosModal"
+import { useBanoTimer } from "@/features/banos/hooks/useBanoTimer"
+import { banosMock } from "@/mocks/banos.mock"
+import type { Bano } from "@/types/bano.types"
 
 import { dashboardService } from "../services/dashboardService"
 import { EmployeeData, DocumentInfo, ReceiptInfo } from "@/types/dashboard.types"
@@ -34,6 +38,10 @@ export function ControlAsistencia() {
   const [selectedEmployee, setSelectedEmployee] = useState<string>("Keneth David")
   const [employeeDb, setEmployeeDb] = useState<Record<string, EmployeeData>>({})
   const [timeFilter, setTimeFilter] = useState("semana")
+
+  const { isInBano, activeBano, duracion, formatDuracion, startBanoUsage, endBanoUsage, getAllRecords } = useBanoTimer()
+  const [banosModalOpen, setBanosModalOpen] = useState(false)
+  const [banos, setBanos] = useState<Bano[]>(banosMock)
 
   // Modals visibility states
   const [showDocsModal, setShowDocsModal] = useState(false)
@@ -361,6 +369,20 @@ export function ControlAsistencia() {
     })
   }
 
+  const handleReturnBano = () => {
+    if (!activeBano) return
+
+    endBanoUsage()
+    setBanos((prev) =>
+      prev.map((item) =>
+        item.id === activeBano.banoId
+          ? { ...item, estado: "desocupado", usuarioActual: null }
+          : item
+      )
+    )
+    handleMarkAction("baño_fin")
+  }
+
   // Format stopwatch integers
   const formatTimeHMS = (totalSeconds: number) => {
     const hrs = Math.floor(totalSeconds / 3600)
@@ -621,7 +643,7 @@ export function ControlAsistencia() {
 
           {/* BAÑO BUTTON */}
           <Button
-            onClick={() => handleMarkAction(shiftState === "BATH" ? "baño_fin" : "baño_start")}
+            onClick={() => shiftState === "BATH" ? handleReturnBano() : setBanosModalOpen(true)}
             disabled={shiftState !== "WORKING" && shiftState !== "BATH"}
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
               shiftState === "WORKING"
@@ -875,6 +897,18 @@ export function ControlAsistencia() {
         </main>
 
       </div>
+
+      <BanosModal
+        open={banosModalOpen}
+        onOpenChange={setBanosModalOpen}
+        banos={banos}
+        currentUserName={selectedEmployee}
+        onBanoSelected={(bano) => {
+          startBanoUsage(bano.id, bano.nombre, selectedEmployee)
+          setBanos((prev) => prev.map((item) => item.id === bano.id ? { ...item, estado: "ocupado", usuarioActual: selectedEmployee } : item))
+          handleMarkAction("baño_start")
+        }}
+      />
 
       {/* MODAL DOCUMENTOS */}
       <Dialog open={showDocsModal} onOpenChange={setShowDocsModal}>

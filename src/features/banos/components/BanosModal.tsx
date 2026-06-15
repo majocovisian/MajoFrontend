@@ -47,7 +47,7 @@ export function BanosModal({
       }
       onOpenChange(value);
     }}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="md:w-[60vh] md:max-w-[60vh] max-h-[80vh] overflow-y-auto [&::-webkit-scrollbar]:none [-ms-overflow-style:none] [scrollbar-width:none]">
         <DialogHeader>
           <DialogTitle>Selecciona un Baño</DialogTitle>
           <DialogDescription>

@@ -189,7 +189,7 @@ export function AdminDashboard() {
               <TrendingUp size={20} className="text-amber-500" />
               Top 5 del Mes
             </CardTitle>
-            <p className="text-xs text-slate-500 font-semibold mt-1">Mejores vendedores</p>
+            <p className="text-xs text-slate-500 font-semibold mt-1">Mejores Asistencias</p>
           </CardHeader>
           <CardContent className="px-4 pb-5 pt-2 space-y-2">
             {isLoading
@@ -201,11 +201,7 @@ export function AdminDashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-slate-800 uppercase truncate">{r.nombre}</p>
-                      <div className="mt-1 h-1 bg-slate-200 rounded-full overflow-hidden">
-                        <div className={`h-full rounded-full transition-all duration-700 ${r.pos === 1 ? "bg-amber-400" : "bg-[#0061bd]"}`} style={{ width: `${r.pct}%` }} />
-                      </div>
                     </div>
-                    <span className={`text-xl font-bold shrink-0 tabular-nums ${r.pos === 1 ? "text-amber-500" : "text-[#004a99]"}`}>{r.valor}</span>
                   </div>
                 ))
             }

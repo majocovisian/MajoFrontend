@@ -8,7 +8,7 @@ export function useBanosManager(initialBanos: Bano[]) {
   const [banos, setBanos] = useState<Bano[]>(initialBanos);
 
   const cambiarEstado = useCallback(
-    (banoId: string, nuevoEstado: EstadoBano, usuarioActual?: string) => {
+    (banoId: string, nuevoEstado: EstadoBano, usuarioActual?: string | null) => {
       setBanos((prevBanos) =>
         prevBanos.map((bano) => {
           if (bano.id === banoId) {

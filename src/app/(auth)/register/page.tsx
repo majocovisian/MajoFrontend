@@ -1,7 +1,7 @@
 import { HelpCircle } from "lucide-react"
 import Image from "next/image"
-import { ThemeToggle } from "@/features/auth/components/ThemeToggle"
-import { SignupForm } from "@/features/auth/components/SignupForm"
+import { ThemeToggle } from "./_components/ThemeToggle"
+import { SignupForm } from "./_components/signup-form"
 
 export default function SignupPage() {
   return (

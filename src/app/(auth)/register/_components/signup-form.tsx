@@ -1,392 +1,697 @@
-"use client"
+﻿"use client"
 
-import React, { useState } from "react"
-import { useRouter } from "next/navigation" //Importacion de navegacion
+import React, { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { AtSign, Baby, Briefcase, Building2, Calendar, CreditCard, FileText, Globe, MapPin, Mail, Phone, User } from "lucide-react"
+import { useEmpleadoForm } from "@/features/empleados/hooks/useEmpleadoForm"
+import { empleadosService } from "@/features/empleados/services/empleadosService"
 import {
-  User, Camera, Mail, Phone, Lock, AtSign, Calendar,
-  Briefcase, Clock, GraduationCap, Library,
-  MapPin, Globe, Landmark, CreditCard, Building2,
-  Baby, FileText, Cake, PlusCircle, FileUp, ChevronDown, Users2, Loader2
-} from "lucide-react"
-
+  EMPLEADO_AREAS,
+  EMPLEADO_BANCOS,
+  EMPLEADO_CIUDADES,
+  EMPLEADO_HORARIOS,
+  EMPLEADO_PAISES,
+  getCargosByEmployeeType,
+} from "@/features/empleados/constants/empleados.constants"
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
-
-  const router = useRouter() // Inicializamos el router
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [currentStep, setCurrentStep] = useState(0)
+  const [verificationCode, setVerificationCode] = useState("")
+  const [notification, setNotification] = useState<string | null>(null)
 
-  // 1. Agrega este estado dentro de SignupForm
-  const [formData, setFormData] = useState({
-    nombres: "",
-    dni: "",
-    password: ""
-  })
+  const {
+    employeeType,
+    setEmployeeType,
+    formValues,
+    setField,
+    isPadreMadre,
+    setIsPadreMadre,
+    addChild,
+    removeChild,
+    updateChild,
+  } = useEmpleadoForm(undefined, "normal")
 
+  const registrationCode = useMemo(() => empleadosService.getMockRegistrationCode().codigo, [])
 
-  // --- ESTADOS ---
-  const [relacion, setRelacion] = useState("regular")
-  const [tieneHijos, setTieneHijos] = useState(false)
-  const [hijos, setHijos] = useState([{ id: Date.now() }])
-  const [paisSeleccionado, setPaisSeleccionado] = useState("")
+  const pasos = useMemo(() => {
+    const base = [
+      { label: "Tipo", subtitle: "Tipo de empleado" },
+      { label: "Personal", subtitle: "Datos básicos" },
+      { label: "Ubicación", subtitle: "Domicilio y banco" },
+    ]
 
-  // --- LÓGICA DINÁMICA DE HIJOS ---
-  const agregarHijo = () => setHijos([...hijos, { id: Date.now() }])
-  const eliminarUltimoHijo = () => {
-    if (hijos.length > 1) setHijos(hijos.slice(0, -1))
-    else setTieneHijos(false)
+    if (employeeType === "practicante") {
+      return [
+        ...base,
+        { label: "Prácticas", subtitle: "Información de pasantía" },
+        { label: "Familia", subtitle: "Dependientes" },
+      ]
+    }
+
+    return [...base, { label: "Familia", subtitle: "Dependientes" }]
+  }, [employeeType])
+
+  const cargos = useMemo(() => getCargosByEmployeeType(employeeType), [employeeType])
+  const isLastStep = currentStep === pasos.length - 1
+  const stepKey = pasos[currentStep]?.label
+
+  const validateStep = (stepIndex: number) => {
+    const step = pasos[stepIndex]?.label
+
+    if (step === "Tipo") {
+      if (!employeeType) {
+        setNotification("Selecciona el tipo de empleado antes de continuar.")
+        return false
+      }
+    }
+
+    if (step === "Personal") {
+      const requiredFields = [
+        { value: formValues.nombres, label: "Nombres" },
+        { value: formValues.apellidos, label: "Apellidos" },
+        { value: formValues.usuarioRed, label: "Usuario de Red" },
+        { value: formValues.password, label: "Contraseña" },
+        { value: formValues.email, label: "Email" },
+        { value: formValues.telefono, label: "Teléfono" },
+        { value: formValues.documentoTipo, label: "Tipo de documento" },
+        { value: formValues.numeroDocumento, label: "Número de documento" },
+        { value: formValues.horario, label: "Horario" },
+        { value: formValues.cargo, label: "Cargo" },
+        { value: formValues.area, label: "Área" },
+      ]
+
+      const missing = requiredFields.find((field) => !field.value)
+      if (missing) {
+        setNotification(`${missing.label} es obligatorio para continuar.`)
+        return false
+      }
+    }
+
+    if (step === "Ubicación") {
+      const requiredFields = [
+        { value: formValues.direccion, label: "Dirección" },
+        { value: formValues.pais, label: "País" },
+        { value: formValues.ciudad, label: "Ciudad" },
+        { value: formValues.banco, label: "Banco" },
+        { value: formValues.cci, label: "CCI" },
+      ]
+
+      const missing = requiredFields.find((field) => !field.value)
+      if (missing) {
+        setNotification(`${missing.label} es obligatorio para continuar.`)
+        return false
+      }
+    }
+
+    if (step === "Prácticas") {
+      const requiredFields = [
+        { value: formValues.institucion, label: "Institución" },
+        { value: formValues.carrera, label: "Carrera" },
+        { value: formValues.practicaInicio, label: "Fecha de inicio" },
+      ]
+
+      const missing = requiredFields.find((field) => !field.value)
+      if (missing) {
+        setNotification(`${missing.label} es obligatorio para continuar.`)
+        return false
+      }
+    }
+
+    if (step === "Familia" && isPadreMadre) {
+      const invalidChild = formValues.hijos.find((hijo) => !hijo.nombre || !hijo.edad || !hijo.dni)
+      if (invalidChild) {
+        setNotification("Completa los datos del dependiente o desactiva la opción si no aplica.")
+        return false
+      }
+    }
+
+    setNotification(null)
+    return true
   }
 
-  // --- DATOS DE UBICACIÓN ---
-  const datosUbicacion: Record<string, string[]> = {
-    "Perú": ["Lima", "Arequipa", "Trujillo", "Cusco", "Piura"],
-    "Colombia": ["Bogotá", "Medellín", "Cali", "Barranquilla"],
-    "Chile": ["Santiago", "Valparaíso", "Concepción", "Antofagasta"],
-    "México": ["CDMX", "Guadalajara", "Monterrey", "Puebla"]
-  };
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
 
-  // 2. Modifica handleRegister
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
+    if (!formValues.nombres || !formValues.usuarioRed || !formValues.password) {
+      window.alert("Completa Nombres, Usuario de Red y Contraseña antes de continuar.")
+      return
+    }
 
-    // Validación básica (puedes ver el mensaje de tu imagen aquí)
-    if (!formData.nombres || !formData.dni || !formData.password) {
-      alert("Por favor, completa los campos obligatorios (Nombres, DNI y Contraseña)")
+    if (!verificationCode.trim()) {
+      window.alert("Ingresa el código de verificación para crear la cuenta.")
       return
     }
 
     setIsLoading(true)
+    window.localStorage.setItem("registroEmpleado", JSON.stringify(formValues))
 
-    // Guardamos los datos para que el Login los reconozca
-    localStorage.setItem("userCredentials", JSON.stringify(formData))
+    if (verificationCode.trim() !== registrationCode) {
+      setNotification("Código de verificación incorrecto. Verifica y vuelve a intentarlo.")
+      setIsLoading(false)
+      return
+    }
 
+    setNotification("Espere a que un administrador o supervisor acepte la creación de la cuenta.")
     setTimeout(() => {
       setIsLoading(false)
       router.push("/login")
-    }, 2000)
+    }, 1600)
   }
 
+  const goNext = () => {
+    if (!validateStep(currentStep)) {
+      return
+    }
+    setCurrentStep((current) => Math.min(current + 1, pasos.length - 1))
+  }
+
+  const goBack = () => {
+    setCurrentStep((current) => Math.max(current - 1, 0))
+  }
+
+  const renderStepContent = () => {
+    if (currentStep === 0) {
+      return (
+        <div className="space-y-7">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+            <div className="flex items-center gap-3 mb-4">
+              <User className="w-5 h-5 text-[#004a99]" />
+              <div>
+                <p className="font-black text-slate-900 dark:text-white">Tipo de empleado</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Selecciona la modalidad que describe al nuevo empleado.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <label className={cn(
+                "cursor-pointer rounded-3xl border p-5 transition",
+                employeeType === "normal"
+                  ? "border-[#004a99] bg-[#eff6ff]"
+                  : "border-slate-200 bg-white hover:border-slate-300 dark:border-white/10 dark:bg-slate-900"
+              )}>
+                <input
+                  type="radio"
+                  name="employeeType"
+                  className="sr-only"
+                  checked={employeeType === "normal"}
+                  onChange={() => setEmployeeType("normal")}
+                />
+                <p className="font-bold text-slate-900 dark:text-white">Empleado</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Contrato habitual</p>
+              </label>
+
+              <label className={cn(
+                "cursor-pointer rounded-3xl border p-5 transition",
+                employeeType === "practicante"
+                  ? "border-[#004a99] bg-[#eff6ff]"
+                  : "border-slate-200 bg-white hover:border-slate-300 dark:border-white/10 dark:bg-slate-900"
+              )}>
+                <input
+                  type="radio"
+                  name="employeeType"
+                  className="sr-only"
+                  checked={employeeType === "practicante"}
+                  onChange={() => setEmployeeType("practicante")}
+                />
+                <p className="font-bold text-slate-900 dark:text-white">Practicante</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Convenio formativo</p>
+              </label>
+
+              <label className={cn(
+                "cursor-pointer rounded-3xl border p-5 transition",
+                employeeType === "supervisor"
+                  ? "border-[#004a99] bg-[#eff6ff]"
+                  : "border-slate-200 bg-white hover:border-slate-300 dark:border-white/10 dark:bg-slate-900"
+              )}>
+                <input
+                  type="radio"
+                  name="employeeType"
+                  className="sr-only"
+                  checked={employeeType === "supervisor"}
+                  onChange={() => setEmployeeType("supervisor")}
+                />
+                <p className="font-bold text-slate-900 dark:text-white">Supervisor</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Rol con supervisión</p>
+              </label>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (currentStep === 1) {
+      return (
+        <div className="space-y-7">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+            <div className="flex items-center gap-3 mb-4">
+              <User className="w-5 h-5 text-[#004a99]" />
+              <div>
+                <p className="font-black text-slate-900 dark:text-white">Información personal</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Completa los datos básicos del empleado.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nombres</Label>
+                <Input
+                  value={formValues.nombres}
+                  onChange={(event) => setField("nombres", event.target.value)}
+                  placeholder="Juan"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Apellidos</Label>
+                <Input
+                  value={formValues.apellidos}
+                  onChange={(event) => setField("apellidos", event.target.value)}
+                  placeholder="Pérez López"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Usuario de Red</Label>
+                <Input
+                  value={formValues.usuarioRed}
+                  onChange={(event) => setField("usuarioRed", event.target.value)}
+                  placeholder="juan.perez"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Contraseña</Label>
+                <Input
+                  type="password"
+                  value={formValues.password}
+                  onChange={(event) => setField("password", event.target.value)}
+                  placeholder="••••••••"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Email</Label>
+                <Input
+                  type="email"
+                  value={formValues.email}
+                  onChange={(event) => setField("email", event.target.value)}
+                  placeholder="correo@empresa.com"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Teléfono</Label>
+                <Input
+                  value={formValues.telefono}
+                  onChange={(event) => setField("telefono", event.target.value)}
+                  placeholder="999 123 456"
+                  className="mt-2"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo de documento</Label>
+                <Select value={formValues.documentoTipo} onValueChange={(value) => setField("documentoTipo", value)}>
+                  <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                    <SelectValue placeholder="DNI" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DNI">DNI</SelectItem>
+                    <SelectItem value="CE">Carnet de Extranjería</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nro. de documento</Label>
+                <Input
+                  value={formValues.numeroDocumento}
+                  onChange={(event) => setField("numeroDocumento", event.target.value)}
+                  placeholder="72345678"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Horario</Label>
+                <Select value={formValues.horario} onValueChange={(value) => setField("horario", value)}>
+                  <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                    <SelectValue placeholder="Selecciona horario" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EMPLEADO_HORARIOS.map((horario) => (
+                      <SelectItem key={horario} value={horario}>{horario}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cargo</Label>
+                <Select value={formValues.cargo} onValueChange={(value) => setField("cargo", value)}>
+                  <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                    <SelectValue placeholder="Selecciona cargo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cargos.map((cargo) => (
+                      <SelectItem key={cargo} value={cargo}>{cargo}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Área</Label>
+                <Select value={formValues.area} onValueChange={(value) => setField("area", value)}>
+                  <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                    <SelectValue placeholder="Selecciona área" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EMPLEADO_AREAS.map((area) => (
+                      <SelectItem key={area} value={area}>{area}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (stepKey === "Ubicación") {
+      return (
+        <div className="space-y-7">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+            <div className="flex items-center gap-3 mb-4">
+              <MapPin className="w-5 h-5 text-[#004a99]" />
+              <div>
+                <p className="font-black text-slate-900 dark:text-white">Ubicación y bancos</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Configura el domicilio y la cuenta bancaria del empleado.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              <div>
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dirección</Label>
+                <Input
+                  value={formValues.direccion}
+                  onChange={(event) => setField("direccion", event.target.value)}
+                  placeholder="Av. Principal 123, Oficina 5"
+                  className="mt-2"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div>
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">País</Label>
+                  <Select value={formValues.pais} onValueChange={(value) => setField("pais", value)}>
+                    <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                      <SelectValue placeholder="Selecciona país" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLEADO_PAISES.map((pais) => (
+                        <SelectItem key={pais} value={pais}>{pais}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ciudad</Label>
+                  <Select value={formValues.ciudad} onValueChange={(value) => setField("ciudad", value)}>
+                    <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                      <SelectValue placeholder="Selecciona ciudad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLEADO_CIUDADES.map((ciudad) => (
+                        <SelectItem key={ciudad} value={ciudad}>{ciudad}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div>
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Banco</Label>
+                  <Select value={formValues.banco} onValueChange={(value) => setField("banco", value)}>
+                    <SelectTrigger className="mt-2 h-11 rounded-xl border border-slate-200 bg-white text-left">
+                      <SelectValue placeholder="Selecciona banco" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLEADO_BANCOS.map((banco) => (
+                        <SelectItem key={banco} value={banco}>{banco}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">CCI</Label>
+                  <Input
+                    value={formValues.cci}
+                    onChange={(event) => setField("cci", event.target.value)}
+                    placeholder="00000000000000000000"
+                    className="mt-2"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (stepKey === "Familia") {
+      return (
+        <div className="space-y-7">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+            <div className="flex items-center gap-3 mb-4">
+              <Baby className="w-5 h-5 text-[#004a99]" />
+              <div>
+                <p className="font-black text-slate-900 dark:text-white">Información familiar</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Indica si el empleado tiene dependientes.</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-900">
+              <div>
+                <p className="font-bold text-slate-900 dark:text-white">¿Tiene hijos a cargo?</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Activa para registrar dependientes adicionales.</p>
+              </div>
+              <Switch checked={isPadreMadre} onCheckedChange={(checked) => setIsPadreMadre(Boolean(checked))} />
+            </div>
+
+            {isPadreMadre && (
+              <div className="space-y-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-white/10 dark:bg-slate-900">
+                {formValues.hijos.map((hijo, index) => (
+                  <div key={hijo.id} className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-950">
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="font-bold text-slate-900 dark:text-white">Hijo/a #{index + 1}</p>
+                      <Button type="button" variant="ghost" className="text-sm text-slate-500" onClick={removeChild}>
+                        Eliminar
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div>
+                        <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nombre</Label>
+                        <Input
+                          value={hijo.nombre}
+                          onChange={(event) => updateChild(hijo.id, "nombre", event.target.value)}
+                          placeholder="María"
+                          className="mt-2"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Edad</Label>
+                        <Input
+                          value={hijo.edad}
+                          onChange={(event) => updateChild(hijo.id, "edad", event.target.value)}
+                          placeholder="7"
+                          className="mt-2"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">DNI</Label>
+                        <Input
+                          value={hijo.dni}
+                          onChange={(event) => updateChild(hijo.id, "dni", event.target.value)}
+                          placeholder="12345678"
+                          className="mt-2"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" className="w-full" onClick={addChild}>
+                  + Agregar otro dependiente
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    if (stepKey === "Prácticas") {
+      return (
+        <div className="space-y-7">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+          <div className="flex items-center gap-3 mb-4">
+            <Briefcase className="w-5 h-5 text-[#004a99]" />
+            <div>
+              <p className="font-black text-slate-900 dark:text-white">Prácticas</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Completa los datos de la pasantía.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
+              <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Institución</Label>
+              <Input
+                value={formValues.institucion}
+                onChange={(event) => setField("institucion", event.target.value)}
+                placeholder="Universidad"
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Carrera</Label>
+              <Input
+                value={formValues.carrera}
+                onChange={(event) => setField("carrera", event.target.value)}
+                placeholder="Ingeniería de Sistemas"
+                className="mt-2"
+              />
+            </div>
+            <div className="lg:col-span-2">
+              <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fecha de inicio</Label>
+              <Input
+                type="date"
+                value={formValues.practicaInicio}
+                onChange={(event) => setField("practicaInicio", event.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  }
 
   return (
     <form
-      onSubmit={handleRegister} // <--- Conectamos la función al formulario
-      className={cn("space-y-12 pb-10", className)}
+      onSubmit={handleSubmit}
+      className={cn("mx-auto w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950 shadow-2xl", className)}
       {...props}
     >
-      {/* TÍTULO PRINCIPAL */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Crea tu cuenta corporativa
-        </h1>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">
-          Bienvenido a la plataforma de gestión de Majo Covisian. Complete la información para habilitar su acceso.
-        </p>
-      </div>
-
-      {/* 01. SECCIÓN: RELACIÓN LABORAL */}
-      <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <span className="bg-blue-50 dark:bg-blue-900/30 text-[#0056b3] dark:text-blue-400 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-blue-100 dark:border-blue-800">
-            01. Relación Laboral
-          </span>
-          <div className="h-[1px] flex-1 bg-slate-100 dark:bg-white/10"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <label className="relative cursor-pointer" onClick={() => setRelacion("regular")}>
-            <input type="radio" name="relacion_laboral" checked={relacion === "regular"} className="peer sr-only" readOnly />
-            <div className="p-4 rounded-2xl flex items-center gap-4 border-2 border-slate-100 dark:border-white/5 bg-white dark:bg-card transition-all peer-checked:border-[#0056b3] dark:peer-checked:border-blue-500 peer-checked:ring-4 peer-checked:ring-blue-50 dark:peer-checked:ring-blue-900/20 opacity-60 peer-checked:opacity-100">
-              <div className="p-3 bg-slate-50 dark:bg-white/5 rounded-xl text-slate-400 peer-checked:text-[#0056b3] dark:peer-checked:text-blue-400">
-                <Briefcase className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-sm text-slate-600 dark:text-slate-300">Empleado Regular</p>
-                <p className="text-[10px] text-slate-400">Contrato laboral estándar</p>
-              </div>
-            </div>
-          </label>
-
-          <label className="relative cursor-pointer" onClick={() => setRelacion("practicante")}>
-            <input type="radio" name="relacion_laboral" checked={relacion === "practicante"} className="peer sr-only" readOnly />
-            <div className="p-4 rounded-2xl flex items-center gap-4 border-2 border-slate-100 dark:border-white/5 bg-white dark:bg-card transition-all peer-checked:border-[#0056b3] dark:peer-checked:border-blue-500 peer-checked:ring-4 peer-checked:ring-blue-50 dark:peer-checked:ring-blue-900/20 opacity-60 peer-checked:opacity-100">
-              <div className="p-3 bg-slate-50 dark:bg-white/5 rounded-xl text-slate-400 peer-checked:text-[#0056b3] dark:peer-checked:text-blue-400">
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-sm text-slate-600 dark:text-slate-300">Practicante</p>
-                <p className="text-[10px] text-slate-400">Convenio de aprendizaje</p>
-              </div>
-            </div>
-          </label>
-        </div>
-
-        {/* PANEL ACADÉMICO PARA PRACTICANTES */}
-        {relacion === "practicante" && (
-          <div className="p-8 bg-blue-50/50 dark:bg-blue-950/20 rounded-[2.5rem] border border-blue-100 dark:border-blue-900/30 animate-in fade-in slide-in-from-top-2 duration-300 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Institución" icon={<Building2 className="w-4 h-4" />} placeholder="Ej: Universidad..." />
-              <InputGroup label="Carrera" icon={<Briefcase className="w-4 h-4" />} placeholder="Ej: Administración..." />
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase text-slate-500 ml-1">Ciclo Actual</label>
-                <select className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 text-sm dark:text-slate-300 appearance-none outline-none focus:border-blue-400">
-                  <option className="dark:bg-slate-900">Selecciona Ciclo</option>
-                  <option className="dark:bg-slate-900">5to Ciclo</option>
-                  <option className="dark:bg-slate-900">6to Ciclo</option>
-                </select>
-              </div>
-              <InputGroup label="Inicio de Prácticas" icon={<Calendar className="w-4 h-4" />} type="date" />
-            </div>
+      <div className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/95 px-6 py-5 backdrop-blur-sm dark:border-white/10 dark:bg-slate-950/95">
+        <div className="space-y-4">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Registro</p>
+            <h2 className="mt-2 text-3xl font-black text-slate-900 dark:text-white">Agregar empleado</h2>
+            <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">Completa los pasos para crear al empleado en el sistema.</p>
           </div>
-        )}
-      </div>
 
-      {/* 02. SECCIÓN: INFORMACIÓN PERSONAL */}
-      <div className="bg-white dark:bg-card p-10 rounded-[2.5rem] border border-slate-100 dark:border-white/10 shadow-sm space-y-8 w-full transition-colors duration-500">
-        <div className="flex items-center gap-4">
-          <span className="bg-[#eef4ff] dark:bg-blue-950/50 text-[#0056b3] dark:text-blue-400 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider">
-            02. Información Personal
-          </span>
-          <div className="h-[1px] flex-1 bg-slate-100 dark:bg-white/10"></div>
-        </div>
-
-        {/* Foto + Campos Superiores */}
-        <div className="grid grid-cols-1 xl:grid-cols-[220px_1fr] gap-10">
-          <div className="flex flex-col items-center pt-6">
-            <div className="relative group">
-              <div className="w-36 h-36 rounded-full border-2 border-dashed border-slate-200 dark:border-white/20 bg-slate-50 dark:bg-white/5 flex items-center justify-center overflow-hidden">
-                <Camera className="w-12 h-12 text-slate-300 dark:text-slate-600" />
-              </div>
-              <button type="button" className="absolute bottom-2 right-1 bg-[#0056b3] p-2.5 rounded-full text-white border-4 border-white dark:border-card shadow-lg hover:scale-110 transition-transform">
-                <PlusCircle className="w-4 h-4" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            {pasos.map((step, index) => (
+              <button
+                key={step.label}
+                type="button"
+                disabled={index > currentStep + 1}
+                onClick={() => index <= currentStep + 1 && setCurrentStep(index)}
+                className={cn(
+                  "flex min-w-0 flex-col rounded-2xl border p-3 text-left transition",
+                  index === currentStep
+                    ? "border-[#004a99] bg-[#eff6ff] text-[#004a99]"
+                    : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-500 dark:hover:bg-slate-800",
+                  index > currentStep + 1 && "cursor-not-allowed opacity-50"
+                )}
+              >
+                <span className="text-sm font-black">{index + 1}</span>
+                <span className="mt-1 text-[12px] font-bold truncate">{step.label}</span>
+                <span className="mt-1 text-[10px] font-medium text-slate-400 truncate">{step.subtitle}</span>
               </button>
-            </div>
-            <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Foto de Perfil</p>
-          </div>
-
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Nombres" icon={<User className="w-4 h-4" />} placeholder="Tus nombres" value={formData.nombres}
-                onChange={(e: any) => setFormData({ ...formData, nombres: e.target.value })} />
-              <InputGroup label="Apellidos" icon={<User className="w-4 h-4" />} placeholder="Tus apellidos" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Usuario de Red" icon={<AtSign className="w-4 h-4" />} placeholder="m.apellido" />
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 ml-1">Cargo</label>
-                <div className="relative">
-                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <select className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none focus:border-blue-400">
-                    <option className="dark:bg-slate-900">Seleccione Cargo</option>
-                    <option className="dark:bg-slate-900" value="ventas">Ventas / Call Center</option>
-                    <option className="dark:bg-slate-900" value="admin">Administrativo</option>
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InputGroup label="Contraseña" icon={<Lock className="w-4 h-4" />} placeholder="••••••••" type="password" value={formData.password} onChange={(e: any) => setFormData({ ...formData, password: e.target.value })} />
-              <InputGroup label="Confirmar" icon={<Lock className="w-4 h-4" />} placeholder="••••••••" type="password" />
-            </div>
-          </div>
-        </div>
-
-        {/* Campos de contacto y horario */}
-        <div className="pt-4 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 ml-1">Horario</label>
-              <div className="relative">
-                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none">
-                  <option className="dark:bg-slate-900">Seleccione Horario</option>
-                  <option className="dark:bg-slate-900">Mañana (08:00 - 17:00)</option>
-                  <option className="dark:bg-slate-900">Tarde (14:00 - 22:00)</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-            <InputGroup label="Fec. Nacimiento" icon={<Calendar className="w-4 h-4" />} type="date" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 ml-1">Documento</label>
-              <div className="relative">
-                <select className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none">
-                  <option className="dark:bg-slate-900">DNI</option>
-                  <option className="dark:bg-slate-900">Carnet Extranjería</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-            <InputGroup label="Número de Documento" icon={<FileText className="w-4 h-4" />} placeholder="Nro de documento" value={formData.dni} onChange={(e: any) => setFormData({ ...formData, dni: e.target.value })} />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <InputGroup label="Email Personal" icon={<Mail className="w-4 h-4" />} placeholder="ejemplo@correo.com" />
-            <InputGroup label="Teléfono" icon={<Phone className="w-4 h-4" />} placeholder="+51 900 000 000" />
-          </div>
-        </div>
-      </div>
-
-      {/* 03. SECCIÓN: UBICACIÓN Y BANCO */}
-      <div className="p-8 bg-slate-50/50 dark:bg-white/5 rounded-[2.5rem] border border-slate-100 dark:border-white/10 space-y-6">
-        <div className="flex items-center gap-2 text-[#0056b3] dark:text-blue-400">
-          <MapPin className="w-4 h-4" />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Ubicación y Domicilio</span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5">
-          <InputGroup label="Dirección Completa" icon={<MapPin className="w-4 h-4" />} placeholder="Calle, Número, Departamento..." />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-slate-500 ml-1">País</label>
-              <div className="relative">
-                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select
-                  value={paisSeleccionado}
-                  onChange={(e) => setPaisSeleccionado(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none"
-                >
-                  <option value="" className="dark:bg-slate-900">Seleccione País</option>
-                  {Object.keys(datosUbicacion).map(p => <option key={p} value={p} className="dark:bg-slate-900">{p}</option>)}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-slate-500 ml-1">Ciudad / Distrito</label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <select
-                  disabled={!paisSeleccionado}
-                  className="h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 pl-10 pr-10 text-sm text-slate-600 dark:text-slate-300 appearance-none outline-none disabled:opacity-50"
-                >
-                  <option value="" className="dark:bg-slate-900">{!paisSeleccionado ? "Elija un país" : "Seleccione ciudad"}</option>
-                  {paisSeleccionado && datosUbicacion[paisSeleccionado].map(c => <option key={c} value={c} className="dark:bg-slate-900">{c}</option>)}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-100 dark:border-white/5">
-          <InputGroup label="Banco" icon={<Landmark className="w-4 h-4" />} placeholder="Entidad Bancaria" />
-          <InputGroup label="CCI (Interbancario)" icon={<CreditCard className="w-4 h-4" />} placeholder="000-000-00000000000-00" />
-        </div>
-      </div>
-
-      {/* 04. SECCIÓN: INFORMACIÓN FAMILIAR */}
-      <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <span className="bg-blue-50 dark:bg-blue-900/30 text-[#0056b3] dark:text-blue-400 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-blue-100 dark:border-blue-800">
-            03. Información Familiar
-          </span>
-          <div className="h-[1px] flex-1 bg-slate-100 dark:bg-white/10"></div>
-        </div>
-
-        <div className="p-6 bg-white dark:bg-card rounded-3xl border border-slate-100 dark:border-white/10 flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-2xl text-[#0056b3] dark:text-blue-400">
-              <Users2 className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">Cargas Familiares</p>
-              <p className="text-xs text-slate-400">¿Tiene hijos dependientes?</p>
-            </div>
-          </div>
-          <Switch checked={tieneHijos} onCheckedChange={setTieneHijos} className="data-[state=checked]:bg-[#0056b3]" />
-        </div>
-
-        {tieneHijos && (
-          <div className="p-8 bg-slate-50/50 dark:bg-white/5 rounded-[2.5rem] border border-slate-100 dark:border-white/10 space-y-10 animate-in fade-in slide-in-from-top-2 duration-300">
-            {hijos.map((hijo, index) => (
-              <div key={hijo.id} className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8 border-b border-slate-100 dark:border-white/5 pb-8 last:border-0 last:pb-0">
-                <div className="space-y-6">
-                  <InputGroup label={`Nombre Hijo/a #${index + 1}`} icon={<Baby className="w-4 h-4" />} placeholder="Nombre completo" />
-                  <div className="grid grid-cols-2 gap-4">
-                    <InputGroup label="DNI" icon={<FileText className="w-4 h-4" />} placeholder="Nro DNI" />
-                    <InputGroup label="Edad" icon={<Cake className="w-4 h-4" />} placeholder="Edad" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 ml-1">Documento Hijo</label>
-                  <div className="border-2 border-dashed border-slate-200 dark:border-white/10 bg-white dark:bg-card rounded-2xl h-[160px] flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-blue-50/50 dark:hover:bg-white/10 transition-colors">
-                    <FileUp className="w-5 h-5 text-slate-400" />
-                    <p className="font-bold text-[10px] text-slate-500 uppercase">Subir Documento</p>
-                  </div>
-                </div>
-              </div>
             ))}
-            <div className="flex gap-4">
-              <Button type="button" variant="ghost" onClick={agregarHijo} className="text-[#0056b3] dark:text-blue-400 font-bold px-4 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                <PlusCircle className="w-4 h-4 mr-2" /> Añadir otro
-              </Button>
-              <Button type="button" variant="ghost" onClick={eliminarUltimoHijo} className="text-red-500 font-bold px-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20">
-                Quitar último
-              </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        {renderStepContent()}
+
+        {isLastStep && (
+          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-slate-900">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-black text-slate-900 dark:text-white">Código de verificación</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Introduce el código diario que compartió el administrador para crear la cuenta.</p>
+              </div>
+              <div className="flex w-full flex-col gap-3 sm:flex-row sm:w-auto">
+                <Input
+                  value={verificationCode}
+                  onChange={(event) => setVerificationCode(event.target.value)}
+                  placeholder="MAJO-040726"
+                  className="h-12 w-full rounded-xl border-slate-200 bg-white text-sm text-slate-900 dark:border-white/10 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
             </div>
+            {notification && (
+              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900 dark:border-emerald-700/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                {notification}
+              </div>
+            )}
           </div>
         )}
+      </div>
 
-        <div className="max-w-xs">
-          <Input className="h-12 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-center placeholder:text-slate-300" placeholder="Código de Registro" />
+      <div className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950/95">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            {currentStep > 0 && (
+              <button
+                type="button"
+                onClick={goBack}
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300"
+              >
+                Atrás
+              </button>
+            )}
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {!isLastStep ? (
+              <button
+                type="button"
+                onClick={goNext}
+                className="rounded-full bg-[#0056b3] px-6 py-2 text-sm font-black text-white shadow-xl hover:bg-[#004494]"
+              >
+                Siguiente
+              </button>
+            ) : (
+              <Button type="submit" disabled={isLoading} className="rounded-full bg-[#0056b3] px-6 py-2 text-sm font-black text-white shadow-xl hover:bg-[#004494]">
+                {isLoading ? "Registrando..." : "Completar registro"}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-
-      {/* BOTONES FINALES */}
-      <div className="flex flex-col md:flex-row gap-4 pt-8 border-t border-slate-100 dark:border-white/5">
-        <Button
-          type="submit"
-          disabled={isLoading}
-          className="flex-1 h-14 bg-[#0056b3] hover:bg-[#004494] text-white font-bold rounded-2xl shadow-xl transition-all disabled:opacity-70"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Procesando registro...
-            </>
-          ) : (
-            "Completar Registro"
-          )}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="flex-1 h-14 rounded-2xl text-slate-500"
-          onClick={() => router.push("/")}
-        >
-          Cancelar
-        </Button>
-      </div>
-
     </form>
-  )
-} //
-
-
-// FUNCIÓN DE GRUPO DE INPUTS (Auxiliar)
-function InputGroup({ label, icon, ...props }: any) {
-  return (
-    <div className="space-y-2 w-full">
-      {label && <label className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-500 ml-1">{label}</label>}
-      <div className="relative group">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
-          {icon}
-        </div>
-        <Input
-          {...props}
-          className={cn(
-            "pl-10 h-11 rounded-xl border-slate-200 bg-white transition-all shadow-sm focus:border-blue-400",
-            "dark:border-white/10 dark:bg-white/10 dark:text-white dark:placeholder:text-slate-600 dark:focus:border-blue-500"
-          )}
-        />
-      </div>
-    </div>
   )
 }

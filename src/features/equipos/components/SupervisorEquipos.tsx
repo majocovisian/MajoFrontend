@@ -131,7 +131,6 @@ export function SupervisorEquipos() {
             <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-700 border-b border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
               <tr>
                 <th className="px-6 py-4">Colaborador</th>
-                <th className="px-6 py-4">Código</th>
                 <th className="px-6 py-4">Cargo / Rol</th>
                 <th className="px-6 py-4">Área</th>
                 <th className="px-6 py-4">Horario</th>
@@ -149,7 +148,7 @@ export function SupervisorEquipos() {
                       {empleado.name} {empleado.apellidos}
                     </td>
                     <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
-                      {empleado.codigoEmpleado}
+                      {empleado.id}
                     </td>
                     <td className="px-6 py-4">{empleado.role}</td>
                     <td className="px-6 py-4">

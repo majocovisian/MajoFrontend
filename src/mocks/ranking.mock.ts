@@ -10,7 +10,7 @@ function fullName(employee: Empleado) {
   return `${employee.name} ${employee.apellidos ?? ""}`.trim();
 }
 
-function buildEntry(employee: Empleado, index: number, value: number, format: "percent" | "money"): EntradaRanking {
+function buildEntry(employee: Empleado, index: number, value: number, format: "percent" | "count"): EntradaRanking {
   return {
     pos: index + 1,
     empleadoId: employee.id,
@@ -20,8 +20,8 @@ function buildEntry(employee: Empleado, index: number, value: number, format: "p
     tipoEmpleado: employee.type,
     equipoId: employee.equipoId,
     supervisorId: employee.supervisorId,
-    valor: format === "percent" ? `${value}%` : `$${value.toLocaleString("en-US")}`,
-    pct: format === "percent" ? value : Math.min(100, Math.round((value / 14500) * 100)),
+    valor: format === "percent" ? `${value}%` : `${value} ventas`,
+    pct: format === "percent" ? value : Math.min(100, Math.round((value / 12) * 100)),
     avatar: initials(employee),
   };
 }
@@ -40,7 +40,7 @@ const ventasBase = initialEmployeesData
   .filter((employee) => employee.type === "Empleado")
   .map((employee, index) => ({
     employee,
-    value: 14500 - index * 1750 - (employee.role.toLowerCase().includes("soporte") ? 3800 : 0),
+    value: Math.max(3, 14 - index * 2 - (employee.role.toLowerCase().includes("soporte") ? 2 : 0)),
   }))
   .sort((a, b) => b.value - a.value);
 
@@ -49,5 +49,5 @@ export const asistenciaRankingMock: EntradaRanking[] = asistenciaBase.map(({ emp
 );
 
 export const ventasRankingMock: EntradaRanking[] = ventasBase.map(({ employee, value }, index) =>
-  buildEntry(employee, index, value, "money")
+  buildEntry(employee, index, value, "count")
 );

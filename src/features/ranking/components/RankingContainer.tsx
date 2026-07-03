@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Users, DollarSign, Medal } from "lucide-react";
+import { Users, ShoppingCart, Medal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TipoRanking } from "@/types/ranking.types";
@@ -54,7 +54,7 @@ export function RankingContainer() {
       <div className="flex gap-2">
         {[
           { key: "asistencia", label: "Mejor Asistencia", icon: Users },
-          { key: "ventas", label: "Mejores Ventas", icon: DollarSign },
+          { key: "ventas", label: "Mejores Ventas", icon: ShoppingCart },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}

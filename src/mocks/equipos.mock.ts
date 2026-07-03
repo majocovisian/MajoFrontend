@@ -70,7 +70,7 @@ function toSupervisor(employee: Empleado): SupervisorEquipo {
 function toMember(employee: Empleado, index = 0): MiembroEquipoDetalle {
   return {
     id: employee.id,
-    codigo: employee.codigoEmpleado ?? `MC-${String(employee.id).padStart(3, "0")}`,
+    codigo: `MC-${String(employee.id).padStart(3, "0")}`,
     nombre: fullName(employee).toUpperCase(),
     puesto: employee.role,
     campania: employee.area,

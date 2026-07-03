@@ -11,16 +11,23 @@ import { FormComisionModal } from "./FormComisionModal";
 import { useComisiones } from "../hooks/useComisiones";
 import { useFormComision } from "../hooks/useFormComision";
 import { Venta } from "@/types/comision.types";
+import type { UserRole } from "@/types/auth.types";
 
-export function SupervisorComisionView() {
+interface Props {
+  role: UserRole;
+  userId?: number;
+}
+
+export function SupervisorComisionView({ role, userId }: Props) {
   const { 
     ventas, 
     asesores, 
     selectedAsesor, 
     handleSelectAsesor, 
     handleClearSelection, 
-    conversionRate 
-  } = useComisiones();
+    conversionRate,
+    metrics
+  } = useComisiones(role, userId);
 
   const {
     isModalOpen,
@@ -42,15 +49,15 @@ export function SupervisorComisionView() {
   };
 
   const kpisSupervisor = [
-    { title: "Ventas Totales", value: "150", icon: <ShoppingCart size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-blue-600" },
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-amber-500" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-emerald-500" },
-    { title: "Cancelada", value: "20", icon: <ArrowLeft size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-red-500" },
+    { title: "Ventas Realizadas", value: `${metrics.ventasTotales}`, icon: <ShoppingCart size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-blue-600" },
+    { title: "Ventas Firmadas", value: `${metrics.ventasFirmadas}`, icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-amber-500" },
+    { title: "Cierres Completos", value: `${metrics.cierresCompletos}`, icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-emerald-500" },
+    { title: "Canceladas", value: `${metrics.canceladas}`, icon: <ArrowLeft size={24} />, bg: "bg-white", textColor: "text-gray-900", iconBg: "bg-red-500" },
   ];
 
   const kpisConversion = [
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
+    { title: "Ventas Firmadas", value: `${metrics.ventasFirmadas}`, icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
+    { title: "Cierres Completos", value: `${metrics.cierresCompletos}`, icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
     { title: "Tasa de Conversión", value: `${conversionRate}%`, icon: <Percent size={24} />, bg: "bg-white", textColor: "text-slate-800", iconBg: "bg-slate-800" },
   ];
 

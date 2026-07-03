@@ -11,7 +11,7 @@ import { useFormComision } from "../hooks/useFormComision";
 import { Venta } from "@/types/comision.types";
 
 export function EmpleadoComisionView() {
-  const { ventas, conversionRate } = useComisiones();
+  const { ventas, conversionRate, metrics } = useComisiones();
   const {
     isModalOpen,
     setIsModalOpen,
@@ -31,8 +31,8 @@ export function EmpleadoComisionView() {
   };
 
   const kpis = [
-    { title: "Ventas Firmadas", value: "85", icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
-    { title: "Cierres Completos", value: "60", icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
+    { title: "Ventas Realizadas", value: `${metrics.ventasTotales}`, icon: <FileSignature size={24} />, bg: "bg-white", textColor: "text-[#003d7a]", iconBg: "bg-[#0061bd]" },
+    { title: "Cierres Completos", value: `${metrics.cierresCompletos}`, icon: <CheckCircle size={24} />, bg: "bg-white", textColor: "text-emerald-800", iconBg: "bg-[#22c55e]" },
     { title: "Tasa de Conversión", value: `${conversionRate}%`, icon: <Percent size={24} />, bg: "bg-white", textColor: "text-slate-800", iconBg: "bg-slate-800" },
   ];
 

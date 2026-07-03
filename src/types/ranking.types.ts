@@ -18,6 +18,6 @@ export interface EntradaRanking {
 
 export interface MetricasRanking {
   promedioAsistencia: string;
-  ventasTotales: string;
+  ventasTotales: number;
   metaMensual: number;
 }

@@ -1,6 +1,6 @@
 export interface ReciboHonorarios {
   id: number;
-  empleadoId: string;
+  empleadoId: number;
   empleado: string;
   rol: "Empleado" | "Practicante" | "Supervisor";
   area: string;

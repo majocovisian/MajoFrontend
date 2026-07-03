@@ -63,7 +63,7 @@ export function RankingTable({ data, tipo }: Props) {
               <th className="px-4 py-3 text-center w-12">#</th>
               <th className="px-3 py-3 text-left">Nombre</th>
               <th className="px-3 py-3 text-left hidden lg:table-cell">Cargo</th>
-              <th className="px-3 py-3 text-center">Valor</th>
+              <th className="px-3 py-3 text-center">Ventas</th>
               <th className="px-3 py-3 text-center hidden md:table-cell">Área</th>
               <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
             </tr>

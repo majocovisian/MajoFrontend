@@ -77,7 +77,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                     <div>
                       <p className="text-sm font-black uppercase text-slate-900">{item.empleado}</p>
                       <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                        {item.trabajadorId} · {item.rol} · RUC {item.ruc}
+                        {item.rol} · RUC {item.ruc}
                       </p>
                     </div>
                   </div>

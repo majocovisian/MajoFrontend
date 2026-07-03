@@ -27,7 +27,7 @@ export function ComisionDetalleModal({ isOpen, onOpenChange, sale }: Props) {
                 Resumen de la Venta
               </DialogTitle>
               <DialogDescription className="text-sm text-gray-500 mt-1">
-                Detalles de la comisión registrada
+                Detalles de la venta registrada
               </DialogDescription>
             </div>
           </div>

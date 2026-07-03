@@ -12,7 +12,6 @@ export interface Empleado {
   status: "Activo" | "Inactivo";
   horario: string;
   photo: string;
-  codigoEmpleado?: string;
   fechaIngreso?: string;
   origenRegistro?: "admin" | "auto_registro";
   usuarioRed?: string;

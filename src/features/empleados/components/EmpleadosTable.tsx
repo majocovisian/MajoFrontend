@@ -20,7 +20,6 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
         <TableHeader className="bg-[#d1d5db]">
           <TableRow className="border-b-0 hover:bg-[#d1d5db]">
             <TableHead className="w-20 font-bold text-slate-800 text-xs pl-6">FOTO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">CÓDIGO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">TIPO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">CARGO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">NOMBRE</TableHead>
@@ -44,7 +43,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={9} className="text-center py-8 text-slate-500 font-medium text-sm">
+              <TableCell colSpan={8} className="text-center py-8 text-slate-500 font-medium text-sm">
                 No se encontraron empleados con los filtros actuales.
               </TableCell>
             </TableRow>
@@ -77,7 +76,6 @@ function EmployeeRow({
           <AvatarFallback>{employee.name.substring(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
       </TableCell>
-      <TableCell className="text-slate-700 text-xs font-black">{employee.codigoEmpleado ?? `MC-00${employee.id}`}</TableCell>
       <TableCell className="text-slate-700 text-sm font-medium">{employee.type}</TableCell>
       <TableCell className="text-slate-600 text-sm">{employee.role}</TableCell>
       <TableCell className="text-slate-900 text-sm font-semibold">{employee.name}</TableCell>

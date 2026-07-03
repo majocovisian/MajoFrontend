@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Users, DollarSign, TrendingUp } from "lucide-react";
+import { Users, ShoppingCart, TrendingUp } from "lucide-react";
 import { MetricasRanking } from "@/types/ranking.types";
 
 interface Props {
@@ -7,10 +7,11 @@ interface Props {
 }
 
 export function RankingKpis({ metrics }: Props) {
+  const progress = Math.min(100, Math.round((metrics.ventasTotales / Math.max(metrics.metaMensual, 1)) * 100));
   const stats = [
     { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
-    { label: "Ventas Totales", value: metrics.ventasTotales, icon: DollarSign, color: "from-emerald-600 to-emerald-800" },
-    { label: "Meta Mensual", value: `${metrics.metaMensual}%`, icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
+    { label: "Ventas Realizadas", value: `${metrics.ventasTotales} ventas`, icon: ShoppingCart, color: "from-emerald-600 to-emerald-800" },
+    { label: "Meta Mensual", value: `${metrics.metaMensual} ventas`, icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
   ];
 
   return (
@@ -26,7 +27,7 @@ export function RankingKpis({ metrics }: Props) {
           <h4 className="text-2xl font-black leading-none tabular-nums text-black relative z-10 text-left">{s.value}</h4>
           {s.bar && (
             <div className="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden relative z-10">
-              <div className="h-full w-[82%] bg-gradient-to-r from-[#004a99] to-[#0061bd] rounded-full shadow-sm" />
+              <div className="h-full bg-gradient-to-r from-[#004a99] to-[#0061bd] rounded-full shadow-sm" style={{ width: `${progress}%` }} />
             </div>
           )}
         </div>

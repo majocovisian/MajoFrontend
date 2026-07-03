@@ -17,7 +17,7 @@ interface CalendarDay {
 interface EmpleadoLibretaModalProps {
   employee: Empleado | null;
   isOpen: boolean;
-  onClose: (val: boolean) => void;
+  onClose: (val: boolean) => void; 
   calendarDays: CalendarDay[];
   updateDayStatus: (id: string, newStatus: CalendarDayStatus) => void;
 }
@@ -54,7 +54,7 @@ export function EmpleadoLibretaModal({ employee, isOpen, onClose, calendarDays, 
               </div>
               <div>
                 <h2 className="text-lg font-black text-slate-900 leading-tight tracking-tight">{employee.name}</h2>
-                <p className="text-xs font-semibold text-slate-500">ID: MC-00{employee.id} • {employee.role}</p>
+                <p className="text-xs font-semibold text-slate-500">{employee.role}</p>
               </div>
             </div>
 

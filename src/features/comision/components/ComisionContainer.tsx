@@ -25,19 +25,16 @@ const mapRoleToRol = (role: string | null): Rol => {
 
 export function ComisionContainer() {
   const { getRole, getUser } = useSession();
-  const userRole = getRole();
+  const userRole = getRole() ?? "empleado";
   const rol = mapRoleToRol(userRole);
   const user = getUser();
   const { formattedTime, formattedDate } = useClock();
 
   const renderView = () => {
     switch (rol) {
-      case "ADMIN":
-        return <SupervisorComisionView />;
-      case "SUPERVISOR":
-        return <SupervisorComisionView />;
-      default:
-        return <EmpleadoComisionView />;
+      case "ADMIN": return <AdminComisionView role={userRole} userId={user?.id} />;
+      case "SUPERVISOR": return <SupervisorComisionView role={userRole} userId={user?.id} />;
+      default: return <EmpleadoComisionView />;
     }
   };
 

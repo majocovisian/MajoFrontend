@@ -77,7 +77,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     <div>
                       <p className="text-sm font-black uppercase text-slate-900">{recibo.empleado}</p>
                       <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                        {recibo.empleadoId} · {recibo.rol} · {recibo.area}
+                        {recibo.rol} · {recibo.area}
                       </p>
                     </div>
                   </div>

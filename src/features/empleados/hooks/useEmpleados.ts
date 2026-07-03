@@ -2,14 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { empleadosService } from "../services/empleadosService";
 import type { CodigoRegistroDiario, Empleado, SolicitudRegistroEmpleado } from "@/types/empleado.types";
 
-function getNextEmployeeCode(items: Empleado[]) {
-  const max = items.reduce((current, item) => {
-    const numeric = Number((item.codigoEmpleado ?? "").replace(/\D/g, ""));
-    return Number.isFinite(numeric) ? Math.max(current, numeric) : current;
-  }, 0);
-  return `MC-${String(max + 1).padStart(3, "0")}`;
-}
-
 function buildEmployeeFromRequest(request: SolicitudRegistroEmpleado, employees: Empleado[]): Empleado {
   return {
     id: Date.now(),
@@ -20,7 +12,6 @@ function buildEmployeeFromRequest(request: SolicitudRegistroEmpleado, employees:
     status: "Activo",
     horario: request.horarioSolicitado,
     photo: "",
-    codigoEmpleado: getNextEmployeeCode(employees),
     fechaIngreso: new Date().toISOString().slice(0, 10),
     origenRegistro: "auto_registro",
     usuarioRed: request.email.split("@")[0],
@@ -67,7 +58,6 @@ export function useEmpleados() {
       const search = searchTerm.toLowerCase();
       const matchesSearch = [
         employee.name,
-        employee.codigoEmpleado ?? "",
         employee.email ?? "",
         employee.role,
         employee.area,
@@ -111,7 +101,6 @@ export function useEmpleados() {
     setEmpleados((prev) => [
       {
         ...empleado,
-        codigoEmpleado: empleado.codigoEmpleado ?? getNextEmployeeCode(prev),
         fechaIngreso: empleado.fechaIngreso ?? new Date().toISOString().slice(0, 10),
         origenRegistro: empleado.origenRegistro ?? "admin",
       },

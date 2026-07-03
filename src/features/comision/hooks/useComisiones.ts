@@ -1,19 +1,20 @@
 import { useState, useMemo } from "react";
 import { comisionService } from "../services/comisionService";
 import { Venta, AsesorResumen } from "@/types/comision.types";
+import type { UserRole } from "@/types/auth.types";
 
-export function useComisiones() {
+export function useComisiones(role?: UserRole, userId?: number) {
   const [selectedAsesor, setSelectedAsesor] = useState<AsesorResumen | null>(null);
   
   // En un caso real, esto se cargaría con useEffect
-  const allVentas = comisionService.getVentas();
-  const asesores = comisionService.getAsesores();
-  const metrics = comisionService.getMetricasGlobales();
+  const allVentas = comisionService.getVentas(role, userId);
+  const asesores = comisionService.getAsesores(role, userId);
+  const metrics = comisionService.getMetricasGlobales(role, userId);
 
   const filteredVentas = useMemo(() => {
     if (!selectedAsesor) return allVentas;
-    return comisionService.getVentasByAsesor(selectedAsesor.id);
-  }, [selectedAsesor, allVentas]);
+    return comisionService.getVentasByAsesor(selectedAsesor.id, role, userId);
+  }, [selectedAsesor, allVentas, role, userId]);
 
   const handleSelectAsesor = (asesor: AsesorResumen) => setSelectedAsesor(asesor);
   const handleClearSelection = () => setSelectedAsesor(null);

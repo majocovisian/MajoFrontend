@@ -17,7 +17,7 @@ interface CalendarDay {
 interface EmpleadoLibretaModalProps {
   employee: Empleado | null;
   isOpen: boolean;
-  onClose: (val: boolean) => void;
+  onClose: (val: boolean) => void; 
   calendarDays: CalendarDay[];
   updateDayStatus: (id: string, newStatus: CalendarDayStatus) => void;
 }

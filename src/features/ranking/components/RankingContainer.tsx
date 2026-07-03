@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Users, DollarSign, Medal } from "lucide-react";
+import { Users, DollarSign, Medal, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TipoRanking } from "@/types/ranking.types";
@@ -25,27 +25,43 @@ export function RankingContainer() {
 
   return (
     <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-slate-50 dark:bg-[#0b0f19]">
-      {/* HEADER */}
-      <header className="flex flex-wrap justify-between items-start gap-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="space-y-1 text-left">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
-            Ranking de Empleados
-          </h1>
-          <p className="text-sm text-slate-500 font-medium">
-            {role === "supervisor"
-              ? "Ranking filtrado solo para mi equipo"
-              : activeTab === "asistencia"
-                ? "Asistencia de empleados y supervisores"
-                : "Ventas solo de empleados"}{" "}
-            — <span className="font-black text-[#0061bd]">Covisian</span>
-          </p>
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <Trophy size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Desempeño
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Ranking de Empleados
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              {role === "supervisor"
+                ? "Ranking filtrado solo para mi equipo"
+                : activeTab === "asistencia"
+                  ? "Asistencia de empleados y supervisores"
+                  : "Ventas solo de empleados"}
+            </p>
+          </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">
-            {currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })}
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            {currentTime.toLocaleTimeString("es-PE", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            }).replace('a. m.', 'AM').replace('p. m.', 'PM')}
           </p>
-          <p className="text-[11px] font-bold text-slate-500 mt-1 capitalize dark:text-slate-300">
-            {currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            {currentTime.toLocaleDateString("es-PE", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
           </p>
         </div>
       </header>
@@ -60,9 +76,11 @@ export function RankingContainer() {
             key={key}
             onClick={() => setActiveTab(key as TipoRanking)}
             className={`flex items-center gap-2 px-6 h-10 rounded-xl font-black text-[11px] uppercase tracking-tight transition-all duration-300
-              ${activeTab === key 
-                ? "bg-white text-black shadow-sm border border-slate-200 scale-105 dark:bg-white/60 dark:backdrop-blur-md dark:border-white/40 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-                : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-[#004a99] dark:bg-black/20 dark:backdrop-blur-sm dark:border-transparent dark:text-white/50 dark:hover:bg-black/30 dark:hover:text-white"}`}
+              ${
+                activeTab === key
+                  ? "bg-white text-black shadow-sm border border-slate-200 scale-105 dark:bg-white/60 dark:backdrop-blur-md dark:border-white/40 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+                  : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-[#004a99] dark:bg-black/20 dark:backdrop-blur-sm dark:border-transparent dark:text-white/50 dark:hover:bg-black/30 dark:hover:text-white"
+              }`}
           >
             <Icon size={14} />
             {label}
@@ -74,7 +92,11 @@ export function RankingContainer() {
       {isLoading ? (
         <div className="flex items-end justify-center gap-4 pt-6 pb-2">
           {[120, 160, 100].map((h, i) => (
-            <Skeleton key={i} className="rounded-2xl bg-slate-200 dark:bg-white/20" style={{ height: h, width: 112 }} />
+            <Skeleton
+              key={i}
+              className="rounded-2xl bg-slate-200 dark:bg-white/20"
+              style={{ height: h, width: 112 }}
+            />
           ))}
         </div>
       ) : (
@@ -89,7 +111,8 @@ export function RankingContainer() {
         <div className="flex items-center gap-2 px-1 mb-3">
           <Medal size={16} className="text-[#004a99] dark:text-white/80" />
           <h4 className="text-[12px] font-black text-slate-700 uppercase tracking-wider dark:text-white">
-            Tabla Completa — {activeTab === "asistencia" ? "Mejor Asistencia" : "Mejores Ventas"}
+            Tabla Completa —{" "}
+            {activeTab === "asistencia" ? "Mejor Asistencia" : "Mejores Ventas"}
           </h4>
           <Badge className="bg-[#004a99]/10 text-[#004a99] border-none text-[9px] font-black uppercase px-2 dark:bg-white/20 dark:text-white">
             {data.length} registros
@@ -97,7 +120,12 @@ export function RankingContainer() {
         </div>
         {isLoading ? (
           <div className="space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl bg-slate-200 dark:bg-white/20" />)}
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton
+                key={i}
+                className="h-12 w-full rounded-xl bg-slate-200 dark:bg-white/20"
+              />
+            ))}
           </div>
         ) : (
           <RankingTable data={data} tipo={activeTab} />

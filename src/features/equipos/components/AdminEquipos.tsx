@@ -9,7 +9,6 @@ import {
   Users,
   Layers,
   Merge,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,8 +112,7 @@ export function AdminEquipos({ canManage = true }: Props) {
               </Button>
 
               <Button
-                variant="outline"
-                className="rounded-md border-[#004a99] font-black uppercase text-[#004a99] hover:bg-[#004a99] hover:text-white"
+                className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
                 onClick={() => setIsFusionOpen(true)}
               >
                 <Merge size={16} className="mr-2" />

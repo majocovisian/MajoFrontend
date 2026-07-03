@@ -57,7 +57,7 @@ export function LoginForm({ className }: { className?: string }) {
             <Input
               id="email"
               name="email"
-              type="email"
+              type="text"
               placeholder="Ingrese su usuario"
               required
               className="h-12 border-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-gray-400 bg-background"

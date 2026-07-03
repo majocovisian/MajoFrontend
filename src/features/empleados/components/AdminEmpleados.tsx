@@ -1,12 +1,28 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardCheck, Plus, RotateCcw, Search, UserPlus, Users } from "lucide-react";
+import {
+  ClipboardCheck,
+  Plus,
+  RotateCcw,
+  Search,
+  UserPlus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useClock } from "@/hooks/use-clock";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -14,7 +30,12 @@ import { cn } from "@/lib/utils";
 import type { Empleado } from "@/types/empleado.types";
 import { CalendarDayStatus } from "@/types/asistencia.types";
 
-import { EMPLEADO_TIPOS, EMPLEADO_CARGOS, EMPLEADO_AREAS, EMPLEADO_ESTADOS } from "../constants/empleados.constants";
+import {
+  EMPLEADO_TIPOS,
+  EMPLEADO_CARGOS,
+  EMPLEADO_AREAS,
+  EMPLEADO_ESTADOS,
+} from "../constants/empleados.constants";
 import { useEmpleados } from "../hooks/useEmpleados";
 import { empleadosService } from "../services/empleadosService";
 
@@ -32,13 +53,20 @@ export function AdminEmpleados() {
     filteredEmployees,
     registrationCode,
     registrationRequests,
-    searchTerm, setSearchTerm,
-    filterTipo, setFilterTipo,
-    filterCargo, setFilterCargo,
-    filterArea, setFilterArea,
-    filterEstado, setFilterEstado,
-    dateDesde, setDateDesde,
-    dateHasta, setDateHasta,
+    searchTerm,
+    setSearchTerm,
+    filterTipo,
+    setFilterTipo,
+    filterCargo,
+    setFilterCargo,
+    filterArea,
+    setFilterArea,
+    filterEstado,
+    setFilterEstado,
+    dateDesde,
+    setDateDesde,
+    dateHasta,
+    setDateHasta,
     resetFilters,
     deleteEmpleado,
     addEmpleado,
@@ -53,23 +81,36 @@ export function AdminEmpleados() {
 
   // Modals state
   const [isViewModalOpen, setIsViewModalOpen] = React.useState(false);
-  const [selectedEmployee, setSelectedEmployee] = React.useState<Empleado | null>(null);
+  const [selectedEmployee, setSelectedEmployee] =
+    React.useState<Empleado | null>(null);
 
   const [isAddEditModalOpen, setIsAddEditModalOpen] = React.useState(false);
   const [isEditing, setIsEditing] = React.useState(false);
-  const [editingEmployee, setEditingEmployee] = React.useState<Empleado | null>(null);
-  const [defaultEmployeeType, setDefaultEmployeeType] = React.useState<EmpleadoFormType>("normal");
-  const [isRegistrationModalOpen, setIsRegistrationModalOpen] = React.useState(false);
+  const [editingEmployee, setEditingEmployee] = React.useState<Empleado | null>(
+    null,
+  );
+  const [defaultEmployeeType, setDefaultEmployeeType] =
+    React.useState<EmpleadoFormType>("normal");
+  const [isRegistrationModalOpen, setIsRegistrationModalOpen] =
+    React.useState(false);
 
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false);
-  const [selectedBookEmployee, setSelectedBookEmployee] = React.useState<Empleado | null>(null);
-  const [calendarDays, setCalendarDays] = React.useState(empleadosService.getMockCalendarDays());
+  const [selectedBookEmployee, setSelectedBookEmployee] =
+    React.useState<Empleado | null>(null);
+  const [calendarDays, setCalendarDays] = React.useState(
+    empleadosService.getMockCalendarDays(),
+  );
 
   const updateDayStatus = (id: string, newStatus: CalendarDayStatus) => {
-    setCalendarDays(prev => prev.map(d => d.id === id ? { ...d, status: newStatus } : d));
+    setCalendarDays((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: newStatus } : d)),
+    );
   };
 
-  const handleOpenAddEdit = (e?: Empleado, defaultType: EmpleadoFormType = "normal") => {
+  const handleOpenAddEdit = (
+    e?: Empleado,
+    defaultType: EmpleadoFormType = "normal",
+  ) => {
     if (e) {
       setEditingEmployee(e);
       setIsEditing(true);
@@ -98,36 +139,55 @@ export function AdminEmpleados() {
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter md:p-6 xl:p-8">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-3xl bg-[#004a99] text-white shadow-sm md:flex">
-            <Users size={26} />
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <UserPlus size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Gestión de talento</p>
-            <h1 className="mt-1 text-3xl font-black uppercase leading-none text-[#004a99] md:text-4xl">Gestión de empleados</h1>
-            <p className="mt-2 max-w-2xl text-sm font-medium text-slate-500">
-              Controla altas directas, supervisores y auto-registros aprobados por administración.
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Gestión de talento
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Gestión de empleados
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Controla altas directas, supervisores y auto-registros aprobados
+              por administración.
             </p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black leading-none text-[#004a99] tabular-nums md:text-4xl">{formattedTime}</p>
-          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            {formattedTime}
+          </p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            {formattedDate}
+          </p>
         </div>
       </header>
 
       <EmpleadosKpis
         employees={empleados}
         filteredEmployees={filteredEmployees}
-        pendingRequests={registrationRequests.filter((request) => request.estado === "Pendiente").length}
+        pendingRequests={
+          registrationRequests.filter(
+            (request) => request.estado === "Pendiente",
+          ).length
+        }
       />
 
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Lista de empleados</h2>
-            <p className="mt-1 text-sm text-slate-500">Filtra por tipo, cargo, área y estado para encontrar al colaborador correcto.</p>
+            <h2 className="text-xl font-bold text-slate-900">
+              Lista de empleados
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Filtra por tipo, cargo, área y estado para encontrar al
+              colaborador correcto.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -136,13 +196,19 @@ export function AdminEmpleados() {
               className="relative rounded-full border-amber-200 bg-amber-50 px-5 py-3 text-sm font-black uppercase text-amber-700 shadow-sm transition hover:bg-amber-100"
             >
               <ClipboardCheck className="mr-2 h-4 w-4" /> Solicitudes
-              {registrationRequests.filter((request) => request.estado === "Pendiente").length > 0 && (
+              {registrationRequests.filter(
+                (request) => request.estado === "Pendiente",
+              ).length > 0 && (
                 <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
-                  {registrationRequests.filter((request) => request.estado === "Pendiente").length}
+                  {
+                    registrationRequests.filter(
+                      (request) => request.estado === "Pendiente",
+                    ).length
+                  }
                 </span>
               )}
             </Button>
-            
+
             {/* Boton agregar supervisor desactivado 
             <Button
               onClick={() => handleOpenAddEdit(undefined, "supervisor")}
@@ -164,14 +230,36 @@ export function AdminEmpleados() {
         <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_320px]">
           <div className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <SelectFilter placeholder="Tipo de empleado" items={EMPLEADO_TIPOS} value={filterTipo} onChange={setFilterTipo} />
-              <SelectFilter placeholder="Cargo" items={EMPLEADO_CARGOS} value={filterCargo} onChange={setFilterCargo} />
-              <SelectFilter placeholder="Área" items={EMPLEADO_AREAS} value={filterArea} onChange={setFilterArea} />
-              <SelectFilter placeholder="Estado" items={EMPLEADO_ESTADOS} value={filterEstado} onChange={setFilterEstado} />
+              <SelectFilter
+                placeholder="Tipo de empleado"
+                items={EMPLEADO_TIPOS}
+                value={filterTipo}
+                onChange={setFilterTipo}
+              />
+              <SelectFilter
+                placeholder="Cargo"
+                items={EMPLEADO_CARGOS}
+                value={filterCargo}
+                onChange={setFilterCargo}
+              />
+              <SelectFilter
+                placeholder="Área"
+                items={EMPLEADO_AREAS}
+                value={filterArea}
+                onChange={setFilterArea}
+              />
+              <SelectFilter
+                placeholder="Estado"
+                items={EMPLEADO_ESTADOS}
+                value={filterEstado}
+                onChange={setFilterEstado}
+              />
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_auto]">
               <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                <span className="font-bold uppercase tracking-[0.2em] text-slate-500">Rango</span>
+                <span className="font-bold uppercase tracking-[0.2em] text-slate-500">
+                  Rango
+                </span>
                 <span>Desde</span>
                 <DatePicker date={dateDesde} setDate={setDateDesde} />
                 <span>hasta</span>
@@ -188,7 +276,9 @@ export function AdminEmpleados() {
           </div>
 
           <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-400">Buscar empleado</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-400">
+              Buscar empleado
+            </p>
             <div className="relative mt-3">
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input
@@ -254,21 +344,44 @@ export function AdminEmpleados() {
 }
 
 // Helpers locales para el contenedor
-function SelectFilter({ placeholder, items, value, onChange }: { placeholder: string, items: string[], value: string, onChange: (val: string) => void }) {
+function SelectFilter({
+  placeholder,
+  items,
+  value,
+  onChange,
+}: {
+  placeholder: string;
+  items: string[];
+  value: string;
+  onChange: (val: string) => void;
+}) {
   return (
-    <Select value={value === "all" ? undefined : value} onValueChange={onChange}>
+    <Select
+      value={value === "all" ? undefined : value}
+      onValueChange={onChange}
+    >
       <SelectTrigger className="h-9 w-32 bg-white border-slate-200 text-slate-700 text-xs shadow-sm">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">Todos</SelectItem>
-        {items.map(item => <SelectItem key={item} value={item.toLowerCase()}>{item}</SelectItem>)}
+        {items.map((item) => (
+          <SelectItem key={item} value={item.toLowerCase()}>
+            {item}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );
 }
 
-function DatePicker({ date, setDate }: { date: Date | undefined, setDate: (date: Date | undefined) => void }) {
+function DatePicker({
+  date,
+  setDate,
+}: {
+  date: Date | undefined;
+  setDate: (date: Date | undefined) => void;
+}) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -276,13 +389,16 @@ function DatePicker({ date, setDate }: { date: Date | undefined, setDate: (date:
           variant={"outline"}
           className={cn(
             "w-30 justify-start text-left font-normal text-xs h-9 shadow-sm bg-white border-slate-200",
-            !date && "text-muted-foreground"
+            !date && "text-muted-foreground",
           )}
         >
           {date ? format(date, "dd/MM/yyyy") : <span>Seleccionar date</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0 border-none shadow-2xl rounded-xl overflow-hidden" align="start">
+      <PopoverContent
+        className="w-auto p-0 border-none shadow-2xl rounded-xl overflow-hidden"
+        align="start"
+      >
         <Calendar
           mode="single"
           selected={date}

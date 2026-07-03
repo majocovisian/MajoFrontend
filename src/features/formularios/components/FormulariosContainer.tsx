@@ -4,6 +4,7 @@ import * as React from "react";
 import { useFormularios } from "../hooks/useFormularios";
 import { FormulariosSidebar } from "./FormulariosSidebar";
 import { FormulariosOptionsTable } from "./FormulariosOptionsTable";
+import { ClipboardList } from "lucide-react";
 
 export function FormulariosContainer() {
   const {
@@ -17,7 +18,7 @@ export function FormulariosContainer() {
     addOption,
     deleteOption,
     updateOption,
-    reorderOptions
+    reorderOptions,
   } = useFormularios();
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -27,43 +28,69 @@ export function FormulariosContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedDate = currentTime.toLocaleDateString("es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-8 bg-transparent p-4 font-inter duration-500 md:p-8">
-      
-      {/* HEADER */}
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 text-left shadow-sm">
-        <div className="space-y-1 text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Configuración administrativa</p>
-          <h1 className="text-3xl font-black uppercase leading-none tracking-tighter text-[#004a99]">Formularios RRHH</h1>
-          <p className="text-sm font-medium text-slate-500">Catálogos y selects usados en altas, registros y formularios internos.</p>
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <ClipboardList size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Configuración administrativa
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Formularios RRHH
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Catálogos y selects usados en altas, registros y formularios
+              internos.
+            </p>
+          </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black leading-none text-[#004a99] tabular-nums" suppressHydrationWarning>{formattedTime}</p>
-          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500">{formattedDate}</p>
+          <p
+            className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl"
+            suppressHydrationWarning
+          >
+            {formattedTime}
+          </p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            {formattedDate}
+          </p>
         </div>
       </header>
 
       {/* Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
         {/* Columna Izquierda: Sidebar Config */}
         <div className="lg:col-span-4">
-          <FormulariosSidebar 
-            categoria={categoria} 
-            setCategoria={setCategoria} 
+          <FormulariosSidebar
+            categoria={categoria}
+            setCategoria={setCategoria}
             catalogosMeta={catalogosMeta}
             currentMeta={currentMeta}
-            onAdd={addOption} 
+            onAdd={addOption}
           />
         </div>
 
         {/* Columna Derecha: Tabla de Opciones */}
         <div className="lg:col-span-8">
-          <FormulariosOptionsTable 
-            options={currentOptions} 
+          <FormulariosOptionsTable
+            options={currentOptions}
             currentMeta={currentMeta}
             editingId={editingId}
             setEditingId={setEditingId}

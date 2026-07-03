@@ -6,6 +6,7 @@ function getRoleFromEmployeeType(type: string): UserRole {
   const normalized = type.trim().toLowerCase();
   if (normalized === "administrador") return "admin";
   if (normalized === "supervisor") return "supervisor";
+  if (normalized === "practicante") return "practicante";
   return "empleado";
 }
 

@@ -28,6 +28,8 @@ export interface Empleado {
   banco?: string;
   cci?: string;
   institucion?: string;
+  universidad?: string;
+  ciclo?: string;
   carrera?: string;
   practicaInicio?: string;
   relacionLaboral?: "regular" | "practicante";

@@ -24,7 +24,7 @@ export function useClock({ locale = "es-PE" }: UseClockOptions = {}): UseClock {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  });
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
 
   const formattedDate = currentTime.toLocaleDateString(locale, {
     weekday: "long",

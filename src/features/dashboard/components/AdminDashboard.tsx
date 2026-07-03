@@ -1,80 +1,113 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useState, useEffect } from "react"
+import * as React from "react";
+import { useState, useEffect } from "react";
 import {
-  Users, UserCheck, Clock, UserMinus, TrendingUp,
-  BarChart3, Activity, Calendar,
-  ArrowUpRight, ArrowDownRight, FileText, Receipt
-} from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
+  Users,
+  UserCheck,
+  Clock,
+  UserMinus,
+  TrendingUp,
+  BarChart3,
+  Activity,
+  Calendar,
+  ArrowUpRight,
+  ArrowDownRight,
+  FileText,
+  Receipt,
+  ClipboardCheck,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 // Importes de chart y recharts removidos (movidos a AttendanceChart)
 
-import { useClock } from "@/features/dashboard/hooks/useClock"
-import { AttendanceChart } from "./AttendanceChart"
+import { useClock } from "@/features/dashboard/hooks/useClock";
+import { AttendanceChart } from "./AttendanceChart";
 
 /* ─── Datos de demostración (listos para backend) ─── */
-import { kpiDataMock, chartDataByPeriodMock as chartDataByPeriod, recentActivityMock as recentActivity, topRankingMock as topRanking } from "@/mocks/dashboard.mock"
+import {
+  kpiDataMock,
+  chartDataByPeriodMock as chartDataByPeriod,
+  recentActivityMock as recentActivity,
+  topRankingMock as topRanking,
+} from "@/mocks/dashboard.mock";
 
 const kpiData = [
   ...kpiDataMock.map((k, i) => ({
-    ...k, 
+    ...k,
     icon: [Users, UserCheck, Clock, UserMinus][i],
-    color: ["text-blue-600", "text-emerald-600", "text-amber-600", "text-rose-600"][i],
+    color: [
+      "text-blue-600",
+      "text-emerald-600",
+      "text-amber-600",
+      "text-rose-600",
+    ][i],
     bg: ["bg-blue-50", "bg-emerald-50", "bg-amber-50", "bg-rose-50"][i],
-  }))
-]
+  })),
+];
 
-type Period = "semanal" | "diario" | "mensual"
+type Period = "semanal" | "diario" | "mensual";
 
 // Actividades y ranking importados transparentes desde mocks.
 
 /* ─── Helper de colores de estado ─── */
 function estadoBadge(estado: string) {
-  if (estado === "Puntual") return "bg-emerald-100/70 text-emerald-700 border-emerald-200"
-  if (estado === "Tardanza") return "bg-amber-100/70 text-amber-700 border-amber-200"
-  return "bg-rose-100/70 text-rose-700 border-rose-200"
+  if (estado === "Puntual")
+    return "bg-emerald-100/70 text-emerald-700 border-emerald-200";
+  if (estado === "Tardanza")
+    return "bg-amber-100/70 text-amber-700 border-amber-200";
+  return "bg-rose-100/70 text-rose-700 border-rose-200";
 }
 
 /* ─── Componente principal ─── */
 export function AdminDashboard() {
-  const [isLoading, setIsLoading] = useState(true)
-  
-  const { currentTime, formattedTime, formattedDate } = useClock()
+  const [isLoading, setIsLoading] = useState(true);
+
+  const { currentTime, formattedTime, formattedDate } = useClock();
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 900)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setIsLoading(false), 900);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleAction = (action: string) => {
     // setActiveAction(action)
     setTimeout(() => {
       // action finish
-    }, 1500)
-  }
+    }, 1500);
+  };
 
   return (
     <div className="w-full min-h-full p-5 md:p-8 space-y-6 font-inter">
-
       {/* ── HEADER ── */}
-      <header className="flex flex-wrap justify-between items-start gap-4">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
-            Control de Asistencia
-          </h1>
-          <p className="text-sm text-slate-500 font-medium">
-            Panel de administración — <span className="font-black text-[#0061bd]">Keneth David</span>
-          </p>
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <ClipboardCheck size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Control operativo
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Control de Asistencia
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Panel de administración
+            </p>
+          </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-          <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            {formattedTime}
+          </p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            {formattedDate}
+          </p>
         </div>
       </header>
 
@@ -93,23 +126,37 @@ export function AdminDashboard() {
               </Card>
             ))
           : kpiData.map((kpi, i) => (
-              <Card key={i} className="border-none shadow-lg rounded-md hover:shadow-xl transition-all hover:-translate-y-0.5 group">
+              <Card
+                key={i}
+                className="border-none shadow-lg rounded-md hover:shadow-xl transition-all hover:-translate-y-0.5 group"
+              >
                 <CardContent className="p-5">
                   <div className="flex justify-between items-start mb-3">
-                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider leading-none">{kpi.label}</span>
-                    <div className={`p-2 rounded-xl ${kpi.bg} transition-transform group-hover:scale-110`}>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider leading-none">
+                      {kpi.label}
+                    </span>
+                    <div
+                      className={`p-2 rounded-xl ${kpi.bg} transition-transform group-hover:scale-110`}
+                    >
                       <kpi.icon size={16} className={kpi.color} />
                     </div>
                   </div>
-                  <p className="text-4xl font-black text-slate-800 tracking-tighter leading-none mb-2">{kpi.value}</p>
-                  <div className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"}`}>
-                    {kpi.trendUp ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+                  <p className="text-4xl font-black text-slate-800 tracking-tighter leading-none mb-2">
+                    {kpi.value}
+                  </p>
+                  <div
+                    className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"}`}
+                  >
+                    {kpi.trendUp ? (
+                      <ArrowUpRight size={12} />
+                    ) : (
+                      <ArrowDownRight size={12} />
+                    )}
                     {kpi.trend}
                   </div>
                 </CardContent>
               </Card>
-            ))
-        }
+            ))}
       </div>
 
       {/* ── GRÁFICO ── */}
@@ -117,7 +164,6 @@ export function AdminDashboard() {
 
       {/* ── TABLA DE ACTIVIDAD RECIENTE + RANKING ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
         {/* Actividad reciente */}
         <Card className="lg:col-span-2 border-none shadow-xl rounded-md overflow-hidden">
           <CardHeader className="pb-3 pt-6 px-6 flex flex-row items-center justify-between">
@@ -126,9 +172,15 @@ export function AdminDashboard() {
                 <Activity size={20} className="text-[#0061bd]" />
                 Registros Recientes
               </CardTitle>
-              <p className="text-xs text-slate-500 font-semibold mt-1">Últimos ingresos del día</p>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Últimos ingresos del día
+              </p>
             </div>
-            <Button variant="outline" size="sm" className="h-7 text-[9px] font-black uppercase border-slate-200 text-slate-500 hover:bg-[#004a99] hover:text-white hover:border-[#004a99] transition-colors rounded-lg">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-[9px] font-black uppercase border-slate-200 text-slate-500 hover:bg-[#004a99] hover:text-white hover:border-[#004a99] transition-colors rounded-lg"
+            >
               Ver todo
             </Button>
           </CardHeader>
@@ -146,37 +198,64 @@ export function AdminDashboard() {
                 {isLoading
                   ? Array.from({ length: 4 }).map((_, i) => (
                       <tr key={i}>
-                        <td className="px-6 py-3"><div className="flex items-center gap-3"><Skeleton className="h-8 w-8 rounded-full" /><Skeleton className="h-4 w-32" /></div></td>
-                        <td className="px-4 py-3"><Skeleton className="h-5 w-16 mx-auto rounded-full" /></td>
-                        <td className="px-4 py-3"><Skeleton className="h-4 w-16 mx-auto" /></td>
-                        <td className="px-4 py-3"><Skeleton className="h-4 w-16 ml-auto" /></td>
+                        <td className="px-6 py-3">
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-4 w-32" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Skeleton className="h-5 w-16 mx-auto rounded-full" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <Skeleton className="h-4 w-16 mx-auto" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <Skeleton className="h-4 w-16 ml-auto" />
+                        </td>
                       </tr>
                     ))
                   : recentActivity.map((r, i) => (
-                      <tr key={i} className="hover:bg-slate-50/80 transition-colors group">
+                      <tr
+                        key={i}
+                        className="hover:bg-slate-50/80 transition-colors group"
+                      >
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="h-8 w-8 border border-slate-100 shadow-sm">
                               <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-[#004a99]/10 to-[#0061bd]/10 text-[#004a99]">
-                                {r.nombre.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                                {r.nombre
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .join("")
+                                  .slice(0, 2)}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="text-sm font-semibold text-slate-800">{r.nombre}</p>
-                              <p className="text-xs font-medium text-slate-500 uppercase">ID: {r.id}</p>
+                              <p className="text-sm font-semibold text-slate-800">
+                                {r.nombre}
+                              </p>
+                              <p className="text-xs font-medium text-slate-500 uppercase">
+                                ID: {r.id}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <Badge className={`text-[10px] font-bold border rounded-full px-3 py-0.5 uppercase tracking-wide ${estadoBadge(r.estado)}`}>
+                          <Badge
+                            className={`text-[10px] font-bold border rounded-full px-3 py-0.5 uppercase tracking-wide ${estadoBadge(r.estado)}`}
+                          >
                             {r.estado}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">{r.hora}</td>
-                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">{r.area}</td>
+                        <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                          {r.hora}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
+                          {r.area}
+                        </td>
                       </tr>
-                    ))
-                }
+                    ))}
               </tbody>
             </table>
           </CardContent>
@@ -189,22 +268,32 @@ export function AdminDashboard() {
               <TrendingUp size={20} className="text-amber-500" />
               Top 5 del Mes
             </CardTitle>
-            <p className="text-xs text-slate-500 font-semibold mt-1">Mejores Asistencias</p>
+            <p className="text-xs text-slate-500 font-semibold mt-1">
+              Mejores Asistencias
+            </p>
           </CardHeader>
           <CardContent className="px-4 pb-5 pt-2 space-y-2">
             {isLoading
-              ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-2xl" />)
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-2xl" />
+                ))
               : topRanking.map((r) => (
-                  <div key={r.pos} className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}>
-                    <div className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500"}`}>
+                  <div
+                    key={r.pos}
+                    className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}
+                  >
+                    <div
+                      className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500"}`}
+                    >
                       {r.pos}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 uppercase truncate">{r.nombre}</p>
+                      <p className="text-sm font-semibold text-slate-800 uppercase truncate">
+                        {r.nombre}
+                      </p>
                     </div>
                   </div>
-                ))
-            }
+                ))}
           </CardContent>
         </Card>
       </div>
@@ -212,10 +301,30 @@ export function AdminDashboard() {
       {/* ── ACCESOS RÁPIDOS ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-8">
         {[
-          { label: "Reporte Diario", icon: Calendar, href: "/asistencia", color: "bg-[#0b61ab]" },
-          { label: "Historial", icon: BarChart3, href: "/estadisticas", color: "bg-[#9120c8]" },
-          { label: "Documentos", icon: FileText, href: "/documentos", color: "bg-[#0a864a]" },
-          { label: "Honorarios", icon: Receipt, href: "/honorarios", color: "bg-[#e57200]" },
+          {
+            label: "Reporte Diario",
+            icon: Calendar,
+            href: "/asistencia",
+            color: "bg-[#0b61ab]",
+          },
+          {
+            label: "Historial",
+            icon: BarChart3,
+            href: "/estadisticas",
+            color: "bg-[#9120c8]",
+          },
+          {
+            label: "Documentos",
+            icon: FileText,
+            href: "/documentos",
+            color: "bg-[#0a864a]",
+          },
+          {
+            label: "Honorarios",
+            icon: Receipt,
+            href: "/honorarios",
+            color: "bg-[#e57200]",
+          },
         ].map(({ label, icon: Icon, href, color }) => (
           <a
             key={label}
@@ -225,12 +334,16 @@ export function AdminDashboard() {
             <div className="p-2.5 bg-white/10 rounded-xl group-hover:bg-white/20 transition-colors">
               <Icon size={20} className="text-white/90" />
             </div>
-            <span className="text-sm font-bold uppercase tracking-wide leading-tight">{label}</span>
-            <ArrowUpRight size={14} className="ml-auto opacity-50 group-hover:opacity-100 transition-opacity" />
+            <span className="text-sm font-bold uppercase tracking-wide leading-tight">
+              {label}
+            </span>
+            <ArrowUpRight
+              size={14}
+              className="ml-auto opacity-50 group-hover:opacity-100 transition-opacity"
+            />
           </a>
         ))}
       </div>
-
     </div>
-  )
+  );
 }

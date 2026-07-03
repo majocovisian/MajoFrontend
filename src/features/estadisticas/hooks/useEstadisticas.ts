@@ -57,7 +57,7 @@ export function useEstadisticas(role: UserRole = "admin") {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  }) || "--:--";
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
 
   const formattedDate = currentTime?.toLocaleDateString("es-PE", {
     weekday: "long",

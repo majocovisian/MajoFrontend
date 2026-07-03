@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import { BarChart3, Search } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useEstadisticas } from "../hooks/useEstadisticas";
 import { EstadisticasFilters } from "./EstadisticasFilters";
@@ -25,31 +24,38 @@ export function EstadisticasContainer() {
 
   return (
     <div className="w-full min-h-[calc(100vh-1rem)] p-5 md:p-8 flex flex-col gap-5 font-inter text-slate-900 dark:text-white">
-      {/* Header */}
-      <header className="flex flex-wrap justify-between items-start gap-4 text-left">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">
-            Estadísticas
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-300 font-medium">
-            {role === "supervisor" ? "Estadística e historial de mi equipo" : "Panel de análisis general"} —{" "}
-            <span className="font-black text-[#0061bd]">Keneth David</span>
-          </p>
+      {/* ── HEADER ── */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <BarChart3 size={22} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              Análisis de datos
+            </p>
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Estadísticas
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              {role === "supervisor"
+                ? "Estadística e historial de mi equipo"
+                : "Panel de análisis general"}
+            </p>
+          </div>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-black text-[#004a99] leading-none tabular-nums">
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
             {formattedTime}
           </p>
-          <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-1 capitalize">
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
             {formattedDate}
           </p>
         </div>
       </header>
 
-      <Separator className="bg-slate-200 dark:bg-slate-700" />
-
       {/* Filtros */}
-      <EstadisticasFilters 
+      <EstadisticasFilters
         filtros={filtros}
         updateFiltro={updateFiltro}
         onApply={() => setShowStats(true)}

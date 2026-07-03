@@ -1,17 +1,21 @@
 import {
+  BarChart3,
   Calendar,
   CheckSquare,
   ClipboardList,
-  Droplets,
-  FileSpreadsheet,
+  Download,
   FileText,
   Files,
+  FolderOpen,
+  HandCoins,
   LayoutDashboard,
   MessageSquare,
+  MessagesSquare,
   Receipt,
-  TrendingUp,
+  ReceiptText,
+  Toilet,
   Trophy,
-  User,
+  UserPlus,
   Users2,
 } from "lucide-react";
 import type {
@@ -29,6 +33,7 @@ export const LAYOUT_ROLE_LABELS: Record<LayoutRole, string> = {
   admin: "Administrador",
   supervisor: "Supervisor",
   empleado: "Empleado",
+  practicante: "Practicante",
 };
 
 export const DEFAULT_LAYOUT_USER: LayoutUser = {
@@ -44,19 +49,19 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
   {
     label: "PRINCIPAL",
     icon: LayoutDashboard,
-    roles: ["admin", "supervisor", "empleado"],
+    roles: ["admin", "supervisor", "empleado", "practicante"],
     items: [
       {
         icon: LayoutDashboard,
         label: "Control de Asistencia",
         href: "/menu_principal",
-        roles: ["admin", "supervisor", "empleado"],
+        roles: ["admin", "supervisor", "empleado", "practicante"],
       },
       {
         icon: FileText,
         label: "Comunicaciones",
         href: "/noticias",
-        roles: ["empleado"],
+        roles: ["empleado", "practicante"],
       },
       {
         icon: Calendar,
@@ -65,7 +70,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         roles: ["admin", "supervisor"],
       },
       {
-        icon: TrendingUp,
+        icon: BarChart3,
         label: "Estadisticas",
         href: "/estadisticas",
         roles: ["admin", "supervisor"],
@@ -74,7 +79,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: CheckSquare,
         label: "Gestion de Tareas",
         href: "/tareas",
-        roles: ["supervisor", "empleado"],
+        roles: ["supervisor", "empleado", "practicante"],
       },
       {
         icon: Trophy,
@@ -96,13 +101,13 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
     roles: ["admin", "supervisor"],
     items: [
       {
-        icon: Users2,
+        icon: UserPlus,
         label: "Gestion de Empleados",
         href: "/empleados",
         roles: ["admin"],
       },
       {
-        icon: User,
+        icon: Users2,
         label: "Equipos",
         href: "/equipos",
         roles: ["admin", "supervisor"],
@@ -132,7 +137,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         roles: ["admin", "supervisor"],
       },
       {
-        icon: Droplets,
+        icon: Toilet,
         label: "Gestión de Baños",
         href: "/banos",
         roles: ["admin"],
@@ -145,25 +150,25 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
     roles: ["admin", "supervisor"],
     items: [
       {
-        icon: FileSpreadsheet,
+        icon: Download,
         label: "Exportar Reportes",
         href: "/exportar",
         roles: ["admin", "supervisor"],
       },
       {
-        icon: Files,
+        icon: FolderOpen,
         label: "Documentos y Archivos",
         href: "/documentos",
         roles: ["admin"],
       },
       {
-        icon: Receipt,
+        icon: HandCoins,
         label: "Recibos de Honorarios",
         href: "/honorarios",
         roles: ["admin"],
       },
       {
-        icon: FileText,
+        icon: ReceiptText,
         label: "Facturacion de pago",
         href: "/facturas",
         roles: ["admin"],
@@ -173,13 +178,13 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
   {
     label: "CHAT",
     icon: MessageSquare,
-    roles: ["admin", "supervisor", "empleado"],
+    roles: ["admin", "supervisor", "empleado", "practicante"],
     items: [
       {
-        icon: MessageSquare,
+        icon: MessagesSquare,
         label: "Chat Interno",
         href: "/chat",
-        roles: ["admin", "supervisor", "empleado"],
+        roles: ["admin", "supervisor", "empleado", "practicante"],
       },
     ],
   },

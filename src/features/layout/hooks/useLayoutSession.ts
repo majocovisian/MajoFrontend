@@ -17,7 +17,7 @@ function readStoredRole(): LayoutRole {
   if (typeof window === "undefined") return DEFAULT_LAYOUT_ROLE;
 
   const value = window.localStorage.getItem(ROLE_KEY);
-  if (value === "admin" || value === "supervisor" || value === "empleado") {
+  if (value === "admin" || value === "supervisor" || value === "empleado" || value === "practicante") {
     return value;
   }
 

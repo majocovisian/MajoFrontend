@@ -10,6 +10,7 @@ import { PerfilSecurityData } from "./PerfilSecurityData";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { UserProfile } from "../types/perfil.types";
+import { UserCircle } from "lucide-react";
 
 function EditableField({
   label,
@@ -28,7 +29,9 @@ function EditableField({
 }) {
   return (
     <div className="flex flex-col space-y-2 text-left">
-      <label className="text-[9px] font-black text-slate-400 uppercase tracking-tighter">{label}</label>
+      <label className="text-[9px] font-black text-slate-400 uppercase tracking-tighter">
+        {label}
+      </label>
       <Input
         value={value}
         name={name}
@@ -58,7 +61,7 @@ export function PerfilContainer() {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  });
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
   const formattedDate = currentTime.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -134,16 +137,34 @@ export function PerfilContainer() {
       />
       <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
         {/* HEADER */}
-        <header className="flex flex-wrap justify-between items-start gap-4 pb-4 border-b border-slate-200 text-left">
-          <div className="space-y-1 text-left">
-            <h1 className="text-3xl font-black tracking-tighter uppercase text-[#004a99] leading-none">Perfil Corporativo</h1>
-            <p className="text-sm text-slate-500 font-medium">
-              Expediente digital del colaborador — <span className="font-black text-[#0061bd]">{profile.nombres} {profile.apellidos}</span>
-            </p>
+        {/* ── HEADER ── */}
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 items-center gap-4 text-left">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+              <UserCircle size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+                Recursos Humanos
+              </p>
+              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+                Perfil Corporativo
+              </h1>
+              <p className="mt-1 text-sm font-medium text-slate-500">
+                Expediente digital del colaborador
+              </p>
+            </div>
           </div>
           <div className="text-right">
-            <p suppressHydrationWarning className="text-3xl font-black text-[#004a99] leading-none tabular-nums">{formattedTime}</p>
-            <p className="text-[11px] font-bold text-black mt-1 capitalize">{formattedDate}</p>
+            <p
+              suppressHydrationWarning
+              className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl"
+            >
+              {formattedTime}
+            </p>
+            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+              {formattedDate}
+            </p>
           </div>
         </header>
 
@@ -175,10 +196,16 @@ export function PerfilContainer() {
                   <section className="space-y-8 text-left">
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-2">Datos Personales</h3>
-                        <p className="text-[11px] text-slate-500">Actualiza los datos básicos del perfil.</p>
+                        <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-2">
+                          Datos Personales
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          Actualiza los datos básicos del perfil.
+                        </p>
                       </div>
-                      <span className="text-[10px] uppercase tracking-widest text-slate-500">Modo edición</span>
+                      <span className="text-[10px] uppercase tracking-widest text-slate-500">
+                        Modo edición
+                      </span>
                     </div>
                     <div className="grid gap-4">
                       <EditableField
@@ -224,7 +251,9 @@ export function PerfilContainer() {
 
                 {isEditing ? (
                   <section className="space-y-8 text-left">
-                    <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-4">Contacto</h3>
+                    <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-4">
+                      Contacto
+                    </h3>
                     <div className="grid gap-4">
                       <EditableField
                         label="Teléfono"
@@ -264,7 +293,9 @@ export function PerfilContainer() {
               <div className="space-y-8">
                 {isEditing ? (
                   <section className="space-y-8 text-left">
-                    <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-4">Seguridad de Cuenta</h3>
+                    <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest mb-4">
+                      Seguridad de Cuenta
+                    </h3>
                     <div className="grid gap-4">
                       <EditableField
                         label="Usuario Sistema"
@@ -314,8 +345,13 @@ export function PerfilContainer() {
               <div className="p-8 border-t border-slate-200 bg-slate-50">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Guardando cambios</p>
-                    <p className="text-sm text-slate-600">Presiona guardar para aplicar los cambios o cancelar para descartarlos.</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                      Guardando cambios
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      Presiona guardar para aplicar los cambios o cancelar para
+                      descartarlos.
+                    </p>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Button
@@ -342,3 +378,7 @@ export function PerfilContainer() {
     </div>
   );
 }
+function replace(arg0: string, arg1: string) {
+  throw new Error("Function not implemented.");
+}
+

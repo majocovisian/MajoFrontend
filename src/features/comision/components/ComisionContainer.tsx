@@ -1,20 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { LayoutDashboard } from "lucide-react";
+import { Receipt } from "lucide-react";
 import { AdminComisionView } from "./AdminComisionView";
 import { SupervisorComisionView } from "./SupervisorComisionView";
 import { EmpleadoComisionView } from "./EmpleadoComisionView";
 import { useSession } from "@/features/auth/hooks/useSession";
+import { useClock } from "@/features/dashboard/hooks/useClock";
 
 type Rol = "ADMIN" | "SUPERVISOR" | "EMPLEADO";
 
 const mapRoleToRol = (role: string | null): Rol => {
   switch (role) {
-    case "admin": return "ADMIN";
-    case "supervisor": return "SUPERVISOR";
-    case "empleado": return "EMPLEADO";
-    default: return "EMPLEADO";
+    case "admin":
+      return "ADMIN";
+    case "supervisor":
+      return "SUPERVISOR";
+    case "empleado":
+      return "EMPLEADO";
+    default:
+      return "EMPLEADO";
   }
 };
 
@@ -23,51 +28,63 @@ export function ComisionContainer() {
   const userRole = getRole();
   const rol = mapRoleToRol(userRole);
   const user = getUser();
+  const { formattedTime, formattedDate } = useClock();
 
   const renderView = () => {
     switch (rol) {
-      case "ADMIN": return <AdminComisionView />;
-      case "SUPERVISOR": return <SupervisorComisionView />;
-      default: return <EmpleadoComisionView />;
+      case "ADMIN":
+        return <SupervisorComisionView />;
+      case "SUPERVISOR":
+        return <SupervisorComisionView />;
+      default:
+        return <EmpleadoComisionView />;
     }
   };
 
   const getTitle = () => {
-  if (rol === "ADMIN") return "Comisiones y Bonos";
-  if (rol === "SUPERVISOR") return "COMISIONES";
-  return "MIS COMISIONES";
-};
+    if (rol === "ADMIN") return "Comisiones y Bonos";
+    if (rol === "SUPERVISOR") return "Comisiones";
+    return "Mis Comisiones";
+  };
 
-const getSubtitle = () => {
-  const userName = user?.nombre || "";
-  if (rol === "ADMIN") return `Vista global - ${userName || "Administrador"}`;
-  if (rol === "SUPERVISOR") return `Bienvenido, ${userName || "Supervisor"}`;
-  return `Bienvenido, ${userName || "Empleado"}`;
-};
+  const getSubtitle = () => {
+    if (rol === "ADMIN") return "Vista de comisiones y bonos";
+    if (rol === "SUPERVISOR") return "Supervisión de comisiones de mi equipo";
+    return "Detalle de mis comisiones personales";
+  };
 
   return (
     <div className="flex flex-col gap-6 relative z-10 w-full min-h-screen font-inter pb-10 bg-slate-50/50">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center p-6 border-b border-gray-100">
-        <div className="flex items-center gap-4 text-left">
-          <div className="bg-blue-50 p-2 rounded-xl border border-blue-100">
-            <LayoutDashboard className="text-[#0061bd] w-7 h-7" />
+      {/* ── HEADER (Formato único con contenedor) ── */}
+      <div className="px-6 pt-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 items-center gap-4 text-left">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+              <Receipt size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+                Panel principal
+              </p>
+              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+                {getTitle()}
+              </h1>
+              <p className="mt-1 text-sm font-medium text-slate-500">
+                {getSubtitle()}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-3xl font-black text-[#0061bd] tracking-tight uppercase flex items-center gap-2">
-              {getTitle()}
-            </h1>
-            <p className="text-gray-500 font-medium mt-1 text-sm">{getSubtitle()}</p>
+          <div className="text-right">
+            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+              {formattedTime}
+            </p>
+            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+              {formattedDate}
+            </p>
           </div>
-        </div>
-        <div className="mt-4 md:mt-0 text-right">
-          <h2 className="text-3xl font-black text-[#0061bd]">
-            {new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: true })}
-          </h2>
-          <p className="text-sm text-gray-500 font-bold mt-1">
-            {new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
-        </div>
+        </header>
       </div>
+
       {renderView()}
     </div>
   );

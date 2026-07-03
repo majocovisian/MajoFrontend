@@ -9,7 +9,7 @@ export function useSession() {
   const getRole = useCallback((): UserRole | null => {
     if (typeof window === "undefined") return null;
     const value = localStorage.getItem(ROLE_KEY);
-    return value === "admin" || value === "supervisor" || value === "empleado" ? value : null;
+    return value === "admin" || value === "supervisor" || value === "empleado" || value === "practicante" ? value : null;
   }, []);
 
   // 👇 NUEVA FUNCIÓN AGREGADA: Extrae y lee el usuario guardado

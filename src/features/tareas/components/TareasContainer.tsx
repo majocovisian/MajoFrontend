@@ -4,7 +4,7 @@ import * as React from "react";
 import {
   ArrowLeft,
   CheckCircle2,
-  ClipboardCheck,
+  CheckSquare,
   ClipboardList,
   Clock3,
   Eye,
@@ -186,7 +186,7 @@ export function TareasContainer() {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  });
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
   const formattedDate = currentTime?.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -259,7 +259,7 @@ export function TareasContainer() {
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
-            <ClipboardCheck size={22} />
+            <CheckSquare size={22} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">

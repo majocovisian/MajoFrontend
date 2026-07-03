@@ -3,12 +3,21 @@
 import * as React from "react";
 import { useJustificaciones } from "../hooks/useJustificaciones";
 import { JustificacionCard } from "./JustificacionCard";
-import { JustificacionApproveModal, JustificacionRejectModal } from "./JustificacionModals";
-import { JustificacionDocumentModal, downloadJustificacionPdf } from "./JustificacionDocumentModal";
+import {
+  JustificacionApproveModal,
+  JustificacionRejectModal,
+} from "./JustificacionModals";
+import {
+  JustificacionDocumentModal,
+  downloadJustificacionPdf,
+} from "./JustificacionDocumentModal";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { EstadoJustificacion, Justificacion } from "@/types/justificacion.types";
-import { CheckCircle2, Clock3, FileCheck2, Files, XCircle } from "lucide-react";
+import type {
+  EstadoJustificacion,
+  Justificacion,
+} from "@/types/justificacion.types";
+import { CheckCircle2, Clock3, FileCheck2, FileText, XCircle } from "lucide-react";
 
 const estados: Array<{
   value: EstadoJustificacion;
@@ -16,9 +25,24 @@ const estados: Array<{
   icon: React.ComponentType<{ size?: number; className?: string }>;
   className: string;
 }> = [
-  { value: "Pendiente", label: "Pendientes", icon: Clock3, className: "text-amber-600" },
-  { value: "Aprobado", label: "Aprobadas", icon: CheckCircle2, className: "text-emerald-600" },
-  { value: "Desaprobado", label: "Desaprobadas", icon: XCircle, className: "text-red-600" },
+  {
+    value: "Pendiente",
+    label: "Pendientes",
+    icon: Clock3,
+    className: "text-amber-600",
+  },
+  {
+    value: "Aprobado",
+    label: "Aprobadas",
+    icon: CheckCircle2,
+    className: "text-emerald-600",
+  },
+  {
+    value: "Desaprobado",
+    label: "Desaprobadas",
+    icon: XCircle,
+    className: "text-red-600",
+  },
 ];
 
 function JustificacionStateSection({
@@ -124,8 +148,17 @@ export function JustificacionesContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const formattedDate = currentTime.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const formattedTime = currentTime.toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedDate = currentTime.toLocaleDateString("es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
@@ -133,7 +166,7 @@ export function JustificacionesContainer() {
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
-            <Files size={22} />
+            <FileText size={22} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
@@ -148,18 +181,29 @@ export function JustificacionesContainer() {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">{formattedTime}</p>
-          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">{formattedDate}</p>
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            {formattedTime}
+          </p>
+          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            {formattedDate}
+          </p>
         </div>
       </header>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {estados.map(({ value, label, icon: Icon, className }) => (
-          <div key={value} className="flex min-h-28 items-center rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div
+            key={value}
+            className="flex min-h-28 items-center rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          >
             <div className="flex w-full items-center justify-between">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
-                <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{justificacionesPorEstado[value].length}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {label}
+                </p>
+                <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">
+                  {justificacionesPorEstado[value].length}
+                </p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 dark:bg-slate-800">
                 <Icon size={22} className={className} />
@@ -208,7 +252,10 @@ export function JustificacionesContainer() {
             <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  {React.createElement(estado.icon, { size: 18, className: estado.className })}
+                  {React.createElement(estado.icon, {
+                    size: 18,
+                    className: estado.className,
+                  })}
                   <h2 className="text-sm font-black uppercase tracking-wide text-slate-900 dark:text-white">
                     {estado.label}
                   </h2>
@@ -238,18 +285,22 @@ export function JustificacionesContainer() {
       </Tabs>
 
       {/* MODALES */}
-      <JustificacionApproveModal 
-        isOpen={isAprobarModalOpen} 
-        onClose={() => setIsAprobarModalOpen(false)} 
-        justificacion={selectedJustificacion} 
-        onConfirm={(com) => selectedJustificacion && approve(selectedJustificacion.id, com)}
+      <JustificacionApproveModal
+        isOpen={isAprobarModalOpen}
+        onClose={() => setIsAprobarModalOpen(false)}
+        justificacion={selectedJustificacion}
+        onConfirm={(com) =>
+          selectedJustificacion && approve(selectedJustificacion.id, com)
+        }
       />
 
-      <JustificacionRejectModal 
-        isOpen={isDesaprobarModalOpen} 
-        onClose={() => setIsDesaprobarModalOpen(false)} 
-        justificacion={selectedJustificacion} 
-        onConfirm={(mot) => selectedJustificacion && reject(selectedJustificacion.id, mot)}
+      <JustificacionRejectModal
+        isOpen={isDesaprobarModalOpen}
+        onClose={() => setIsDesaprobarModalOpen(false)}
+        justificacion={selectedJustificacion}
+        onConfirm={(mot) =>
+          selectedJustificacion && reject(selectedJustificacion.id, mot)
+        }
       />
 
       <JustificacionDocumentModal

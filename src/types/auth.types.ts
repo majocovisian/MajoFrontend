@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "supervisor" | "empleado";
+export type UserRole = "admin" | "supervisor" | "empleado" | "practicante";
 
 export interface UserCredentials {
   email: string;

@@ -3,7 +3,7 @@ import type { ReciboHonorarios } from "@/types/honorario.types";
 export const recibosHonorariosMock: ReciboHonorarios[] = [
   {
     id: 1,
-    empleadoId: "MC-001",
+    empleadoId: 1,
     empleado: "AARON SANCHEZ PINEDA",
     rol: "Empleado",
     area: "Vodafone",
@@ -19,7 +19,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 2,
-    empleadoId: "MC-002",
+    empleadoId: 2,
     empleado: "ANDRE FABRIZZIO LLERENA DELGADO",
     rol: "Empleado",
     area: "Slamin",
@@ -30,7 +30,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 3,
-    empleadoId: "MC-003",
+    empleadoId: 3,
     empleado: "ANDREINA ALESSANDRA RIVADENEYRA QUISPE",
     rol: "Practicante",
     area: "Tecnología",
@@ -46,7 +46,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 4,
-    empleadoId: "MC-004",
+    empleadoId: 4,
     empleado: "ARIANA VALENTINA HUACCHA MELGAREJO",
     rol: "Empleado",
     area: "Vodafone",
@@ -63,7 +63,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 5,
-    empleadoId: "SUP-001",
+    empleadoId: 5,
     empleado: "KENETH DAVID",
     rol: "Supervisor",
     area: "Administración",
@@ -79,7 +79,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 6,
-    empleadoId: "MC-005",
+    empleadoId: 5,
     empleado: "CARMEN LILIANA BARRERA QUINTERO",
     rol: "Empleado",
     area: "Slamin",
@@ -90,7 +90,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 7,
-    empleadoId: "MC-006",
+    empleadoId: 6,
     empleado: "JUAN PÉREZ GARCÍA",
     rol: "Practicante",
     area: "Marketing",
@@ -101,7 +101,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 8,
-    empleadoId: "SUP-002",
+    empleadoId: 8,
     empleado: "LUIS SOSA",
     rol: "Supervisor",
     area: "Ventas",
@@ -117,7 +117,7 @@ export const recibosHonorariosMock: ReciboHonorarios[] = [
   },
   {
     id: 9,
-    empleadoId: "MC-007",
+    empleadoId: 7,
     empleado: "MARÍA GONZÁLEZ LÓPEZ",
     rol: "Empleado",
     area: "Común",

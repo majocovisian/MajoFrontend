@@ -35,7 +35,7 @@ export default async function FacturaPreviewPage({ params }: { params: Promise<{
             </div>
             <h2 className="mt-4 text-xl font-black uppercase text-slate-900">{factura.empleado}</h2>
             <p className="mt-1 text-xs font-black uppercase tracking-widest text-slate-400">
-              {factura.trabajadorId} · {factura.rol}
+              {factura.rol}
             </p>
 
             <div className="mt-6 space-y-3">

@@ -19,7 +19,6 @@ export function useFacturas() {
       const query = searchTerm.trim().toLowerCase();
       const matchesSearch = !query || [
         f.empleado,
-        f.trabajadorId,
         f.ruc,
         f.rol,
         f.area,

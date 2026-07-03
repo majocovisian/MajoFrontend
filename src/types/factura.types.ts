@@ -1,6 +1,6 @@
 export interface Factura {
   id: number;
-  trabajadorId: string;
+  trabajadorId: number;
   empleado: string;
   rol: "Empleado" | "Practicante" | "Supervisor";
   area: string;

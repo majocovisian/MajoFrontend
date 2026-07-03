@@ -3,7 +3,7 @@ import type { Factura } from "@/types/factura.types";
 export const planillaFacturasMock: Factura[] = [
   {
     id: 1,
-    trabajadorId: "MC-001",
+    trabajadorId: 1,
     empleado: "AARON SANCHEZ PINEDA",
     rol: "Empleado",
     area: "Vodafone",
@@ -21,7 +21,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 2,
-    trabajadorId: "MC-002",
+    trabajadorId: 2,
     empleado: "ANDRE FABRIZZIO LLERENA DELGADO",
     rol: "Empleado",
     area: "Slamin",
@@ -36,7 +36,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 3,
-    trabajadorId: "MC-003",
+    trabajadorId: 3,
     empleado: "ANDREINA ALESSANDRA RIVADENEYRA QUISPE",
     rol: "Practicante",
     area: "Tecnología",
@@ -54,7 +54,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 4,
-    trabajadorId: "MC-004",
+    trabajadorId: 4,
     empleado: "ARIANA VALENTINA HUACCHA MELGAREJO",
     rol: "Empleado",
     area: "Vodafone",
@@ -73,7 +73,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 5,
-    trabajadorId: "SUP-001",
+    trabajadorId: 5,
     empleado: "KENETH DAVID",
     rol: "Supervisor",
     area: "Administración",
@@ -91,7 +91,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 6,
-    trabajadorId: "MC-006",
+    trabajadorId: 6,
     empleado: "JUAN PÉREZ GARCÍA",
     rol: "Practicante",
     area: "Marketing",
@@ -106,7 +106,7 @@ export const planillaFacturasMock: Factura[] = [
   },
   {
     id: 7,
-    trabajadorId: "MC-007",
+    trabajadorId: 7,
     empleado: "MARÍA GONZÁLEZ LÓPEZ",
     rol: "Empleado",
     area: "Común",

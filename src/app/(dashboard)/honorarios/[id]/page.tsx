@@ -37,7 +37,7 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
             </div>
             <h2 className="mt-4 text-xl font-black uppercase text-slate-900">{recibo.empleado}</h2>
             <p className="mt-1 text-xs font-black uppercase tracking-widest text-slate-400">
-              {recibo.empleadoId} · {recibo.rol}
+              {recibo.rol}
             </p>
 
             <div className="mt-6 space-y-3">

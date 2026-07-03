@@ -23,7 +23,6 @@ export function useHonorarios() {
       const query = searchTerm.trim().toLowerCase();
       const coincideBusqueda = !query || [
         recibo.empleado,
-        recibo.empleadoId,
         recibo.rol,
         recibo.area,
         recibo.periodo,

@@ -1,5 +1,4 @@
 "use client";
-import * as React from "react";
 import { useState, useEffect, useMemo } from "react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import {
@@ -9,10 +8,8 @@ import {
   FileText,
   Receipt,
   Award,
-  Lock,
   LogIn,
   CheckCircle2,
-  UserCheck,
   HelpCircle,
   LogOut,
   Coffee,
@@ -33,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
@@ -54,45 +50,24 @@ import {
   DocumentInfo,
   ReceiptInfo,
 } from "@/types/dashboard.types";
-import {
-  TIPOS_EMPLEADO,
-  CARGOS,
-  AREAS,
-  MESES,
-  ANIOS,
-  DIAS,
-} from "../constants/dashboard.constants";
-
-const getDaysInMonth = (year: number, month: number) =>
-  new Date(year, month, 0).getDate();
+import { MESES } from "../constants/dashboard.constants";
 
 export function ControlAsistencia() {
   const { currentTime } = useClock();
-  const [tipoEmpleado, setTipoEmpleado] = useState("");
-  const [cargo, setCargo] = useState("");
-  const [area, setArea] = useState("");
-  const [anio, setAnio] = useState("2025");
-  const [mes, setMes] = useState("10");
-  const [dia, setDia] = useState("");
+  const [anio] = useState("2026");
+  const [mes] = useState("7");
+  const [dia] = useState("");
 
   // Master unified role & selection states
-  const [userRole, setUserRole] = useState<string>("empleado");
+  const [userRole] = useState<string>("empleado");
   const [selectedEmployee, setSelectedEmployee] =
     useState<string>("Keneth David");
   const [employeeDb, setEmployeeDb] = useState<Record<string, EmployeeData>>(
     {},
   );
-  const [timeFilter, setTimeFilter] = useState("semana");
+  const [timeFilter] = useState("semana");
 
-  const {
-    isInBano,
-    activeBano,
-    duracion,
-    formatDuracion,
-    startBanoUsage,
-    endBanoUsage,
-    getAllRecords,
-  } = useBanoTimer();
+  const { activeBano, startBanoUsage, endBanoUsage } = useBanoTimer();
   const [banosModalOpen, setBanosModalOpen] = useState(false);
   const [banos, setBanos] = useState<Bano[]>(banosMock);
 
@@ -122,110 +97,149 @@ export function ControlAsistencia() {
   const [receiptNumber, setReceiptNumber] = useState("");
   const [receiptAmount, setReceiptAmount] = useState("");
 
-  // Load user role and state map from localStorage on mount (SSR safe)
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const role = localStorage.getItem("userRole") || "empleado";
-      setUserRole(role);
+  //Convertir hora 12h a 24h
+  const convertirA24h = (hora12h: string): string => {
+    if (!hora12h || hora12h === "--:--") return "--:--";
 
-      // Load documents
-      const initialDocs = dashboardService.getInitialDocuments();
-      const savedDocs = localStorage.getItem("majo_documents");
-      if (savedDocs) {
-        try {
-          setDocumentsList(JSON.parse(savedDocs));
-        } catch (e) {
-          console.error(e);
-        }
-      } else {
-        setDocumentsList(initialDocs);
-        localStorage.setItem("majo_documents", JSON.stringify(initialDocs));
-      }
+    const [time, period] = hora12h.split(" ");
+    const [hours, minutes] = time.split(":").map(Number);
 
-      // Load receipts
-      const initialReceipts = dashboardService.getInitialReceipts();
-      const savedReceipts = localStorage.getItem("majo_receipts");
-      if (savedReceipts) {
-        try {
-          setReceiptsList(JSON.parse(savedReceipts));
-        } catch (e) {
-          console.error(e);
-        }
-      } else {
-        setReceiptsList(initialReceipts);
-        localStorage.setItem("majo_receipts", JSON.stringify(initialReceipts));
-      }
+    let hour24 = hours;
+    if (period === "PM" && hours !== 12) hour24 += 12;
+    if (period === "AM" && hours === 12) hour24 = 0;
 
-      // Load Employee DB
-      const initialDb = dashboardService.getInitialEmployeeDb();
-      const savedDb = localStorage.getItem("majo_attendance_db");
-      if (savedDb) {
-        try {
-          const parsed = JSON.parse(savedDb);
-          const now = Date.now();
-          const updated: Record<string, EmployeeData> = { ...parsed };
+    return `${String(hour24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  };
 
-          // Sync running wall-clock stopwatch times when returning
-          Object.keys(updated).forEach((emp) => {
-            const data = updated[emp];
-            const isActiveShift = [
-              "WORKING",
-              "BREAK",
-              "LUNCH",
-              "BATH",
-            ].includes(data.shiftState);
-            if (isActiveShift) {
-              const startTime =
-                data.shiftState === "WORKING"
-                  ? data.workingStartTime
-                  : data.shiftState === "BATH"
-                    ? data.bathStartTime
-                    : data.breakStartTime;
-              if (startTime) {
-                const elapsed = Math.floor((now - startTime) / 1000);
-                if (data.shiftState === "WORKING") {
-                  data.workingSeconds = (data.workingSeconds || 0) + elapsed;
-                  data.workingStartTime = now;
-                } else if (data.shiftState === "BREAK") {
-                  data.breakSeconds = (data.breakSeconds || 0) + elapsed;
-                  data.breakLunchSeconds =
-                    (data.breakLunchSeconds || 0) + elapsed;
-                  data.breakStartTime = now;
-                } else if (data.shiftState === "LUNCH") {
-                  data.lunchSeconds = (data.lunchSeconds || 0) + elapsed;
-                  data.breakLunchSeconds =
-                    (data.breakLunchSeconds || 0) + elapsed;
-                  data.breakStartTime = now;
-                } else if (data.shiftState === "BATH") {
-                  data.bathSeconds = (data.bathSeconds || 0) + elapsed;
-                  data.bathStartTime = now;
-                }
+  // Calcular diferencia entre dos horas (formato 12h AM/PM)
+  const calcularDiferenciaHoras = (inicio: string, fin: string): string => {
+    if (!inicio || inicio === "--:--") return "00:00";
 
-                // Auto-calculate and sync overtime if it was after 3 PM (15:00)
-                const threePMToday = new Date();
-                threePMToday.setHours(15, 0, 0, 0);
-                const threePMTime = threePMToday.getTime();
-                if (now > threePMTime) {
-                  const startLimit = Math.max(startTime, threePMTime);
-                  const elapsedOvertime = Math.max(
-                    0,
-                    Math.floor((now - startLimit) / 1000),
-                  );
-                  data.overtimeSeconds =
-                    (data.overtimeSeconds || 0) + elapsedOvertime;
-                }
-              }
-            }
-          });
-          setEmployeeDb(updated);
-        } catch (e) {
-          console.error("Failed to parse attendance DB from localStorage", e);
-          setEmployeeDb(initialDb);
-        }
-      } else {
-        setEmployeeDb(initialDb);
-      }
+    const parse = (t: string) => {
+      const [time, period] = t.split(" ");
+      const [h, m] = time.split(":").map(Number);
+      let hour = h;
+      if (period === "PM" && h !== 12) hour += 12;
+      if (period === "AM" && h === 12) hour = 0;
+      return hour * 3600 + m * 60;
+    };
+
+    const startSec = parse(inicio);
+
+    const now = new Date();
+    const endSec =
+      fin && fin !== "--:--"
+        ? parse(fin)
+        : now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+    let diff = endSec - startSec;
+    if (diff < 0) diff += 24 * 3600;
+
+    return formatTimeHMS(diff);
+  };
+
+  //  Calcular horas extras (más de 8 horas)
+  const calcularHorasExtras = (horasLaboralesStr: string): string => {
+    const parts = horasLaboralesStr.split(":").map(Number);
+    const totalSegundos = parts[0] * 3600 + parts[1] * 60 + parts[2];
+    const ochoHoras = 8 * 3600;
+
+    if (totalSegundos > ochoHoras) {
+      return formatTimeHMS(totalSegundos - ochoHoras);
     }
+    return "00:00";
+  };
+
+  //Formatear tiempo de baño (positivo o negativo)
+  const formatBanoTime = (totalSeconds: number): string => {
+    const isNegative = totalSeconds < 0;
+    const absSeconds = Math.abs(totalSeconds);
+    const mins = Math.floor(absSeconds / 60);
+    const secs = absSeconds % 60;
+
+    if (isNegative) {
+      return `-${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  // Compute the displayed month (current or previous)
+  const displayedMes = useMemo(() => {
+    if (!viewingPrevMonth) return mes;
+    const prev = Number(mes) - 1;
+    return prev < 1 ? "12" : String(prev);
+  }, [mes, viewingPrevMonth]);
+
+  const displayedAnio = useMemo(() => {
+    if (!viewingPrevMonth) return anio;
+    return Number(mes) - 1 < 1 ? String(Number(anio) - 1) : anio;
+  }, [mes, anio, viewingPrevMonth]);
+
+  //  DEFINICIÓN LOCAL DE LA FUNCIÓN PARA EVITAR ERRORES DE REFERENCIA
+  const getDaysInMonthLocal = (year: number, month: number) =>
+    new Date(year, month, 0).getDate();
+
+  const monthLabel =
+    MESES.find((item) => item.value === displayedMes)?.label ?? "Octubre";
+
+  // Usar la función local definida arriba
+  const daysInMonth = getDaysInMonthLocal(
+    Number(displayedAnio),
+    Number(displayedMes),
+  );
+
+  const firstWeekday = new Date(
+    Number(displayedAnio),
+    Number(displayedMes) - 1,
+    1,
+  ).getDay();
+
+  // 🆕 NUEVO: Resetear estado al cerrar sesión
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (typeof window !== "undefined") {
+        const currentDb = localStorage.getItem("majo_attendance_db");
+        if (currentDb) {
+          const parsed = JSON.parse(currentDb);
+          const updated = { ...parsed };
+
+          // Resetear todos los empleados a NOT_STARTED
+          Object.keys(updated).forEach((emp) => {
+            updated[emp] = {
+              ...updated[emp],
+              shiftState: "NOT_STARTED",
+              registeredTimes: {
+                entrada: "--:--",
+                salida: "--:--",
+                breakInicio: "--:--",
+                breakFin: "--:--",
+                almuerzoInicio: "--:--",
+                almuerzoFin: "--:--",
+                bañoInicio: "--:--",
+                bañoFin: "--:--",
+              },
+              workingSeconds: 0,
+              breakSeconds: 0,
+              lunchSeconds: 0,
+              bathSeconds: 0,
+              overtimeSeconds: 0,
+              breakLunchSeconds: 0,
+              workingStartTime: 0,
+              breakStartTime: 0,
+              bathStartTime: 0,
+            };
+          });
+
+          localStorage.setItem("majo_attendance_db", JSON.stringify(updated));
+        }
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
   }, []);
 
   // Auto-restrict employee selection to self
@@ -237,42 +251,60 @@ export function ControlAsistencia() {
     }
   }, [userRole]);
 
-  // Dynamic global stopwatch interval: ticks for all employees actively in an incremental state
   useEffect(() => {
     const timer = setInterval(() => {
       setEmployeeDb((prev) => {
         let changed = false;
         const updated = { ...prev };
+        const nowTime = new Date();
+        const isPastThreePM = nowTime.getHours() >= 15;
+
         Object.keys(updated).forEach((empName) => {
           const data = updated[empName];
-          const nowTime = new Date();
-          const isPastThreePM = nowTime.getHours() >= 15;
 
-          // Auto-calculate overtime after 3 PM if in active shift
-          const isActiveShift = ["WORKING", "BREAK", "LUNCH", "BATH"].includes(
-            data.shiftState,
-          );
-          if (isActiveShift && isPastThreePM) {
-            data.overtimeSeconds = (data.overtimeSeconds || 0) + 1;
+          // Lógica especial para BAÑO: Cuenta regresiva desde 20 min
+          if (data.shiftState === "BATH") {
+            // Si es el primer segundo de baño, inicializar a 20 minutos (1200 seg)
+            if (
+              !data.bathStartTime ||
+              data.bathSeconds === undefined ||
+              data.bathSeconds === 0
+            ) {
+              data.bathSeconds = 1200; // 20 minutos en segundos
+              data.bathStartTime = Date.now();
+            } else {
+              // Restar 1 segundo por cada tick
+              data.bathSeconds -= 1;
+            }
             changed = true;
           }
 
+          // Lógica normal para WORKING
           if (data.shiftState === "WORKING") {
             data.workingSeconds = (data.workingSeconds || 0) + 1;
             changed = true;
-          } else if (data.shiftState === "BREAK") {
-            data.breakSeconds = (data.breakSeconds || 0) + 1;
+          }
+
+          // Lógica normal para BREAK/LUNCH
+          if (data.shiftState === "BREAK" || data.shiftState === "LUNCH") {
+            if (data.shiftState === "BREAK")
+              data.breakSeconds = (data.breakSeconds || 0) + 1;
+            if (data.shiftState === "LUNCH")
+              data.lunchSeconds = (data.lunchSeconds || 0) + 1;
             data.breakLunchSeconds = (data.breakLunchSeconds || 0) + 1;
             changed = true;
-          } else if (data.shiftState === "LUNCH") {
-            data.lunchSeconds = (data.lunchSeconds || 0) + 1;
-            data.breakLunchSeconds = (data.breakLunchSeconds || 0) + 1;
-            changed = true;
-          } else if (data.shiftState === "BATH") {
-            data.bathSeconds = (data.bathSeconds || 0) + 1;
+          }
+
+          // Overtime logic
+          if (
+            ["WORKING", "BREAK", "LUNCH", "BATH"].includes(data.shiftState) &&
+            isPastThreePM
+          ) {
+            data.overtimeSeconds = (data.overtimeSeconds || 0) + 1;
             changed = true;
           }
         });
+
         if (changed && typeof window !== "undefined") {
           localStorage.setItem("majo_attendance_db", JSON.stringify(updated));
         }
@@ -300,58 +332,13 @@ export function ControlAsistencia() {
     year: "numeric",
   });
 
-  // Compute the displayed month (current or previous)
-  const displayedMes = useMemo(() => {
-    if (!viewingPrevMonth) return mes;
-    const prev = Number(mes) - 1;
-    return prev < 1 ? "12" : String(prev);
-  }, [mes, viewingPrevMonth]);
-
-  const displayedAnio = useMemo(() => {
-    if (!viewingPrevMonth) return anio;
-    return Number(mes) - 1 < 1 ? String(Number(anio) - 1) : anio;
-  }, [mes, anio, viewingPrevMonth]);
-
-  const monthLabel =
-    MESES.find((item) => item.value === displayedMes)?.label ?? "Octubre";
-  const daysInMonth = getDaysInMonth(
-    Number(displayedAnio),
-    Number(displayedMes),
-  );
-  const firstWeekday = new Date(
-    Number(displayedAnio),
-    Number(displayedMes) - 1,
-    1,
-  ).getDay();
-
-  // Filter dynamic list of employees for search
-  const filteredEmployees = useMemo(() => {
-    return Object.keys(employeeDb).filter((empName) => {
-      const data = employeeDb[empName];
-      return (
-        (!tipoEmpleado || data.tipoEmpleado === tipoEmpleado) &&
-        (!cargo || data.cargo === cargo) &&
-        (!area || data.area === area)
-      );
-    });
-  }, [employeeDb, tipoEmpleado, cargo, area]);
-
   // Filter calendar cells
   const filteredCalendarData = useMemo(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (empData?.calendar || []).filter((item: any) => {
-      if (item.mes !== displayedMes || item.anio !== displayedAnio)
-        return false;
-      if (timeFilter === "dia") {
-        const targetDay = dia ? Number(dia) : 22;
-        return item.dia === targetDay;
-      } else if (timeFilter === "semana") {
-        const targetDay = dia ? Number(dia) : 22;
-        return Math.abs(item.dia - targetDay) <= 3;
-      }
-      return true;
+    const currentCalendar = employeeDb[selectedEmployee]?.calendar || [];
+    return currentCalendar.filter((item: any) => {
+      return item.mes === displayedMes && item.anio === displayedAnio;
     });
-  }, [displayedMes, displayedAnio, dia, timeFilter, empData]);
+  }, [displayedMes, displayedAnio, selectedEmployee, employeeDb]);
 
   // Helper to save database changes
   const saveEmployeeFields = (fields: Partial<EmployeeData>) => {
@@ -379,6 +366,7 @@ export function ControlAsistencia() {
       second: "2-digit",
       hour12: true,
     });
+    const todayKey = new Date().toISOString().split("T")[0];
 
     let newState = shiftState;
     const newReg = { ...(empData?.registeredTimes || {}) };
@@ -387,7 +375,6 @@ export function ControlAsistencia() {
     if (action === "entrada") {
       newState = "WORKING";
       newReg.entrada = timeString;
-      // Reset daily shift values on re-entry (allows multiple shifts/testing without permanent locks)
       newReg.salida = "--:--";
       newReg.breakInicio = "--:--";
       newReg.breakFin = "--:--";
@@ -396,25 +383,14 @@ export function ControlAsistencia() {
       newReg.bañoInicio = "--:--";
       newReg.bañoFin = "--:--";
 
-      empData.workingSeconds = 0;
-      empData.breakSeconds = 0;
-      empData.lunchSeconds = 0;
-      empData.bathSeconds = 0;
-      empData.overtimeSeconds = 0;
-      empData.breakLunchSeconds = 0;
-
-      // Insert calendar entry on day 22 for active test visual
+      const diaActual = new Date().getDate();
       const exists = newCalendar.some(
-        (c) => c.dia === 22 && c.mes === mes && c.anio === anio,
+        (c) => c.dia === diaActual && c.mes === mes && c.anio === anio,
       );
       if (!exists) {
         newCalendar.push({
-          dia: 22,
-          valor: new Date().toLocaleTimeString("es-PE", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }),
+          dia: diaActual,
+          valor: "Puntual",
           tipo: "asistencia",
           mes: mes,
           anio: anio,
@@ -470,8 +446,6 @@ export function ControlAsistencia() {
           ? 0
           : empData.bathStartTime;
 
-    const overtimeStartTimeVal = 0;
-
     saveEmployeeFields({
       shiftState: newState,
       registeredTimes: newReg,
@@ -479,13 +453,14 @@ export function ControlAsistencia() {
       breakStartTime: breakStartTimeVal,
       bathStartTime: bathStartTimeVal,
       workingStartTime: workingStartTimeVal,
-      overtimeStartTime: overtimeStartTimeVal,
+      overtimeStartTime: 0,
       workingSeconds: action === "entrada" ? 0 : empData.workingSeconds,
       breakSeconds: action === "entrada" ? 0 : empData.breakSeconds,
       lunchSeconds: action === "entrada" ? 0 : empData.lunchSeconds,
       bathSeconds: action === "entrada" ? 0 : empData.bathSeconds,
       overtimeSeconds: action === "entrada" ? 0 : empData.overtimeSeconds,
       breakLunchSeconds: action === "entrada" ? 0 : empData.breakLunchSeconds,
+      lastEntryDate: action === "entrada" ? todayKey : empData.lastEntryDate,
     });
   };
 
@@ -517,65 +492,120 @@ export function ControlAsistencia() {
     return `${mins}:${String(secs).padStart(2, "0")}`;
   };
 
-  // Dynamic filter for metrics card
-  const getMetricsValue = (metricType: string) => {
+  //NUEVA FUNCIÓN: Calcular hora de retorno esperado
+  const calcularHoraRetorno = (
+    horaInicio: string,
+    minutosDuracion: number,
+  ): string => {
+    if (!horaInicio || horaInicio === "--:--") return "--:--";
+
+    // Parsear la hora (formato: "03:25:10 PM")
+    const [time, period] = horaInicio.split(" ");
+    const [hours, minutes, seconds] = time.split(":").map(Number);
+
+    let hour24 = hours;
+    if (period === "PM" && hours !== 12) hour24 += 12;
+    if (period === "AM" && hours === 12) hour24 = 0;
+
+    // Sumar minutos de duración
+    const fecha = new Date();
+    fecha.setHours(hour24, minutes + minutosDuracion, seconds || 0);
+
+    // Formatear de vuelta a 12 horas
+    const horaFinal = fecha.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+
+    return horaFinal;
+  };
+
+  const getMetricsValue = (metricType: string): string => {
     const isStarted = shiftState !== "NOT_STARTED";
 
+    const puntualidadBase = isStarted ? 1 : 0;
+    const tardanzaBase = 0; // Sin horario definido aún
+    const asistenciasBase = puntualidadBase + tardanzaBase;
+
     if (metricType === "Asistencias") {
-      if (timeFilter === "dia") return isStarted ? "0" : "0";
-      if (timeFilter === "semana") return isStarted ? "1" : "1";
-      return empData.metrics.asistencias;
+      if (timeFilter === "dia") return String(asistenciasBase);
+      if (timeFilter === "semana") return String(asistenciasBase);
+
+      return String(
+        Number(empData.metrics.tardanzas) + Number(empData.metrics.puntualidad),
+      );
     }
+
     if (metricType === "Puntualidad") {
-      if (timeFilter === "dia") return isStarted ? "0" : "0";
-      if (timeFilter === "semana") return "1";
+      if (timeFilter === "dia") return String(puntualidadBase);
+      if (timeFilter === "semana") return String(puntualidadBase);
+
       return empData.metrics.puntualidad;
     }
+
     if (metricType === "Tardanza") {
       if (timeFilter === "dia") return "0";
       if (timeFilter === "semana") return "0";
       return empData.metrics.tardanzas;
     }
+
     if (metricType === "Faltas") {
       if (timeFilter === "dia") return "0";
       if (timeFilter === "semana") return "0";
       return empData.metrics.faltas;
     }
+
     if (metricType === "Tiempo Tardanza") {
-      if (shiftState === "BREAK" || shiftState === "LUNCH") {
-        return formatTimeHMS(empData.breakLunchSeconds);
-      }
-      if (timeFilter === "dia") return "00:15:00";
-      if (timeFilter === "semana")
-        return formatTimeHMS(empData.breakLunchSeconds);
-      return empData.metrics.tiempoTardanza;
+      return "00:00";
     }
+
     if (metricType === "Exceso de Baño") {
-      if (shiftState === "BATH") {
-        return formatTimeMS(empData.bathSeconds);
+      // Si está actualmente en baño y ya pasó de 0
+      if (shiftState === "BATH" && empData.bathSeconds < 0) {
+        return formatBanoTime(empData.bathSeconds);
       }
-      if (timeFilter === "dia") return "0:05";
-      if (timeFilter === "semana") return formatTimeMS(empData.bathSeconds);
+
+      // Si no está en baño pero hay un registro negativo acumulado hoy
+      if (empData.bathSeconds < 0 && shiftState !== "BATH") {
+        return formatBanoTime(empData.bathSeconds);
+      }
+
+      // Valores por defecto según filtro
+      if (timeFilter === "dia") return "00:00";
+      if (timeFilter === "semana")
+        return formatTimeMS(
+          empData.bathSeconds > 0 ? 0 : Math.abs(empData.bathSeconds),
+        );
       return empData.metrics.excesoBano;
     }
     if (metricType === "Horas Laborales Mes") {
-      return empData.metrics.horasLaboralesMes || "08:00";
-    }
-    if (metricType === "Horas Extras Mes") {
-      return empData.metrics.horasExtrasMes || "01:00";
-    }
-    return "";
-  };
+      if (shiftState === "ENDED") {
+        return calcularDiferenciaHoras(
+          empData.registeredTimes.entrada,
+          empData.registeredTimes.salida,
+        ).slice(0, 5);
+      }
+      if (["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState)) {
+        return formatTimeHMS(empData.workingSeconds || 0).slice(0, 5);
+      }
 
-  const handleClearFilters = () => {
-    if (userRole !== "empleado") {
-      setTipoEmpleado("");
-      setCargo("");
-      setArea("");
-      setAnio("2025");
-      setMes("10");
-      setDia("");
+      // Por defecto si no ha empezado
+      return "00:00";
     }
+
+    if (metricType === "Horas Extras Mes") {
+      // Si el filtro NO es "dia", no mostrar extras del día actual
+      if (timeFilter !== "dia") return "00:00";
+
+      const horasLab = calcularDiferenciaHoras(
+        empData.registeredTimes.entrada,
+        empData.registeredTimes.salida,
+      );
+      return calcularHorasExtras(horasLab).slice(0, 5);
+    }
+
+    return "";
   };
 
   return (
@@ -621,27 +651,22 @@ export function ControlAsistencia() {
           {/* ENTRADA BUTTON */}
           <Button
             onClick={() => handleMarkAction("entrada")}
-            disabled={shiftState !== "NOT_STARTED" && shiftState !== "ENDED"}
+            disabled={shiftState !== "NOT_STARTED"}
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
-              shiftState === "NOT_STARTED" || shiftState === "ENDED"
+              shiftState === "NOT_STARTED"
                 ? "bg-gradient-to-br from-emerald-500 to-teal-700 hover:from-emerald-400 hover:to-teal-600 text-white shadow-emerald-950/20"
-                : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                : "bg-gradient-to-br from-emerald-500 to-teal-700 opacity-60 text-white cursor-not-allowed"
             }`}
           >
             <LogIn
               size={22}
               className={
-                shiftState === "NOT_STARTED" || shiftState === "ENDED"
+                shiftState === "NOT_STARTED"
                   ? "text-white"
                   : "text-slate-300 dark:text-slate-600"
               }
             />
             <span>ENTRADA</span>
-            {shiftState !== "NOT_STARTED" && shiftState !== "ENDED" && (
-              <span className="text-[8px] font-medium opacity-65">
-                Marcado ✓
-              </span>
-            )}
           </Button>
 
           {/* BAÑO BUTTON */}
@@ -657,7 +682,7 @@ export function ControlAsistencia() {
                 ? "bg-gradient-to-br from-purple-500 to-indigo-700 hover:from-purple-400 hover:to-indigo-600 text-white"
                 : shiftState === "BATH"
                   ? "bg-gradient-to-br from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white animate-pulse"
-                  : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                  : "bg-gradient-to-br from-purple-500 to-indigo-700 opacity-60 text-white cursor-not-allowed"
             }`}
           >
             <Smile
@@ -683,13 +708,16 @@ export function ControlAsistencia() {
                 shiftState === "BREAK" ? "break_fin" : "break_start",
               )
             }
-            disabled={shiftState !== "WORKING" && shiftState !== "BREAK"}
+            disabled={
+              !(shiftState === "WORKING" || shiftState === "BREAK") ||
+              empData.registeredTimes.breakFin !== "--:--"
+            }
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
               shiftState === "WORKING"
                 ? "bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white"
                 : shiftState === "BREAK"
                   ? "bg-gradient-to-br from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white animate-pulse"
-                  : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                  : "bg-gradient-to-br from-amber-500 to-orange-600 opacity-60 text-white cursor-not-allowed"
             }`}
           >
             <Coffee
@@ -708,6 +736,9 @@ export function ControlAsistencia() {
                 Corriendo...
               </span>
             )}
+            {/* Indicador si ya se usó */}
+            {empData.registeredTimes.breakFin !== "--:--" &&
+              shiftState !== "BREAK"}
           </Button>
 
           {/* ALMUERZO BUTTON */}
@@ -717,13 +748,17 @@ export function ControlAsistencia() {
                 shiftState === "LUNCH" ? "almuerzo_fin" : "almuerzo_start",
               )
             }
-            disabled={shiftState !== "WORKING" && shiftState !== "LUNCH"}
+            disabled={
+              // Solo habilitado si está trabajando O en almuerzo Y NO se ha finalizado el almuerzo hoy
+              !(shiftState === "WORKING" || shiftState === "LUNCH") ||
+              empData.registeredTimes.almuerzoFin !== "--:--"
+            }
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
               shiftState === "WORKING"
                 ? "bg-gradient-to-br from-cyan-500 to-sky-700 hover:from-cyan-400 hover:to-sky-600 text-white"
                 : shiftState === "LUNCH"
                   ? "bg-gradient-to-br from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white animate-pulse"
-                  : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                  : "bg-gradient-to-br from-cyan-500 to-sky-700 opacity-60 text-white cursor-not-allowed"
             }`}
           >
             <Utensils
@@ -742,6 +777,9 @@ export function ControlAsistencia() {
                 Corriendo...
               </span>
             )}
+            {/* Indicador si ya se usó */}
+            {empData.registeredTimes.almuerzoFin !== "--:--" &&
+              shiftState !== "LUNCH"}
           </Button>
 
           {/* SALIDA BUTTON */}
@@ -753,7 +791,9 @@ export function ControlAsistencia() {
             className={`h-20 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md transition-all duration-300 hover:scale-105 cursor-pointer flex flex-col justify-center items-center gap-1.5 ${
               ["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState)
                 ? "bg-gradient-to-br from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 text-white shadow-rose-950/20"
-                : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                : shiftState === "ENDED"
+                  ? "bg-gradient-to-br from-rose-500 to-red-700 opacity-60 text-white cursor-not-allowed"
+                  : "bg-slate-100 dark:bg-[#1f293d] border border-slate-200 dark:border-[#2e3f58] text-slate-400 dark:text-slate-500 cursor-not-allowed"
             }`}
           >
             <LogOut
@@ -765,17 +805,12 @@ export function ControlAsistencia() {
               }
             />
             <span>SALIDA</span>
-            {shiftState === "ENDED" && (
-              <span className="text-[8px] font-medium opacity-65">
-                Marcado ✓
-              </span>
-            )}
           </Button>
 
           {/* DOCUMENTOS BUTTON */}
           <Button
             onClick={() => setShowDocsModal(true)}
-            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-gradient-to-br from-blue-600 to-indigo-800 hover:from-blue-500 hover:to-indigo-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-blue-500/20"
+            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-linear-to-br from-blue-600 to-indigo-800 hover:from-blue-500 hover:to-indigo-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-blue-500/20"
           >
             <FileText size={22} className="text-white" />
             <span>DOCUMENTOS</span>
@@ -784,7 +819,7 @@ export function ControlAsistencia() {
           {/* RECIBOS POR HONORARIOS BUTTON */}
           <Button
             onClick={() => setShowReceiptsModal(true)}
-            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-gradient-to-br from-violet-600 to-fuchsia-800 hover:from-violet-500 hover:to-fuchsia-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-violet-500/20"
+            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-linear-to-br from-violet-600 to-fuchsia-800 hover:from-violet-500 hover:to-fuchsia-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-violet-500/20"
           >
             <Receipt size={22} className="text-white" />
             <span>REC. HONORARIOS</span>
@@ -802,43 +837,89 @@ export function ControlAsistencia() {
           {[
             {
               label: "Entrada",
-              value: empData.registeredTimes.entrada || "--:--",
+              value:
+                empData.registeredTimes.entrada &&
+                empData.registeredTimes.entrada !== "--:--"
+                  ? convertirA24h(empData.registeredTimes.entrada).slice(0, 5)
+                  : "--:--",
               color: "border-emerald-500/30",
               isActive: false,
             },
             {
               label: "Break",
-              value: formatTimeHMS(empData.breakSeconds || 0),
+              value:
+                shiftState === "BREAK"
+                  ? `${convertirA24h(empData.registeredTimes.breakInicio)} - ${convertirA24h(calcularHoraRetorno(empData.registeredTimes.breakInicio, 15))}`
+                  : empData.registeredTimes.breakFin &&
+                      empData.registeredTimes.breakFin !== "--:--"
+                    ? `${convertirA24h(empData.registeredTimes.breakInicio)} - ${convertirA24h(empData.registeredTimes.breakFin)}`
+                    : empData.breakSeconds && empData.breakSeconds > 0
+                      ? formatTimeHMS(empData.breakSeconds)
+                      : "--:--",
               color: "border-amber-500/30",
               isActive: shiftState === "BREAK",
+              isBreak: true,
             },
             {
               label: "Almuerzo",
-              value: formatTimeHMS(empData.lunchSeconds || 0),
+              value:
+                shiftState === "LUNCH"
+                  ? `${convertirA24h(empData.registeredTimes.almuerzoInicio)} - ${convertirA24h(calcularHoraRetorno(empData.registeredTimes.almuerzoInicio, 45))}`
+                  : empData.registeredTimes.almuerzoFin &&
+                      empData.registeredTimes.almuerzoFin !== "--:--"
+                    ? `${convertirA24h(empData.registeredTimes.almuerzoInicio)} - ${convertirA24h(empData.registeredTimes.almuerzoFin)}`
+                    : empData.lunchSeconds && empData.lunchSeconds > 0
+                      ? formatTimeHMS(empData.lunchSeconds)
+                      : "--:--",
               color: "border-cyan-500/30",
               isActive: shiftState === "LUNCH",
+              isLunch: true,
             },
             {
               label: "Salida",
-              value: empData.registeredTimes.salida || "--:--",
+              value:
+                empData.registeredTimes.salida &&
+                empData.registeredTimes.salida !== "--:--"
+                  ? convertirA24h(empData.registeredTimes.salida).slice(0, 5)
+                  : "--:--",
               color: "border-rose-500/30",
               isActive: false,
             },
             {
               label: "Baño",
-              value: formatTimeHMS(empData.bathSeconds || 0),
+              value:
+                shiftState === "BATH"
+                  ? formatBanoTime(empData.bathSeconds ?? 1200)
+                  : empData.bathSeconds &&
+                      empData.bathSeconds > 0 &&
+                      empData.bathSeconds !== 1200
+                    ? formatTimeHMS(empData.bathSeconds)
+                    : "--:--",
               color: "border-purple-500/30",
               isActive: shiftState === "BATH",
             },
             {
               label: "Horas Laborales",
-              value: formatTimeHMS(empData.workingSeconds || 0),
+              value:
+                empData.registeredTimes.entrada &&
+                empData.registeredTimes.entrada !== "--:--"
+                  ? formatTimeHMS(empData.workingSeconds || 0).slice(0, 5)
+                  : "--:--",
               color: "border-sky-500/30",
               isActive: shiftState === "WORKING",
             },
             {
               label: "Horas Extras",
-              value: formatTimeHMS(empData.overtimeSeconds || 0),
+              value:
+                empData.registeredTimes.entrada &&
+                empData.registeredTimes.entrada !== "--:--"
+                  ? calcularHorasExtras(
+                      calcularDiferenciaHoras(
+                        empData.registeredTimes.entrada,
+                        empData.registeredTimes.salida,
+                      ),
+                    )
+                  : "--:--",
               color: "border-indigo-500/30",
               isActive:
                 ["WORKING", "BREAK", "LUNCH", "BATH"].includes(shiftState) &&
@@ -855,11 +936,68 @@ export function ControlAsistencia() {
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 )}
               </span>
-              <span
-                className={`text-xs font-bold font-mono ${t.isActive ? "text-emerald-500 dark:text-emerald-400 font-bold" : "text-slate-800 dark:text-white"}`}
-              >
-                {t.value}
-              </span>
+
+              {/* Lógica especial para Break y Almuerzo con colores */}
+              {(t.isBreak || t.isLunch) && t.isActive ? (
+                <div className="flex items-center justify-center gap-1.5">
+                  <span className="text-xs font-bold font-mono text-emerald-500 dark:text-emerald-400">
+                    {convertirA24h(
+                      empData.registeredTimes[
+                        t.isBreak ? "breakInicio" : "almuerzoInicio"
+                      ],
+                    )}
+                  </span>
+                  <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
+                    -
+                  </span>
+                  <span className="text-xs font-bold font-mono text-slate-400 dark:text-slate-500">
+                    {convertirA24h(
+                      calcularHoraRetorno(
+                        empData.registeredTimes[
+                          t.isBreak ? "breakInicio" : "almuerzoInicio"
+                        ],
+                        t.isBreak ? 15 : 45,
+                      ),
+                    )}
+                  </span>
+                </div>
+              ) : (t.isBreak || t.isLunch) &&
+                empData.registeredTimes[
+                  t.isBreak ? "breakFin" : "almuerzoFin"
+                ] &&
+                empData.registeredTimes[
+                  t.isBreak ? "breakFin" : "almuerzoFin"
+                ] !== "--:--" ? (
+                <div className="flex items-center justify-center gap-1.5">
+                  <span className="text-xs font-bold font-mono text-slate-800 dark:text-white">
+                    {convertirA24h(
+                      empData.registeredTimes[
+                        t.isBreak ? "breakInicio" : "almuerzoInicio"
+                      ],
+                    )}
+                  </span>
+                  <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
+                    -
+                  </span>
+                  <span className="text-xs font-bold font-mono text-slate-800 dark:text-white">
+                    {convertirA24h(
+                      empData.registeredTimes[
+                        t.isBreak ? "breakFin" : "almuerzoFin"
+                      ],
+                    )}
+                  </span>
+                </div>
+              ) : (
+                <span
+                  className={`text-xs font-bold font-mono ${
+                    t.isActive
+                      ? "text-emerald-500 dark:text-emerald-400 font-bold"
+                      : "text-slate-800 dark:text-white"
+                  }`}
+                >
+                  {t.value}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -1106,15 +1244,7 @@ export function ControlAsistencia() {
                   }`}
                 >
                   <div className="flex justify-between items-start w-full leading-none">
-                    <span
-                      className={`text-[10px] font-black ${
-                        dayNumber === 22 &&
-                        shiftState !== "NOT_STARTED" &&
-                        !viewingPrevMonth
-                          ? "text-sky-600 dark:text-[#00e5ff] underline decoration-sky-600 dark:decoration-[#00e5ff] decoration-2"
-                          : "text-slate-400"
-                      }`}
-                    >
+                    <span className="text-[10px] font-black text-slate-400">
                       {esDiaValido ? dayNumber : ""}
                     </span>
                   </div>
@@ -1565,25 +1695,28 @@ export function ControlAsistencia() {
               )}
             </DialogDescription>
           </DialogHeader>
-
           <div className="mt-4 space-y-3">
             {(() => {
               if (!selectedDayInfo) return null;
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+              // Buscar registro específico en el calendario para ese día/mes/año
               const dayEntry = (empData?.calendar || []).find(
                 (c: any) =>
                   c.dia === selectedDayInfo.day &&
                   c.mes === selectedDayInfo.mes &&
                   c.anio === selectedDayInfo.anio,
               );
+
               const reg = empData?.registeredTimes || {};
 
-              // Only show registeredTimes for the actual current day (day 22 in current month)
+              // ✅ CORRECCIÓN: Validar si es el día ACTUAL real usando fecha del sistema
+              const today = new Date();
               const isCurrentActiveDay =
-                selectedDayInfo.day === 22 &&
-                selectedDayInfo.mes === mes &&
-                selectedDayInfo.anio === anio;
+                selectedDayInfo.day === today.getDate() &&
+                selectedDayInfo.mes === String(today.getMonth() + 1) &&
+                selectedDayInfo.anio === String(today.getFullYear());
 
+              // Construir registros solo con datos REALES o nulos
               const records = [
                 {
                   label: "Entrada",
@@ -1591,65 +1724,42 @@ export function ControlAsistencia() {
                   value: isCurrentActiveDay
                     ? reg.entrada
                     : dayEntry
-                      ? "08:00 AM"
+                      ? dayEntry.valor
                       : null,
-                  color: "emerald",
                 },
                 {
                   label: "Inicio Break",
                   icon: <Coffee size={15} className="text-amber-500" />,
-                  value: isCurrentActiveDay
-                    ? reg.breakInicio
-                    : dayEntry
-                      ? "10:30 AM"
-                      : null,
-                  color: "amber",
+                  value: isCurrentActiveDay ? reg.breakInicio : null, // No hay histórico detallado de breaks pasados aún
                 },
                 {
                   label: "Fin Break",
                   icon: <Coffee size={15} className="text-amber-400" />,
-                  value: isCurrentActiveDay
-                    ? reg.breakFin
-                    : dayEntry
-                      ? "10:45 AM"
-                      : null,
-                  color: "amber",
+                  value: isCurrentActiveDay ? reg.breakFin : null,
                 },
                 {
                   label: "Inicio Almuerzo",
                   icon: <Utensils size={15} className="text-orange-500" />,
-                  value: isCurrentActiveDay
-                    ? reg.almuerzoInicio
-                    : dayEntry
-                      ? "01:00 PM"
-                      : null,
-                  color: "orange",
+                  value: isCurrentActiveDay ? reg.almuerzoInicio : null,
                 },
                 {
                   label: "Fin Almuerzo",
                   icon: <Utensils size={15} className="text-orange-400" />,
-                  value: isCurrentActiveDay
-                    ? reg.almuerzoFin
-                    : dayEntry
-                      ? "02:00 PM"
-                      : null,
-                  color: "orange",
+                  value: isCurrentActiveDay ? reg.almuerzoFin : null,
                 },
                 {
                   label: "Salida",
                   icon: <LogOut size={15} className="text-rose-500" />,
-                  value: isCurrentActiveDay
-                    ? reg.salida
-                    : dayEntry
-                      ? "06:00 PM"
-                      : null,
-                  color: "rose",
+                  value: isCurrentActiveDay ? reg.salida : null,
                 },
               ];
 
-              const hasAny = records.some((r) => r.value);
+              // Filtrar solo los registros que tienen valor real
+              const validRecords = records.filter(
+                (r) => r.value && r.value !== "--:--",
+              );
 
-              if (!hasAny && !dayEntry) {
+              if (validRecords.length === 0 && !dayEntry) {
                 return (
                   <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
                     <XCircle
@@ -1681,29 +1791,26 @@ export function ControlAsistencia() {
                       Estado: {dayEntry.tipo}
                     </div>
                   )}
-                  {records.map((r, i) =>
-                    r.value ? (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg px-4 py-2.5"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          {r.icon}
-                          <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                            {r.label}
-                          </span>
-                        </div>
-                        <span className="text-xs font-black text-slate-800 dark:text-white font-mono tabular-nums">
-                          {r.value}
+                  {validRecords.map((r, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg px-4 py-2.5"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        {r.icon}
+                        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                          {r.label}
                         </span>
                       </div>
-                    ) : null,
-                  )}
+                      <span className="text-xs font-black text-slate-800 dark:text-white font-mono tabular-nums">
+                        {r.value}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               );
             })()}
           </div>
-
           <div className="flex justify-end mt-5 pt-4 border-t border-slate-200 dark:border-[#243049]">
             <DialogClose asChild>
               <Button
@@ -1718,24 +1825,5 @@ export function ControlAsistencia() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function Pencil({ size }: { size: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
   );
 }

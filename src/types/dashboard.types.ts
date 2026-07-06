@@ -35,6 +35,7 @@ export interface TopRanking {
 }
 
 export interface EmployeeData {
+  lastEntryDate: any;
   cargo: string;
   area: string;
   tipoEmpleado: string;

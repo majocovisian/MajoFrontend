@@ -54,6 +54,7 @@ export const topRankingMock = [
 export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
   "Keneth David": {
     cargo: "Asesor de Ventas",
+    lastEntryDate: null,
     area: "RRHH",
     tipoEmpleado: "Administrativo",
     shiftState: "NOT_STARTED",
@@ -96,6 +97,7 @@ export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
   },
   "María López": {
     cargo: "Analista Senior",
+    lastEntryDate: null,
     area: "Operaciones",
     tipoEmpleado: "Operativo",
     shiftState: "NOT_STARTED",
@@ -136,6 +138,7 @@ export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
   },
   "Carlos Paredes": {
     cargo: "Auxiliar Técnico",
+    lastEntryDate: null,
     area: "Operaciones",
     tipoEmpleado: "Operativo",
     shiftState: "NOT_STARTED",
@@ -175,6 +178,7 @@ export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
   },
   "Ana Torres": {
     cargo: "Supervisor de Ventas",
+    lastEntryDate: null,
     area: "Ventas",
     tipoEmpleado: "Supervisión",
     shiftState: "NOT_STARTED",

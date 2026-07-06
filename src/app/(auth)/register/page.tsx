@@ -40,7 +40,12 @@ export default function SignupPage() {
         <div className="flex-1 flex justify-center p-6 md:p-10">
           <div className="w-full max-w-4xl">
             <SignupForm />
-            <div className="h-24" />
+            <div className="h-[100px] p-5 flex w-full items-center justify-center">
+              <div className="flex gap-2 items-center">
+                <small>¿Ya tienes una cuenta?</small>
+                <a href="/login"><small className="font-bold text-blue-400 hover:underline">Inicia Sesion</small></a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

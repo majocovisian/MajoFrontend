@@ -1,33 +1,66 @@
 "use client";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "./useSession";
 import { authService } from "../services/authService";
 
 export function useAuth() {
   const router = useRouter();
-  const { getRole, setSession, clearSession } = useSession();
+  const { setSession, clearSession, getRole } = useSession();
+
+  // CRÍTICO: Estados para feedback visual en UI
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const login = useCallback(
-    (email: string, password: string): boolean => {
-      if (!email || !password) return false;
+    async (email: string, password: string): Promise<boolean> => {
+      if (!email || !password) {
+        setError("Usuario y contraseña son obligatorios");
+        return false;
+      }
 
-      const user = authService.loginLocal({ email, password });
-      if (!user) return false;
+      setIsLoading(true);
+      setError(null);
 
-      setSession(user);
-      router.push("/menu_principal");
-      return true;
+      try {
+        const user = await authService.login({ email, password });
+        setSession(user);
+        router.push("/menu_principal");
+        return true;
+      } catch (err: any) {
+        const status = err.response?.status;
+        const message =
+          err.response?.data?.message || "Error al iniciar sesión";
+
+        if (status === 401) setError("Usuario o contraseña incorrectos");
+        else if (status === 400) setError(message);
+        else setError("Error de conexión. Intenta nuevamente.");
+
+        return false;
+      } finally {
+        setIsLoading(false); // ← Siempre se ejecuta, éxito o error
+      }
     },
-    [setSession, router]
+    [setSession, router],
   );
 
-  const logout = useCallback(() => {
-    clearSession();
-    router.push("/login");
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } finally {
+      clearSession();
+      router.push("/login");
+    }
   }, [clearSession, router]);
 
   const getAuthRole = useCallback(() => getRole(), [getRole]);
 
-  return { login, logout, getRole: getAuthRole };
+  // CORRECCIÓN: Exportar isLoading y error para el formulario
+  return {
+    login,
+    logout,
+    getRole: getAuthRole,
+    isLoading, // ← Necesario para deshabilitar botón
+    error, // ← Necesario para mostrar mensaje
+  };
 }

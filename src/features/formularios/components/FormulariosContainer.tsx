@@ -1,10 +1,11 @@
+// src/features/formularios/FormulariosContainer.tsx
 "use client";
 
 import * as React from "react";
 import { useFormularios } from "../hooks/useFormularios";
 import { FormulariosSidebar } from "./FormulariosSidebar";
 import { FormulariosOptionsTable } from "./FormulariosOptionsTable";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Loader2 } from "lucide-react"; // ← Agregamos Loader2
 
 export function FormulariosContainer() {
   const {
@@ -19,6 +20,7 @@ export function FormulariosContainer() {
     deleteOption,
     updateOption,
     reorderOptions,
+    isLoading, // ← NUEVO: Extraemos el estado de carga
   } = useFormularios();
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -28,17 +30,35 @@ export function FormulariosContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedTime = currentTime
+    .toLocaleTimeString("es-PE", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
+
   const formattedDate = currentTime.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+
+  // ✅ ESTADO DE CARGA: Muestra spinner mientras conecta al backend
+  if (isLoading) {
+    return (
+      <div className="flex h-[60vh] w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 size={48} className="animate-spin text-[#004a99]" />
+          <p className="text-sm font-medium text-slate-500">
+            Cargando catálogos...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-8 bg-transparent p-4 font-inter duration-500 md:p-8">
@@ -82,7 +102,7 @@ export function FormulariosContainer() {
             categoria={categoria}
             setCategoria={setCategoria}
             catalogosMeta={catalogosMeta}
-            currentMeta={currentMeta}
+            currentMeta={currentMeta ?? catalogosMeta[0]}
             onAdd={addOption}
           />
         </div>
@@ -91,7 +111,7 @@ export function FormulariosContainer() {
         <div className="lg:col-span-8">
           <FormulariosOptionsTable
             options={currentOptions}
-            currentMeta={currentMeta}
+            currentMeta={currentMeta ?? catalogosMeta[0]}
             editingId={editingId}
             setEditingId={setEditingId}
             onUpdate={updateOption}

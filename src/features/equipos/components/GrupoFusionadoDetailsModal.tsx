@@ -1,6 +1,7 @@
+// src/features/equipos/components/GrupoFusionadoDetailsModal.tsx
 "use client";
 
-import { Calendar, Layers, Mail, Merge, Phone, UserRound, UsersRound } from "lucide-react";
+import { Calendar, Layers, Merge, UserRound, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,8 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { GrupoFusionado } from "@/types/equipo.types";
-import type { MiembroEquipoDetalle } from "@/types/equipo.types";
+import type {
+  GrupoFusionado,
+  MiembroEquipoDetalle,
+} from "@/types/equipo.types";
 
 interface Props {
   grupo: GrupoFusionado | null;
@@ -30,23 +33,29 @@ export function GrupoFusionadoDetailsModal({
 }: Props) {
   if (!grupo) return null;
 
-  const empleadosDelGrupo = empleados.filter((emp) =>
-    grupo.empleadosIds.includes(emp.id)
+  // ✅ PROTECCIÓN CONTRA ARRAYS UNDEFINED
+  const safeEmpleadosIds = grupo.empleadosIds || [];
+  const safeEquiposOriginales = grupo.equiposOriginales || [];
+  const safeSupervisoresIds = grupo.supervisoresIds || [];
+
+  const empleadosDelGrupo = (empleados || []).filter((emp) =>
+    safeEmpleadosIds.includes(emp.id),
   );
 
-  const fechaFormateada = new Date(grupo.fechaFusion).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const fechaFormateada = grupo.fechaFusion
+    ? new Date(grupo.fechaFusion).toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Fecha desconocida";
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="!w-[min(1080px,calc(100vw-2rem))] !max-w-[min(1080px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(1080px,calc(100vw-2rem))]">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="w-[min(1080px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(1080px,calc(100vw-2rem))]!">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
-            <Merge size={20} />
-            Detalle del grupo fusionado
+            <Merge size={20} /> Detalle del grupo fusionado
           </DialogTitle>
           <DialogDescription>
             Equipos fusionados, supervisores y miembros del grupo.
@@ -61,19 +70,20 @@ export function GrupoFusionadoDetailsModal({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0061bd]">
-                    <Merge size={12} className="mr-1 inline" />
-                    GRUPO FUSIONADO · {fechaFormateada}
+                    <Merge size={12} className="mr-1 inline" /> GRUPO FUSIONADO
+                    · {fechaFormateada}
                   </p>
                   <h3 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-white">
-                    {grupo.nombre}
+                    {grupo.nombre || "Sin nombre"}
                   </h3>
                 </div>
                 <Badge className="rounded-md bg-purple-100 px-2 py-1 text-[10px] font-black uppercase text-purple-700">
-                  {grupo.equiposOriginales.length} equipos
+                  {safeEquiposOriginales.length} equipos
                 </Badge>
               </div>
               <p className="mt-4 text-sm font-medium leading-6 text-slate-600 dark:text-slate-300">
-                Grupo creado al fusionar {grupo.equiposOriginales.length} equipos de diferentes supervisores.
+                Grupo creado al fusionar {safeEquiposOriginales.length} equipos
+                de diferentes supervisores.
               </p>
             </div>
 
@@ -82,17 +92,17 @@ export function GrupoFusionadoDetailsModal({
               <InfoCard
                 icon={UsersRound}
                 label="Integrantes"
-                value={grupo.empleadosIds.length.toString()}
+                value={safeEmpleadosIds.length.toString()}
               />
               <InfoCard
                 icon={Layers}
                 label="Equipos fusionados"
-                value={grupo.equiposOriginales.length.toString()}
+                value={safeEquiposOriginales.length.toString()}
               />
               <InfoCard
                 icon={UserRound}
                 label="Supervisores"
-                value={grupo.supervisoresIds.length.toString()}
+                value={safeSupervisoresIds.length.toString()}
               />
             </div>
 
@@ -102,24 +112,29 @@ export function GrupoFusionadoDetailsModal({
                 Equipos fusionados
               </p>
               <div className="mt-3 space-y-2">
-                {grupo.equiposOriginales.map((equipo) => (
+                {safeEquiposOriginales.map((equipo) => (
                   <div
                     key={equipo.equipoId}
                     className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50"
                   >
                     <div>
                       <p className="text-sm font-black uppercase text-[#004a99]">
-                        {equipo.equipoNombre}
+                        {equipo.equipoNombre || "Equipo"}
                       </p>
                       <p className="text-[10px] font-bold text-slate-500">
-                        Supervisor: {equipo.supervisorNombre}
+                        Supervisor: {equipo.supervisorNombre || "S/N"}
                       </p>
                     </div>
                     <Badge variant="outline" className="text-[9px] font-black">
-                      {equipo.empleadosIds.length} miembros
+                      {(equipo.empleadosIds || []).length} miembros
                     </Badge>
                   </div>
                 ))}
+                {safeEquiposOriginales.length === 0 && (
+                  <p className="py-4 text-center text-sm text-slate-500">
+                    No hay equipos en este grupo
+                  </p>
+                )}
               </div>
             </div>
 
@@ -134,21 +149,40 @@ export function GrupoFusionadoDetailsModal({
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900">
                     <tr className="border-b border-slate-200 text-left dark:border-slate-800">
-                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">Código</th>
-                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">Nombre</th>
-                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">Puesto</th>
-                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">Estado</th>
-                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">Origen</th>
+                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">
+                        Código
+                      </th>
+                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">
+                        Nombre
+                      </th>
+                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">
+                        Puesto
+                      </th>
+                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">
+                        Estado
+                      </th>
+                      <th className="px-4 py-2 text-[10px] font-black uppercase text-slate-400">
+                        Origen
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {empleadosDelGrupo.map((miembro) => {
                       const origen = getOrigenEmpleado(miembro.id);
                       return (
-                        <tr key={miembro.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-                          <td className="px-4 py-3 font-black text-[#004a99]">{miembro.codigo}</td>
-                          <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">{miembro.nombre}</td>
-                          <td className="px-4 py-3 text-slate-500">{miembro.puesto}</td>
+                        <tr
+                          key={miembro.id}
+                          className="hover:bg-slate-50 dark:hover:bg-slate-900/50"
+                        >
+                          <td className="px-4 py-3 font-black text-[#004a99]">
+                            {miembro.codigo}
+                          </td>
+                          <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">
+                            {miembro.nombre}
+                          </td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {miembro.puesto}
+                          </td>
                           <td className="px-4 py-3">
                             <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-black uppercase text-slate-500">
                               {miembro.estado}
@@ -164,6 +198,16 @@ export function GrupoFusionadoDetailsModal({
                         </tr>
                       );
                     })}
+                    {empleadosDelGrupo.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="py-8 text-center text-sm text-slate-500"
+                        >
+                          No hay miembros asignados a este grupo
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -183,14 +227,26 @@ export function GrupoFusionadoDetailsModal({
                     Grupo fusionado
                   </p>
                   <h4 className="text-sm font-black uppercase text-slate-900 dark:text-white">
-                    {grupo.nombre}
+                    {grupo.nombre || "Sin nombre"}
                   </h4>
                 </div>
               </div>
               <div className="mt-4 space-y-2">
-                <DetailInfo icon={Calendar} label="Fecha de fusión" value={fechaFormateada} />
-                <DetailInfo icon={UsersRound} label="Total integrantes" value={grupo.empleadosIds.length.toString()} />
-                <DetailInfo icon={Layers} label="Equipos fusionados" value={grupo.equiposOriginales.length.toString()} />
+                <DetailInfo
+                  icon={Calendar}
+                  label="Fecha de fusión"
+                  value={fechaFormateada}
+                />
+                <DetailInfo
+                  icon={UsersRound}
+                  label="Total integrantes"
+                  value={safeEmpleadosIds.length.toString()}
+                />
+                <DetailInfo
+                  icon={Layers}
+                  label="Equipos fusionados"
+                  value={safeEquiposOriginales.length.toString()}
+                />
               </div>
             </div>
 
@@ -200,24 +256,37 @@ export function GrupoFusionadoDetailsModal({
                 Supervisores del grupo
               </p>
               <div className="mt-3 space-y-3">
-                {grupo.equiposOriginales.map((equipo) => (
-                  <div key={equipo.supervisorId} className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10 border border-slate-200">
-                      <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
-                        {equipo.supervisorNombre.charAt(0)}
-                        {equipo.supervisorNombre.split(" ")[1]?.charAt(0) || ""}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-xs font-black uppercase text-slate-900 dark:text-white">
-                        {equipo.supervisorNombre}
-                      </p>
-                      <p className="text-[9px] font-bold text-slate-500">
-                        {equipo.equipoNombre}
-                      </p>
+                {safeEquiposOriginales.map((equipo) => {
+                  const initials = equipo.supervisorNombre
+                    ? `${equipo.supervisorNombre.charAt(0)}${(equipo.supervisorNombre.split(" ")[1] || "").charAt(0)}`
+                    : "SN";
+
+                  return (
+                    <div
+                      key={equipo.supervisorId || equipo.equipoId}
+                      className="flex items-center gap-3"
+                    >
+                      <Avatar className="h-10 w-10 border border-slate-200">
+                        <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
+                          {initials.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-xs font-black uppercase text-slate-900 dark:text-white">
+                          {equipo.supervisorNombre || "Sin Supervisor"}
+                        </p>
+                        <p className="text-[9px] font-bold text-slate-500">
+                          {equipo.equipoNombre || "Equipo"}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+                {safeEquiposOriginales.length === 0 && (
+                  <p className="py-4 text-center text-sm text-slate-500">
+                    No hay supervisores asociados
+                  </p>
+                )}
               </div>
             </div>
           </aside>
@@ -227,7 +296,6 @@ export function GrupoFusionadoDetailsModal({
   );
 }
 
-// Componente para tarjetas de información en grid
 function InfoCard({
   icon: Icon,
   label,
@@ -240,15 +308,15 @@ function InfoCard({
   return (
     <div className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
       <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-        <Icon size={13} />
-        {label}
+        <Icon size={13} /> {label}
       </p>
-      <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{value}</p>
+      <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
+        {value}
+      </p>
     </div>
   );
 }
 
-// Componente para detalles en columna derecha
 function DetailInfo({
   icon: Icon,
   label,
@@ -261,10 +329,11 @@ function DetailInfo({
   return (
     <div className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0 dark:border-slate-800">
       <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-        <Icon size={13} />
-        {label}
+        <Icon size={13} /> {label}
       </p>
-      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+        {value}
+      </p>
     </div>
   );
 }

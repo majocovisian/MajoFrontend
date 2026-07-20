@@ -5,20 +5,7 @@ export type OptionItem = {
   group?: string;
 };
 
-export type CatalogoKey =
-  | "cargosColaborador"
-  | "cargosPracticante"
-  | "cargosSupervisor"
-  | "horarios"
-  | "areas"
-  | "paises"
-  | "ciudades"
-  | "bancos"
-  | "tiposDocumento"
-  | "afp"
-  | "eps"
-  | "modalidades"
-  | "estadosEmpleado";
+export type CatalogoKey = "campanas" | "roles";
 
 export type CatalogosFormularios = Record<CatalogoKey, OptionItem[]>;
 

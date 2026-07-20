@@ -1,3 +1,4 @@
+// src/features/equipos/components/AdminEquipos.tsx
 "use client";
 
 import * as React from "react";
@@ -37,12 +38,15 @@ interface Props {
 }
 
 export function AdminEquipos({ canManage = true }: Props) {
+  // ✅ TODOS LOS DATOS VIENEN DEL HOOK (YA CARGADOS Y SEGUROS)
   const {
     equipos,
     filteredEquipos,
-    supervisoresEquipo,
+    supervisores,
     empleadosPool,
     campanias,
+    gruposFusionados,
+    isLoading,
     searchTerm,
     setSearchTerm,
     campaniaFilter,
@@ -53,11 +57,8 @@ export function AdminEquipos({ canManage = true }: Props) {
     updateEquipo,
     deleteEquipo,
     fusionarEquipos,
-    gruposFusionados,
-    eliminarGrupoFusionado, // 👈 Esta viene del hook
+    eliminarGrupoFusionado,
     getOrigenEmpleado,
-    editarGrupoFusionado,
-    eliminarEquipoDelGrupo,
   } = useEquipos();
 
   const { formattedTime, formattedDate } = useClock();
@@ -70,16 +71,30 @@ export function AdminEquipos({ canManage = true }: Props) {
   const [viewGrupo, setViewGrupo] = React.useState<GrupoFusionado | null>(null);
   const [editGrupo, setEditGrupo] = React.useState<GrupoFusionado | null>(null);
 
-  const activos = equipos.filter((equipo) => equipo.estado === "Activo").length;
-  const miembros = equipos.reduce(
-    (total, equipo) => total + equipo.miembros.length,
+  // Placeholders para funciones pendientes de implementar en backend
+  const editarGrupoFusionado = async (id: string, data: any) =>
+    console.log("Editar:", id, data);
+  const eliminarEquipoDelGrupo = async (gid: string, eid: string) =>
+    console.log("Eliminar eq:", gid, eid);
+
+  // KPIs seguros
+  const safeEquipos = equipos || [];
+  const activos = safeEquipos.filter((e) => e.estado === "Activo").length;
+  const miembros = safeEquipos.reduce(
+    (t, e) => t + (e.miembros?.length || 0),
     0,
   );
 
-  // 👈 NO necesitas redefinir eliminarGrupoFusionado aquí, ya viene del hook
+  if (isLoading)
+    return (
+      <div className="p-8 text-center font-bold text-[#004a99]">
+        Cargando gestión de equipos...
+      </div>
+    );
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
+      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -99,7 +114,6 @@ export function AdminEquipos({ canManage = true }: Props) {
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-4">
           {canManage && (
             <>
@@ -107,16 +121,13 @@ export function AdminEquipos({ canManage = true }: Props) {
                 className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
                 onClick={() => setIsCreateOpen(true)}
               >
-                <PlusCircle size={16} />
-                Nuevo equipo
+                <PlusCircle size={16} /> Nuevo equipo
               </Button>
-
               <Button
                 className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
                 onClick={() => setIsFusionOpen(true)}
               >
-                <Merge size={16} className="mr-2" />
-                Fusionar equipos
+                <Merge size={16} className="mr-2" /> Fusionar equipos
               </Button>
             </>
           )}
@@ -133,10 +144,13 @@ export function AdminEquipos({ canManage = true }: Props) {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-4 gap-4">
-        <Kpi label="Equipos" value={equipos.length} />
+        <Kpi label="Equipos" value={safeEquipos.length} />
         <Kpi label="Activos" value={activos} />
         <Kpi label="Integrantes" value={miembros} />
-        <Kpi label="Equipos agrupados" value={gruposFusionados.length} />
+        <Kpi
+          label="Equipos agrupados"
+          value={(gruposFusionados || []).length}
+        />
       </div>
 
       {/* Filtros */}
@@ -149,27 +163,27 @@ export function AdminEquipos({ canManage = true }: Props) {
             />
             <Input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar equipo, código o supervisor..."
               className="h-10 rounded-md pl-9"
             />
           </div>
           <Select value={campaniaFilter} onValueChange={setCampaniaFilter}>
             <SelectTrigger className="h-10 w-full rounded-md">
-              <SelectValue />
+              <SelectValue placeholder="Todas las campañas" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todas">Todas las campañas</SelectItem>
-              {campanias.map((campania) => (
-                <SelectItem key={campania} value={campania}>
-                  {campania}
+              {(campanias || []).map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={estadoFilter} onValueChange={setEstadoFilter}>
             <SelectTrigger className="h-10 w-full rounded-md">
-              <SelectValue />
+              <SelectValue placeholder="Todos los estados" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos los estados</SelectItem>
@@ -190,18 +204,15 @@ export function AdminEquipos({ canManage = true }: Props) {
       >
         <TabsList className="bg-slate-100 dark:bg-slate-800">
           <TabsTrigger value="unicos" className="gap-2">
-            <Users size={16} />
-            Equipos únicos
+            <Users size={16} /> Equipos únicos
           </TabsTrigger>
           <TabsTrigger value="grupos" className="gap-2">
-            <Layers size={16} />
-            Grupos de equipos
+            <Layers size={16} /> Grupos de equipos
           </TabsTrigger>
         </TabsList>
 
-        {/* TAB 1: EQUIPOS ÚNICOS */}
         <TabsContent value="unicos" className="space-y-4">
-          {filteredEquipos.length === 0 ? (
+          {(filteredEquipos || []).length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <ShieldCheck size={34} className="text-slate-300" />
               <p className="mt-3 text-sm font-black uppercase text-slate-500">
@@ -210,7 +221,7 @@ export function AdminEquipos({ canManage = true }: Props) {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-              {filteredEquipos.map((equipo) => (
+              {(filteredEquipos || []).map((equipo) => (
                 <EquipoCard
                   key={equipo.id}
                   equipo={equipo}
@@ -224,30 +235,26 @@ export function AdminEquipos({ canManage = true }: Props) {
           )}
         </TabsContent>
 
-        {/* TAB 2: GRUPOS DE EQUIPOS */}
         <TabsContent value="grupos" className="space-y-4">
-          {gruposFusionados.length === 0 ? (
+          {(gruposFusionados || []).length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <Layers size={34} className="text-slate-300" />
               <p className="mt-3 text-sm font-black uppercase text-slate-500">
                 No hay grupos fusionados
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Usa el botón Fusionar equipos para crear grupos
-              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-              {gruposFusionados.map((grupo) => (
+              {(gruposFusionados || []).map((grupo) => (
                 <GrupoFusionadoCard
                   key={grupo.id}
                   grupo={grupo}
-                  empleados={empleadosPool}
+                  empleados={empleadosPool || []}
                   getOrigenEmpleado={getOrigenEmpleado}
                   canManage={canManage}
-                  onVerDetalle={(g) => setViewGrupo(g)}
-                  onEditar={(g) => setEditGrupo(g)}
-                  onEliminar={eliminarGrupoFusionado} // 👈 Usa la del hook
+                  onVerDetalle={setViewGrupo}
+                  onEditar={setEditGrupo}
+                  onEliminar={eliminarGrupoFusionado}
                 />
               ))}
             </div>
@@ -266,10 +273,10 @@ export function AdminEquipos({ canManage = true }: Props) {
         key="create-equipo"
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        campanias={campanias}
-        supervisores={supervisoresEquipo}
-        empleados={empleadosPool}
-        equipos={equipos}
+        campanias={campanias || []}
+        supervisores={supervisores || []}
+        empleados={empleadosPool || []}
+        equipos={safeEquipos}
         onSave={(input) => {
           createEquipo(input);
           setIsCreateOpen(false);
@@ -281,10 +288,10 @@ export function AdminEquipos({ canManage = true }: Props) {
         isOpen={Boolean(editEquipo)}
         onClose={() => setEditEquipo(null)}
         equipo={editEquipo}
-        campanias={campanias}
-        supervisores={supervisoresEquipo}
-        empleados={empleadosPool}
-        equipos={equipos}
+        campanias={campanias || []}
+        supervisores={supervisores || []}
+        empleados={empleadosPool || []}
+        equipos={safeEquipos}
         onSave={(input) => {
           if (editEquipo) updateEquipo(editEquipo.id, input);
           setEditEquipo(null);
@@ -304,17 +311,17 @@ export function AdminEquipos({ canManage = true }: Props) {
       <FusionarEquiposModal
         isOpen={isFusionOpen}
         onClose={() => setIsFusionOpen(false)}
-        equipos={equipos}
-        supervisores={supervisoresEquipo}
-        onFusionar={(nombre, supervisoresIds) => {
-          fusionarEquipos({ nombre, supervisoresIds });
+        equipos={safeEquipos}
+        supervisores={supervisores || []}
+        onFusionar={(nombre, ids) => {
+          fusionarEquipos({ nombre, supervisoresIds: ids });
           setIsFusionOpen(false);
         }}
       />
 
       <GrupoFusionadoDetailsModal
         grupo={viewGrupo}
-        empleados={empleadosPool}
+        empleados={empleadosPool || []}
         getOrigenEmpleado={getOrigenEmpleado}
         isOpen={Boolean(viewGrupo)}
         onClose={() => setViewGrupo(null)}
@@ -324,11 +331,11 @@ export function AdminEquipos({ canManage = true }: Props) {
         isOpen={Boolean(editGrupo)}
         onClose={() => setEditGrupo(null)}
         grupo={editGrupo}
-        equipos={equipos}
-        supervisores={supervisoresEquipo}
+        equipos={safeEquipos}
+        supervisores={supervisores || []}
         onGuardar={editarGrupoFusionado}
         onEliminarEquipo={eliminarEquipoDelGrupo}
-        onEliminarGrupo={eliminarGrupoFusionado} // 👈 AGREGAR ESTA LÍNEA
+        onEliminarGrupo={eliminarGrupoFusionado}
       />
     </div>
   );

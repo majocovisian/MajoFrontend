@@ -59,7 +59,7 @@ export interface Equipo {
 
 export interface EquipoFormInput {
   nombre: string;
-  codigo: string;
+  codigo?: string;
   campania: string;
   estado: EstadoEquipo;
   supervisorId: string;

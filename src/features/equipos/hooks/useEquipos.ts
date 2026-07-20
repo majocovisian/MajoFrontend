@@ -1,201 +1,124 @@
-import { useMemo, useState, useEffect } from "react";
+// src/features/equipos/hooks/useEquipos.ts
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { equiposService } from "../services/equiposService";
-import type { EmpleadoEquipo, Equipo, EquipoFormInput, TableDataBySupervisor, GrupoFusionado, FusionFormInput } from "@/types/equipo.types";
-
-export interface MergeHistoryEntry {
-  from: string;
-  to: string;
-  empIds: number[];
-  empNames: string[];
-}
+import type {
+  Equipo,
+  GrupoFusionado,
+  SupervisorEquipo,
+  MiembroEquipoDetalle,
+  EquipoFormInput,
+  FusionFormInput,
+} from "@/types/equipo.types";
 
 export function useEquipos() {
-  const [equipos, setEquipos] = useState<Equipo[]>(() => equiposService.getEquiposSnapshot());
-  const [gruposFusionados, setGruposFusionados] = useState<GrupoFusionado[]>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("grupos_fusionados");
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  
-  const supervisoresEquipo = equiposService.getSupervisoresEquipo();
-  const empleadosPool = equiposService.getEmpleadosPool();
-  const campanias = equiposService.getMockCampanias();
+  // Estados principales
+  const [equipos, setEquipos] = useState<Equipo[]>([]);
+  const [gruposFusionados, setGruposFusionados] = useState<GrupoFusionado[]>(
+    [],
+  );
 
+  const [supervisores, setSupervisores] = useState<SupervisorEquipo[]>([]);
+  const [empleadosPool, setEmpleadosPool] = useState<MiembroEquipoDetalle[]>(
+    [],
+  );
+  const [campanias, setCampanias] = useState<string[]>([]);
+
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [campaniaFilter, setCampaniaFilter] = useState("todas");
   const [estadoFilter, setEstadoFilter] = useState("todos");
 
+  // CARGA INICIAL UNIFICADA
   useEffect(() => {
-    localStorage.setItem("grupos_fusionados", JSON.stringify(gruposFusionados));
-  }, [gruposFusionados]);
+    async function fetchData() {
+      try {
+        setIsLoading(true);
+        const [eqs, grps, sups, emps, camps] = await Promise.all([
+          equiposService.getEquipos(),
+          equiposService.getGruposFusionados(),
+          equiposService.getSupervisores(),
+          equiposService.getEmpleadosDisponibles(),
+          equiposService.getCampanias(),
+        ]);
 
+        console.log("DEBUG CAMPAÑAS:", camps); // Debería ser ["Vodafone", ...]
+        console.log("DEBUG SUPERVISORES:", sups); // Debería ser [{id: "1", nombre: "..."}, ...]
+        console.log("DEBUG EMPLEADOS:", emps);
+        setEquipos(Array.isArray(eqs) ? eqs : []);
+        setGruposFusionados(Array.isArray(grps) ? grps : []);
+        setSupervisores(Array.isArray(sups) ? sups : []);
+        setEmpleadosPool(Array.isArray(emps) ? emps : []);
+        setCampanias(Array.isArray(camps) ? camps : []);
+      } catch (error) {
+        console.error("Error cargando datos:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  // FILTRADO OPTIMIZADO
   const filteredEquipos = useMemo(() => {
     return equipos.filter((equipo) => {
       const term = searchTerm.toLowerCase();
-      const matchesSearch =
-        equipo.nombre.toLowerCase().includes(term) ||
-        equipo.codigo.toLowerCase().includes(term) ||
-        equipo.supervisor.nombre.toLowerCase().includes(term);
-      const matchesCampania = campaniaFilter === "todas" || equipo.campania === campaniaFilter;
-      const matchesEstado = estadoFilter === "todos" || equipo.estado === estadoFilter;
+      const matchesSearch = equipo.nombre.toLowerCase().includes(term);
+      const matchesCampania =
+        campaniaFilter === "todas" || equipo.campania === campaniaFilter;
+      const matchesEstado =
+        estadoFilter === "todos" || equipo.estado === estadoFilter;
       return matchesSearch && matchesCampania && matchesEstado;
     });
-  }, [campaniaFilter, equipos, estadoFilter, searchTerm]);
+  }, [equipos, searchTerm, campaniaFilter, estadoFilter]);
 
-  const createEquipo = (input: EquipoFormInput) => {
-    setEquipos((prev) => [equiposService.buildEquipo(input), ...prev]);
-  };
+  // ACCIONES CRUD
+  const createEquipo = useCallback(async (input: EquipoFormInput) => {
+    const nuevo = await equiposService.createEquipo(input);
+    setEquipos((prev) => [nuevo, ...prev]);
+  }, []);
 
-  const updateEquipo = (id: string, input: EquipoFormInput) => {
-    setEquipos((prev) =>
-      prev.map((equipo) => {
-        if (equipo.id !== id) return equipo;
-        const supervisor = supervisoresEquipo.find((item) => item.id === input.supervisorId) ?? equipo.supervisor;
-        return {
-          ...equipo,
-          ...input,
-          supervisor,
-          miembros: empleadosPool.filter((empleado) => input.miembroIds.includes(empleado.id)),
-        };
-      })
-    );
-  };
+  const updateEquipo = useCallback(
+    async (id: string, input: EquipoFormInput) => {
+      const updated = await equiposService.updateEquipo(id, input);
+      setEquipos((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    },
+    [],
+  );
 
-  const deleteEquipo = (id: string) => {
-    setEquipos((prev) => prev.filter((equipo) => equipo.id !== id));
-  };
+  const deleteEquipo = useCallback(async (id: string) => {
+    await equiposService.deleteEquipo(id);
+    setEquipos((prev) => prev.filter((e) => e.id !== id));
+  }, []);
 
-  const fusionarEquipos = (input: FusionFormInput) => {
-    const equiposSeleccionados = equipos.filter((equipo) =>
-      input.supervisoresIds.includes(equipo.supervisor.id)
-    );
+  const fusionarEquipos = useCallback(async (input: FusionFormInput) => {
+    const grupo = await equiposService.fusionarEquipos(input);
+    setGruposFusionados((prev) => [...prev, grupo]);
+  }, []);
 
-    if (equiposSeleccionados.length < 2) return null;
+  const eliminarGrupoFusionado = useCallback(async (id: string) => {
+    await equiposService.eliminarGrupoFusionado(id);
+    setGruposFusionados((prev) => prev.filter((g) => g.id !== id));
+  }, []);
 
-    const todosEmpleadosIds: number[] = [];
-    const equiposOriginales = equiposSeleccionados.map((equipo) => ({
-      equipoId: equipo.id,
-      equipoNombre: equipo.nombre,
-      supervisorId: equipo.supervisor.id,
-      supervisorNombre: equipo.supervisor.nombre,
-      empleadosIds: equipo.miembros.map((m) => m.id),
-    }));
-
-    equiposSeleccionados.forEach((equipo) => {
-      todosEmpleadosIds.push(...equipo.miembros.map((m) => m.id));
-    });
-
-    const nuevoGrupo: GrupoFusionado = {
-      id: `FUS-${Date.now()}`,
-      nombre: input.nombre,
-      supervisoresIds: input.supervisoresIds,
-      equiposOriginales,
-      empleadosIds: [...new Set(todosEmpleadosIds)],
-      fechaFusion: new Date().toISOString(),
-    };
-
-    setGruposFusionados((prev) => [...prev, nuevoGrupo]);
-    return nuevoGrupo;
-  };
-
-  const eliminarGrupoFusionado = (grupoId: string) => {
-    setGruposFusionados((prev) => prev.filter((g) => g.id !== grupoId));
-  };
-
+  // Helpers
   const getOrigenEmpleado = (empleadoId: number): string | null => {
     for (const grupo of gruposFusionados) {
-      for (const equipo of grupo.equiposOriginales) {
-        if (equipo.empleadosIds.includes(empleadoId)) {
-          return equipo.equipoNombre;
-        }
+      for (const eq of grupo.equiposOriginales || []) {
+        if ((eq.empleadosIds || []).includes(empleadoId))
+          return eq.equipoNombre;
       }
     }
     return null;
   };
 
-  // 👇 NUEVAS FUNCIONES PARA EDITAR GRUPOS FUSIONADOS
-  const editarGrupoFusionado = (grupoId: string, nuevoNombre: string, supervisoresIds: string[]) => {
-    setGruposFusionados((prev) =>
-      prev.map((grupo) => {
-        if (grupo.id !== grupoId) return grupo;
-        
-        // Reconstruir equipos originales con los nuevos supervisores
-        const equiposSeleccionados = equipos.filter((equipo) =>
-          supervisoresIds.includes(equipo.supervisor.id)
-        );
-        
-        const equiposOriginales = equiposSeleccionados.map((equipo) => ({
-          equipoId: equipo.id,
-          equipoNombre: equipo.nombre,
-          supervisorId: equipo.supervisor.id,
-          supervisorNombre: equipo.supervisor.nombre,
-          empleadosIds: equipo.miembros.map((m) => m.id),
-        }));
-        
-        const todosEmpleadosIds: number[] = [];
-        equiposSeleccionados.forEach((equipo) => {
-          todosEmpleadosIds.push(...equipo.miembros.map((m) => m.id));
-        });
-        
-        return {
-          ...grupo,
-          nombre: nuevoNombre,
-          supervisoresIds,
-          equiposOriginales,
-          empleadosIds: [...new Set(todosEmpleadosIds)],
-          fechaFusion: new Date().toISOString(),
-        };
-      })
-    );
-  };
-
-  const eliminarEquipoDelGrupo = (grupoId: string, equipoId: string) => {
-  setGruposFusionados((prev) =>
-    prev
-      .map((grupo) => {
-        if (grupo.id !== grupoId) return grupo;
-        
-        const nuevosEquiposOriginales = grupo.equiposOriginales.filter(
-          (eq) => eq.equipoId !== equipoId
-        );
-        
-        // Si no quedan equipos, eliminar el grupo
-        if (nuevosEquiposOriginales.length === 0) {
-          return null;
-        }
-        
-        const nuevosSupervisoresIds = nuevosEquiposOriginales.map((eq) => eq.supervisorId);
-        
-        const nuevosEmpleadosIds: number[] = [];
-        nuevosEquiposOriginales.forEach((eq) => {
-          nuevosEmpleadosIds.push(...eq.empleadosIds);
-        });
-        
-        return {
-          ...grupo,
-          supervisoresIds: nuevosSupervisoresIds,
-          equiposOriginales: nuevosEquiposOriginales,
-          empleadosIds: [...new Set(nuevosEmpleadosIds)],
-        };
-      })
-      .filter((g): g is GrupoFusionado => g !== null) // Filtrar grupos eliminados
-  );
-};
-
   return {
     equipos,
     filteredEquipos,
-    supervisoresEquipo,
+    gruposFusionados,
+    supervisores,
     empleadosPool,
     campanias,
+    isLoading,
     searchTerm,
     setSearchTerm,
     campaniaFilter,
@@ -206,12 +129,7 @@ export function useEquipos() {
     updateEquipo,
     deleteEquipo,
     fusionarEquipos,
-    gruposFusionados,
     eliminarGrupoFusionado,
     getOrigenEmpleado,
-    editarGrupoFusionado,
-    eliminarEquipoDelGrupo,
   };
 }
-
-export type { EmpleadoEquipo, TableDataBySupervisor };

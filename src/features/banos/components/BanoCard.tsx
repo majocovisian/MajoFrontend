@@ -1,3 +1,4 @@
+// src/features/banos/components/BanoCard.tsx
 "use client";
 
 import React from "react";
@@ -13,10 +14,9 @@ interface BanoCardProps {
   bano: Bano;
   role: LayoutRole;
   currentUserName?: string;
-  onOcupar?: (banoId: string, userName: string) => void;
+  onOcupar?: (banoId: string) => void;
   onLiberar?: (banoId: string) => void;
-  onMaintenance?: (banoId: string) => void;
-  onEdit?: (banoId: string) => void;
+  onMaintenance?: (banoId: string) => void; // Ahora funciona como toggle para admin
   editComponent?: React.ReactNode;
   hideActions?: boolean;
   selectable?: boolean;
@@ -32,7 +32,7 @@ const estadoConfig = {
     borderClass: "border-red-200 dark:border-red-900/50",
     textClass: "text-red-700 dark:text-red-400",
   },
-  desocupado: {
+  disponible: {
     badge: "default",
     icon: CheckCircle2,
     bgClass: "bg-green-50 dark:bg-green-950/20",
@@ -55,18 +55,16 @@ export function BanoCard({
   onOcupar,
   onLiberar,
   onMaintenance,
-  onEdit,
   editComponent,
   hideActions = false,
   selectable = false,
   isSelected = false,
   onSelect,
 }: BanoCardProps) {
-  const config = estadoConfig[bano.estado];
-  const IconComponent = config.icon;
+  const config = estadoConfig[bano.estado as keyof typeof estadoConfig];
+  const IconComponent = config?.icon || CheckCircle2;
   
   const isCurrentUserOccupyingBano = bano.estado === "ocupado" && bano.usuarioActual === currentUserName;
-  const canInteract = role === "empleado" && bano.estado !== "mantenimiento";
 
   return (
     <Card
@@ -74,9 +72,9 @@ export function BanoCard({
       onClick={selectable ? onSelect : undefined}
     >
       {/* IMAGEN */}
-      <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex-shrink-0">
+      <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
         <Image
-          src={bano.imagenUrl}
+          src={bano.imagenUrl || "/images/bano-1.jpg"}
           alt={bano.nombre}
           fill
           className="object-cover"
@@ -95,9 +93,9 @@ export function BanoCard({
         </div>
 
         {/* PISO */}
-        {bano.piso !== undefined && (
+        {bano.piso && (
           <div className="absolute top-2 left-2">
-            <Badge variant="outline" className="bg-white/80 dark:bg-gray-900/80">
+            <Badge variant="outline" className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
               Piso {bano.piso}
             </Badge>
           </div>
@@ -133,9 +131,9 @@ export function BanoCard({
         {/* BOTONES - EMPLEADO */}
         {!hideActions && role === "empleado" && (
           <div className="flex gap-2 pt-2">
-            {bano.estado === "desocupado" && (
+            {bano.estado === "disponible" && (
               <Button
-                onClick={() => onOcupar?.(bano.id, currentUserName || "Empleado")}
+                onClick={() => onOcupar?.(bano.id)}
                 className="w-full bg-green-600 hover:bg-green-700"
                 size="sm"
               >
@@ -173,34 +171,28 @@ export function BanoCard({
             <div className="flex gap-2">
               {editComponent ? (
                 <div className="flex-1">{editComponent}</div>
-              ) : (
-                <Button
-                  onClick={() => onEdit?.(bano.id)}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                >
-                  Editar
-                </Button>
-              )}
+              ) : null}
+              
+              {/* Botón Toggle Mantenimiento / Disponible */}
               <Button
                 onClick={() => onMaintenance?.(bano.id)}
                 variant={bano.estado === "mantenimiento" ? "default" : "outline"}
                 size="sm"
                 className="flex-1"
               >
-                {bano.estado === "mantenimiento" ? "En Mant." : "Mant."}
+                {bano.estado === "mantenimiento" ? "Salir Mant." : "Marcar Mant."}
               </Button>
             </div>
 
-            {(bano.estado === "ocupado" || bano.estado === "mantenimiento") && (
+            {/* Solo mostrar Liberar si está OCUPADO (no en mantenimiento) */}
+            {bano.estado === "ocupado" && (
               <Button
                 onClick={() => onLiberar?.(bano.id)}
                 variant="destructive"
                 size="sm"
                 className="w-full"
               >
-                Liberar
+                Liberar Ocupación
               </Button>
             )}
           </div>
@@ -209,14 +201,14 @@ export function BanoCard({
         {/* BOTONES - SUPERVISOR */}
         {!hideActions && role === "supervisor" && (
           <div className="flex gap-2 pt-2">
-            {(bano.estado === "ocupado" || bano.estado === "mantenimiento") && (
+            {bano.estado === "ocupado" && (
               <Button
                 onClick={() => onLiberar?.(bano.id)}
                 variant="destructive"
                 size="sm"
                 className="w-full"
               >
-                Liberar
+                Liberar Ocupación
               </Button>
             )}
 
@@ -226,7 +218,7 @@ export function BanoCard({
               size="sm"
               className="w-full"
             >
-              {bano.estado === "mantenimiento" ? "Mant. Activo" : "Marcar Mant."}
+              {bano.estado === "mantenimiento" ? "Salir Mant." : "Marcar Mant."}
             </Button>
           </div>
         )}

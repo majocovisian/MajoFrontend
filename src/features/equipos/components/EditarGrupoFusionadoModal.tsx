@@ -1,3 +1,4 @@
+// src/features/equipos/components/EditarGrupoFusionadoModal.tsx
 "use client";
 
 import * as React from "react";
@@ -38,7 +39,7 @@ interface EquipoItem {
   supervisorNombre: string;
   equipoId: string;
   equipoNombre: string;
-  empleadosIds: string[];
+  empleadosIds: string[]; // Mantenido como string para consistencia con el form
 }
 
 export function EditarGrupoFusionadoModal({
@@ -48,7 +49,6 @@ export function EditarGrupoFusionadoModal({
   equipos,
   supervisores,
   onGuardar,
-  onEliminarEquipo,
   onEliminarGrupo,
 }: Props) {
   const [nombreGrupo, setNombreGrupo] = React.useState("");
@@ -57,38 +57,44 @@ export function EditarGrupoFusionadoModal({
     EquipoItem[]
   >([]);
 
+  // ✅ SINCRONIZACIÓN SEGURA CON PROTECCIÓN DE NULLS
   React.useEffect(() => {
-    if (grupo && isOpen) {
-      setNombreGrupo(grupo.nombre);
+    if (!grupo || !isOpen) return;
 
-      // Equipos actuales en el grupo
-      const actuales: EquipoItem[] = grupo.equiposOriginales.map((eq) => ({
-        supervisorId: eq.supervisorId,
-        supervisorNombre: eq.supervisorNombre,
-        equipoId: eq.equipoId,
-        equipoNombre: eq.equipoNombre,
-        empleadosIds: eq.empleadosIds.map((id) => String(id)),
-      }));
-      setEquiposEnGrupo(actuales);
+    setNombreGrupo(grupo.nombre || "");
 
-      // Equipos disponibles
-      const idsEnGrupo = new Set(actuales.map((eq) => eq.equipoId));
-      const disponibles: EquipoItem[] = equipos
-        .filter((eq) => !idsEnGrupo.has(eq.id))
-        .map((eq) => {
-          const supervisor = supervisores.find(
-            (s) => s.id === eq.supervisor.id,
-          );
-          return {
-            supervisorId: eq.supervisor.id,
-            supervisorNombre: supervisor?.nombre || eq.supervisor.nombre,
-            equipoId: eq.id,
-            equipoNombre: eq.nombre,
-            empleadosIds: eq.miembros.map((m) => String(m.id)), // 👈 CORREGIDO: String(m.id)
-          };
-        });
-      setEquiposDisponibles(disponibles);
-    }
+    // Mapeo seguro de equipos actuales
+    const actuales: EquipoItem[] = (grupo.equiposOriginales || []).map(
+      (eq) => ({
+        supervisorId: eq.supervisorId || "",
+        supervisorNombre: eq.supervisorNombre || "Sin Supervisor",
+        equipoId: eq.equipoId || "",
+        equipoNombre: eq.equipoNombre || "Equipo Desconocido",
+        empleadosIds: (eq.empleadosIds || []).map(String),
+      }),
+    );
+    setEquiposEnGrupo(actuales);
+
+    // Mapeo seguro de equipos disponibles
+    const idsEnGrupo = new Set(actuales.map((eq) => eq.equipoId));
+    const disponibles: EquipoItem[] = (equipos || [])
+      .filter((eq) => !idsEnGrupo.has(eq.id))
+      .map((eq) => {
+        // ✅ BÚSQUEDA SEGURA DE SUPERVISOR
+        const supervisor = (supervisores || []).find(
+          (s) => s.id === eq.supervisor?.id,
+        );
+
+        return {
+          supervisorId: eq.supervisor?.id || "",
+          supervisorNombre:
+            supervisor?.nombre || eq.supervisor?.nombre || "Sin Supervisor",
+          equipoId: eq.id,
+          equipoNombre: eq.nombre,
+          empleadosIds: (eq.miembros || []).map((m) => String(m.id)),
+        };
+      });
+    setEquiposDisponibles(disponibles);
   }, [grupo, isOpen, equipos, supervisores]);
 
   if (!grupo) return null;
@@ -117,33 +123,34 @@ export function EditarGrupoFusionadoModal({
 
   const handleSubmit = () => {
     if (nombreGrupo.trim() && equiposEnGrupo.length >= 1) {
-      const supervisoresIds = equiposEnGrupo.map((eq) => eq.supervisorId);
+      const supervisoresIds = equiposEnGrupo
+        .map((eq) => eq.supervisorId)
+        .filter(Boolean);
       onGuardar(grupo.id, nombreGrupo, supervisoresIds);
       onClose();
     }
   };
 
   const handleEliminarGrupo = () => {
-    if (confirm("¿Eliminar este grupo fusionado permanentemente?")) {
+    if (window.confirm("¿Eliminar este grupo fusionado permanentemente?")) {
       onEliminarGrupo(grupo.id);
       onClose();
     }
   };
 
   const totalEmpleados = equiposEnGrupo.reduce(
-    (total, eq) => total + eq.empleadosIds.length,
+    (total, eq) => total + (eq.empleadosIds?.length || 0),
     0,
   );
 
   const isValid = nombreGrupo.trim() !== "" && equiposEnGrupo.length >= 1;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="!w-[min(700px,calc(100vw-2rem))] !max-w-[min(700px,calc(100vw-2rem))] overflow-hidden rounded-md p-0">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="w-[min(700px,calc(100vw-2rem))]! max-w-[min(700px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
-            <Merge size={20} />
-            Editar grupo fusionado
+            <Merge size={20} /> Editar grupo fusionado
           </DialogTitle>
           <DialogDescription>
             Modifica el nombre del grupo o agrega/remueve equipos.
@@ -181,7 +188,7 @@ export function EditarGrupoFusionadoModal({
                     </p>
                     <p className="text-[10px] font-bold text-slate-500">
                       Supervisor: {equipo.supervisorNombre} ·{" "}
-                      {equipo.empleadosIds.length} miembros
+                      {(equipo.empleadosIds || []).length} miembros
                     </p>
                   </div>
                   <Button
@@ -195,7 +202,7 @@ export function EditarGrupoFusionadoModal({
                 </div>
               ))}
               {equiposEnGrupo.length === 0 && (
-                <p className="text-center text-sm text-slate-500">
+                <p className="py-4 text-center text-sm text-slate-500">
                   No hay equipos en este grupo
                 </p>
               )}
@@ -226,7 +233,7 @@ export function EditarGrupoFusionadoModal({
                         </p>
                         <p className="text-[10px] font-bold text-slate-500">
                           Equipo: {equipo.equipoNombre} ·{" "}
-                          {equipo.empleadosIds.length} integrantes
+                          {(equipo.empleadosIds || []).length} integrantes
                         </p>
                       </div>
                     </div>
@@ -257,6 +264,13 @@ export function EditarGrupoFusionadoModal({
         {/* Footer */}
         <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
           <Button
+            variant="destructive"
+            className="mr-auto rounded-md font-bold"
+            onClick={handleEliminarGrupo}
+          >
+            Eliminar Grupo
+          </Button>
+          <Button
             variant="outline"
             className="rounded-md font-bold"
             onClick={onClose}
@@ -268,8 +282,7 @@ export function EditarGrupoFusionadoModal({
             onClick={handleSubmit}
             disabled={!isValid}
           >
-            <PlusCircle size={16} className="mr-2" />
-            Guardar cambios
+            <PlusCircle size={16} className="mr-2" /> Guardar cambios
           </Button>
         </div>
       </DialogContent>

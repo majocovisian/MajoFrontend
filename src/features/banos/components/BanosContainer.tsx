@@ -1,45 +1,99 @@
+// src/features/banos/components/BanosContainer.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
 import { useBanosManager } from "../hooks/useBanosManager";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import { banosMock } from "@/mocks/banos.mock";
 import { Toilet } from "lucide-react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
+import { toast } from "sonner";
+import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
 
 export function BanosContainer() {
   const { role, user } = useLayoutSession();
   const {
     banos,
+    isLoading,
     ocuparBano,
     liberarBano,
     crearBano,
     actualizarBano,
     cambiarAMantenimiento,
-  } = useBanosManager(banosMock);
+  } = useBanosManager();
 
   const { formattedTime, formattedDate } = useClock();
-  const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setIsMounted(true);
-    }, 0);
-    return () => clearTimeout(timeoutId);
-  }, []);
-
-  const handleOcupar = (banoId: string) => {
-    ocuparBano(banoId, user?.name || "Empleado");
+  // ✅ HANDLERS ASÍNCRONOS PARA ACCIONES DE TARJETA
+  const handleOcupar = async (banoId: string) => {
+    if (!user?.id) {
+      toast.error("No se pudo identificar tu cuenta");
+      return;
+    }
+    await ocuparBano(banoId, user.id.toString());
   };
 
-  const handleMaintenance = (banoId: string) => {
-    cambiarAMantenimiento(banoId);
+  // ✅ CORRECCIÓN CRÍTICA: Lógica condicional por rol
+  const handleLiberar = async (banoId: string) => {
+    try {
+      // Solo empleado pasa su ID. Admin/Sup liberan cualquier baño (undefined).
+      const empleadoId = role === "empleado" ? user?.id?.toString() : undefined;
+
+      if (role === "empleado" && !empleadoId) {
+        toast.error("No se pudo identificar tu cuenta");
+        return;
+      }
+
+      await liberarBano(banoId, empleadoId);
+      toast.success("Baño liberado correctamente");
+    } catch (error) {
+      console.error("Error al liberar:", error);
+      toast.error("No se pudo liberar el baño");
+    }
   };
 
-  if (!isMounted) {
+  // ✅ TOGGLE INTELIGENTE: Entra o Sale de Mantenimiento
+  const handleMaintenance = async (banoId: string) => {
+    const bano = banos.find((b) => b.id === banoId);
+
+    if (!bano) return;
+
+    try {
+      if (bano.estado === "mantenimiento") {
+        // SI YA ESTÁ EN MANTENIMIENTO → LO SACAMOS (DISPONIBLE)
+        await actualizarBano(banoId, { estado: "disponible" });
+        toast.success("Baño marcado como Disponible");
+      } else {
+        // SI NO ESTÁ → LO PONEMOS EN MANTENIMIENTO
+        await cambiarAMantenimiento(banoId);
+      }
+    } catch (error) {
+      console.error("Error cambiando estado:", error);
+      toast.error("No se pudo actualizar el estado del baño");
+    }
+  };
+
+  // ✅ WRAPPERS PARA ADAPTAR FIRMAS DE MODALES
+  const handleCrear = async (data: CreateBanoDto) => {
+    try {
+      await crearBano(data);
+    } catch (error) {
+      console.error("Error creando baño:", error);
+    }
+  };
+
+  const handleActualizar = async (id: string, data: UpdateBanoDto) => {
+    try {
+      await actualizarBano(id, data);
+    } catch (error) {
+      console.error("Error actualizando baño:", error);
+    }
+  };
+
+  // ✅ ESTADO DE CARGA NATIVO DEL HOOK
+  if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="animate-pulse text-slate-600 dark:text-slate-400">
@@ -49,16 +103,17 @@ export function BanosContainer() {
     );
   }
 
+  // ✅ ESTADÍSTICAS ALINEADAS CON ENUM 'DISPONIBLE'
   const estadisticas = {
     total: banos.length,
     ocupados: banos.filter((b) => b.estado === "ocupado").length,
-    desocupados: banos.filter((b) => b.estado === "desocupado").length,
+    disponibles: banos.filter((b) => b.estado === "disponible").length,
     mantenimiento: banos.filter((b) => b.estado === "mantenimiento").length,
   };
 
   return (
     <div className="w-full h-full p-6 space-y-6">
-      {/* ── HEADER ── */}
+      {/* ── HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -79,9 +134,8 @@ export function BanosContainer() {
           </div>
         </div>
 
-        {/* Lado derecho: Botón + Reloj en la misma fila */}
         <div className="flex items-center gap-4">
-          {role === "admin" && <CrearBanoModal onCrear={crearBano} />}
+          {role === "admin" && <CrearBanoModal onCrear={handleCrear} />}
           <div className="text-right">
             <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
               {formattedTime}
@@ -101,23 +155,20 @@ export function BanosContainer() {
             {estadisticas.total}
           </p>
         </div>
-
         <div className="p-4 bg-white dark:bg-slate-800 rounded-lg shadow border-l-4 border-green-500">
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Desocupados
+            Disponibles
           </p>
           <p className="text-2xl font-bold text-green-600">
-            {estadisticas.desocupados}
+            {estadisticas.disponibles}
           </p>
         </div>
-
         <div className="p-4 bg-white dark:bg-slate-800 rounded-lg shadow border-l-4 border-red-500">
           <p className="text-sm text-slate-600 dark:text-slate-400">Ocupados</p>
           <p className="text-2xl font-bold text-red-600">
             {estadisticas.ocupados}
           </p>
         </div>
-
         <div className="p-4 bg-white dark:bg-slate-800 rounded-lg shadow border-l-4 border-gray-500">
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Mantenimiento
@@ -136,12 +187,12 @@ export function BanosContainer() {
             bano={bano}
             role={role}
             currentUserName={user?.name}
-            onOcupar={handleOcupar}
-            onLiberar={() => liberarBano(bano.id)}
-            onMaintenance={handleMaintenance}
+            onOcupar={() => handleOcupar(bano.id)}
+            onLiberar={() => handleLiberar(bano.id)}
+            onMaintenance={() => handleMaintenance(bano.id)}
             editComponent={
               role === "admin" ? (
-                <EditarBanoModal bano={bano} onActualizar={actualizarBano} />
+                <EditarBanoModal bano={bano} onActualizar={handleActualizar} />
               ) : undefined
             }
           />
@@ -156,10 +207,9 @@ export function BanosContainer() {
             No hay baños registrados
           </h3>
           <p className="text-slate-600 dark:text-slate-400 mb-4">
-            {role === "admin" &&
-              "Crea el primer baño usando el botón de arriba"}
-            {role !== "admin" &&
-              "Contacta con administración para agregar baños"}
+            {role === "admin"
+              ? "Crea el primer baño usando el botón de arriba"
+              : "Contacta con administración para agregar baños"}
           </p>
         </div>
       )}

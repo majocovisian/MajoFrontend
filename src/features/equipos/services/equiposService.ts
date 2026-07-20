@@ -1,44 +1,107 @@
-import api from "@/lib/api";
-import type { EmpleadoEquipo, Equipo, EquipoFormInput, TableDataBySupervisor } from "@/types/equipo.types";
-import { tableDataBySupervisor, mockSupervisores, CAMPANIAS, equiposMock, supervisoresEquipoMock, empleadosEquipoPool } from "@/mocks/equipos.mock";
+// src/features/equipos/services/equiposService.ts
+import api from "@/lib/api"; // Ajusta esta ruta si tu instancia de axios está en otro lugar
+import type {
+  Equipo,
+  GrupoFusionado,
+  EquipoFormInput,
+  FusionFormInput,
+  SupervisorEquipo,
+  MiembroEquipoDetalle,
+} from "@/types/equipo.types";
+
+/**
+ * Helper inteligente para extraer datos.
+ * Maneja tanto respuestas directas (Array) como envueltas ({ data: Array })
+ * dependiendo de cómo esté configurado tu interceptor de Axios.
+ */
+const safeExtract = <T>(response: any): T[] => {
+  // Caso 1: El interceptor ya desempacó .data y nos devuelve el array directo
+  if (Array.isArray(response)) return response as T[];
+
+  // Caso 2: La respuesta viene envuelta en { data: [...] }
+  if (response?.data && Array.isArray(response.data))
+    return response.data as T[];
+
+  // Fallback seguro para evitar undefined
+  console.warn("⚠️ Respuesta inesperada en servicio:", response);
+  return [];
+};
 
 export const equiposService = {
-  // ─── Mock getters (sustituibles por API real) ───────────────────────────
-  getMockTableData: (): TableDataBySupervisor => tableDataBySupervisor,
-  getMockSupervisores: (): string[] => mockSupervisores,
-  getMockCampanias: (): string[] => CAMPANIAS,
-  getEquiposSnapshot: (): Equipo[] => equiposMock.map((equipo) => ({ ...equipo, miembros: [...equipo.miembros] })),
-  getSupervisoresEquipo: () => supervisoresEquipoMock,
-  getEmpleadosPool: () => empleadosEquipoPool,
-  buildEquipo: (input: EquipoFormInput): Equipo => {
-    const supervisor = supervisoresEquipoMock.find((item) => item.id === input.supervisorId) ?? supervisoresEquipoMock[0];
-    return {
-      id: `EQ-${Date.now().toString().slice(-4)}`,
-      nombre: input.nombre,
-      codigo: input.codigo,
-      campania: input.campania,
-      estado: input.estado,
-      supervisor,
-      objetivo: input.objetivo,
-      descripcion: input.descripcion,
-      turno: input.turno,
-      ubicacion: input.ubicacion,
-      fechaCreacion: new Date().toISOString().slice(0, 10),
-      productividad: 0,
-      asistencia: 0,
-      miembros: empleadosEquipoPool.filter((empleado) => input.miembroIds.includes(empleado.id)),
-    };
+  // ─── EQUIPOS ÚNICOS ──────────────────────────────────────
+  getEquipos: async () => {
+    try {
+      const res = await api.get<Equipo[]>("/equipos");
+      return safeExtract<Equipo>(res);
+    } catch (error) {
+      console.error("Error getEquipos:", error);
+      return [];
+    }
   },
 
-  // ─── API real ────────────────────────────────────────────────────────────
-  getAll: () => api.get<EmpleadoEquipo[]>("/equipos"),
-  getById: (id: number) => api.get<EmpleadoEquipo>(`/equipos/${id}`),
-  create: (data: Partial<EmpleadoEquipo>) => api.post<EmpleadoEquipo>("/equipos", data),
-  update: (id: number, data: Partial<EmpleadoEquipo>) =>
-    api.put<EmpleadoEquipo>(`/equipos/${id}`, data),
-  delete: (id: number) => api.delete(`/equipos/${id}`),
-  addMember: (equipoId: number, empleadoId: number) =>
-    api.post(`/equipos/${equipoId}/miembros`, { empleadoId }),
-  removeMember: (equipoId: number, empleadoId: number) =>
-    api.delete(`/equipos/${equipoId}/miembros/${empleadoId}`),
+  createEquipo: async (data: EquipoFormInput) => {
+    const res = await api.post<Equipo>("/equipos", data);
+    // Para POST/PUT/DELETE usualmente queremos el objeto completo o el mensaje
+    return res?.data || res;
+  },
+
+  updateEquipo: async (id: string, data: Partial<EquipoFormInput>) => {
+    const res = await api.put<Equipo>(`/equipos/${id}`, data);
+    return res?.data || res;
+  },
+
+  deleteEquipo: async (id: string) => {
+    await api.delete(`/equipos/${id}`);
+  },
+
+  // ─── GRUPOS FUSIONADOS ──────────────────────────────────
+  getGruposFusionados: async () => {
+    try {
+      const res = await api.get<GrupoFusionado[]>("/equipos/grupos");
+      return safeExtract<GrupoFusionado>(res);
+    } catch (error) {
+      console.error("Error getGruposFusionados:", error);
+      return [];
+    }
+  },
+
+  fusionarEquipos: async (data: FusionFormInput) => {
+    const res = await api.post<GrupoFusionado>("/equipos/fusionar", data);
+    return res?.data || res;
+  },
+
+  eliminarGrupoFusionado: async (id: string) => {
+    await api.delete(`/equipos/grupos/${id}`);
+  },
+
+  // ─── DATOS AUXILIARES (CORREGIDOS PARA SELECTS) ─────────
+  getSupervisores: async (): Promise<SupervisorEquipo[]> => {
+    try {
+      const res = await api.get("/equipos/supervisores");
+      return safeExtract<SupervisorEquipo>(res);
+    } catch (error) {
+      console.error("❌ Error fetching supervisores:", error);
+      return [];
+    }
+  },
+
+  getEmpleadosDisponibles: async (): Promise<MiembroEquipoDetalle[]> => {
+    try {
+      const res = await api.get("/equipos/empleados/disponibles");
+      return safeExtract<MiembroEquipoDetalle>(res);
+    } catch (error) {
+      console.error("❌ Error fetching empleados:", error);
+      return [];
+    }
+  },
+
+  getCampanias: async (): Promise<string[]> => {
+    try {
+      const res = await api.get("/equipos/campanias");
+      return safeExtract<string>(res);
+    } catch (error) {
+      console.error("❌ Error fetching campanias:", error);
+      return [];
+    }
+  },
 };

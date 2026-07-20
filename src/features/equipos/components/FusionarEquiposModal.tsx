@@ -1,3 +1,4 @@
+// src/features/equipos/components/FusionarEquiposModal.tsx
 "use client";
 
 import * as React from "react";
@@ -30,7 +31,9 @@ export function FusionarEquiposModal({
   onFusionar,
 }: Props) {
   const [nombreGrupo, setNombreGrupo] = React.useState("");
-  const [selectedSupervisores, setSelectedSupervisores] = React.useState<Set<string>>(new Set());
+  const [selectedSupervisores, setSelectedSupervisores] = React.useState<
+    Set<string>
+  >(new Set());
 
   const handleClose = () => {
     setNombreGrupo("");
@@ -55,29 +58,33 @@ export function FusionarEquiposModal({
     }
   };
 
+  // ✅ PROTECCIÓN CONTRA SUPERVISORES NULOS EN EQUIPOS
   const equiposSeleccionados = React.useMemo(() => {
-    return equipos.filter((equipo) =>
-      selectedSupervisores.has(equipo.supervisor.id)
+    return (equipos || []).filter(
+      (equipo) =>
+        equipo.supervisor?.id && selectedSupervisores.has(equipo.supervisor.id),
     );
   }, [equipos, selectedSupervisores]);
 
+  // ✅ PROTECCIÓN CONTRA MIEMBROS NULOS
   const totalEmpleados = equiposSeleccionados.reduce(
-    (total, equipo) => total + equipo.miembros.length,
-    0
+    (total, equipo) => total + (equipo.miembros?.length || 0),
+    0,
   );
 
   const isValid = nombreGrupo.trim() !== "" && selectedSupervisores.size >= 2;
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="!w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+      <DialogContent className="w-[min(600px,calc(100vw-2rem))]! max-w-[min(600px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
             <Merge size={20} />
             Fusionar equipos
           </DialogTitle>
           <DialogDescription>
-            Selecciona 2 o más supervisores para fusionar sus equipos en un grupo.
+            Selecciona 2 o más supervisores para fusionar sus equipos en un
+            grupo.
           </DialogDescription>
         </DialogHeader>
 
@@ -99,12 +106,14 @@ export function FusionarEquiposModal({
               Seleccionar supervisores (mínimo 2)
             </Label>
             <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-slate-200 p-2 dark:border-slate-800">
-              {supervisores.map((supervisor) => {
-                const equipoDelSupervisor = equipos.find(
-                  (e) => e.supervisor.id === supervisor.id
+              {(supervisores || []).map((supervisor) => {
+                // ✅ BÚSQUEDA SEGURA DE EQUIPO POR SUPERVISOR
+                const equipoDelSupervisor = (equipos || []).find(
+                  (e) => e.supervisor?.id === supervisor.id,
                 );
                 const isSelected = selectedSupervisores.has(supervisor.id);
-                const miembrosCount = equipoDelSupervisor?.miembros.length ?? 0;
+                const miembrosCount =
+                  equipoDelSupervisor?.miembros?.length ?? 0;
 
                 return (
                   <button
@@ -125,21 +134,38 @@ export function FusionarEquiposModal({
                             : "bg-slate-100 text-slate-400"
                         }`}
                       >
-                        {isSelected ? <Check size={16} /> : <UsersRound size={16} />}
+                        {isSelected ? (
+                          <Check size={16} />
+                        ) : (
+                          <UsersRound size={16} />
+                        )}
                       </div>
                       <div className="text-left">
-                        <p className="text-sm font-black uppercase">{supervisor.nombre}</p>
+                        <p className="text-sm font-black uppercase">
+                          {supervisor.nombre}
+                        </p>
                         <p className="text-[10px] font-bold text-slate-500">
-                          Equipo: {equipoDelSupervisor?.nombre ?? "Sin equipo"} · {miembrosCount} integrantes
+                          Equipo: {equipoDelSupervisor?.nombre ?? "Sin equipo"}{" "}
+                          · {miembrosCount} integrantes
                         </p>
                       </div>
                     </div>
                     {isSelected && (
-                      <X size={16} className="text-slate-400 hover:text-red-500" />
+                      <X
+                        size={16}
+                        className="text-slate-400 hover:text-red-500"
+                      />
                     )}
                   </button>
                 );
               })}
+
+              {/* ✅ MENSAJE CUANDO NO HAY SUPERVISORES */}
+              {(!supervisores || supervisores.length === 0) && (
+                <p className="py-4 text-center text-xs font-bold text-slate-500">
+                  No hay supervisores disponibles para fusionar.
+                </p>
+              )}
             </div>
           </div>
 
@@ -149,15 +175,20 @@ export function FusionarEquiposModal({
                 Resumen de fusión
               </p>
               <p className="mt-1 text-sm">
-                <span className="font-bold">{selectedSupervisores.size}</span> equipos ·{" "}
-                <span className="font-bold">{totalEmpleados}</span> integrantes
+                <span className="font-bold">{selectedSupervisores.size}</span>{" "}
+                equipos · <span className="font-bold">{totalEmpleados}</span>{" "}
+                integrantes
               </p>
             </div>
           )}
         </div>
 
         <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-          <Button variant="outline" className="rounded-md font-bold" onClick={handleClose}>
+          <Button
+            variant="outline"
+            className="rounded-md font-bold"
+            onClick={handleClose}
+          >
             Cancelar
           </Button>
           <Button

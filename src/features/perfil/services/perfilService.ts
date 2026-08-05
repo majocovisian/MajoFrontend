@@ -1,65 +1,89 @@
-import { UserProfile } from "../types/perfil.types";
-import { initialEmployeesData } from "@/mocks/empleados.mock";
-import type { AuthUser } from "@/types/auth.types";
+// src/features/perfil/services/perfilService.ts
+import api from "@/lib/api";
+import { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
 
 const DEFAULT_AVATAR_URL = "/images/Hu.webp";
 
-function getRoleFromEmployeeType(type: string) {
-  const normalized = type.trim().toLowerCase();
-  if (normalized === "administrador") return "admin";
-  if (normalized === "supervisor") return "supervisor";
-  return "empleado";
-}
-
-function buildProfileFromEmployee(employee: (typeof initialEmployeesData)[number]): UserProfile {
+function mapResponse(data: any): UserProfile {
   return {
-    id: String(employee.id),
-    nombres: employee.name,
-    apellidos: employee.apellidos ?? "",
-    nacionalidad: employee.pais === "Perú" ? "Peruana" : employee.pais ?? "No registrada",
-    fechaNacimiento: employee.fechaNacimiento ?? "",
-    tipoDocumento: employee.tipoDocumento ?? "DNI",
-    dni: employee.dni ?? "",
-    telefono: employee.telefono ?? "",
-    emailPersonal: employee.emailPersonal ?? employee.email ?? "",
-    direccion: employee.direccion ?? "",
-    pais: employee.pais ?? "",
-    ciudad: employee.ciudad ?? "",
-    banco: employee.banco ?? "",
-    cci: employee.cci ?? "",
-    usuarioSistema: employee.usuarioRed ?? "",
-    emailCorporativo: employee.email ?? "",
-    ultimoAcceso: "Hoy",
-    role: getRoleFromEmployeeType(employee.type),
-    sede: employee.ciudad ?? "Sin sede",
-    estado: employee.status === "Activo" ? "ACTIVO" : "INACTIVO",
-    antiguedad: employee.fechaIngreso ?? "Sin fecha",
-    departamento: employee.area,
-    regimen: employee.relacionLaboral === "practicante" ? "Practicante" : "Regular",
-    avatarUrl: employee.photo || DEFAULT_AVATAR_URL,
+    id: data.id,
+    usuario: data.usuario ?? "",
+    correo_empresarial: data.correo_empresarial,
+    estado: data.estado ?? "activo",
+    ultimo_login: data.ultimo_login,
+    creado_en: data.creado_en ?? "",
+
+    nombres: data.nombres ?? "",
+    apellidos: data.apellidos ?? "",
+    fecha_nacimiento: data.fecha_nacimiento,
+    direccion: data.direccion,
+    url_foto_perfil: data.url_foto_perfil || DEFAULT_AVATAR_URL,
+    nacionalidad: data.nacionalidad,
+    distrito: data.distrito,
+    fecha_ingreso: data.fecha_ingreso ?? "",
+
+    correo_personal: data.correo_personal,
+    telefono: data.telefono,
+    whatsapp: data.whatsapp,
+    telefono_emergencia: data.telefono_emergencia,
+    contacto_emergencia: data.contacto_emergencia,
+
+    tipo_documento: data.tipo_documento,
+    numero_documento: data.numero_documento,
+    fecha_emision: data.fecha_emision,
+    fecha_vencimiento: data.fecha_vencimiento,
+
+    banco: data.banco,
+    numero_cuenta: data.numero_cuenta,
+    cci: data.cci,
+    tipo_moneda: data.tipo_moneda,
+
+    rol: data.rol ?? "",
+    campana: data.campana,
+    tipo_empleado: data.tipo_empleado,
+    horario: data.horario,
+
+    practicante: data.practicante,
+    hijos: data.hijos ?? [],
   };
 }
 
-function getCurrentEmployeeProfile(): UserProfile {
-  const fallbackEmployee = initialEmployeesData[0];
-  if (typeof window === "undefined") return buildProfileFromEmployee(fallbackEmployee);
-
+function getEmployeeId(): number {
+  if (typeof window === "undefined") return 1;
   const storedUser = window.localStorage.getItem("authUser");
-  const authUser = storedUser ? (JSON.parse(storedUser) as AuthUser) : null;
-  const employee = initialEmployeesData.find((item) => item.id === authUser?.id);
-  return buildProfileFromEmployee(employee ?? fallbackEmployee);
+  if (!storedUser) return 1;
+  try {
+    const authUser = JSON.parse(storedUser);
+    return Number(authUser.id_empleado || authUser.id) || 1;
+  } catch {
+    return 1;
+  }
 }
 
 export const perfilService = {
-  getProfile: (): UserProfile => {
-    return getCurrentEmployeeProfile();
+  getProfile: async (): Promise<UserProfile> => {
+    const id = getEmployeeId();
+    const data = await api.get(`/usuarios/${id}`);
+    return mapResponse(data);
   },
 
-  updateProfileImage: async (url: string): Promise<void> => {
-    console.log("Imagen de perfil actualizada", url);
+  updateProfile: async (
+    payload: UpdateUsuarioPayload,
+  ): Promise<UserProfile> => {
+    const id = getEmployeeId();
+    const data = await api.patch(`/usuarios/${id}`, payload);
+    return mapResponse(data);
   },
 
-  updateProfileData: async (data: Partial<UserProfile>): Promise<void> => {
-    console.log("Datos de perfil actualizados", data);
-  }
+  uploadFoto: async (file: File): Promise<UserProfile> => {
+    const id = getEmployeeId();
+    const formData = new FormData();
+    formData.append("foto", file);
+
+    const data = (await api.post(`/usuarios/${id}/foto`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    })) as any;
+
+    return mapResponse(data.usuario);
+  },
 };

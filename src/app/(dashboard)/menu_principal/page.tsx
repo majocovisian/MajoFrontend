@@ -57,5 +57,5 @@ export default async function DashboardPage() {
   }
 
   // Renderizado seguro basado en rol real del servidor
-  return role === "admin" ? <AdminDashboard /> : <ControlAsistencia />;
+  return role === "Admin" ? <AdminDashboard /> : <ControlAsistencia />;
 }

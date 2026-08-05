@@ -10,6 +10,9 @@ import {
   Users,
   Layers,
   Merge,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +41,6 @@ interface Props {
 }
 
 export function AdminEquipos({ canManage = true }: Props) {
-  // ✅ TODOS LOS DATOS VIENEN DEL HOOK (YA CARGADOS Y SEGUROS)
   const {
     equipos,
     filteredEquipos,
@@ -57,6 +59,8 @@ export function AdminEquipos({ canManage = true }: Props) {
     updateEquipo,
     deleteEquipo,
     fusionarEquipos,
+    editarGrupoFusionado,
+    eliminarEquipoDelGrupo,
     eliminarGrupoFusionado,
     getOrigenEmpleado,
   } = useEquipos();
@@ -70,14 +74,25 @@ export function AdminEquipos({ canManage = true }: Props) {
   const [isFusionOpen, setIsFusionOpen] = React.useState(false);
   const [viewGrupo, setViewGrupo] = React.useState<GrupoFusionado | null>(null);
   const [editGrupo, setEditGrupo] = React.useState<GrupoFusionado | null>(null);
+  const [actionLoading, setActionLoading] = React.useState(false);
+  const [successMsg, setSuccessMsg] = React.useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  // Placeholders para funciones pendientes de implementar en backend
-  const editarGrupoFusionado = async (id: string, data: any) =>
-    console.log("Editar:", id, data);
-  const eliminarEquipoDelGrupo = async (gid: string, eid: string) =>
-    console.log("Eliminar eq:", gid, eid);
+  // Auto-dismiss toasts
+  React.useEffect(() => {
+    if (successMsg) {
+      const t = setTimeout(() => setSuccessMsg(null), 3000);
+      return () => clearTimeout(t);
+    }
+  }, [successMsg]);
 
-  // KPIs seguros
+  React.useEffect(() => {
+    if (errorMsg) {
+      const t = setTimeout(() => setErrorMsg(null), 4000);
+      return () => clearTimeout(t);
+    }
+  }, [errorMsg]);
+
   const safeEquipos = equipos || [];
   const activos = safeEquipos.filter((e) => e.estado === "Activo").length;
   const miembros = safeEquipos.reduce(
@@ -85,57 +100,175 @@ export function AdminEquipos({ canManage = true }: Props) {
     0,
   );
 
+  // ─── HANDLERS CON FEEDBACK ──────────────────────────────
+
+  const handleCreate = async (input: any) => {
+    setActionLoading(true);
+    try {
+      await createEquipo(input);
+      setSuccessMsg("Equipo creado correctamente");
+      setIsCreateOpen(false);
+    } catch {
+      setErrorMsg("Error al crear el equipo");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleUpdate = async (id: string, input: any) => {
+    setActionLoading(true);
+    try {
+      await updateEquipo(id, input);
+      setSuccessMsg("Equipo actualizado correctamente");
+      setEditEquipo(null);
+    } catch {
+      setErrorMsg("Error al actualizar el equipo");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setActionLoading(true);
+    try {
+      await deleteEquipo(id);
+      setSuccessMsg("Equipo eliminado correctamente");
+      setDeleteTarget(null);
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.message || "Error al eliminar el equipo",
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleFusionar = async (nombre: string, equipoIds: string[]) => {
+    setActionLoading(true);
+    try {
+      await fusionarEquipos(nombre, equipoIds);
+      setSuccessMsg("Equipos fusionados correctamente");
+      setIsFusionOpen(false);
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || "Error al fusionar equipos");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleEliminarGrupo = async (id: string) => {
+    setActionLoading(true);
+    try {
+      await eliminarGrupoFusionado(id);
+      setSuccessMsg("Grupo desfusionado correctamente");
+    } catch {
+      setErrorMsg("Error al eliminar el grupo");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleEditarGrupo = async (id: string, data: any) => {
+    setActionLoading(true);
+    try {
+      await editarGrupoFusionado(id, data);
+      setSuccessMsg("Grupo actualizado correctamente");
+      setEditGrupo(null);
+    } catch {
+      setErrorMsg("Error al editar el grupo");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleEliminarEquipoDelGrupo = async (gid: string, eid: string) => {
+    setActionLoading(true);
+    try {
+      await eliminarEquipoDelGrupo(gid, eid);
+      setSuccessMsg("Equipo removido del grupo");
+    } catch {
+      setErrorMsg("Error al remover equipo del grupo");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   if (isLoading)
     return (
-      <div className="p-8 text-center font-bold text-[#004a99]">
-        Cargando gestión de equipos...
+      <div className="flex h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-[#004a99]" />
+          <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+            Cargando gestión de equipos...
+          </p>
+        </div>
       </div>
     );
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
+      {/* Toasts */}
+      {successMsg && (
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+          <p className="text-sm font-bold text-emerald-700">{successMsg}</p>
+        </div>
+      )}
+      {errorMsg && (
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
+          <AlertCircle className="h-5 w-5 text-red-500" />
+          <p className="text-sm font-bold text-red-600">{errorMsg}</p>
+        </div>
+      )}
+
       {/* HEADER */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
-            <UsersRound size={22} />
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex">
+            <UsersRound size={24} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
               Gestión operativa
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
-              Gestión de equipos
+            <h1 className="mt-0.5 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              Gestión de Equipos
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-400">
               {canManage
                 ? "Vista admin · todos los equipos y supervisores"
                 : "Vista supervisor · lectura de equipos"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {canManage && (
             <>
               <Button
-                className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
+                className="rounded-lg bg-[#004a99] font-black uppercase text-white text-[10px] h-10 hover:bg-[#003a7a]"
                 onClick={() => setIsCreateOpen(true)}
               >
-                <PlusCircle size={16} /> Nuevo equipo
+                <PlusCircle size={15} className="mr-2" /> Nuevo Equipo
               </Button>
               <Button
-                className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
+                className="rounded-lg bg-purple-600 font-black uppercase text-white text-[10px] h-10 hover:bg-purple-700"
                 onClick={() => setIsFusionOpen(true)}
               >
-                <Merge size={16} className="mr-2" /> Fusionar equipos
+                <Merge size={15} className="mr-2" /> Fusionar
               </Button>
             </>
           )}
           <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            <p
+              suppressHydrationWarning
+              className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl"
+            >
               {formattedTime}
             </p>
-            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+            <p
+              suppressHydrationWarning
+              className="mt-1 text-[11px] font-bold capitalize text-slate-400"
+            >
               {formattedDate}
             </p>
           </div>
@@ -143,18 +276,23 @@ export function AdminEquipos({ canManage = true }: Props) {
       </header>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-4 gap-4">
-        <Kpi label="Equipos" value={safeEquipos.length} />
-        <Kpi label="Activos" value={activos} />
-        <Kpi label="Integrantes" value={miembros} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Kpi
-          label="Equipos agrupados"
+          label="Total Equipos"
+          value={safeEquipos.length}
+          color="bg-[#004a99]"
+        />
+        <Kpi label="Activos" value={activos} color="bg-emerald-500" />
+        <Kpi label="Integrantes" value={miembros} color="bg-[#00a3e0]" />
+        <Kpi
+          label="Grupos Fusionados"
           value={(gruposFusionados || []).length}
+          color="bg-purple-500"
         />
       </div>
 
       {/* Filtros */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-3 lg:grid-cols-[1fr_180px_190px]">
           <div className="relative">
             <Search
@@ -165,11 +303,11 @@ export function AdminEquipos({ canManage = true }: Props) {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar equipo, código o supervisor..."
-              className="h-10 rounded-md pl-9"
+              className="h-10 rounded-lg pl-9"
             />
           </div>
           <Select value={campaniaFilter} onValueChange={setCampaniaFilter}>
-            <SelectTrigger className="h-10 w-full rounded-md">
+            <SelectTrigger className="h-10 w-full rounded-lg">
               <SelectValue placeholder="Todas las campañas" />
             </SelectTrigger>
             <SelectContent>
@@ -182,7 +320,7 @@ export function AdminEquipos({ canManage = true }: Props) {
             </SelectContent>
           </Select>
           <Select value={estadoFilter} onValueChange={setEstadoFilter}>
-            <SelectTrigger className="h-10 w-full rounded-md">
+            <SelectTrigger className="h-10 w-full rounded-lg">
               <SelectValue placeholder="Todos los estados" />
             </SelectTrigger>
             <SelectContent>
@@ -202,23 +340,26 @@ export function AdminEquipos({ canManage = true }: Props) {
         onValueChange={setActiveTab}
         className="space-y-4"
       >
-        <TabsList className="bg-slate-100 dark:bg-slate-800">
-          <TabsTrigger value="unicos" className="gap-2">
-            <Users size={16} /> Equipos únicos
+        <TabsList className="bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <TabsTrigger value="unicos" className="gap-2 rounded-md">
+            <Users size={16} /> Equipos Únicos
           </TabsTrigger>
-          <TabsTrigger value="grupos" className="gap-2">
-            <Layers size={16} /> Grupos de equipos
+          <TabsTrigger value="grupos" className="gap-2 rounded-md">
+            <Layers size={16} /> Grupos Fusionados
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="unicos" className="space-y-4">
           {(filteredEquipos || []).length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <ShieldCheck size={34} className="text-slate-300" />
-              <p className="mt-3 text-sm font-black uppercase text-slate-500">
-                Sin equipos encontrados
-              </p>
-            </div>
+            <EmptyState
+              icon={ShieldCheck}
+              title="Sin equipos encontrados"
+              subtitle={
+                searchTerm
+                  ? "Intenta con otros filtros"
+                  : "Crea tu primer equipo"
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
               {(filteredEquipos || []).map((equipo) => (
@@ -237,12 +378,11 @@ export function AdminEquipos({ canManage = true }: Props) {
 
         <TabsContent value="grupos" className="space-y-4">
           {(gruposFusionados || []).length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <Layers size={34} className="text-slate-300" />
-              <p className="mt-3 text-sm font-black uppercase text-slate-500">
-                No hay grupos fusionados
-              </p>
-            </div>
+            <EmptyState
+              icon={Layers}
+              title="No hay grupos fusionados"
+              subtitle="Fusiona 2 o más equipos para crear un grupo"
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
               {(gruposFusionados || []).map((grupo) => (
@@ -254,7 +394,7 @@ export function AdminEquipos({ canManage = true }: Props) {
                   canManage={canManage}
                   onVerDetalle={setViewGrupo}
                   onEditar={setEditGrupo}
-                  onEliminar={eliminarGrupoFusionado}
+                  onEliminar={handleEliminarGrupo}
                 />
               ))}
             </div>
@@ -277,10 +417,7 @@ export function AdminEquipos({ canManage = true }: Props) {
         supervisores={supervisores || []}
         empleados={empleadosPool || []}
         equipos={safeEquipos}
-        onSave={(input) => {
-          createEquipo(input);
-          setIsCreateOpen(false);
-        }}
+        onSave={handleCreate}
       />
 
       <EquipoFormModal
@@ -293,8 +430,7 @@ export function AdminEquipos({ canManage = true }: Props) {
         empleados={empleadosPool || []}
         equipos={safeEquipos}
         onSave={(input) => {
-          if (editEquipo) updateEquipo(editEquipo.id, input);
-          setEditEquipo(null);
+          if (editEquipo) handleUpdate(editEquipo.id, input);
         }}
       />
 
@@ -303,8 +439,7 @@ export function AdminEquipos({ canManage = true }: Props) {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
-          if (deleteTarget) deleteEquipo(deleteTarget.id);
-          setDeleteTarget(null);
+          if (deleteTarget) handleDelete(deleteTarget.id);
         }}
       />
 
@@ -312,10 +447,8 @@ export function AdminEquipos({ canManage = true }: Props) {
         isOpen={isFusionOpen}
         onClose={() => setIsFusionOpen(false)}
         equipos={safeEquipos}
-        supervisores={supervisores || []}
-        onFusionar={(nombre, ids) => {
-          fusionarEquipos({ nombre, supervisoresIds: ids });
-          setIsFusionOpen(false);
+        onFusionar={(nombre, equipoIds) => {
+          handleFusionar(nombre, equipoIds);
         }}
       />
 
@@ -333,17 +466,25 @@ export function AdminEquipos({ canManage = true }: Props) {
         grupo={editGrupo}
         equipos={safeEquipos}
         supervisores={supervisores || []}
-        onGuardar={editarGrupoFusionado}
-        onEliminarEquipo={eliminarEquipoDelGrupo}
-        onEliminarGrupo={eliminarGrupoFusionado}
+        onGuardar={(id, data) => handleEditarGrupo(id, data)}
+        onEliminarEquipo={handleEliminarEquipoDelGrupo}
+        onEliminarGrupo={handleEliminarGrupo}
       />
     </div>
   );
 }
 
-function Kpi({ label, value }: { label: string; value: number }) {
+function Kpi({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number;
+  color: string;
+}) {
   return (
-    <div className="flex min-h-24 items-center justify-between rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-24 items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div>
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           {label}
@@ -352,9 +493,35 @@ function Kpi({ label, value }: { label: string; value: number }) {
           {value}
         </p>
       </div>
-      <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#004a99]/10 text-[#004a99]">
-        <UsersRound size={22} />
+      <div
+        className={`flex h-11 w-11 items-center justify-center rounded-lg ${color}/10 text-white`}
+      >
+        <div
+          className={`flex h-11 w-11 items-center justify-center rounded-lg ${color}`}
+        >
+          <UsersRound size={20} />
+        </div>
       </div>
+    </div>
+  );
+}
+
+function EmptyState({
+  icon: Icon,
+  title,
+  subtitle,
+}: {
+  icon: React.ElementType;
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <Icon size={40} className="text-slate-200" />
+      <p className="mt-3 text-sm font-black uppercase text-slate-500">
+        {title}
+      </p>
+      <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
     </div>
   );
 }

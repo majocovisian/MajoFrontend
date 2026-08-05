@@ -35,6 +35,7 @@ export interface TopRanking {
 }
 
 export interface EmployeeData {
+  id: number;
   lastEntryDate: any;
   cargo: string;
   area: string;
@@ -52,13 +53,13 @@ export interface EmployeeData {
   workingStartTime?: number;
   registeredTimes: {
     entrada: string;
+    salida: string; // ✅ AGREGAR ESTA LÍNEA (faltaba)
     breakInicio: string;
     breakFin: string;
     almuerzoInicio: string;
     almuerzoFin: string;
     bañoInicio: string;
     bañoFin: string;
-    salida: string;
   };
   metrics: {
     asistencias: string;

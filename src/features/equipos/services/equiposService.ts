@@ -1,5 +1,5 @@
 // src/features/equipos/services/equiposService.ts
-import api from "@/lib/api"; // Ajusta esta ruta si tu instancia de axios está en otro lugar
+import api from "@/lib/api";
 import type {
   Equipo,
   GrupoFusionado,
@@ -9,29 +9,20 @@ import type {
   MiembroEquipoDetalle,
 } from "@/types/equipo.types";
 
-/**
- * Helper inteligente para extraer datos.
- * Maneja tanto respuestas directas (Array) como envueltas ({ data: Array })
- * dependiendo de cómo esté configurado tu interceptor de Axios.
- */
 const safeExtract = <T>(response: any): T[] => {
-  // Caso 1: El interceptor ya desempacó .data y nos devuelve el array directo
   if (Array.isArray(response)) return response as T[];
-
-  // Caso 2: La respuesta viene envuelta en { data: [...] }
   if (response?.data && Array.isArray(response.data))
     return response.data as T[];
-
-  // Fallback seguro para evitar undefined
   console.warn("⚠️ Respuesta inesperada en servicio:", response);
   return [];
 };
 
 export const equiposService = {
-  // ─── EQUIPOS ÚNICOS ──────────────────────────────────────
-  getEquipos: async () => {
+  // ─── EQUIPOS ──────────────────────────────────────────────
+
+  getEquipos: async (): Promise<Equipo[]> => {
     try {
-      const res = await api.get<Equipo[]>("/equipos");
+      const res = await api.get("/equipos");
       return safeExtract<Equipo>(res);
     } catch (error) {
       console.error("Error getEquipos:", error);
@@ -39,25 +30,33 @@ export const equiposService = {
     }
   },
 
-  createEquipo: async (data: EquipoFormInput) => {
-    const res = await api.post<Equipo>("/equipos", data);
-    // Para POST/PUT/DELETE usualmente queremos el objeto completo o el mensaje
-    return res?.data || res;
+  getEquipo: async (id: string): Promise<Equipo> => {
+    const res = await api.get(`/equipos/${id}`);
+    return (res as any)?.data || res;
   },
 
-  updateEquipo: async (id: string, data: Partial<EquipoFormInput>) => {
-    const res = await api.put<Equipo>(`/equipos/${id}`, data);
-    return res?.data || res;
+  createEquipo: async (data: EquipoFormInput): Promise<Equipo> => {
+    const res = await api.post("/equipos", data);
+    return (res as any)?.data || res;
   },
 
-  deleteEquipo: async (id: string) => {
+  updateEquipo: async (
+    id: string,
+    data: Partial<EquipoFormInput>,
+  ): Promise<Equipo> => {
+    const res = await api.put(`/equipos/${id}`, data);
+    return (res as any)?.data || res;
+  },
+
+  deleteEquipo: async (id: string): Promise<void> => {
     await api.delete(`/equipos/${id}`);
   },
 
   // ─── GRUPOS FUSIONADOS ──────────────────────────────────
-  getGruposFusionados: async () => {
+
+  getGruposFusionados: async (): Promise<GrupoFusionado[]> => {
     try {
-      const res = await api.get<GrupoFusionado[]>("/equipos/grupos");
+      const res = await api.get("/equipos/grupos");
       return safeExtract<GrupoFusionado>(res);
     } catch (error) {
       console.error("Error getGruposFusionados:", error);
@@ -65,16 +64,36 @@ export const equiposService = {
     }
   },
 
-  fusionarEquipos: async (data: FusionFormInput) => {
-    const res = await api.post<GrupoFusionado>("/equipos/fusionar", data);
-    return res?.data || res;
+  fusionarEquipos: async (data: FusionFormInput): Promise<GrupoFusionado> => {
+    const res = await api.post("/equipos/fusionar", data);
+    return (res as any)?.data || res;
   },
 
-  eliminarGrupoFusionado: async (id: string) => {
+  editarGrupoFusionado: async (
+    id: string,
+    data: {
+      nombre?: string;
+      agregarEquipos?: { equipoId: string; supervisorId: string }[];
+      quitarEquipos?: string[];
+    },
+  ): Promise<GrupoFusionado> => {
+    const res = await api.patch(`/equipos/grupos/${id}`, data);
+    return (res as any)?.data || res;
+  },
+
+  eliminarEquipoDelGrupo: async (
+    grupoId: string,
+    equipoId: string,
+  ): Promise<void> => {
+    await api.delete(`/equipos/grupos/${grupoId}/equipos/${equipoId}`);
+  },
+
+  eliminarGrupoFusionado: async (id: string): Promise<void> => {
     await api.delete(`/equipos/grupos/${id}`);
   },
 
-  // ─── DATOS AUXILIARES (CORREGIDOS PARA SELECTS) ─────────
+  // ─── DATOS AUXILIARES ───────────────────────────────────
+
   getSupervisores: async (): Promise<SupervisorEquipo[]> => {
     try {
       const res = await api.get("/equipos/supervisores");

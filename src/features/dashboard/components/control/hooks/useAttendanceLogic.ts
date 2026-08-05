@@ -2,27 +2,77 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { dashboardService } from "@/features/dashboard/services/dashboardService";
 import type { EmployeeData } from "@/types/dashboard.types";
 import { MESES } from "@/features/dashboard/constants/dashboard.constants";
 
+/**
+ * Retorna la estructura base completa según la interfaz EmployeeData.
+ * Incluye el ID único del empleado para operaciones con backend.
+ */
+export function getInitialEmployeeData(id: number): EmployeeData {
+  return {
+    id, // ✅ ID único del empleado (requerido por tu BD)
+    cargo: "Asesor Comercial",
+    area: "Ventas",
+    tipoEmpleado: "Planilla", // ✅ Campo obligatorio agregado
+    shiftState: "NOT_STARTED",
+    registeredTimes: {
+      entrada: "--:--",
+      salida: "--:--",
+      breakInicio: "--:--",
+      breakFin: "--:--",
+      almuerzoInicio: "--:--",
+      almuerzoFin: "--:--",
+      bañoInicio: "--:--",
+      bañoFin: "--:--",
+    },
+    calendar: [],
+    workingSeconds: 0,
+    breakSeconds: 0,
+    lunchSeconds: 0,
+    bathSeconds: 1200, // 20 min por defecto para lógica de cuenta regresiva
+    overtimeSeconds: 0,
+    breakLunchSeconds: 0,
+    workingStartTime: 0,
+    breakStartTime: 0,
+    bathStartTime: 0,
+    overtimeStartTime: 0,
+    lastEntryDate: "",
+    metrics: {
+      asistencias: "0",
+      puntualidad: "0",
+      tardanzas: "0",
+      faltas: "0",
+      tiempoTardanza: "00:00",
+      excesoBano: "00:00",
+      horasLaboralesMes: "00:00",
+      horasExtrasMes: "00:00",
+    },
+  };
+}
+
 export function useAttendanceLogic() {
   // --- ESTADO GLOBAL ---
-  const [employeeDb, setEmployeeDb] = useState<Record<string, EmployeeData>>(
-    {},
-  );
+  const [employeeDb, setEmployeeDb] = useState<Record<string, EmployeeData>>({
+    // ✅ Inicializa con IDs reales de tus empleados
+    "Keneth David": getInitialEmployeeData(1),
+    "Ana Torres": getInitialEmployeeData(2),
+  });
+
   const [selectedEmployee, setSelectedEmployee] =
     useState<string>("Keneth David");
   const [userRole] = useState<string>("empleado");
   const [timeFilter] = useState("semana");
 
-  // Fechas estáticas (se pueden conectar a state luego si es necesario)
+  // Constantes de fecha (estáticas por ahora)
   const anio = "2026";
   const mes = "7";
   const dia = "";
   const [viewingPrevMonth, setViewingPrevMonth] = useState(false);
 
-  // --- UTILIDADES DE TIEMPO (Memoizadas para rendimiento) ---
+  // --- UTILIDADES DE TIEMPO MEMOIZADAS ---
+
+  /** Convierte formato 12h (02:30 PM) a 24h (14:30) */
   const convertirA24h = useCallback((hora12h: string): string => {
     if (!hora12h || hora12h === "--:--") return "--:--";
     const [time, period] = hora12h.split(" ");
@@ -33,6 +83,7 @@ export function useAttendanceLogic() {
     return `${String(hour24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
   }, []);
 
+  /** Formatea segundos totales a HH:MM:SS */
   const formatTimeHMS = useCallback((totalSeconds: number) => {
     const hrs = Math.floor(totalSeconds / 3600);
     const mins = Math.floor((totalSeconds % 3600) / 60);
@@ -40,13 +91,15 @@ export function useAttendanceLogic() {
     return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }, []);
 
+  /** Formatea segundos totales a MM:SS */
   const formatTimeMS = useCallback((totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
     return `${mins}:${String(secs).padStart(2, "0")}`;
   }, []);
 
-  const formatBanoTime = Callback((totalSeconds: number): string => {
+  /** Formatea tiempo de baño (soporta negativos para excesos) */
+  const formatBanoTime = useCallback((totalSeconds: number): string => {
     const isNegative = totalSeconds < 0;
     const absSeconds = Math.abs(totalSeconds);
     const mins = Math.floor(absSeconds / 60);
@@ -56,6 +109,7 @@ export function useAttendanceLogic() {
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }, []);
 
+  /** Calcula diferencia horaria entre dos timestamps en formato 12h */
   const calcularDiferenciaHoras = useCallback(
     (inicio: string, fin: string): string => {
       if (!inicio || inicio === "--:--") return "00:00";
@@ -80,6 +134,7 @@ export function useAttendanceLogic() {
     [formatTimeHMS],
   );
 
+  /** Calcula horas extras sobre 8 horas laborales */
   const calcularHorasExtras = useCallback(
     (horasLaboralesStr: string): string => {
       const parts = horasLaboralesStr.split(":").map(Number);
@@ -92,6 +147,7 @@ export function useAttendanceLogic() {
     [formatTimeHMS],
   );
 
+  /** Calcula hora de retorno estimada para baños/breaks */
   const calcularHoraRetorno = useCallback(
     (horaInicio: string, minutosDuracion: number): string => {
       if (!horaInicio || horaInicio === "--:--") return "--:--";
@@ -111,28 +167,32 @@ export function useAttendanceLogic() {
     [],
   );
 
-  // --- LÓGICA DE ESTADO Y TIMERS ---
+  // --- LÓGICA DE PERSISTENCIA LOCAL ---
+
+  /** Actualiza campos específicos del empleado seleccionado y guarda en localStorage */
   const saveEmployeeFields = useCallback(
     (fields: Partial<EmployeeData>) => {
       setEmployeeDb((prev) => {
         const updated = {
           ...prev,
           [selectedEmployee]: {
-            ...(prev[selectedEmployee] ||
-              dashboardService.getInitialEmployeeDb()["Keneth David"]),
+            ...(prev[selectedEmployee] || getInitialEmployeeData(0)),
             ...fields,
           },
         };
-        if (typeof window !== "undefined")
+        if (typeof window !== "undefined") {
           localStorage.setItem("majo_attendance_db", JSON.stringify(updated));
+        }
         return updated;
       });
     },
     [selectedEmployee],
   );
 
+  // --- ACCIONES DE FICHAJE (LISTAS PARA CONECTAR CON API) ---
+
   const handleMarkAction = useCallback(
-    (action: string) => {
+    async (action: string) => {
       const timeString = new Date().toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
@@ -141,16 +201,15 @@ export function useAttendanceLogic() {
       });
       const todayKey = new Date().toISOString().split("T")[0];
 
-      // Obtener datos actuales del empleado seleccionado
       const currentEmp =
-        employeeDb[selectedEmployee] ||
-        dashboardService.getInitialEmployeeDb()["Keneth David"];
+        employeeDb[selectedEmployee] || getInitialEmployeeData(0);
       const shiftState = currentEmp?.shiftState || "NOT_STARTED";
 
       let newState = shiftState;
       const newReg = { ...(currentEmp?.registeredTimes || {}) };
       const newCalendar = [...(currentEmp?.calendar || [])];
 
+      // Lógica de transición de estados
       if (action === "entrada") {
         newState = "WORKING";
         newReg.entrada = timeString;
@@ -198,6 +257,7 @@ export function useAttendanceLogic() {
         newReg.bañoFin = timeString;
       }
 
+      // Actualización de contadores y timestamps internos
       const workingStartTimeVal = [
         "entrada",
         "break_fin",
@@ -244,11 +304,18 @@ export function useAttendanceLogic() {
         lastEntryDate:
           action === "entrada" ? todayKey : currentEmp.lastEntryDate,
       });
+
+      // TODO: Aquí iría la llamada a api.post('/asistencia/marcar', { accion: action })
     },
     [employeeDb, selectedEmployee, mes, anio, saveEmployeeFields],
   );
 
-  // Efecto para Timer Global (1 segundo)
+  const liberarBano = useCallback(async (banoId: number, userId: string) => {
+    // TODO: Aquí iría la llamada a api.post('/asistencia/sincronizar-bano', { banoTurnoId: banoId })
+    console.log(`Liberando baño ${banoId} para usuario ${userId}`);
+  }, []);
+
+  // --- TIMERS EN TIEMPO REAL ---
   useEffect(() => {
     const timer = setInterval(() => {
       setEmployeeDb((prev) => {
@@ -260,14 +327,14 @@ export function useAttendanceLogic() {
         Object.keys(updated).forEach((empName) => {
           const data = updated[empName];
 
-          // Lógica especial para BAÑO: Cuenta regresiva desde 20 min
+          // Cuenta regresiva para baños (20 min = 1200 seg)
           if (data.shiftState === "BATH") {
             if (
               !data.bathStartTime ||
               data.bathSeconds === undefined ||
               data.bathSeconds === 0
             ) {
-              data.bathSeconds = 1200; // 20 minutos en segundos
+              data.bathSeconds = 1200;
               data.bathStartTime = Date.now();
             } else {
               data.bathSeconds -= 1;
@@ -275,13 +342,13 @@ export function useAttendanceLogic() {
             changed = true;
           }
 
-          // Lógica normal para WORKING
+          // Contador de trabajo activo
           if (data.shiftState === "WORKING") {
             data.workingSeconds = (data.workingSeconds || 0) + 1;
             changed = true;
           }
 
-          // Lógica normal para BREAK/LUNCH
+          // Contadores de descanso/almuerzo
           if (data.shiftState === "BREAK" || data.shiftState === "LUNCH") {
             if (data.shiftState === "BREAK")
               data.breakSeconds = (data.breakSeconds || 0) + 1;
@@ -291,7 +358,7 @@ export function useAttendanceLogic() {
             changed = true;
           }
 
-          // Overtime logic
+          // Horas extras después de las 3 PM
           if (
             ["WORKING", "BREAK", "LUNCH", "BATH"].includes(data.shiftState) &&
             isPastThreePM
@@ -310,7 +377,7 @@ export function useAttendanceLogic() {
     return () => clearInterval(timer);
   }, []);
 
-  // Efecto para resetear al cerrar sesión
+  // Resetear estado al cerrar sesión/recargar
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (typeof window !== "undefined") {
@@ -351,17 +418,18 @@ export function useAttendanceLogic() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
-  // Auto-restrict employee selection to self
+  // Restricción de selección por rol
   useEffect(() => {
     if (userRole === "empleado") setSelectedEmployee("Keneth David");
     else if (userRole === "supervisor") setSelectedEmployee("Ana Torres");
   }, [userRole]);
 
-  // --- DATOS DERIVADOS ---
-  const empData =
-    employeeDb[selectedEmployee] ||
-    dashboardService.getInitialEmployeeDb()["Keneth David"];
+  // --- DATOS DERIVADOS PARA UI ---
+  const empData = employeeDb[selectedEmployee] || getInitialEmployeeData(0);
   const shiftState = empData?.shiftState || "NOT_STARTED";
+
+  // ✅ EXPOSICIÓN DEL USUARIO SELECCIONADO (CON SU ID ÚNICO)
+  const user = empData;
 
   const displayedMes = useMemo(
     () =>
@@ -404,7 +472,7 @@ export function useAttendanceLogic() {
     (metricType: string): string => {
       const isStarted = shiftState !== "NOT_STARTED";
       const puntualidadBase = isStarted ? 1 : 0;
-      const asistenciasBase = puntualidadBase; // Sin tardanza base aún
+      const asistenciasBase = puntualidadBase;
 
       if (metricType === "Asistencias") {
         if (timeFilter === "dia" || timeFilter === "semana")
@@ -476,6 +544,7 @@ export function useAttendanceLogic() {
     ],
   );
 
+  // --- RETORNO DEL HOOK ---
   return {
     // Estado
     employeeDb,
@@ -491,6 +560,7 @@ export function useAttendanceLogic() {
     timeFilter,
     // Datos calculados
     empData,
+    user, // ✅ Expone el empleado seleccionado (con id, cargo, area, etc.)
     shiftState,
     displayedMes,
     displayedAnio,
@@ -500,6 +570,7 @@ export function useAttendanceLogic() {
     filteredCalendarData,
     // Acciones
     handleMarkAction,
+    liberarBano,
     saveEmployeeFields,
     // Utilidades expuestas para UI
     convertirA24h,

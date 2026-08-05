@@ -38,6 +38,7 @@ export interface MiembroEquipoDetalle {
   estado: "Activo" | "Ausente" | "Capacitación";
   productividad: number;
   fechaRegistro: string;
+  equipoActual?: string | null;
 }
 
 export interface Equipo {
@@ -59,7 +60,6 @@ export interface Equipo {
 
 export interface EquipoFormInput {
   nombre: string;
-  codigo?: string;
   campania: string;
   estado: EstadoEquipo;
   supervisorId: string;
@@ -88,5 +88,5 @@ export interface GrupoFusionado {
 
 export interface FusionFormInput {
   nombre: string;
-  supervisoresIds: string[];
+  equipoIds: string[];
 }

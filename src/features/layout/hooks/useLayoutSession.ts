@@ -1,3 +1,4 @@
+// src/features/layout/hooks/useLayoutSession.ts
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
@@ -17,7 +18,12 @@ function readStoredRole(): LayoutRole {
   if (typeof window === "undefined") return DEFAULT_LAYOUT_ROLE;
 
   const value = window.localStorage.getItem(ROLE_KEY);
-  if (value === "admin" || value === "supervisor" || value === "empleado" || value === "practicante") {
+  if (
+    value === "admin" ||
+    value === "supervisor" ||
+    value === "empleado" ||
+    value === "practicante"
+  ) {
     return value;
   }
 
@@ -43,13 +49,18 @@ export function useLayoutSession() {
   const role = useSyncExternalStore(
     subscribeToRoleChanges,
     readStoredRole,
-    getServerRoleSnapshot
+    getServerRoleSnapshot,
   );
 
   const user = useMemo(() => {
-    const storedUser = typeof window === "undefined" ? null : window.localStorage.getItem(USER_KEY);
+    const storedUser =
+      typeof window === "undefined"
+        ? null
+        : window.localStorage.getItem(USER_KEY);
     const authUser = storedUser ? (JSON.parse(storedUser) as AuthUser) : null;
-    const fullName = authUser ? `${authUser.nombre} ${authUser.apellidos ?? ""}`.trim() : DEFAULT_LAYOUT_USER.name;
+    const fullName = authUser
+      ? `${authUser.nombre} ${authUser.apellidos ?? ""}`.trim()
+      : DEFAULT_LAYOUT_USER.name;
     const initials = fullName
       .split(" ")
       .filter(Boolean)
@@ -57,6 +68,14 @@ export function useLayoutSession() {
       .map((part) => part[0])
       .join("")
       .toUpperCase();
+
+    // Construir URL absoluta de la foto
+    let avatarUrl = DEFAULT_LAYOUT_USER.avatarUrl;
+    if (authUser?.photoUrl) {
+      avatarUrl = authUser.photoUrl.startsWith("http")
+        ? authUser.photoUrl
+        : `http://localhost:3000${authUser.photoUrl}`;
+    }
 
     return {
       ...DEFAULT_LAYOUT_USER,
@@ -66,12 +85,13 @@ export function useLayoutSession() {
       initials: initials || DEFAULT_LAYOUT_USER.initials,
       role,
       roleLabel: LAYOUT_ROLE_LABELS[role],
-      avatarUrl: authUser?.photoUrl || DEFAULT_LAYOUT_USER.avatarUrl,
+      avatarUrl,
     };
   }, [role]);
 
   const logout = useCallback(() => {
     window.localStorage.removeItem(ROLE_KEY);
+    window.localStorage.removeItem(USER_KEY);
     window.dispatchEvent(new Event("majo:session-change"));
     router.push("/login");
   }, [router]);

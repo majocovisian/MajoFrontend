@@ -1,3 +1,4 @@
+// src/features/formularios/hooks/useFormularios.ts
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { formulariosService } from "../services/formulariosService";
 import type {
@@ -11,43 +12,95 @@ interface BackendCatalogoItem {
   id: string | number;
   nombre: string;
   descripcion?: string | null;
+  codigo_iso?: string;
+  cantidad_caracteres?: number;
+  codigo?: string;
 }
 
+// ✅ MAPA DE ENDPOINTS DINÁMICO (evita if/else hardcodeados)
+const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
+  campanas: "/campanas",
+  roles: "/catalogos/roles",
+  "tipo-empleado": "/catalogos/tipo-empleado",
+  nacionalidad: "/catalogos/nacionalidad",
+  "doc-identidad": "/catalogos/doc-identidad",
+  banco: "/catalogos/banco",
+  "tarea-categoria": "/catalogos/tarea-categoria",
+  "tipo-noticia": "/catalogos/tipo-noticia",
+};
+
 export function useFormularios() {
+  // ✅ ESTADO INICIAL CON TODAS LAS CLAVES
   const [data, setData] = useState<CatalogosFormularios>({
     campanas: [],
     roles: [],
+    "tipo-empleado": [],
+    nacionalidad: [],
+    "doc-identidad": [],
+    banco: [],
+    "tarea-categoria": [],
+    "tipo-noticia": [],
   });
+
   const [catalogosMeta, setCatalogosMeta] = useState<CatalogoMeta[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [categoria, setCategoria] = useState<CatalogoKey>("campanas");
   const [editingId, setEditingId] = useState<number | null>(null);
 
+  // ✅ CARGA PARALELA DE TODOS LOS CATÁLOGOS
   useEffect(() => {
     async function fetchCatalogos() {
       try {
         setIsLoading(true);
 
-        const [meta, campanasRaw, rolesRaw] = await Promise.all([
-          Promise.resolve(formulariosService.getCatalogosMeta()),
-          formulariosService.getCampanas(),
-          formulariosService.getRoles(),
+        const meta = formulariosService.getCatalogosMeta();
+
+        // Fetch dinámico usando el mapa de endpoints
+        const fetchPromises = (
+          Object.keys(CATALOGO_ENDPOINTS) as CatalogoKey[]
+        ).map(async (key) => {
+          const serviceMethod =
+            key === "campanas"
+              ? formulariosService.getCampanas
+              : key === "roles"
+                ? formulariosService.getRoles
+                : key === "tipo-empleado"
+                  ? formulariosService.getTipoEmpleado
+                  : key === "nacionalidad"
+                    ? formulariosService.getNacionalidad
+                    : key === "doc-identidad"
+                      ? formulariosService.getDocIdentidad
+                      : key === "banco"
+                        ? formulariosService.getBanco
+                        : key === "tarea-categoria"
+                          ? formulariosService.getTareaCategoria
+                          : formulariosService.getTipoNoticia;
+
+          const raw = await serviceMethod();
+          return {
+            key,
+            items: (raw as any[]).map((item: BackendCatalogoItem) => ({
+              id: Number(item.id),
+              name: item.nombre,
+              description: item.descripcion || undefined,
+            })),
+          };
+        });
+
+        const [metaResult, ...results] = await Promise.all([
+          meta,
+          ...fetchPromises,
         ]);
 
-        const mappedData: CatalogosFormularios = {
-          campanas: (campanasRaw as any[]).map((c) => ({
-            id: Number(c.id),
-            name: c.nombre,
-            description: c.descripcion || undefined,
-          })),
-          roles: (rolesRaw as any[]).map((r) => ({
-            id: Number(r.id),
-            name: r.nombre,
-            description: r.descripcion || undefined,
-          })),
-        };
+        const mappedData = results.reduce(
+          (acc, { key, items }) => ({
+            ...acc,
+            [key]: items,
+          }),
+          {} as CatalogosFormularios,
+        );
 
-        setCatalogosMeta(meta);
+        setCatalogosMeta(metaResult);
         setData(mappedData);
       } catch (error) {
         console.error("Error crítico cargando catálogos:", error);
@@ -64,18 +117,16 @@ export function useFormularios() {
   );
 
   const currentMeta = useMemo<CatalogoMeta | undefined>(
-    () =>
-      catalogosMeta.find((item) => item.key === categoria) ?? catalogosMeta[0],
+    () => catalogosMeta.find((m) => m.key === categoria) ?? catalogosMeta[0],
     [catalogosMeta, categoria],
   );
 
+  // ✅ CREATE DINÁMICO
   const addOption = useCallback(
     async (name: string) => {
       if (!name.trim()) return;
       try {
-        const endpoint = categoria === "campanas" ? "/campanas" : "/roles";
-
-        // ✅ CASTING A UNKNOWN LUEGO A BACKENDCATALOGOITEM
+        const endpoint = CATALOGO_ENDPOINTS[categoria];
         const nuevoItemRaw = (await formulariosService.createCatalogoItem(
           endpoint,
           { name },
@@ -99,12 +150,14 @@ export function useFormularios() {
     [categoria],
   );
 
+  // ✅ DELETE DINÁMICO
   const deleteOption = useCallback(
     async (id: number) => {
       try {
-        const endpoint =
-          categoria === "campanas" ? `/campanas/${id}` : `/roles/${id}`;
-        await formulariosService.deleteCatalogoItem(endpoint);
+        const endpoint = CATALOGO_ENDPOINTS[categoria];
+        // Pasamos el endpoint base y el ID como segundo argumento
+        await formulariosService.deleteCatalogoItem(endpoint, id.toString());
+
         setData((prev) => ({
           ...prev,
           [categoria]: (prev[categoria] || []).filter((o) => o.id !== id),
@@ -117,15 +170,16 @@ export function useFormularios() {
     [categoria],
   );
 
+  // ✅ UPDATE DINÁMICO
   const updateOption = useCallback(
     async (id: number, newName: string) => {
       if (!newName.trim()) return;
       try {
-        const endpoint =
-          categoria === "campanas" ? `/campanas/${id}` : `/roles/${id}`;
-
+        const endpoint = CATALOGO_ENDPOINTS[categoria];
+        // Pasamos los 3 argumentos requeridos
         const updatedItemRaw = (await formulariosService.updateCatalogoItem(
           endpoint,
+          id.toString(),
           { name: newName },
         )) as unknown as BackendCatalogoItem;
 

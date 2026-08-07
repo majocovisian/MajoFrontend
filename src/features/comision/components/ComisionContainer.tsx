@@ -10,6 +10,7 @@ import { useClock } from "@/features/dashboard/hooks/useClock";
 
 type Rol = "ADMIN" | "SUPERVISOR" | "EMPLEADO";
 
+// Convierte el rol del JWT (minúsculas) al formato interno (mayúsculas).
 const mapRoleToRol = (role: string | null): Rol => {
   switch (role) {
     case "admin":
@@ -30,29 +31,54 @@ export function ComisionContainer() {
   const user = getUser();
   const { formattedTime, formattedDate } = useClock();
 
+  // Esperamos a que el componente se monte en el cliente para evitar
+  // hydration mismatch. En SSR no hay cookie, así que el rol sería
+  // diferente al del cliente y React detectaría inconsistencia.
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Renderiza la vista correspondiente según el rol del usuario.
   const renderView = () => {
     switch (rol) {
-      case "ADMIN": return <AdminComisionView role={userRole} userId={user?.id} />;
-      case "SUPERVISOR": return <SupervisorComisionView role={userRole} userId={user?.id} />;
-      default: return <EmpleadoComisionView />;
+      case "ADMIN":
+        return <AdminComisionView role={userRole} userId={user?.id} />;
+      case "SUPERVISOR":
+        return <SupervisorComisionView role={userRole} userId={user?.id} />;
+      default:
+        return <EmpleadoComisionView />;
     }
   };
 
+  // Título dinámico según el rol.
   const getTitle = () => {
     if (rol === "ADMIN") return "Comisiones y Bonos";
     if (rol === "SUPERVISOR") return "Comisiones";
     return "Mis Comisiones";
   };
 
+  // Subtítulo dinámico según el rol.
   const getSubtitle = () => {
     if (rol === "ADMIN") return "Vista de comisiones y bonos";
     if (rol === "SUPERVISOR") return "Supervisión de comisiones de mi equipo";
     return "Detalle de mis comisiones personales";
   };
 
+  // Mientras no se monte en el cliente, mostramos carga para evitar
+  // que el SSR renderice un rol incorrecto.
+  if (!mounted) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-slate-50/50">
+        <p className="text-gray-400 font-medium">Cargando...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6 relative z-10 w-full min-h-screen font-inter pb-10 bg-slate-50/50">
-      {/* ── HEADER (Formato único con contenedor) ── */}
+      {/* Header con título, subtítulo y reloj en tiempo real */}
       <div className="px-6 pt-6">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-4 text-left">

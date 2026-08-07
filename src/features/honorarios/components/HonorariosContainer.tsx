@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, ClockAlert, FileText, HandCoins, RefreshCcw } from "lucide-react";
+import {
+  CheckCircle2,
+  ClockAlert,
+  FileText,
+  HandCoins,
+  RefreshCcw,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClock } from "@/hooks/use-clock";
@@ -12,6 +18,7 @@ import { HonorariosList } from "./HonorariosList";
 export function HonorariosContainer() {
   const {
     recibos,
+    allRecibos,
     kpis,
     listaMeses,
     listaRoles,
@@ -28,23 +35,27 @@ export function HonorariosContainer() {
     handleUpload,
     removeRecibo,
     downloadAllUploaded,
+    downloadSelected,
   } = useHonorarios();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [selectedId, setSelectedId] = React.useState<number | null>(null);
+  const [selectedEmployeeId, setSelectedEmployeeId] = React.useState<
+    number | null
+  >(null);
   const { formattedTime, formattedDate } = useClock();
 
   const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && selectedId !== null) {
-      handleUpload(selectedId, file);
-      setSelectedId(null);
+    const files = event.target.files;
+    if (files && files.length > 0 && selectedEmployeeId !== null) {
+      const archivosArray = Array.from(files);
+      handleUpload(selectedEmployeeId, archivosArray[0]);
+      setSelectedEmployeeId(null);
       event.target.value = "";
     }
   };
 
   const iniciarSubida = (id: number) => {
-    setSelectedId(id);
+    setSelectedEmployeeId(id);
     fileInputRef.current?.click();
   };
 
@@ -53,7 +64,7 @@ export function HonorariosContainer() {
       <div className="space-y-8 p-8">
         <Skeleton className="h-24 w-full rounded-3xl" />
         <Skeleton className="h-24 w-full rounded-3xl" />
-        <Skeleton className="h-[400px] w-full rounded-3xl" />
+        <Skeleton className="h-100 w-full rounded-3xl" />
       </div>
     );
   }
@@ -67,10 +78,10 @@ export function HonorariosContainer() {
         ref={fileInputRef}
         className="hidden"
         accept=".pdf,image/*"
+        multiple
         onChange={onFileChange}
       />
 
-      {/* ── HEADER ── */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -85,15 +96,21 @@ export function HonorariosContainer() {
             </h1>
             <p className="mt-1 text-sm font-medium text-slate-500">
               Seguimiento de recibos subidos por empleados, practicantes y
-              supervisores antes de generar pagos.
+              supervisores.
             </p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+          <p
+            suppressHydrationWarning
+            className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl"
+          >
             {formattedTime}
           </p>
-          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+          <p
+            suppressHydrationWarning
+            className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300"
+          >
             {formattedDate}
           </p>
         </div>
@@ -101,9 +118,9 @@ export function HonorariosContainer() {
 
       <div className="grid gap-4 md:grid-cols-4">
         <KpiCard
-          title="Personas"
+          title="Empleados"
           value={kpis.total}
-          detail="obligadas este mes"
+          detail="Obligadas este mes"
           icon={<FileText className="h-4 w-4" />}
         />
         <KpiCard
@@ -115,13 +132,13 @@ export function HonorariosContainer() {
         <KpiCard
           title="Pendientes"
           value={kpis.pendientes}
-          detail="faltan por cargar"
+          detail="Faltan por subir"
           icon={<ClockAlert className="h-4 w-4" />}
         />
         <KpiCard
           title="Reemplazos"
           value={kpis.reemplazados}
-          detail="corregidos por admin"
+          detail="Recibos reemplazados por el Administrador"
           icon={<RefreshCcw className="h-4 w-4" />}
         />
       </div>
@@ -139,6 +156,8 @@ export function HonorariosContainer() {
         listaRoles={listaRoles}
         listaEstados={listaEstados}
         onDownloadAll={downloadAllUploaded}
+        onDownloadSelected={downloadSelected}
+        allRecibos={allRecibos}
       />
 
       <HonorariosList

@@ -33,9 +33,12 @@ import {
   Utensils,
   LogOut,
   XCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { MESES } from "@/features/dashboard/constants/dashboard.constants";
 import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
+import { honorariosService } from "@/features/honorarios/services/honorariosService";
+import type { MiEstadoHonorarios } from "@/features/honorarios/services/honorariosService";
 
 interface ModalsContainerProps {
   showDocs: boolean;
@@ -248,174 +251,19 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL RECIBOS POR HONORARIOS */}
+      {/* MODAL RECIBOS POR HONORARIOS - CONECTADO AL BACKEND */}
       <Dialog open={showReceipts} onOpenChange={setShowReceipts}>
-        <DialogContent className="max-w-2xl bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-xl shadow-2xl p-6">
+        <DialogContent className="w-[min(580px,calc(100vw-2rem))] max-w-[min(580px,calc(100vw-2rem))] sm:max-w-[min(580px,calc(100vw-2rem))] bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6">
           <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
             <DialogTitle className="text-xl font-black text-violet-600 dark:text-[#c084fc] flex items-center gap-2">
-              <Receipt size={24} /> Declaración de Recibos por Honorarios
+              <Receipt size={24} /> Pago de Honorarios
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Registra tu facturación mensual de recibos por honorarios emitidos
-              para la empresa.
+              Sube tu recibo por honorarios del mes actual.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 my-4 max-h-[180px] overflow-y-auto pr-1">
-            <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-              Historial de Recibos Registrados ({receiptsList.length})
-            </h4>
-            <div className="flex flex-col gap-2">
-              {receiptsList.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="flex justify-between items-center bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg p-3 hover:shadow-sm transition-shadow"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-violet-100 dark:bg-violet-950/40 rounded-lg text-violet-600 dark:text-violet-400">
-                      <Receipt size={18} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-white">
-                        {rec.number} ·{" "}
-                        <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">
-                          S/. {rec.amount.toLocaleString()}
-                        </span>
-                      </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold font-mono">
-                        Mes: {rec.month} · Declarado el {rec.date}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${rec.status === "Aprobado" ? "bg-emerald-50 dark:bg-emerald-950/45 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-amber-50 dark:bg-amber-950/45 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800"}`}
-                    >
-                      {rec.status}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() =>
-                        alert(`Descargando comprobante fiscal: ${rec.number}`)
-                      }
-                      className="text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-[#1a2336] h-8 w-8 rounded-lg cursor-pointer"
-                      title="Descargar Comprobante"
-                    >
-                      <Download size={15} />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <Separator className="bg-slate-200 dark:bg-[#243049] my-2" />
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!receiptNumber.trim() || !receiptAmount) return;
-              const newRec = {
-                id: Date.now().toString(),
-                month:
-                  MESES.find((m) => m.value === receiptMonth)?.label ??
-                  "Octubre",
-                number: receiptNumber,
-                amount: parseFloat(receiptAmount),
-                date: new Date().toISOString().split("T")[0],
-                status: "Pendiente",
-              };
-              const updated = [newRec, ...receiptsList];
-              setReceiptsList(updated);
-              localStorage.setItem("majo_receipts", JSON.stringify(updated));
-              setReceiptNumber("");
-              setReceiptAmount("");
-            }}
-            className="space-y-4"
-          >
-            <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-              Declarar Nuevo Recibo por Honorarios
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
-                  Mes de Facturación
-                </label>
-                <Select onValueChange={setReceiptMonth} value={receiptMonth}>
-                  <SelectTrigger className="w-full bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] text-xs font-semibold text-slate-800 dark:text-white h-9 rounded-lg">
-                    <SelectValue placeholder="Seleccione..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-800 dark:text-white">
-                    {MESES.map((m) => (
-                      <SelectItem
-                        key={m.value}
-                        value={m.value}
-                        className="font-bold text-[11px] hover:bg-slate-100 dark:hover:bg-[#24334a]"
-                      >
-                        {m.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
-                  Número de Recibo
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. E001-0062"
-                  value={receiptNumber}
-                  onChange={(e) => setReceiptNumber(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] text-xs font-bold text-slate-800 dark:text-white rounded-lg h-9 px-3 outline-none focus:ring-1 focus:ring-violet-500 dark:focus:ring-[#c084fc]"
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
-                  Monto Total (S/.)
-                </label>
-                <input
-                  type="number"
-                  placeholder="1500"
-                  value={receiptAmount}
-                  onChange={(e) => setReceiptAmount(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] text-xs font-bold text-slate-800 dark:text-white rounded-lg h-9 px-3 outline-none focus:ring-1 focus:ring-violet-500 dark:focus:ring-[#c084fc]"
-                  min="1"
-                  required
-                />
-              </div>
-            </div>
-            <div className="border border-dashed border-slate-200 dark:border-[#243049] rounded-lg p-2.5 text-center bg-slate-50 dark:bg-[#0b0f19]/30 flex justify-center items-center gap-2 hover:bg-slate-100/50 dark:hover:bg-[#0b0f19]/50 transition-colors">
-              <UploadCloud
-                size={24}
-                className="text-slate-400 dark:text-slate-500"
-              />
-              <div>
-                <p className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase leading-none">
-                  Adjuntar Archivo XML / PDF (Simulado)
-                </p>
-                <p className="text-[8px] text-slate-400 mt-1">
-                  El archivo se guardará virtualmente para RRHH.
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <DialogClose asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-4 border-slate-200 dark:border-[#243049] bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-[#1e293b] cursor-pointer"
-                >
-                  Cerrar
-                </Button>
-              </DialogClose>
-              <Button
-                type="submit"
-                className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-violet-600 to-fuchsia-700 hover:from-violet-500 hover:to-fuchsia-600 text-white rounded-lg h-9 px-5 flex items-center gap-1.5 shadow-md shadow-violet-950/20 hover:scale-[1.02] transition-transform cursor-pointer"
-              >
-                <Send size={14} /> Registrar Recibo
-              </Button>
-            </div>
-          </form>
+
+          <RecibosHonorariosEmpleadoContent />
         </DialogContent>
       </Dialog>
 
@@ -556,5 +404,227 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+// ─── COMPONENTE INTERNO: Recibos Honorarios Empleado ───
+function RecibosHonorariosEmpleadoContent() {
+  const [estado, setEstado] = React.useState<MiEstadoHonorarios | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isUploading, setIsUploading] = React.useState(false);
+  const [uploadMessage, setUploadMessage] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    async function load() {
+      try {
+        setIsLoading(true);
+        const miEstado = await honorariosService.getMiEstado();
+        setEstado(miEstado);
+      } catch (error) {
+        console.error("Error cargando honorarios:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  const handleFileSelect = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const files = event.target.files;
+    if (!files || files.length === 0 || !estado) return;
+
+    const archivosArray = Array.from(files);
+    const tienePdf = archivosArray.some((f) => f.type === "application/pdf");
+
+    if (!tienePdf) {
+      setUploadMessage("❌ Debes incluir un archivo PDF");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      setUploadMessage(null);
+
+      const resultado = await honorariosService.subirRecibo(
+        archivosArray,
+        estado.mesActual,
+        estado.anioActual,
+      );
+
+      setUploadMessage(
+        `✅ ${resultado.mensaje || "Recibo subido correctamente"}`,
+      );
+
+      // Recargar estado
+      const nuevoEstado = await honorariosService.getMiEstado();
+      setEstado(nuevoEstado);
+    } catch (error: any) {
+      const msg = error?.response?.data?.message || "Error al subir el recibo";
+      setUploadMessage(`❌ ${msg}`);
+    } finally {
+      setIsUploading(false);
+      event.target.value = "";
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-3">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-violet-500 border-t-transparent" />
+        <p className="text-xs font-bold text-slate-400">Cargando...</p>
+      </div>
+    );
+  }
+
+  if (!estado) {
+    return (
+      <div className="py-8 text-center">
+        <p className="text-sm font-bold text-red-500">
+          Error al cargar la información
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 my-4">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,image/*"
+        multiple
+        className="hidden"
+        onChange={handleFileSelect}
+      />
+
+      {/* Estado del mes actual */}
+      <div
+        className={`rounded-xl border p-4 ${
+          estado.yaEnvio
+            ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
+            : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Mes actual
+            </p>
+            <p className="text-lg font-black text-slate-900 dark:text-white">
+              {estado.mesNombre} {estado.anioActual}
+            </p>
+          </div>
+          <div
+            className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${
+              estado.yaEnvio
+                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
+                : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
+            }`}
+          >
+            {estado.yaEnvio ? "✅ Enviado" : "⏳ Pendiente"}
+          </div>
+        </div>
+
+        {estado.yaEnvio && estado.recibo && (
+          <div className="mt-3 flex items-center justify-between rounded-lg bg-white/60 dark:bg-slate-900/40 p-3">
+            <div className="flex items-center gap-2">
+              <FileText size={16} className="text-violet-500" />
+              <div>
+                <p className="text-xs font-bold text-slate-800 dark:text-white">
+                  {estado.recibo.nombreArchivo || "Recibo enviado"}
+                </p>
+                <p className="text-[10px] text-slate-500">
+                  Enviado el {estado.recibo.fecha}
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() =>
+                honorariosService.descargarRecibo(estado.recibo!.id)
+              }
+              className="h-8 w-8 rounded-lg text-slate-500 hover:text-violet-600"
+              title="Descargar mi recibo"
+            >
+              <Download size={15} />
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Botón subir o mensaje de ya enviado */}
+      {estado.puedeSubir ? (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="w-full rounded-xl border-2 border-dashed border-violet-300 dark:border-violet-700 bg-violet-50/50 dark:bg-violet-950/20 p-6 text-center transition-all hover:border-violet-500 hover:bg-violet-100/50 dark:hover:bg-violet-950/40 disabled:opacity-50 cursor-pointer"
+          >
+            {isUploading ? (
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-violet-500 border-t-transparent" />
+                <p className="text-xs font-black text-violet-600 uppercase">
+                  Subiendo...
+                </p>
+              </div>
+            ) : (
+              <>
+                <UploadCloud
+                  size={28}
+                  className="mx-auto text-violet-400 mb-2"
+                />
+                <p className="text-xs font-black text-violet-600 dark:text-violet-400 uppercase">
+                  Suba su recibo de honorarios
+                </p>
+                <p className="text-[10px] text-slate-400 mt-1">
+                  Recuerde que tiene una oportunidad por mes para subir su recibo.
+                </p>
+              </>
+            )}
+          </button>
+
+          {uploadMessage && (
+            <p
+              className={`text-xs font-bold text-center ${
+                uploadMessage.startsWith("✅")
+                  ? "text-emerald-600"
+                  : "text-red-500"
+              }`}
+            >
+              {uploadMessage}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-slate-200 dark:border-[#243049] bg-slate-50 dark:bg-[#0b0f19] p-4 text-center">
+          <CheckCircle2 size={24} className="mx-auto text-emerald-500 mb-2" />
+          <p className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase">
+            Ya enviaste tu recibo de {estado.mesNombre}
+          </p>
+          <p className="text-[10px] text-slate-400 mt-1">
+            El botón se habilitará el 1 del próximo mes.
+          </p>
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="flex justify-end pt-2">
+        <DialogClose asChild>
+          <Button
+            type="button"
+            variant="outline"
+            className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-4 border-slate-200 dark:border-[#243049] bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-[#1e293b] cursor-pointer"
+          >
+            Cerrar
+          </Button>
+        </DialogClose>
+      </div>
+    </div>
   );
 }

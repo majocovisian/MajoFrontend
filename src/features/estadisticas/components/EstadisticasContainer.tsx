@@ -10,16 +10,23 @@ import { EstadisticasCalendar } from "./EstadisticasCalendar";
 
 export function EstadisticasContainer() {
   const { role } = useLayoutSession();
+
+  // Desestructuramos todas las propiedades y funciones del hook actualizado
   const {
     filtros,
     updateFiltro,
     clearFilters,
+    applyFilters,
+    loading,
+    empleados,
     showStats,
-    setShowStats,
-    filteredCalendarData,
+    calendarData,
     metrics,
+    formatMinutesToHHMM,
     formattedTime,
     formattedDate,
+    filtroEstado,
+    setFiltroEstado,
   } = useEstadisticas(role);
 
   return (
@@ -54,12 +61,17 @@ export function EstadisticasContainer() {
         </div>
       </header>
 
-      {/* Filtros */}
+      {/* Filtros - conectados a la API real, con filtro de estado para admin */}
       <EstadisticasFilters
         filtros={filtros}
         updateFiltro={updateFiltro}
-        onApply={() => setShowStats(true)}
+        onApply={applyFilters}
         onClear={clearFilters}
+        loading={loading}
+        empleados={empleados}
+        filtroEstado={filtroEstado}
+        onEstadoChange={setFiltroEstado}
+        role={role}
       />
 
       {/* Empty State */}
@@ -72,11 +84,22 @@ export function EstadisticasContainer() {
         </div>
       )}
 
-      {/* Estadísticas */}
+      {/* Estadísticas - Renderizadas con datos reales de Prisma */}
       {showStats && (
         <>
-          <EstadisticasKpis metrics={metrics} />
-          <EstadisticasCalendar filtros={filtros} data={filteredCalendarData} />
+          <EstadisticasKpis
+            metrics={metrics}
+            formatMinutesToHHMM={formatMinutesToHHMM}
+          />
+          <EstadisticasCalendar
+            filtros={{
+              empleadoId: filtros.empleadoId,
+              mes: String(filtros.mes),
+              anio: String(filtros.anio),
+            }}
+            data={calendarData}
+            onRegistroActualizado={applyFilters}
+          />
         </>
       )}
     </div>

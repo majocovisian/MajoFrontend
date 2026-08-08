@@ -1,59 +1,92 @@
-import axios from 'axios';
+import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { Tarea, TareaPersona } from "@/types/tarea.types";
+import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-const API_URL = `${API_BASE}/tareas`;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
 
-// Función auxiliar para obtener las cabeceras con el token de autenticación
-const getAuthHeaders = () => {
-  // Reemplaza 'token' por el nombre con el que guardas el JWT (ej: 'token', 'access_token', 'jwt')
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  
-  return {
+// Helper para peticiones HTTP
+async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${endpoint}`, {
     headers: {
-      Authorization: token ? `Bearer ${token}` : '',
+      "Content-Type": "application/json",
+      ...options?.headers,
     },
-  };
-};
+    ...options,
+  });
 
-export interface CrearTareaPayload {
-  id_creador: number;
-  titulo: string;
-  id_empleados: number[];
-  id_categoria?: number;
-  prioridad?: string;
-  fecha_vencimiento?: string;
-  descripcion?: string;
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
+  }
+
+  return res.json();
 }
 
 export const tareasService = {
-  // POST: /api/tareas
-  async crearTarea(payload: CrearTareaPayload) {
-    const { data } = await axios.post(API_URL, payload, getAuthHeaders());
-    return data;
+  // Obtener todas las tareas visibles según rol y ID
+  getTareas: async (role: LayoutRole, userId?: string | number): Promise<Tarea[]> => {
+    return fetchAPI<Tarea[]>(`/tareas?role=${role}&userId=${userId ?? ""}`);
   },
 
-  // GET: /api/tareas/mis-tareas?id_usuario=X
-  async obtenerMisTareas(idUsuario: number) {
-    const { data } = await axios.get(`${API_URL}/mis-tareas`, {
-      ...getAuthHeaders(),
-      params: { id_usuario: String(idUsuario) },
+  // Obtener usuarios/colaboradores asignables desde PostgreSQL
+  getPersonas: async (role: LayoutRole, userId?: string | number): Promise<TareaPersona[]> => {
+    return fetchAPI<TareaPersona[]>(`/personas?role=${role}&userId=${userId ?? ""}`);
+  },
+
+  // Crear una o varias tareas (para múltiples asignados)
+  crearTarea: async (input: NuevoCrearTareaInput, creadorId?: string | number): Promise<Tarea[]> => {
+    return fetchAPI<Tarea[]>("/tareas", {
+      method: "POST",
+      body: JSON.stringify({ ...input, creadorId }),
     });
-    return data;
   },
 
-  // PATCH: /api/tareas/:id
-  async actualizarTarea(idTarea: number, idUsuario: number, progreso: number, estado?: string) {
-    const { data } = await axios.patch(
-      `${API_URL}/${idTarea}`,
-      { id_usuario: idUsuario, progreso, estado },
-      getAuthHeaders()
-    );
-    return data;
+  // Iniciar tarea (pasa a "En Progreso")
+  iniciarTarea: async (tareaId: string | number): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/iniciar`, {
+      method: "PATCH",
+    });
   },
 
-  // DELETE: /api/tareas/:id
-  async eliminarTarea(idTarea: number) {
-    const { data } = await axios.delete(`${API_URL}/${idTarea}`, getAuthHeaders());
-    return data;
+  // Entregar tarea (pasa a "En Revisión")
+  entregarTarea: async (
+    tareaId: string | number,
+    comentario: string,
+    evidenciaNombre: string
+  ): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/entregar`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario, evidenciaNombre }),
+    });
+  },
+
+  // Aprobar tarea (pasa a "Completada")
+  aprobarTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/aprobar`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario }),
+    });
+  },
+
+  // Devolver tarea con observaciones (pasa a "Devuelta")
+  devolverTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/devolver`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario }),
+    });
+  },
+
+  // Cancelar tarea
+  cancelarTarea: async (tareaId: string | number): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/cancelar`, {
+      method: "PATCH",
+    });
+  },
+
+  // Eliminar tarea físicamente de la BD
+  eliminarTarea: async (tareaId: string | number): Promise<{ success: boolean; id: string | number }> => {
+    return fetchAPI<{ success: boolean; id: string | number }>(`/tareas/${tareaId}`, {
+      method: "DELETE",
+    });
   },
 };

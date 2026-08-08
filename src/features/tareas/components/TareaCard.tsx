@@ -22,7 +22,7 @@ import type { EstadoTarea, PrioridadTarea, Tarea } from "@/types/tarea.types";
 interface Props {
   tarea: Tarea;
   role: LayoutRole;
-  currentUserId: string; // ID del usuario logueado
+  currentUserId: string | number; // ID del usuario logueado
   onStart: () => void;
   onSubmit: () => void;
   onReview: () => void;
@@ -67,7 +67,7 @@ export function TareaCard({
   onDelete,
   onView,
 }: Props) {
-  const isOwner = tarea.asignadoA.id === currentUserId;
+  const isOwner = tarea.asignadoA?.id === currentUserId;
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
   const canReview = role !== "empleado" && tarea.estado === "En Revisión";
 
@@ -99,7 +99,7 @@ export function TareaCard({
                <UserRound size={13} /> Asignado
              </span>
              <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-               {tarea.asignadoA.nombre}
+               {tarea.asignadoA?.nombre}
              </span>
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">

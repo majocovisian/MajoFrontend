@@ -81,39 +81,52 @@ export function TareasContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const equipoDelSupervisor = React.useMemo(() => {
-    if (role !== "supervisor") return [];
-    return personas.filter(
-      (p) =>
-        p.rol === "empleado" && p.departamento === personaActual.departamento,
-    );
-  }, [role, personas, personaActual]);
+  const equipoVisible = React.useMemo(() => {
+    if (role === "supervisor") {
+      return personas.filter(
+        (p) =>
+          p.rol === "empleado" && p.departamento === personaActual.departamento,
+      );
+    }
+
+    if (role === "admin") {
+      return personas.filter((p) => p.rol !== "admin");
+    }
+
+    return [];
+  }, [role, personas, personaActual.departamento]);
 
   // EL CEREBRO: Decide qué tareas mostrar según los tabs activos
   const activeBoardTasks = React.useMemo(() => {
-    if (role === "supervisor") {
-      if (mainTab === "equipo") {
-        if (viewingEmployee) {
-          // Tareas de 1 solo empleado
-          return tareas.filter(
-            (tarea) => tarea.asignadoA.id === viewingEmployee.id,
-          );
-        }
-        if (teamSubTab === "tareas") {
-          // Tareas de TODO el equipo
-          const teamIds = equipoDelSupervisor.map((e) => e.id);
-          return tareas.filter((tarea) => teamIds.includes(tarea.asignadoA.id));
-        }
-        return []; // Si está viendo el directorio, el tablero no se renderiza
-      }
-      if (mainTab === "personal") {
-        // Tareas propias del supervisor
+    if (role === "supervisor" || role === "admin") {
+      if (viewingEmployee) {
         return tareas.filter(
-          (tarea) => tarea.asignadoA.id === personaActual.id,
+          (tarea) => tarea.asignadoA?.id === viewingEmployee.id,
         );
       }
+
+      if (role === "supervisor") {
+        if (mainTab === "equipo") {
+          if (teamSubTab === "tareas") {
+            const teamIds = equipoVisible.map((e) => e.id);
+            return tareas.filter(
+              (tarea) =>
+                tarea.asignadoA && teamIds.includes(tarea.asignadoA.id),
+            );
+          }
+          return [];
+        }
+
+        if (mainTab === "personal") {
+          return tareas.filter(
+            (tarea) => tarea.asignadoA?.id === personaActual.id,
+          );
+        }
+      }
+
+      return [];
     }
-    // Para empleados o admins
+
     return tareasVisibles;
   }, [
     role,
@@ -122,7 +135,7 @@ export function TareasContainer() {
     teamSubTab,
     tareas,
     tareasVisibles,
-    equipoDelSupervisor,
+    equipoVisible,
     personaActual.id,
   ]);
 
@@ -177,7 +190,7 @@ export function TareasContainer() {
           filtro.value === "Todas"
             ? activeBoardTasks.length
             : activeBoardTasks.filter((tarea) => tarea.estado === filtro.value)
-                .length,
+              .length,
       })),
     [activeBoardTasks],
   );
@@ -237,7 +250,7 @@ export function TareasContainer() {
                     key={tarea.id}
                     tarea={tarea}
                     role={role}
-                    currentUserId={personaActual.id}
+                    currentUserId={Number(personaActual.id)}
                     onStart={() => startTarea(tarea)}
                     onSubmit={() => openSubmit(tarea)}
                     onReview={() => openReview(tarea)}
@@ -327,7 +340,6 @@ export function TareasContainer() {
 
           <TabsContent value="equipo" className="mt-4">
             {!viewingEmployee ? (
-              // SUB-TABS DEL EQUIPO (Directorio vs Todas las Tareas)
               <Tabs
                 value={teamSubTab}
                 onValueChange={(v) =>
@@ -373,13 +385,13 @@ export function TareasContainer() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {equipoDelSupervisor.map((miembro) => (
+                          {equipoVisible.map((miembro) => (
                             <tr
                               key={miembro.id}
                               className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                             >
                               <td className="p-4 font-black uppercase tracking-wider text-[#0061bd]">
-                                EMP-{miembro.id.padStart(4, "0")}
+                                EMP-{String(miembro.id).padStart(4, "0")}
                               </td>
                               <td className="p-4 font-bold text-slate-900 dark:text-white">
                                 {miembro.nombre}
@@ -396,7 +408,7 @@ export function TareasContainer() {
                               </td>
                             </tr>
                           ))}
-                          {equipoDelSupervisor.length === 0 && (
+                          {equipoVisible.length === 0 && (
                             <tr>
                               <td colSpan={3} className="p-8 text-center">
                                 <div className="flex flex-col items-center justify-center text-slate-400">
@@ -452,6 +464,90 @@ export function TareasContainer() {
             {TableroDeTareas}
           </TabsContent>
         </Tabs>
+      ) : role === "admin" ? (
+        !viewingEmployee ? (
+          <div className="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
+            <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+              <h2 className="flex items-center gap-2 text-sm font-black uppercase text-slate-800 dark:text-slate-100">
+                <UsersRound size={16} className="text-[#004a99]" />
+                Directorio del personal
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Personal a cargo del administrador
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-slate-800 dark:bg-slate-950/50">
+                  <tr>
+                    <th className="p-4 w-32">ID</th>
+                    <th className="p-4">Nombre Completo</th>
+                    <th className="p-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {equipoVisible.map((miembro) => (
+                    <tr
+                      key={miembro.id}
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <td className="p-4 font-black uppercase tracking-wider text-[#0061bd]">
+                        {miembro.rol === "supervisor" ? "SUP" : "EMP"}-
+                        {String(miembro.id).padStart(4, "0")}
+                      </td>
+                      <td className="p-4 font-bold text-slate-900 dark:text-white">
+                        {miembro.nombre}
+                      </td>
+                      <td className="p-4 text-right">
+                        <Button
+                          size="sm"
+                          className="h-8 bg-[#004a99] text-[10px] font-black uppercase text-white hover:bg-[#0061bd]"
+                          onClick={() => setViewingEmployee(miembro)}
+                        >
+                          <Eye size={14} className="mr-1.5" />
+                          Ver Bandeja
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                  {equipoVisible.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center">
+                        <div className="flex flex-col items-center justify-center text-slate-400">
+                          <UsersRound size={32} className="mb-2 opacity-50" />
+                          <p>No hay personal asignado.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-bold"
+                onClick={() => setViewingEmployee(null)}
+              >
+                <ArrowLeft size={16} className="mr-2" />
+                Volver al directorio
+              </Button>
+              <div className="text-right">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Viendo bandeja de
+                </p>
+                <p className="text-sm font-bold text-[#004a99] dark:text-blue-400">
+                  {viewingEmployee.nombre}
+                </p>
+              </div>
+            </div>
+            {TableroDeTareas}
+          </div>
+        )
       ) : (
         TableroDeTareas
       )}
@@ -461,14 +557,14 @@ export function TareasContainer() {
         onClose={() => setIsCreateModalOpen(false)}
         personas={
           role === "admin"
-            ? personas.filter((persona) => persona.rol === "supervisor")
+            ? personas.filter((persona) => persona.rol !== "admin")
             : role === "supervisor"
               ? personas.filter(
-                  (persona) =>
-                    persona.id === personaActual.id ||
-                    (persona.rol === "empleado" &&
-                      persona.departamento === personaActual.departamento),
-                )
+                (persona) =>
+                  persona.id === personaActual.id ||
+                  (persona.rol === "empleado" &&
+                    persona.departamento === personaActual.departamento),
+              )
               : personas
         }
         onCreate={createTarea}

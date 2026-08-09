@@ -39,7 +39,7 @@ const notificationStyles: Record<NotificationKind, NotificationStyle> = {
 };
 
 export function DashboardNotificationsPopover() {
-  const { notifications, markAllRead } = useNotifications(); // 👈 antes: notificacionesMock
+  const { notifications, markAllRead } = useNotifications(); 
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (

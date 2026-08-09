@@ -22,7 +22,7 @@ import type { EstadoTarea, PrioridadTarea, Tarea } from "@/types/tarea.types";
 interface Props {
   tarea: Tarea;
   role: LayoutRole;
-  currentUserId: string | number; // ID del usuario logueado
+  currentUserId: string | number;
   onStart: () => void;
   onSubmit: () => void;
   onReview: () => void;
@@ -71,6 +71,10 @@ export function TareaCard({
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
   const canReview =
     (role === "admin" || role === "supervisor") && tarea.estado === "En Revisión";
+
+  // 🆕 Control de botones de gestión según estado
+  const puedeCancelar = tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
+  const puedeEliminar = tarea.estado !== "Completada";
 
   return (
     <Card
@@ -149,12 +153,16 @@ export function TareaCard({
             {/* Controles de gestión para Admin y Supervisor */}
             {(role === "admin" || role === "supervisor") && (
               <>
-                <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" onClick={onCancel} title="Cancelar">
-                  <RotateCcw size={14} />
-                </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50" onClick={onDelete} title="Eliminar">
-                  <Trash2 size={14} />
-                </Button>
+                {puedeCancelar && (
+                  <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" onClick={onCancel} title="Cancelar">
+                    <RotateCcw size={14} />
+                  </Button>
+                )}
+                {puedeEliminar && (
+                  <Button variant="outline" size="icon" className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50" onClick={onDelete} title="Eliminar">
+                    <Trash2 size={14} />
+                  </Button>
+                )}
               </>
             )}
           </div>

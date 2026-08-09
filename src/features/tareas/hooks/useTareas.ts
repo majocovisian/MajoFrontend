@@ -95,12 +95,12 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     }
   };
 
-  const submitTarea = async (tarea: Tarea, comentario: string, evidenciaNombre: string) => {
+  const submitTarea = async (tarea: Tarea, comentario: string, archivo: File | null) => {
     try {
       const actualizada = await tareasService.entregarTarea(
         String(tarea.id),
         comentario,
-        evidenciaNombre
+        archivo,
       );
       setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
       setIsSubmitModalOpen(false);

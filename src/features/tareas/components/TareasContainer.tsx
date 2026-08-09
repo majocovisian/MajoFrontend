@@ -565,9 +565,8 @@ export function TareasContainer() {
         isOpen={isSubmitModalOpen}
         onClose={() => setIsSubmitModalOpen(false)}
         tarea={selectedTarea}
-        onConfirm={(comentario, evidenciaNombre) =>
-          selectedTarea &&
-          submitTarea(selectedTarea, comentario, evidenciaNombre)
+        onConfirm={(comentario, archivo) =>
+          selectedTarea && submitTarea(selectedTarea, comentario, archivo)
         }
       />
 

@@ -18,17 +18,17 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   tarea: Tarea | null;
-  onConfirm: (comentario: string, evidenciaNombre: string) => void;
+  onConfirm: (comentario: string, archivo: File | null) => void;
 }
 
 export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props) {
   const [comentario, setComentario] = React.useState("");
-  const [evidenciaNombre, setEvidenciaNombre] = React.useState("");
+  const [archivo, setArchivo] = React.useState<File | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
   const resetAndClose = () => {
     setComentario("");
-    setEvidenciaNombre("");
+    setArchivo(null);
     if (fileRef.current) fileRef.current.value = "";
     onClose();
   };
@@ -70,14 +70,12 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
               <Input
                 ref={fileRef}
                 type="file"
-                onChange={(e) =>
-                  setEvidenciaNombre(e.target.files?.[0]?.name ?? "")
-                }
+                onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
                 className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#004a99] file:px-3 file:py-1 file:text-[10px] file:font-black file:uppercase file:text-white hover:file:bg-[#0061bd]"
               />
-              {evidenciaNombre ? (
+              {archivo ? (
                 <p className="mt-2 text-xs font-bold text-emerald-600">
-                  ✓ Se adjuntará: {evidenciaNombre}
+                  ✓ Se adjuntará: {archivo.name}
                 </p>
               ) : (
                 <p className="mt-2 text-xs font-semibold text-slate-400">
@@ -108,12 +106,12 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
           <Button
             className="rounded-md bg-emerald-600 font-black uppercase text-white hover:bg-emerald-700"
             onClick={() => {
-              onConfirm(comentario, evidenciaNombre);
+              onConfirm(comentario, archivo);
               setComentario("");
-              setEvidenciaNombre("");
+              setArchivo(null);
               if (fileRef.current) fileRef.current.value = "";
             }}
-            disabled={!comentario.trim()}   // 👈 solo el comentario es obligatorio
+            disabled={!comentario.trim()}
           >
             <Send size={15} />
             Enviar a revisión

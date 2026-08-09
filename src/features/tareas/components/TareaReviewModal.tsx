@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, FileText, RotateCcw } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  RotateCcw,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { urlArchivo } from "../services/tareasService";
 import type { Tarea } from "@/types/tarea.types";
 
 interface Props {
@@ -68,6 +75,7 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
               </div>
             </section>
 
+            {/* 👇 ASIDE ACTUALIZADO: evidencias clickeables (ver + descargar) */}
             <aside className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Evidencias
@@ -75,21 +83,55 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
               {(tarea.evidencias ?? []).length === 0 ? (
                 <p className="text-sm font-semibold text-slate-500">Sin archivos adjuntos.</p>
               ) : (
-                (tarea.evidencias ?? []).map((evidencia) => (
-                  <div key={evidencia.id} className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <div className="flex items-start gap-2">
-                      <FileText size={16} className="mt-0.5 text-[#004a99]" />
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-black text-slate-900 dark:text-white">
-                          {evidencia.nombre}
-                        </p>
-                        <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                          {evidencia.tipo} · {evidencia.peso}
-                        </p>
+                (tarea.evidencias ?? []).map((evidencia) => {
+                  const url = urlArchivo(evidencia.url);
+                  return (
+                    <div
+                      key={evidencia.id}
+                      className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950"
+                    >
+                      <div className="flex items-start gap-2">
+                        <FileText size={16} className="mt-0.5 shrink-0 text-[#004a99]" />
+                        {url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group min-w-0 flex-1"
+                            title="Abrir en nueva pestaña"
+                          >
+                            <p className="truncate text-xs font-black text-slate-900 group-hover:text-[#004a99] group-hover:underline dark:text-white">
+                              <ExternalLink size={11} className="mr-1 inline" />
+                              {evidencia.nombre}
+                            </p>
+                            <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                              {evidencia.tipo} · {evidencia.peso} · clic para ver
+                            </p>
+                          </a>
+                        ) : (
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-black text-slate-900 dark:text-white">
+                              {evidencia.nombre}
+                            </p>
+                            <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                              {evidencia.tipo} · {evidencia.peso}
+                            </p>
+                          </div>
+                        )}
+                        {url && (
+                          <a
+                            href={url}
+                            download={evidencia.nombre}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-[#004a99] hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950"
+                            title="Descargar"
+                          >
+                            <Download size={14} />
+                          </a>
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </aside>
           </div>

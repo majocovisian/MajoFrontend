@@ -39,7 +39,6 @@ const categorias: CategoriaTarea[] = [
 
 const prioridades: PrioridadTarea[] = ["Baja", "Media", "Alta", "Crítica"];
 
-// Tipo local para manejar el nuevo formato del formulario con múltiples asignados
 export interface NuevoCrearTareaInput {
   titulo: string;
   descripcion: string;
@@ -47,30 +46,38 @@ export interface NuevoCrearTareaInput {
   prioridad: PrioridadTarea;
   fechaVencimiento: string;
   entregableEsperado: string;
-  asignadosIds: string[]; // <-- AHORA ES UN ARREGLO DE IDs
+  asignadosIds: string[];
 }
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   personas: TareaPersona[];
-  onCreate: (input: NuevoCrearTareaInput) => void; // Actualizamos lo que devuelve
+  onCreate: (input: NuevoCrearTareaInput) => void;
 }
 
 export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props) {
   const asignables = personas;
   const fallbackAsignables = asignables.length > 0 ? asignables : personas;
 
-  // Formulario simplificado
-  const [form, setForm] = React.useState<NuevoCrearTareaInput>({
+  // 🆕 Función reutilizable para el formulario inicial
+  const getInitialForm = (): NuevoCrearTareaInput => ({
     titulo: "",
     descripcion: "",
     categoria: "Operaciones",
     prioridad: "Media",
     fechaVencimiento: "2026-06-05",
     entregableEsperado: "",
-    asignadosIds: [], // Inicialmente vacío, el usuario debe seleccionar
+    asignadosIds: [],
   });
+
+  const [form, setForm] = React.useState<NuevoCrearTareaInput>(getInitialForm);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      setForm(getInitialForm());
+    }
+  }, [isOpen]);
 
   const update = <K extends keyof NuevoCrearTareaInput>(key: K, value: NuevoCrearTareaInput[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -90,16 +97,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
 
   const handleCreate = () => {
     onCreate(form);
-    // Limpiamos al crear
-    setForm({
-      titulo: "",
-      descripcion: "",
-      categoria: "Operaciones",
-      prioridad: "Media",
-      fechaVencimiento: "2026-06-05",
-      entregableEsperado: "",
-      asignadosIds: [],
-    });
+    setForm(getInitialForm());
   };
 
   return (
@@ -127,20 +125,25 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
           {/* NUEVO SELECTOR MÚLTIPLE */}
           <Field label="Asignado a" className="md:col-span-2">
             <div className="space-y-3">
-              {/* Dropdown para elegir */}
               <Select onValueChange={toggleAsignado} value="">
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecciona uno o más miembros..." />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent
+                  position="popper"
+                  side="bottom"
+                  align="start"
+                  sideOffset={6}
+                  className="max-h-56 w-[var(--radix-select-trigger-width)]"
+                >
                   {fallbackAsignables.map((persona) => {
                     const personaId = String(persona.id);
                     const isSelected = form.asignadosIds.includes(personaId);
                     return (
                       <SelectItem key={personaId} value={personaId} className="cursor-pointer">
-                        <div className="flex items-center justify-between w-full">
-                          <span>{persona.nombre}</span>
-                          {isSelected && <Check size={14} className="text-[#004a99]" />}
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="truncate">{persona.nombre}</span>
+                          {isSelected && <Check size={14} className="shrink-0 text-[#004a99]" />}
                         </div>
                       </SelectItem>
                     );
@@ -148,11 +151,11 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
                 </SelectContent>
               </Select>
 
-              {/* Área de Badges (Los que ya seleccionaste) */}
+              {/* Área de Badges (sin cambios) */}
               {form.asignadosIds.length > 0 && (
                 <div className="flex flex-wrap gap-2 rounded-md border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/50">
                   {form.asignadosIds.map((id) => {
-                    const persona = fallbackAsignables.find((p) => p.id === id);
+                    const persona = fallbackAsignables.find((p) => String(p.id) === id);
                     if (!persona) return null;
                     return (
                       <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
@@ -175,7 +178,9 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                position="popper"
+              >
                 {categorias.map((c) => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
@@ -188,7 +193,9 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                position="popper"
+              >
                 {prioridades.map((p) => (
                   <SelectItem key={p} value={p}>{p}</SelectItem>
                 ))}

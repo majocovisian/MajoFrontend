@@ -3,6 +3,12 @@ import type { Tarea, TareaPersona } from "@/types/tarea.types";
 import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+const BASE_BACKEND = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
+).replace(/\/api$/, "");
+
+export const urlArchivo = (ruta?: string) =>
+  ruta ? `${BASE_BACKEND}${ruta}` : undefined;
 
 function getAuthToken(): string {
   if (typeof window === "undefined") return "";
@@ -19,13 +25,15 @@ function getAuthToken(): string {
 // Helper para peticiones HTTP
 async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const token = getAuthToken();
+  const esFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
 
   const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     credentials: "include",
     headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}), 
+      ...(esFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options?.headers,
     },
   });
@@ -67,11 +75,14 @@ export const tareasService = {
   entregarTarea: async (
     tareaId: string | number,
     comentario: string,
-    evidenciaNombre: string
+    archivo: File | null,
   ): Promise<Tarea> => {
+    const formData = new FormData();
+    formData.append("comentario", comentario);
+    if (archivo) formData.append("archivo", archivo);
     return fetchAPI<Tarea>(`/tareas/${tareaId}/entregar`, {
       method: "PATCH",
-      body: JSON.stringify({ comentario, evidenciaNombre }),
+      body: formData,
     });
   },
 

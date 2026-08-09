@@ -548,16 +548,12 @@ export function TareasContainer() {
         onClose={() => setIsCreateModalOpen(false)}
         personas={
           role === "admin"
-            ? personas.filter((persona) => persona.rol !== "admin")
+            ? personas.filter((p) => p.rol !== "admin")
             : role === "supervisor"
-              ? personas.filter(
-                (persona) =>
-                  persona.id === personaActual.id ||
-                  (persona.rol === "empleado" &&
-                    persona.departamento === personaActual.departamento),
-              )
+              ? personas.filter((p) => p.rol === "empleado" || p.rol === "practicante")
               : personas
         }
+        asignadoFijo={viewingEmployee}
         onCreate={createTarea}
       />
 

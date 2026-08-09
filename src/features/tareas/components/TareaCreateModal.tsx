@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardPlus, X, Check } from "lucide-react";
+import { ClipboardPlus, X, Check, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,6 @@ import type {
   CategoriaTarea,
   PrioridadTarea,
   TareaPersona,
-  CrearTareaInput,
 } from "@/types/tarea.types";
 
 const categorias: CategoriaTarea[] = [
@@ -53,14 +52,20 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   personas: TareaPersona[];
+  asignadoFijo?: TareaPersona | null; // 👈 NUEVO: empleado de la bandeja activa
   onCreate: (input: NuevoCrearTareaInput) => void;
 }
 
-export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props) {
+export function TareaCreateModal({
+  isOpen,
+  onClose,
+  personas,
+  asignadoFijo,
+  onCreate,
+}: Props) {
   const asignables = personas;
   const fallbackAsignables = asignables.length > 0 ? asignables : personas;
 
-  // 🆕 Función reutilizable para el formulario inicial
   const getInitialForm = (): NuevoCrearTareaInput => ({
     titulo: "",
     descripcion: "",
@@ -79,24 +84,30 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
     }
   }, [isOpen]);
 
-  const update = <K extends keyof NuevoCrearTareaInput>(key: K, value: NuevoCrearTareaInput[K]) => {
+  // 👇 Si vienes de una bandeja, el asignado es el empleado de esa bandeja
+  const asignadosEfectivos = asignadoFijo
+    ? [String(asignadoFijo.id)]
+    : form.asignadosIds;
+
+  const update = <K extends keyof NuevoCrearTareaInput>(
+    key: K,
+    value: NuevoCrearTareaInput[K],
+  ) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  // Función para agregar/quitar personas del arreglo
   const toggleAsignado = (id: string) => {
     setForm((prev) => {
       const yaEstaAsignado = prev.asignadosIds.includes(id);
       if (yaEstaAsignado) {
         return { ...prev, asignadosIds: prev.asignadosIds.filter((x) => x !== id) };
-      } else {
-        return { ...prev, asignadosIds: [...prev.asignadosIds, id] };
       }
+      return { ...prev, asignadosIds: [...prev.asignadosIds, id] };
     });
   };
 
   const handleCreate = () => {
-    onCreate(form);
+    onCreate({ ...form, asignadosIds: asignadosEfectivos }); // 👈 usa los efectivos
     setForm(getInitialForm());
   };
 
@@ -109,7 +120,9 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
             Nueva tarea
           </DialogTitle>
           <DialogDescription>
-            Asigna una nueva actividad a uno o varios miembros de tu equipo.
+            {asignadoFijo
+              ? `Esta tarea se asignará directamente a ${asignadoFijo.nombre}.`
+              : "Asigna una nueva actividad a uno o varios miembros de tu equipo."}
           </DialogDescription>
         </DialogHeader>
 
@@ -122,55 +135,67 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
             />
           </Field>
 
-          {/* NUEVO SELECTOR MÚLTIPLE */}
           <Field label="Asignado a" className="md:col-span-2">
-            <div className="space-y-3">
-              <Select onValueChange={toggleAsignado} value="">
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecciona uno o más miembros..." />
-                </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  side="bottom"
-                  align="start"
-                  sideOffset={6}
-                  className="max-h-56 w-[var(--radix-select-trigger-width)]"
-                >
-                  {fallbackAsignables.map((persona) => {
-                    const personaId = String(persona.id);
-                    const isSelected = form.asignadosIds.includes(personaId);
-                    return (
-                      <SelectItem key={personaId} value={personaId} className="cursor-pointer">
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <span className="truncate">{persona.nombre}</span>
-                          {isSelected && <Check size={14} className="shrink-0 text-[#004a99]" />}
-                        </div>
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+            {asignadoFijo ? (
+              /* 👇 BANDEJA ACTIVA: asignado fijo, sin select */
+              <div className="flex items-center gap-2 rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-3 dark:border-blue-400/20 dark:bg-blue-400/10">
+                <UserRound size={15} className="shrink-0 text-[#004a99]" />
+                <span className="truncate text-xs font-black uppercase text-slate-800 dark:text-slate-100">
+                  {asignadoFijo.nombre}
+                </span>
+                <Badge className="ml-auto shrink-0 bg-[#004a99] text-white">
+                  Bandeja activa
+                </Badge>
+              </div>
+            ) : (
+              /* 👇 DIRECTORIO: selector múltiple normal */
+              <div className="space-y-3">
+                <Select onValueChange={toggleAsignado} value="">
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Selecciona uno o más miembros..." />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    align="start"
+                    sideOffset={6}
+                    className="max-h-56 w-[var(--radix-select-trigger-width)]"
+                  >
+                    {fallbackAsignables.map((persona) => {
+                      const personaId = String(persona.id);
+                      const isSelected = form.asignadosIds.includes(personaId);
+                      return (
+                        <SelectItem key={personaId} value={personaId} className="cursor-pointer">
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="truncate">{persona.nombre}</span>
+                            {isSelected && <Check size={14} className="shrink-0 text-[#004a99]" />}
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
 
-              {/* Área de Badges (sin cambios) */}
-              {form.asignadosIds.length > 0 && (
-                <div className="flex flex-wrap gap-2 rounded-md border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/50">
-                  {form.asignadosIds.map((id) => {
-                    const persona = fallbackAsignables.find((p) => String(p.id) === id);
-                    if (!persona) return null;
-                    return (
-                      <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
-                        {persona.nombre}
-                        <X
-                          size={12}
-                          className="cursor-pointer rounded-full bg-white/20 hover:bg-white/40"
-                          onClick={() => toggleAsignado(id)}
-                        />
-                      </Badge>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {form.asignadosIds.length > 0 && (
+                  <div className="flex flex-wrap gap-2 rounded-md border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/50">
+                    {form.asignadosIds.map((id) => {
+                      const persona = fallbackAsignables.find((p) => String(p.id) === id);
+                      if (!persona) return null;
+                      return (
+                        <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
+                          {persona.nombre}
+                          <X
+                            size={12}
+                            className="cursor-pointer rounded-full bg-white/20 hover:bg-white/40"
+                            onClick={() => toggleAsignado(id)}
+                          />
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </Field>
 
           <Field label="Categoría">
@@ -178,9 +203,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent
-                position="popper"
-              >
+              <SelectContent position="popper">
                 {categorias.map((c) => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
@@ -193,9 +216,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent
-                position="popper"
-              >
+              <SelectContent position="popper">
                 {prioridades.map((p) => (
                   <SelectItem key={p} value={p}>{p}</SelectItem>
                 ))}
@@ -237,7 +258,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
           <Button
             className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
             onClick={handleCreate}
-            disabled={!form.titulo || !form.descripcion || form.asignadosIds.length === 0}
+            disabled={!form.titulo || !form.descripcion || asignadosEfectivos.length === 0}
           >
             Crear tarea
           </Button>

@@ -65,6 +65,7 @@ export interface Tarea {
 
   asignadoA?: TareaPersona;
   asignadoPor?: TareaPersona;
+  supervisor?: TareaPersona;
 
   fechaCreacion?: string;
   fechaVencimiento?: string;

@@ -72,10 +72,10 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Evidencias
               </p>
-              {tarea.evidencias.length === 0 ? (
+              {(tarea.evidencias ?? []).length === 0 ? (
                 <p className="text-sm font-semibold text-slate-500">Sin archivos adjuntos.</p>
               ) : (
-                tarea.evidencias.map((evidencia) => (
+                (tarea.evidencias ?? []).map((evidencia) => (
                   <div key={evidencia.id} className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
                     <div className="flex items-start gap-2">
                       <FileText size={16} className="mt-0.5 text-[#004a99]" />

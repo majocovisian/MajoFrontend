@@ -46,6 +46,7 @@ export interface NuevoCrearTareaInput {
   categoria: CategoriaTarea;
   prioridad: PrioridadTarea;
   fechaVencimiento: string;
+  entregableEsperado: string;
   asignadosIds: string[]; // <-- AHORA ES UN ARREGLO DE IDs
 }
 
@@ -57,7 +58,7 @@ interface Props {
 }
 
 export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props) {
-  const asignables = personas.filter((p) => p.rol !== "admin" && p.rol !== "supervisor");
+  const asignables = personas;
   const fallbackAsignables = asignables.length > 0 ? asignables : personas;
 
   // Formulario simplificado
@@ -67,6 +68,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
     categoria: "Operaciones",
     prioridad: "Media",
     fechaVencimiento: "2026-06-05",
+    entregableEsperado: "",
     asignadosIds: [], // Inicialmente vacío, el usuario debe seleccionar
   });
 
@@ -95,6 +97,7 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
       categoria: "Operaciones",
       prioridad: "Media",
       fechaVencimiento: "2026-06-05",
+      entregableEsperado: "",
       asignadosIds: [],
     });
   };
@@ -131,9 +134,10 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
                 </SelectTrigger>
                 <SelectContent>
                   {fallbackAsignables.map((persona) => {
-                    const isSelected = form.asignadosIds.includes(persona.id);
+                    const personaId = String(persona.id);
+                    const isSelected = form.asignadosIds.includes(personaId);
                     return (
-                      <SelectItem key={persona.id} value={persona.id} className="cursor-pointer">
+                      <SelectItem key={personaId} value={personaId} className="cursor-pointer">
                         <div className="flex items-center justify-between w-full">
                           <span>{persona.nombre}</span>
                           {isSelected && <Check size={14} className="text-[#004a99]" />}
@@ -206,6 +210,15 @@ export function TareaCreateModal({ isOpen, onClose, personas, onCreate }: Props)
               onChange={(e) => update("descripcion", e.target.value)}
               className="min-h-24"
               placeholder="Detalla lo que el equipo debe realizar..."
+            />
+          </Field>
+
+          <Field label="Entregable esperado" className="md:col-span-2">
+            <Textarea
+              value={form.entregableEsperado}
+              onChange={(e) => update("entregableEsperado", e.target.value)}
+              className="min-h-16"
+              placeholder="Ej. Reporte en PDF, hoja de cálculo, captura del sistema..."
             />
           </Field>
         </div>

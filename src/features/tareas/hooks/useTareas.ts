@@ -73,18 +73,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   );
 
   // Filtrado de tareas según rol
-  const tareasVisibles = useMemo(() => {
-    if (role === "admin") return tareas;
-    if (role === "supervisor") {
-      return tareas.filter(
-        (t) =>
-          String(t.asignadoPor?.id) === String(userId) ||
-          t.asignadoA?.departamento === personaActual.departamento
-      );
-    }
-    // Empleado ve solo sus asignadas
-    return tareas.filter((t) => String(t.asignadoA?.id) === String(userId));
-  }, [tareas, role, userId, personaActual.departamento]);
+  const tareasVisibles = useMemo(() => tareas, [tareas]);
 
   // Handler Acciones con compatibilidad para string | number
   const createTarea = async (input: NuevoCrearTareaInput) => {

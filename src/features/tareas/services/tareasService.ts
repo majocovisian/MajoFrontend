@@ -4,21 +4,36 @@ import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
 
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("authUser");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return parsed?.token ?? "";
+  } catch {
+    return "";
+  }
+}
+
 // Helper para peticiones HTTP
 async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const token = getAuthToken();
+
   const res = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}), 
       ...options?.headers,
     },
-    ...options,
   });
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
   }
-
   return res.json();
 }
 
@@ -30,7 +45,7 @@ export const tareasService = {
 
   // Obtener usuarios/colaboradores asignables desde PostgreSQL
   getPersonas: async (role: LayoutRole, userId?: string | number): Promise<TareaPersona[]> => {
-    return fetchAPI<TareaPersona[]>(`/personas?role=${role}&userId=${userId ?? ""}`);
+    return fetchAPI<TareaPersona[]>(`/tareas/personas?role=${role}&userId=${userId ?? ""}`);
   },
 
   // Crear una o varias tareas (para múltiples asignados)

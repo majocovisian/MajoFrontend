@@ -55,10 +55,10 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
-                <Info icon={UserRound} label="Responsable" value={`${tarea.asignadoA.nombre} · ${tarea.asignadoA.departamento}`} />
-                <Info icon={UserRound} label="Supervisor" value={`${tarea.supervisor.nombre} · ${tarea.supervisor.departamento}`} />
-                <Info icon={CalendarDays} label="Creación" value={tarea.fechaCreacion} />
-                <Info icon={CalendarDays} label="Vencimiento" value={tarea.fechaVencimiento} />
+                <Info icon={UserRound} label="Responsable" value={`${tarea.asignadoA?.nombre ?? "—"} · ${tarea.asignadoA?.departamento ?? "—"}`} />
+                <Info icon={UserRound} label="Supervisor" value={`${tarea.supervisor?.nombre ?? "—"} · ${tarea.supervisor?.departamento ?? "—"}`} />
+                <Info icon={CalendarDays} label="Creación" value={tarea.fechaCreacion ?? "—"} />
+                <Info icon={CalendarDays} label="Vencimiento" value={tarea.fechaVencimiento ?? "—"} />
               </div>
 
               <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
@@ -93,7 +93,7 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                   <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-black uppercase text-slate-600">
                     {tarea.prioridad}
                   </Badge>
-                  {tarea.etiquetas.map((tag) => (
+                  {(tarea.etiquetas ?? []).map((tag) => (
                     <Badge key={tag} className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500">
                       {tag}
                     </Badge>
@@ -106,10 +106,10 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                   Evidencias
                 </p>
                 <div className="mt-3 space-y-2">
-                  {tarea.evidencias.length === 0 ? (
+                  {(tarea.evidencias ?? []).length === 0 ? (
                     <p className="text-sm font-semibold text-slate-500">Sin evidencias adjuntas.</p>
                   ) : (
-                    tarea.evidencias.map((evidencia) => (
+                    (tarea.evidencias ?? []).map((evidencia) => (
                       <div key={evidencia.id} className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                         <p className="truncate text-xs font-black text-slate-900 dark:text-white">{evidencia.nombre}</p>
                         <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -127,7 +127,7 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                   Historial
                 </p>
                 <div className="mt-3 space-y-2">
-                  {tarea.actividad.slice(0, 5).map((activity) => (
+                  {(tarea.actividad ?? []).slice(0, 5).map((activity) => (
                     <div key={activity.id} className="border-l-2 border-[#004a99]/25 pl-3">
                       <p className="text-xs font-black text-slate-800 dark:text-white">{activity.mensaje}</p>
                       <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">

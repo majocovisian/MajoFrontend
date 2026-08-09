@@ -67,9 +67,10 @@ export function TareaCard({
   onDelete,
   onView,
 }: Props) {
-  const isOwner = tarea.asignadoA?.id === currentUserId;
+  const isOwner = String(tarea.asignadoA?.id) === String(currentUserId);
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
-  const canReview = role !== "empleado" && tarea.estado === "En Revisión";
+  const canReview =
+    (role === "admin" || role === "supervisor") && tarea.estado === "En Revisión";
 
   return (
     <Card
@@ -95,20 +96,20 @@ export function TareaCard({
 
         <div className="mt-4 grid gap-2 rounded-md border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
-             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-               <UserRound size={13} /> Asignado
-             </span>
-             <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-               {tarea.asignadoA?.nombre}
-             </span>
+            <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <UserRound size={13} /> Asignado
+            </span>
+            <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
+              {tarea.asignadoA?.nombre}
+            </span>
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
-             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-               <CalendarDays size={13} /> Vence
-             </span>
-             <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-               {tarea.fechaVencimiento}
-             </span>
+            <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <CalendarDays size={13} /> Vence
+            </span>
+            <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
+              {tarea.fechaVencimiento}
+            </span>
           </div>
         </div>
 
@@ -125,7 +126,7 @@ export function TareaCard({
             <Button variant="outline" size="sm" className="h-8 rounded-md px-2 text-[10px] font-black uppercase" onClick={onView}>
               <Eye size={14} /> Ver
             </Button>
-            
+
             {/* Solo el asignado puede trabajar */}
             {isOwner && canWork && tarea.estado === "Pendiente" && (
               <Button size="icon" className="h-8 w-8 rounded-md bg-[#004a99] text-white hover:bg-[#0061bd]" onClick={onStart} title="Iniciar">

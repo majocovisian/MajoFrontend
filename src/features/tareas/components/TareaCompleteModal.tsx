@@ -1,7 +1,6 @@
 "use client";
-
 import * as React from "react";
-import { FileUp, Send } from "lucide-react";
+import { FileUp, Paperclip, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,10 +24,12 @@ interface Props {
 export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props) {
   const [comentario, setComentario] = React.useState("");
   const [evidenciaNombre, setEvidenciaNombre] = React.useState("");
+  const fileRef = React.useRef<HTMLInputElement>(null);
 
   const resetAndClose = () => {
     setComentario("");
     setEvidenciaNombre("");
+    if (fileRef.current) fileRef.current.value = "";
     onClose();
   };
 
@@ -41,14 +42,17 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
             Enviar tarea
           </DialogTitle>
           <DialogDescription>
-            Adjunta la evidencia y describe el resultado para que supervisor o admin puedan revisar.
+            Describe el resultado para que supervisor o admin puedan revisar.
+            La evidencia es opcional.
           </DialogDescription>
         </DialogHeader>
 
         {tarea && (
           <div className="space-y-5 p-6">
             <div className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tarea.id}</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                {tarea.id}
+              </p>
               <h3 className="mt-1 text-base font-black uppercase text-slate-900 dark:text-white">
                 {tarea.titulo}
               </h3>
@@ -57,20 +61,35 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
               </p>
             </div>
 
+            {/* ARCHIVO: OPCIONAL */}
             <div>
-              <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Archivo o evidencia
+              <Label className="mb-2 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <Paperclip size={12} />
+                Archivo o evidencia (opcional)
               </Label>
               <Input
-                value={evidenciaNombre}
-                onChange={(event) => setEvidenciaNombre(event.target.value)}
-                placeholder="Ej. Reporte_Final.pdf, Evidencia.xlsx, Captura.png"
+                ref={fileRef}
+                type="file"
+                onChange={(e) =>
+                  setEvidenciaNombre(e.target.files?.[0]?.name ?? "")
+                }
+                className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#004a99] file:px-3 file:py-1 file:text-[10px] file:font-black file:uppercase file:text-white hover:file:bg-[#0061bd]"
               />
+              {evidenciaNombre ? (
+                <p className="mt-2 text-xs font-bold text-emerald-600">
+                  ✓ Se adjuntará: {evidenciaNombre}
+                </p>
+              ) : (
+                <p className="mt-2 text-xs font-semibold text-slate-400">
+                  Puedes entregar sin archivo si no aplica.
+                </p>
+              )}
             </div>
 
+            {/* COMENTARIO: OBLIGATORIO */}
             <div>
               <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Comentario de entrega
+                Comentario de entrega *
               </Label>
               <Textarea
                 value={comentario}
@@ -92,8 +111,9 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
               onConfirm(comentario, evidenciaNombre);
               setComentario("");
               setEvidenciaNombre("");
+              if (fileRef.current) fileRef.current.value = "";
             }}
-            disabled={!comentario || !evidenciaNombre}
+            disabled={!comentario.trim()}   // 👈 solo el comentario es obligatorio
           >
             <Send size={15} />
             Enviar a revisión

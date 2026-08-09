@@ -83,47 +83,38 @@ export function TareasContainer() {
 
   const equipoVisible = React.useMemo(() => {
     if (role === "supervisor") {
-      return personas.filter(
-        (p) =>
-          p.rol === "empleado" && p.departamento === personaActual.departamento,
-      );
+      return personas.filter((p) => String(p.id) !== String(personaActual.id));
     }
-
     if (role === "admin") {
       return personas.filter((p) => p.rol !== "admin");
     }
-
     return [];
-  }, [role, personas, personaActual.departamento]);
+  }, [role, personas, personaActual.id]);
 
   // EL CEREBRO: Decide qué tareas mostrar según los tabs activos
   const activeBoardTasks = React.useMemo(() => {
     if (role === "supervisor" || role === "admin") {
       if (viewingEmployee) {
         return tareas.filter(
-          (tarea) => tarea.asignadoA?.id === viewingEmployee.id,
+          (tarea) => String(tarea.asignadoA?.id) === String(viewingEmployee.id),
         );
       }
-
       if (role === "supervisor") {
         if (mainTab === "equipo") {
           if (teamSubTab === "tareas") {
-            const teamIds = equipoVisible.map((e) => e.id);
+            const teamIds = equipoVisible.map((e) => String(e.id));
             return tareas.filter(
-              (tarea) =>
-                tarea.asignadoA && teamIds.includes(tarea.asignadoA.id),
+              (tarea) => tarea.asignadoA && teamIds.includes(String(tarea.asignadoA.id)),
             );
           }
           return [];
         }
-
         if (mainTab === "personal") {
           return tareas.filter(
-            (tarea) => tarea.asignadoA?.id === personaActual.id,
+            (tarea) => String(tarea.asignadoA?.id) === String(personaActual.id),
           );
         }
       }
-
       return [];
     }
 

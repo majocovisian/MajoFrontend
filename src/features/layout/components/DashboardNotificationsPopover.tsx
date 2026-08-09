@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { notificacionesMock } from "@/mocks/notificaciones.mock";
+import { useNotifications } from "../context/NotificationsContext";
 import { cn } from "@/lib/utils";
 import type {
   LayoutNotification,
@@ -39,7 +39,8 @@ const notificationStyles: Record<NotificationKind, NotificationStyle> = {
 };
 
 export function DashboardNotificationsPopover() {
-  const unreadCount = notificacionesMock.filter((item) => !item.read).length;
+  const { notifications, markAllRead } = useNotifications(); // 👈 antes: notificacionesMock
+  const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
     <Popover>
@@ -58,7 +59,6 @@ export function DashboardNotificationsPopover() {
           )}
         </button>
       </PopoverTrigger>
-
       <PopoverContent
         align="end"
         sideOffset={10}
@@ -79,16 +79,15 @@ export function DashboardNotificationsPopover() {
             </span>
           </div>
         </div>
-
         <div className="max-h-[320px] overflow-y-auto p-2">
-          {notificacionesMock.map((notification) => (
+          {notifications.map((notification) => (
             <NotificationItem key={notification.id} notification={notification} />
           ))}
         </div>
-
         <div className="border-t border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
+            onClick={markAllRead}
             className="flex h-9 w-full items-center justify-center gap-2 rounded-md text-[10px] font-black uppercase tracking-widest text-slate-600 transition-colors hover:bg-white hover:text-[#004a99] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-200"
           >
             <CheckCircle2 size={14} />
@@ -107,19 +106,19 @@ function NotificationItem({
 }) {
   const style = notificationStyles[notification.kind];
   const Icon = style.icon;
+
   const content = (
     <div
       className={cn(
         "group flex gap-3 rounded-md border p-3 transition-colors",
         notification.read
           ? "border-transparent hover:bg-slate-50 dark:hover:bg-slate-900"
-          : "border-[#004a99]/10 bg-[#004a99]/5 hover:bg-[#004a99]/10 dark:border-blue-400/10 dark:bg-blue-400/10"
+          : "border-[#004a99]/10 bg-[#004a99]/5 hover:bg-[#004a99]/10 dark:border-blue-400/10 dark:bg-blue-400/10",
       )}
     >
       <div className={cn("mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md", style.className)}>
         <Icon size={17} />
       </div>
-
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <p className="line-clamp-1 text-xs font-black uppercase tracking-wide text-slate-900 dark:text-white">
@@ -145,7 +144,6 @@ function NotificationItem({
   );
 
   if (!notification.href) return content;
-
   return (
     <Link href={notification.href} className="block outline-none">
       {content}

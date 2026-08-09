@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Pencil,
   Clock,
@@ -10,6 +10,7 @@ import {
   FileText,
   Loader2,
   Utensils,
+  FileCheck2,
 } from "lucide-react";
 import {
   Dialog,
@@ -24,11 +25,21 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/axios";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { JustificacionForm } from "./JustificacionForm";
+import type { JustificacionFormData } from "./JustificacionForm";
+import { justificacionesService } from "@/features/justificaciones/services/justificacionesService";
+import { io, Socket } from "socket.io-client";
 
 // Estructura de cada dia devuelta por el backend (incluye tiempos del registro)
 interface DiaCalendario {
   dia: number;
-  estado: "libre" | "puntual" | "tardanza" | "falta" | "justificado";
+  estado:
+    | "libre"
+    | "puntual"
+    | "tardanza"
+    | "falta"
+    | "justificado"
+    | "pendiente"; // Añadido "pendiente" por si el backend lo soporta
   registroId: string | null;
   minutosTardanza: number;
   entrada: string | null;
@@ -76,6 +87,10 @@ const toInputTime = (dateString: string | null) => {
   return `${match[1]}:${match[2]}`;
 };
 
+// Convierte un dia del mes a clave YYYY-MM-DD usando los filtros (una sola linea, tecnico)
+const aFechaKey = (anio: string, mes: string, dia: number): string =>
+  `${anio}-${mes.padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+
 // Fila reutilizable para mostrar un tiempo en el modal de detalles
 function FilaTiempo({
   icono,
@@ -106,8 +121,10 @@ export function EstadisticasCalendar({
   const { role } = useLayoutSession();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isJustificarModalOpen, setIsJustificarModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [savingJustificacion, setSavingJustificacion] = useState(false);
 
   const [editEntrada, setEditEntrada] = useState("");
   const [editInicioBreak, setEditInicioBreak] = useState("");
@@ -115,6 +132,35 @@ export function EstadisticasCalendar({
   const [editInicioAlmuerzo, setEditInicioAlmuerzo] = useState("");
   const [editFinAlmuerzo, setEditFinAlmuerzo] = useState("");
   const [editSalida, setEditSalida] = useState("");
+
+  // Datos del formulario de justificacion (controlado)
+  const [justificacionData, setJustificacionData] =
+    useState<JustificacionFormData | null>(null);
+
+  // --- SOLUCIÓN 1: WebSockets para actualización en tiempo real ---
+  useEffect(() => {
+    const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"}/justificaciones`;
+    const socket: Socket = io(socketUrl, {
+      transports: ["websocket"],
+      withCredentials: true,
+    });
+
+    const handleActualizacion = () => {
+      // Si el admin aprueba/rechaza desde el otro panel, recargamos el calendario automáticamente
+      onRegistroActualizado();
+    };
+
+    socket.on("justificacion:creada", handleActualizacion);
+    socket.on("justificacion:actualizada", handleActualizacion);
+    socket.on("justificacion:eliminada", handleActualizacion);
+
+    return () => {
+      socket.off("justificacion:creada", handleActualizacion);
+      socket.off("justificacion:actualizada", handleActualizacion);
+      socket.off("justificacion:eliminada", handleActualizacion);
+      socket.disconnect();
+    };
+  }, [onRegistroActualizado]);
 
   const monthLabel = new Date(
     Number(filtros.anio),
@@ -142,6 +188,8 @@ export function EstadisticasCalendar({
         return "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800";
       case "justificado":
         return "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800";
+      case "pendiente": // Estilo para cuando está en revisión
+        return "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800";
       default:
         return "bg-transparent text-slate-400 border-transparent";
     }
@@ -157,12 +205,20 @@ export function EstadisticasCalendar({
         return "FALTA";
       case "justificado":
         return "JUSTIFICADO";
+      case "pendiente":
+        return "PENDIENTE";
       default:
         return "Libre";
     }
   };
 
   const infoSelected = data.find((d) => d.dia === selectedDay) ?? null;
+
+  // --- SOLUCIÓN 2: Lógica mejorada para el botón Justificar ---
+  // Un dia se puede justificar si es falta o tardanza y aun no esta justificado ni pendiente
+  const puedeJustificar =
+    !!infoSelected &&
+    (infoSelected.estado === "falta" || infoSelected.estado === "tardanza");
 
   const hayCambios =
     editEntrada !== toInputTime(infoSelected?.entrada ?? null) ||
@@ -174,7 +230,9 @@ export function EstadisticasCalendar({
 
   const handleOpenDetails = (dayNumber: number) => {
     const info = data.find((d) => d.dia === dayNumber);
-    if (!info || !info.registroId) return;
+    // Permitimos abrir detalle tambien en dias justificables (falta/tardanza/pendiente) aunque no tengan registroId
+    if (!info) return;
+    if (!info.registroId && info.estado === "libre") return;
     setSelectedDay(dayNumber);
     setIsDetailModalOpen(true);
   };
@@ -194,14 +252,62 @@ export function EstadisticasCalendar({
     setIsEditModalOpen(true);
   };
 
+  // Abre el modal de justificacion pre-rellenando el rango con el dia seleccionado
+  const handleOpenJustificar = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!selectedDay) return;
+    const fechaDia = aFechaKey(filtros.anio, filtros.mes, selectedDay);
+    setJustificacionData({
+      tipo_justificacion: "",
+      fecha_inicio: fechaDia,
+      fecha_fin: fechaDia,
+      motivo: "",
+      archivo: null,
+    });
+    setIsJustificarModalOpen(true);
+  };
+
+  // Envía la justificacion al backend (multipart) y recarga el calendario
+  const handleEnviarJustificacion = async () => {
+    if (!justificacionData || !selectedDay) return;
+    if (!justificacionData.tipo_justificacion) {
+      alert("Selecciona el tipo de justificación");
+      return;
+    }
+    if (!justificacionData.motivo.trim()) {
+      alert("Escribe el detalle de la justificación");
+      return;
+    }
+
+    setSavingJustificacion(true);
+    try {
+      await justificacionesService.crearJustificacion({
+        id_empleado: filtros.empleadoId,
+        tipo_justificacion: justificacionData.tipo_justificacion,
+        fecha_inicio: justificacionData.fecha_inicio,
+        fecha_fin: justificacionData.fecha_fin,
+        motivo: justificacionData.motivo,
+        archivo: justificacionData.archivo,
+      });
+      setIsJustificarModalOpen(false);
+      setIsDetailModalOpen(false);
+      // Recarga el resumen: el socket también disparará onRegistroActualizado automáticamente
+      onRegistroActualizado();
+    } catch (error: any) {
+      alert(
+        error.response?.data?.message || "Error al enviar la justificación",
+      );
+    } finally {
+      setSavingJustificacion(false);
+    }
+  };
+
   // Guardar solo los campos que realmente cambiaron, como hora local sin zona (evita desfase UTC y 403 al supervisor)
   const handleSave = async () => {
     if (!selectedDay || !infoSelected?.registroId) return;
 
     const payload: any = {};
-    const fechaBase = `${filtros.anio}-${filtros.mes.padStart(2, "0")}-${selectedDay
-      .toString()
-      .padStart(2, "0")}`;
+    const fechaBase = aFechaKey(filtros.anio, filtros.mes, selectedDay);
 
     const originales = {
       entrada: toInputTime(infoSelected.entrada),
@@ -249,7 +355,7 @@ export function EstadisticasCalendar({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-[420px]">
+    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-105">
       <div className="p-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 capitalize">
         <h2 className="text-lg font-black dark:text-white">
           {monthLabel} {filtros.anio}
@@ -273,15 +379,20 @@ export function EstadisticasCalendar({
           const dayNumber = index - firstWeekday + 1;
           const esDiaValido = dayNumber > 0 && dayNumber <= daysInMonth;
           const info = data.find((d) => d.dia === dayNumber);
+          // Clickeable si tiene registro o si es justificable (falta, tardanza, pendiente)
+          const esClickeable =
+            esDiaValido &&
+            (!!info?.registroId ||
+              info?.estado === "falta" ||
+              info?.estado === "tardanza" ||
+              info?.estado === "pendiente");
 
           return (
             <div
               key={index}
-              onClick={() =>
-                esDiaValido && info?.registroId && handleOpenDetails(dayNumber)
-              }
-              className={`p-2 md:p-3 relative flex flex-col group min-h-[80px] ${
-                esDiaValido && info?.registroId
+              onClick={() => esClickeable && handleOpenDetails(dayNumber)}
+              className={`p-2 md:p-3 relative flex flex-col group min-h-20 ${
+                esClickeable
                   ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   : ""
               }`}
@@ -324,7 +435,7 @@ export function EstadisticasCalendar({
 
       {/* MODAL DE EDICION (logica de roles: supervisor solo entrada, admin todo) */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="sm:max-w-[500px] rounded-2xl">
+        <DialogContent className="sm:max-w-125 rounded-2xl">
           <DialogHeader className="border-b pb-4">
             <DialogTitle className="text-xl flex items-center gap-2">
               <Pencil size={20} className="text-[#0061bd]" />
@@ -443,9 +554,9 @@ export function EstadisticasCalendar({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DE DETALLES (vista rapida con todos los tiempos del dia) */}
+      {/* MODAL DE DETALLES (vista rapida con todos los tiempos del dia + boton justificar) */}
       <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-        <DialogContent className="sm:max-w-[380px] rounded-2xl">
+        <DialogContent className="sm:max-w-95 rounded-2xl">
           <DialogHeader className="border-b pb-4">
             <DialogTitle className="text-xl flex items-center gap-2">
               {(() => {
@@ -457,6 +568,8 @@ export function EstadisticasCalendar({
                   return <XCircle className="text-red-500" size={24} />;
                 if (infoSelected?.estado === "justificado")
                   return <FileText className="text-purple-500" size={24} />;
+                if (infoSelected?.estado === "pendiente")
+                  return <Clock className="text-blue-500" size={24} />;
                 return <Clock className="text-slate-400" size={24} />;
               })()}
               Registro Día {selectedDay}
@@ -495,46 +608,141 @@ export function EstadisticasCalendar({
                   </div>
                 )}
 
-                <FilaTiempo
-                  icono={<Clock size={16} />}
-                  label="Entrada"
-                  valor={infoSelected.entrada}
-                />
-                <FilaTiempo
-                  icono={<Coffee size={16} />}
-                  label="Inicio Break"
-                  valor={infoSelected.inicioBreak}
-                />
-                <FilaTiempo
-                  icono={<Coffee size={16} />}
-                  label="Fin Break"
-                  valor={infoSelected.finBreak}
-                />
-                <FilaTiempo
-                  icono={<Utensils size={16} />}
-                  label="Inicio Almuerzo"
-                  valor={infoSelected.inicioAlmuerzo}
-                />
-                <FilaTiempo
-                  icono={<Utensils size={16} />}
-                  label="Fin Almuerzo"
-                  valor={infoSelected.finAlmuerzo}
-                />
-                <FilaTiempo
-                  icono={<LogOut size={16} />}
-                  label="Salida"
-                  valor={infoSelected.salida}
-                />
+                {/* Tiempos del dia (solo si hay registro) */}
+                {infoSelected.registroId && (
+                  <>
+                    <FilaTiempo
+                      icono={<Clock size={16} />}
+                      label="Entrada"
+                      valor={infoSelected.entrada}
+                    />
+                    <FilaTiempo
+                      icono={<Coffee size={16} />}
+                      label="Inicio Break"
+                      valor={infoSelected.inicioBreak}
+                    />
+                    <FilaTiempo
+                      icono={<Coffee size={16} />}
+                      label="Fin Break"
+                      valor={infoSelected.finBreak}
+                    />
+                    <FilaTiempo
+                      icono={<Utensils size={16} />}
+                      label="Inicio Almuerzo"
+                      valor={infoSelected.inicioAlmuerzo}
+                    />
+                    <FilaTiempo
+                      icono={<Utensils size={16} />}
+                      label="Fin Almuerzo"
+                      valor={infoSelected.finAlmuerzo}
+                    />
+                    <FilaTiempo
+                      icono={<LogOut size={16} />}
+                      label="Salida"
+                      valor={infoSelected.salida}
+                    />
+                  </>
+                )}
 
-                <p className="text-xs text-slate-500 text-center mt-3 italic">
-                  Haz clic en el ícono de lápiz para editar los tiempos.
-                </p>
+                {/* Boton JUSTIFICAR: solo si es falta o tardanza */}
+                {puedeJustificar && (
+                  <Button
+                    onClick={handleOpenJustificar}
+                    className="w-full mt-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs uppercase gap-2"
+                  >
+                    <FileCheck2 size={16} />
+                    Justificar este día
+                  </Button>
+                )}
+
+                {/* Mensaje si ya está justificado */}
+                {infoSelected.estado === "justificado" && (
+                  <p className="text-xs text-purple-600 dark:text-purple-400 text-center mt-3 font-semibold">
+                    Este día ya cuenta con una justificación aprobada.
+                  </p>
+                )}
+
+                {/* Mensaje si está pendiente de aprobación */}
+                {infoSelected.estado === "pendiente" && (
+                  <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-center">
+                    <p className="text-xs text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center gap-2">
+                      <Clock size={14} /> Solicitud pendiente de aprobación
+                    </p>
+                    <p className="text-[10px] text-blue-600/80 dark:text-blue-400/80 mt-1">
+                      El administrador revisará tu solicitud pronto.
+                    </p>
+                  </div>
+                )}
+
+                {infoSelected.registroId &&
+                  !puedeJustificar &&
+                  infoSelected.estado !== "justificado" &&
+                  infoSelected.estado !== "pendiente" && (
+                    <p className="text-xs text-slate-500 text-center mt-3 italic">
+                      Haz clic en el ícono de lápiz para editar los tiempos.
+                    </p>
+                  )}
               </>
             )}
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* MODAL DE JUSTIFICACION (formulario adaptado, rango pre-rellenado con el dia) */}
+      <Dialog
+        open={isJustificarModalOpen}
+        onOpenChange={setIsJustificarModalOpen}
+      >
+        <DialogContent className="sm:max-w-130 rounded-2xl">
+          <DialogHeader className="border-b pb-4">
+            <DialogTitle className="text-xl flex items-center gap-2">
+              <FileCheck2 size={20} className="text-purple-600" />
+              Justificar ausencia
+            </DialogTitle>
+            <DialogDescription>
+              Día {selectedDay} de {monthLabel} · La solicitud quedará pendiente
+              de aprobación del administrador.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4 max-h-[60vh] overflow-y-auto pr-2">
+            <JustificacionForm
+              value={
+                justificacionData
+                  ? {
+                      tipo_justificacion: justificacionData.tipo_justificacion,
+                      fecha_inicio: justificacionData.fecha_inicio,
+                      fecha_fin: justificacionData.fecha_fin,
+                      motivo: justificacionData.motivo,
+                      archivo: justificacionData.archivo,
+                    }
+                  : undefined
+              }
+              onChange={setJustificacionData}
+            />
+          </div>
+
+          <DialogFooter className="gap-2 pt-2 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setIsJustificarModalOpen(false)}
+              disabled={savingJustificacion}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleEnviarJustificacion}
+              disabled={savingJustificacion}
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold"
+            >
+              {savingJustificacion && (
+                <Loader2 size={14} className="mr-2 animate-spin" />
+              )}
+              Enviar a aprobación
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-

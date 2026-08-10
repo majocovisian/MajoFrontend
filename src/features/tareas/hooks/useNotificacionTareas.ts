@@ -52,7 +52,7 @@ export function useNotificacionTareas(userId?: string | number) {
           read: false,
           createdAt: "AHORA",
           href: "/tareas",
-        } as any); 
+        } as any);
         notificarNavegador("Nueva tarea asignada", tarea.titulo);
         return;
       }
@@ -70,7 +70,7 @@ export function useNotificacionTareas(userId?: string | number) {
           description: `"${tarea.titulo}" espera tu revisión.`,
           read: false,
           createdAt: "AHORA",
-          href: "/tareas",
+          href: `/tareas?bandeja=${idEmpleado}`,   // 👈 antes: "/tareas"
         } as any);
         notificarNavegador("Entrega por revisar", tarea.titulo);
         return;
@@ -98,9 +98,8 @@ export function useNotificacionTareas(userId?: string | number) {
           id: Date.now(),
           kind: "tarea",
           title: aprobada ? "TAREA APROBADA" : "TAREA DEVUELTA",
-          description: `"${tarea.titulo}" ${
-            aprobada ? "fue aprobada." : "tiene observaciones pendientes."
-          }`,
+          description: `"${tarea.titulo}" ${aprobada ? "fue aprobada." : "tiene observaciones pendientes."
+            }`,
           read: false,
           createdAt: "AHORA",
           href: "/tareas",

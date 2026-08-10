@@ -49,6 +49,31 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     }
   }, [role, userId]);
 
+  const upsertTarea = useCallback((tarea: Tarea) => {
+    setTareas((prev) => {
+      const existe = prev.some((t) => String(t.id) === String(tarea.id));
+      return existe
+        ? prev.map((t) => (String(t.id) === String(tarea.id) ? tarea : t))
+        : [tarea, ...prev];
+    });
+  }, []);
+
+  const upsertTareas = useCallback((tareasNuevas: Tarea[]) => {
+    setTareas((prev) => {
+      const existentesIds = new Set(prev.map((t) => String(t.id)));
+      const sinDuplicar = tareasNuevas.filter(
+        (t) => !existentesIds.has(String(t.id)),
+      );
+      const actualizadas = prev.map((t) => {
+        const actualizacion = tareasNuevas.find(
+          (nueva) => String(nueva.id) === String(t.id),
+        );
+        return actualizacion || t;
+      });
+      return [...sinDuplicar, ...actualizadas];
+    });
+  }, []);
+
   useEffect(() => {
     cargarDatos();
   }, [cargarDatos]);
@@ -56,19 +81,11 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   // Escuchar eventos en Tiempo Real (Socket.io <- PG NOTIFY)
   useTareasSocket(
     useCallback(({ action, tarea }) => {
-      setTareas((prev) => {
-        if (action === "INSERT") {
-          const yaExiste = prev.some((t) => String(t.id) === String(tarea.id));
-          return yaExiste ? prev : [tarea, ...prev];
-        }
-        if (action === "UPDATE") {
-          return prev.map((t) => (String(t.id) === String(tarea.id) ? { ...t, ...tarea } : t));
-        }
-        if (action === "DELETE") {
-          return prev.filter((t) => String(t.id) !== String(tarea.id));
-        }
-        return prev;
-      });
+      if (action === "DELETE") {
+        setTareas((prev) => prev.filter((t) => String(t.id) !== String(tarea.id)));
+        return;
+      }
+      upsertTarea(tarea);
     }, [])
   );
 
@@ -79,7 +96,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   const createTarea = async (input: NuevoCrearTareaInput) => {
     try {
       const nuevasTareas = await tareasService.crearTarea(input, userId);
-      setTareas((prev) => [...nuevasTareas, ...prev]);
+      upsertTareas(nuevasTareas);
       setIsCreateModalOpen(false);
     } catch (err) {
       console.error("Error creando tarea:", err);

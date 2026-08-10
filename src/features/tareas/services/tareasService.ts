@@ -39,6 +39,13 @@ async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> 
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem("authUser");
+      if (typeof window !== "undefined" && !window.location.pathname.includes("/login")) {
+        window.location.href = "/login?sesion=expirada";
+      }
+      throw new Error("Sesión expirada");
+    }
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
   }

@@ -11,6 +11,10 @@ import {
   FilePlus2,
   Send,
   UsersRound,
+  ArrowDownAZ,
+  ArrowUpZA,
+  Search,
+  ChevronLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,6 +28,8 @@ import { TareaDeleteModal } from "./TareaDeleteModal";
 import { TareaDetailsModal } from "./TareaDetailsModal";
 import { TareaReviewModal } from "./TareaReviewModal";
 import { TareaStatusTabs } from "./TareaStatusTabs";
+import { Input } from "@/components/ui/input";
+import { useSearchParams, useRouter } from "next/navigation";
 
 const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "Todas", label: "Todas" },
@@ -90,6 +96,33 @@ export function TareasContainer() {
     }
     return [];
   }, [role, personas, personaActual.id]);
+
+  const [busquedaPersonal, setBusquedaPersonal] = React.useState("");
+  const [ordenAZ, setOrdenAZ] = React.useState<"asc" | "desc">("asc");
+
+  // Quita acentos y mayúsculas para buscar "jose" y que aparezca "JOSE SALVADOR..."
+  const normalizarTexto = (s: string) =>
+    s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  // Lista del directorio según rol (si ya tenías una similar, reemplázala por esta)
+  const directorio = React.useMemo(() => {
+    if (role === "admin") return personas.filter((p) => p.rol !== "admin");
+    if (role === "supervisor") return equipoVisible;
+    return [];
+  }, [role, personas, equipoVisible]);
+
+  // 🔍 Buscador + orden alfabético
+  const directorioFiltrado = React.useMemo(() => {
+    const texto = normalizarTexto(busquedaPersonal.trim());
+    const lista = texto
+      ? directorio.filter((p) => normalizarTexto(p.nombre).includes(texto))
+      : [...directorio];
+    return lista.sort((a, b) =>
+      ordenAZ === "asc"
+        ? a.nombre.localeCompare(b.nombre, "es")
+        : b.nombre.localeCompare(a.nombre, "es"),
+    );
+  }, [directorio, busquedaPersonal, ordenAZ]);
 
   // EL CEREBRO: Decide qué tareas mostrar según los tabs activos
   const activeBoardTasks = React.useMemo(() => {
@@ -197,6 +230,16 @@ export function TareasContainer() {
     month: "long",
     year: "numeric",
   });
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const bandejaParam = searchParams.get("bandeja");
+
+  React.useEffect(() => {
+    if (!bandejaParam) return;
+    const emp = personas.find((p) => String(p.id) === bandejaParam);
+    if (emp) setViewingEmployee(emp);
+  }, [bandejaParam, personas]);
 
   const TableroDeTareas = (
     <div className="space-y-6 mt-4 animate-in fade-in duration-500">
@@ -431,11 +474,12 @@ export function TareasContainer() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="font-bold"
-                    onClick={() => setViewingEmployee(null)}
+                    onClick={() => {
+                      setViewingEmployee(null);
+                      if (bandejaParam) router.replace("/tareas");
+                    }}
                   >
-                    <ArrowLeft size={16} className="mr-2" />
-                    Volver al directorio
+                    <ChevronLeft size={14} /> Volver al directorio
                   </Button>
                   <div className="text-right">
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -458,15 +502,41 @@ export function TareasContainer() {
       ) : role === "admin" ? (
         !viewingEmployee ? (
           <div className="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-              <h2 className="flex items-center gap-2 text-sm font-black uppercase text-slate-800 dark:text-slate-100">
-                <UsersRound size={16} className="text-[#004a99]" />
-                Directorio del personal
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Personal a cargo del administrador
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-black uppercase text-slate-800 dark:text-slate-100">
+                  <UsersRound size={16} className="text-[#004a99]" />
+                  Directorio del personal
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Personal a cargo del {role === "admin" ? "administrador" : "supervisor"}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    value={busquedaPersonal}
+                    onChange={(e) => setBusquedaPersonal(e.target.value)}
+                    placeholder="Buscar empleado..."
+                    className="h-9 w-56 rounded-md pl-8 text-xs font-semibold"
+                  />
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 gap-1.5 rounded-md text-[10px] font-black uppercase"
+                  onClick={() => setOrdenAZ((o) => (o === "asc" ? "desc" : "asc"))}
+                  title="Cambiar orden alfabético"
+                >
+                  {ordenAZ === "asc" ? <ArrowDownAZ size={14} /> : <ArrowUpZA size={14} />}
+                  {ordenAZ === "asc" ? "A – Z" : "Z – A"}
+                </Button>
+              </div>
             </div>
+
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                 <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-slate-800 dark:bg-slate-950/50">
@@ -477,7 +547,7 @@ export function TareasContainer() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {equipoVisible.map((miembro) => (
+                  {directorioFiltrado.map((miembro) => (
                     <tr
                       key={miembro.id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
@@ -501,12 +571,16 @@ export function TareasContainer() {
                       </td>
                     </tr>
                   ))}
-                  {equipoVisible.length === 0 && (
+                  {directorioFiltrado.length === 0 && (
                     <tr>
                       <td colSpan={3} className="p-8 text-center">
                         <div className="flex flex-col items-center justify-center text-slate-400">
                           <UsersRound size={32} className="mb-2 opacity-50" />
-                          <p>No hay personal asignado.</p>
+                          <p>
+                            {busquedaPersonal
+                              ? `Sin resultados para "${busquedaPersonal}".`
+                              : "No hay personal asignado."}
+                          </p>
                         </div>
                       </td>
                     </tr>

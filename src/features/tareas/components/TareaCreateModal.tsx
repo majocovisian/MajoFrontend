@@ -97,15 +97,14 @@ export function TareaCreateModal({
   };
 
   const toggleAsignado = (id: string) => {
-    setForm((prev) => {
-      const yaEstaAsignado = prev.asignadosIds.includes(id);
-      if (yaEstaAsignado) {
-        return { ...prev, asignadosIds: prev.asignadosIds.filter((x) => x !== id) };
-      }
-      return { ...prev, asignadosIds: [...prev.asignadosIds, id] };
-    });
+    const objetivo = String(id);
+    setForm((prev) => ({
+      ...prev,
+      asignadosIds: prev.asignadosIds.includes(objetivo)
+        ? prev.asignadosIds.filter((x) => String(x) !== objetivo)  // 👈 quita seguro
+        : [...prev.asignadosIds, objetivo],
+    }));
   };
-
   const handleCreate = () => {
     onCreate({ ...form, asignadosIds: asignadosEfectivos }); // 👈 usa los efectivos
     setForm(getInitialForm());
@@ -184,11 +183,18 @@ export function TareaCreateModal({
                       return (
                         <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
                           {persona.nombre}
-                          <X
-                            size={12}
-                            className="cursor-pointer rounded-full bg-white/20 hover:bg-white/40"
-                            onClick={() => toggleAsignado(id)}
-                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              toggleAsignado(id);
+                            }}
+                            className="cursor-pointer rounded-full bg-white/20 p-1 transition-colors hover:bg-white/30"
+                            title={`Quitar a ${persona.nombre}`}
+                          >
+                            <X size={12} className="pointer-events-none" />
+                          </button>
                         </Badge>
                       );
                     })}

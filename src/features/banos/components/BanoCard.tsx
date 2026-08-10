@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle2, Clock, Wrench } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Wrench, Trash2 } from "lucide-react";
 import type { Bano } from "@/types/bano.types";
 import type { LayoutRole } from "@/features/layout/types/layout.types";
 
@@ -16,7 +16,8 @@ interface BanoCardProps {
   currentUserName?: string;
   onOcupar?: (banoId: string) => void;
   onLiberar?: (banoId: string) => void;
-  onMaintenance?: (banoId: string) => void; // Ahora funciona como toggle para admin
+  onMaintenance?: (banoId: string) => void;
+  onDelete?: (banoId: string) => void;
   editComponent?: React.ReactNode;
   hideActions?: boolean;
   selectable?: boolean;
@@ -55,6 +56,7 @@ export function BanoCard({
   onOcupar,
   onLiberar,
   onMaintenance,
+  onDelete,
   editComponent,
   hideActions = false,
   selectable = false,
@@ -63,7 +65,7 @@ export function BanoCard({
 }: BanoCardProps) {
   const config = estadoConfig[bano.estado as keyof typeof estadoConfig];
   const IconComponent = config?.icon || CheckCircle2;
-  
+
   const isCurrentUserOccupyingBano = bano.estado === "ocupado" && bano.usuarioActual === currentUserName;
 
   return (
@@ -71,7 +73,6 @@ export function BanoCard({
       className={`overflow-hidden transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 ${selectable ? 'cursor-pointer hover:shadow-xl' : ''} ${isSelected ? 'ring-2 ring-teal-500' : ''}`}
       onClick={selectable ? onSelect : undefined}
     >
-      {/* IMAGEN */}
       <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
         <Image
           src={bano.imagenUrl || "/images/bano-1.jpg"}
@@ -83,7 +84,7 @@ export function BanoCard({
             target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e2e8f0' width='100' height='100'/%3E%3Ctext x='50' y='50' font-size='14' fill='%23475569' text-anchor='middle' dominant-baseline='middle'%3EBaño%3C/text%3E%3C/svg%3E";
           }}
         />
-        
+
         {/* BADGE ESTADO */}
         <div className="absolute top-2 right-2">
           <Badge variant={config.badge as any} className="flex items-center gap-1">
@@ -169,11 +170,20 @@ export function BanoCard({
         {!hideActions && role === "admin" && (
           <div className="space-y-2 pt-2">
             <div className="flex gap-2">
-              {editComponent ? (
-                <div className="flex-1">{editComponent}</div>
-              ) : null}
-              
-              {/* Botón Toggle Mantenimiento / Disponible */}
+              {editComponent ? <div className="flex-1">{editComponent}</div> : null}
+
+              {onDelete && (
+                <Button
+                  onClick={() => onDelete(bano.id)}
+                  variant="outline"
+                  size="sm"
+                  className="w-9 shrink-0 border-red-200 px-0 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/30"
+                  title="Eliminar baño"
+                >
+                  <Trash2 size={14} />
+                </Button>
+              )}
+
               <Button
                 onClick={() => onMaintenance?.(bano.id)}
                 variant={bano.estado === "mantenimiento" ? "default" : "outline"}
@@ -184,7 +194,6 @@ export function BanoCard({
               </Button>
             </div>
 
-            {/* Solo mostrar Liberar si está OCUPADO (no en mantenimiento) */}
             {bano.estado === "ocupado" && (
               <Button
                 onClick={() => onLiberar?.(bano.id)}

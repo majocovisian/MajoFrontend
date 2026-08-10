@@ -3,7 +3,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
-import type { Bano, CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
+import type { Bano, UpdateBanoDto } from "@/types/bano.types";
 import { banosService } from "../services/banosService";
 
 export function useBanosManager() {
@@ -50,11 +50,11 @@ export function useBanosManager() {
           prev.map((b) =>
             b.id === banoId
               ? {
-                  ...b,
-                  ...Object.fromEntries(
-                    Object.entries(tempState).map(([k]) => [k, undefined]),
-                  ),
-                }
+                ...b,
+                ...Object.fromEntries(
+                  Object.entries(tempState).map(([k]) => [k, undefined]),
+                ),
+              }
               : b,
           ),
         );
@@ -126,7 +126,7 @@ export function useBanosManager() {
     [optimisticUpdate],
   );
 
-  const crearBano = useCallback(async (data: CreateBanoDto) => {
+  const crearBano = useCallback(async (data: FormData) => {
     try {
       const nuevo = await banosService.crearBano(data);
       setBanos((prev) => [nuevo, ...prev]);
@@ -155,6 +155,20 @@ export function useBanosManager() {
     [],
   );
 
+  const eliminarBano = useCallback(async (banoId: string) => {
+    try {
+      await banosService.eliminarBano(banoId);
+      setBanos((prev) => prev.filter((b) => b.id !== banoId));
+      toast.success("Baño eliminado correctamente");
+      return true;
+    } catch (error) {
+      console.error("Error eliminando baño:", error);
+      toast.error("No se pudo eliminar el baño");
+      throw error;
+    }
+  }, []);
+
+
   return {
     banos,
     isLoading,
@@ -163,5 +177,6 @@ export function useBanosManager() {
     crearBano,
     actualizarBano,
     cambiarAMantenimiento,
+    eliminarBano,
   };
 }

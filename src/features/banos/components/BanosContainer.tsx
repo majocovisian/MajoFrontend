@@ -1,16 +1,16 @@
-// src/features/banos/components/BanosContainer.tsx
 "use client";
 
 import React from "react";
 import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
+import { EliminarBanoModal } from "./EliminarBanoModal";
 import { useBanosManager } from "../hooks/useBanosManager";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { Toilet } from "lucide-react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { toast } from "sonner";
-import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
+import type { Bano, CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
 
 export function BanosContainer() {
   const { role, user } = useLayoutSession();
@@ -22,9 +22,13 @@ export function BanosContainer() {
     crearBano,
     actualizarBano,
     cambiarAMantenimiento,
+    eliminarBano
   } = useBanosManager();
 
   const { formattedTime, formattedDate } = useClock();
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+  const [banoAEliminar, setBanoAEliminar] = React.useState<Bano | null>(null);
 
   // ✅ HANDLERS ASÍNCRONOS PARA ACCIONES DE TARJETA
   const handleOcupar = async (banoId: string) => {
@@ -76,7 +80,7 @@ export function BanosContainer() {
   };
 
   // ✅ WRAPPERS PARA ADAPTAR FIRMAS DE MODALES
-  const handleCrear = async (data: CreateBanoDto) => {
+  const handleCrear = async (data: FormData) => {
     try {
       await crearBano(data);
     } catch (error) {
@@ -89,6 +93,15 @@ export function BanosContainer() {
       await actualizarBano(id, data);
     } catch (error) {
       console.error("Error actualizando baño:", error);
+    }
+  };
+
+  // 👇 NUEVO: Handler para eliminar
+  const handleEliminar = async (banoId: string) => {
+    try {
+      await eliminarBano(banoId);
+    } catch (error) {
+      console.error("Error eliminando baño:", error);
     }
   };
 
@@ -190,6 +203,14 @@ export function BanosContainer() {
             onOcupar={() => handleOcupar(bano.id)}
             onLiberar={() => handleLiberar(bano.id)}
             onMaintenance={() => handleMaintenance(bano.id)}
+            onDelete={
+              role === "admin"
+                ? (id) => {
+                    setBanoAEliminar(banos.find((b) => b.id === id) ?? null);
+                    setIsDeleteModalOpen(true);
+                  }
+                : undefined
+            }
             editComponent={
               role === "admin" ? (
                 <EditarBanoModal bano={bano} onActualizar={handleActualizar} />
@@ -213,6 +234,14 @@ export function BanosContainer() {
           </p>
         </div>
       )}
+
+      {/* 👇 NUEVO: Modal de eliminación al final */}
+      <EliminarBanoModal
+        bano={banoAEliminar}
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleEliminar}
+      />
     </div>
   );
 }

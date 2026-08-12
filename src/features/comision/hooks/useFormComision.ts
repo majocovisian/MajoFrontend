@@ -1,73 +1,120 @@
-import { useState } from "react";
-import { Venta, EstadoVenta } from "@/types/comision.types";
+"use client";
+
+import { useState, useEffect } from "react";
 import { comisionService } from "../services/comisionService";
+import type {
+  Venta,
+  EstadoVentaBackend,
+  Campana,
+} from "@/types/comision.types";
+import type { UserRole } from "@/types/auth.types";
 
-export function useFormComision(onSuccess?: () => void) {
+// Estado inicial del formulario de venta.
+const FORM_INICIAL = {
+  dni_cliente: "",
+  nombre_cliente: "",
+  id_campana: null as number | null,
+  estado: "firmado" as EstadoVentaBackend,
+};
+
+// Hook que maneja el estado del formulario de crear/editar venta.
+// Recibe el rol para saber qué endpoint usar al crear.
+export function useFormComision(role?: UserRole, onSuccess?: () => void) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingSaleId, setEditingSaleId] = useState<number | null>(null);
+  const [editingSaleId, setEditingSaleId] = useState<string | null>(null);
+  const [formData, setFormData] = useState(FORM_INICIAL);
+  const [campanas, setCampanas] = useState<Campana[]>([]);
+  const [saving, setSaving] = useState(false);
+  // ID del asesor para quien se crea la venta (supervisor/admin)
+  const [idEmpleadoTarget, setIdEmpleadoTarget] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
-    dni: "",
-    nombre: "",
-    campana: "",
-    operadorDonante: "",
-    operadorContrata: "",
-    estado: "FIRMADO" as EstadoVenta,
-  });
+  // Carga las campañas al montar el hook.
+  useEffect(() => {
+    comisionService
+      .getCampanas()
+      .then(setCampanas)
+      .catch((err) => console.error("Error cargando campañas:", err));
+  }, []);
 
+  // Resetea el formulario a su estado inicial.
   const resetForm = () => {
-    setFormData({
-      dni: "",
-      nombre: "",
-      campana: "",
-      operadorDonante: "",
-      operadorContrata: "",
-      estado: "FIRMADO",
-    });
+    setFormData(FORM_INICIAL);
     setEditingSaleId(null);
+    setIdEmpleadoTarget(null);
   };
 
-  const openNew = () => {
+  // Abre el modal para crear una nueva venta.
+  // Si idEmpleado se pasa, es porque supervisor/admin crea para otro asesor.
+  const openNew = (idEmpleado?: string) => {
     resetForm();
+    if (idEmpleado) setIdEmpleadoTarget(idEmpleado);
     setIsModalOpen(true);
   };
 
+  // Abre el modal para editar una venta existente.
   const openEdit = (venta: Venta) => {
     setEditingSaleId(venta.id);
     setFormData({
-      dni: venta.dniCliente,
-      nombre: venta.nombreCliente,
-      campana: venta.campana,
-      operadorDonante: venta.operadorDonante,
-      operadorContrata: venta.operadorContrata,
+      dni_cliente: venta.dni_cliente,
+      nombre_cliente: venta.nombre_cliente,
+      id_campana: null,
       estado: venta.estado,
     });
     setIsModalOpen(true);
   };
 
+  // Guarda la venta según el rol y si es creación o edición.
+  // Empleado crea para sí, supervisor/admin crea para el asesor seleccionado.
   const handleSave = async () => {
-    if (!formData.dni || !formData.nombre || !formData.campana) {
-      alert("Por favor completa los campos obligatorios.");
+    if (!formData.dni_cliente.trim() || !formData.nombre_cliente.trim()) {
+      alert("DNI y Nombre del cliente son obligatorios.");
       return;
     }
 
-    const payload: Partial<Venta> = {
-      ...formData,
-      dniCliente: formData.dni,
-      nombreCliente: formData.nombre,
-      fechaVenta: new Date().toISOString().split('T')[0],
-    };
+    try {
+      setSaving(true);
 
-    const result = await comisionService.saveVenta(payload);
-    if (result.success) {
+      const payload = {
+        dni_cliente: formData.dni_cliente,
+        nombre_cliente: formData.nombre_cliente,
+        id_campana: formData.id_campana,
+        estado: formData.estado,
+      };
+
+      if (editingSaleId) {
+        // Editar venta existente (solo supervisor/admin)
+        await comisionService.actualizarVenta(editingSaleId, payload);
+      } else if (idEmpleadoTarget && role === "supervisor") {
+        // Supervisor crea para un asesor de su equipo
+        await comisionService.crearVentaParaAsesor(idEmpleadoTarget, payload);
+      } else if (idEmpleadoTarget && role === "admin") {
+        // Admin crea para cualquier asesor
+        await comisionService.crearVentaParaCualquierAsesor(
+          idEmpleadoTarget,
+          payload,
+        );
+      } else {
+        // Empleado crea para sí mismo
+        await comisionService.crearVenta(payload);
+      }
+
       setIsModalOpen(false);
+      resetForm();
       onSuccess?.();
+    } catch (error) {
+      console.error("Error guardando venta:", error);
+      alert("Error al guardar la venta. Intente nuevamente.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  // CORREGIDO: Tipado estricto keyof typeof formData en lugar de string
-  const setField = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  // Actualiza un campo específico del formulario.
+  const setField = (
+    field: keyof typeof formData,
+    value: string | number | null,
+  ) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return {
@@ -76,8 +123,11 @@ export function useFormComision(onSuccess?: () => void) {
     formData,
     setField,
     editingSaleId,
+    saving,
+    campanas,
+    idEmpleadoTarget,
     openNew,
     openEdit,
-    handleSave
+    handleSave,
   };
 }

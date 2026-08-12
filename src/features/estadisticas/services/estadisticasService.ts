@@ -1,39 +1,83 @@
-import { dataCalendarioMock } from "@/mocks/estadisticas.mock";
-import { EstadisticaFiltros, MetricCardData, CalendarData } from "@/types/estadisticas.types";
-import type { UserRole } from "@/types/auth.types";
+import { api } from "@/lib/axios";
+import type {
+  EstadisticaFiltros,
+  MetricCardData,
+  CalendarDayData,
+  UsuarioResumen,
+  ResumenPorRutaResponse,
+} from "@/types/estadisticas.types";
 
-export type { EstadisticaFiltros, MetricCardData };
+export type { EstadisticaFiltros, MetricCardData, CalendarDayData };
+
+// Convierte minutos totales a formato HH:MM (una sola linea, tecnico)
+const minutosToHHMM = (minutos: number): string => {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+// Desempaqueta el body considerando si el interceptor ya extrajo response.data o no
+const extraerBody = <T>(res: any): T => (res?.data ?? res) as T;
 
 export const estadisticasService = {
-  getCalendarData: (filtros: EstadisticaFiltros, role: UserRole = "admin") => {
-    return (dataCalendarioMock as CalendarData[]).filter((item: CalendarData) => {
-      const belongsToSupervisorTeam =
-        role !== "supervisor" || ["María López", "Carlos Paredes", "Ana Torres"].includes(String(item.empleado));
-      const dateValue = `${item.anio}-${String(item.mes).padStart(2, "0")}-${String(item.dia).padStart(2, "0")}`;
-      return (
-        belongsToSupervisorTeam &&
-        item.mes === filtros.mes &&
-        item.anio === filtros.anio &&
-        (!filtros.tipoEmpleado || item.tipoEmpleado === filtros.tipoEmpleado) &&
-        (!filtros.cargo || item.cargo === filtros.cargo) &&
-        (!filtros.area || item.area === filtros.area) &&
-        (!filtros.empleado || item.empleado === filtros.empleado) &&
-        (!filtros.dia || String(item.dia) === filtros.dia) &&
-        (!filtros.fechaDesde || dateValue >= filtros.fechaDesde) &&
-        (!filtros.fechaHasta || dateValue <= filtros.fechaHasta)
-      );
-    });
+  // Llama a la API real y devuelve datos transformados listos para el componente y las cards
+  getResumen: async (
+    filtros: EstadisticaFiltros,
+  ): Promise<{
+    usuario: UsuarioResumen;
+    data: CalendarDayData[];
+    metrics: MetricCardData[];
+  }> => {
+    const { anio, mes, empleadoId } = filtros;
+    const res = await api.get(`/api/estadisticas/${anio}/${mes}/${empleadoId}`);
+    const { usuario, dias, kpisMensual } =
+      extraerBody<ResumenPorRutaResponse>(res);
+
+    // Objeto dias { "YYYY-MM-DD": {...} } a array plano ordenado por dia
+    const data: CalendarDayData[] = Object.values(dias)
+      .map((d) => ({
+        dia: d.dia,
+        estado: d.estado,
+        registroId: d.registroId,
+        minutosTardanza: d.tardanza_minutos,
+        entrada: d.entrada,
+        inicioBreak: d.inicio_break,
+        finBreak: d.fin_break,
+        inicioAlmuerzo: d.inicio_almuerzo,
+        finAlmuerzo: d.fin_almuerzo,
+        salida: d.salida,
+      }))
+      .sort((a, b) => a.dia - b.dia);
+
+    // KPIs formateados (tiempos en HH:MM)
+    const metrics: MetricCardData[] = [
+      { t: "ASISTENCIAS", v: String(kpisMensual.asistencias) },
+      { t: "PUNTUAL", v: String(kpisMensual.puntual) },
+      { t: "TARDANZAS", v: String(kpisMensual.tardanza) },
+      { t: "FALTAS", v: String(kpisMensual.falta) },
+      { t: "JUSTIFICACIONES", v: String(kpisMensual.justificaciones) },
+      { t: "T. TARDANZA", v: minutosToHHMM(kpisMensual.tiempoTardanzaMinutos) },
+      { t: "T. BAÑO", v: minutosToHHMM(kpisMensual.tiempoBanoMinutos) },
+    ];
+
+    return { usuario, data, metrics };
   },
 
-  getMetrics: (role: UserRole = "admin") => {
-    // En un caso real, esto vendría del backend calculado. 
-    // Aquí devolvemos datos fijos para el mock.
-    return [
-      { t: role === "supervisor" ? "ASISTENCIAS EQUIPO" : "ASISTENCIAS", v: role === "supervisor" ? "12" : "20" },
-      { t: "TARDANZAS", v: role === "supervisor" ? "1" : "1" },
-      { t: "FALTAS", v: role === "supervisor" ? "2" : "3" },
-      { t: "T. TARDANZA", v: "01:05" },
-      { t: "T. BAÑO", v: "2:44" },
-    ];
-  }
+  // Lista de empleados para el combobox (GET /api/estadisticas/empleados)
+  // Lista de empleados para el combobox, filtrada por estado (GET /api/estadisticas/empleados?estado=)
+  getEmpleados: async (
+    estado: "activo" | "inactivo" | "todos" = "activo",
+  ): Promise<
+    {
+      id_empleado: string;
+      nombres: string;
+      apellidos: string;
+      usuario?: { estado: string };
+    }[]
+  > => {
+    const res = await api.get(`/api/estadisticas/empleados`, {
+      params: { estado },
+    });
+    return extraerBody(res);
+  },
 };

@@ -11,7 +11,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { EstadoJustificacion, Justificacion } from "@/types/justificacion.types";
+import type {
+  EstadoJustificacion,
+  Justificacion,
+} from "@/types/justificacion.types";
+import { etiquetaEstado } from "@/types/justificacion.types";
 
 interface Props {
   justificacion: Justificacion;
@@ -21,16 +25,20 @@ interface Props {
   onDownloadDocument: () => void;
 }
 
+// Estilos por estado REAL (lowercase) devuelto por la API
 const estadoStyles: Record<EstadoJustificacion, string> = {
-  Pendiente: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20",
-  Aprobado: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20",
-  Desaprobado: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/20",
+  pendiente:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20",
+  aprobado:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20",
+  rechazado:
+    "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/20",
 };
 
 const estadoAccent: Record<EstadoJustificacion, string> = {
-  Pendiente: "border-t-amber-500",
-  Aprobado: "border-t-emerald-500",
-  Desaprobado: "border-t-red-500",
+  pendiente: "border-t-amber-500",
+  aprobado: "border-t-emerald-500",
+  rechazado: "border-t-red-500",
 };
 
 export function JustificacionCard({
@@ -40,13 +48,14 @@ export function JustificacionCard({
   onViewDocument,
   onDownloadDocument,
 }: Props) {
-  const isPending = justificacion.estado === "Pendiente";
+  // Solo se puede aprobar/rechazar cuando esta pendiente
+  const isPending = justificacion.estado === "pendiente";
 
   return (
     <Card
       className={cn(
-        "group flex h-[435px] flex-col overflow-hidden rounded-md border border-t-4 border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900",
-        estadoAccent[justificacion.estado]
+        "group flex h-108.75 flex-col overflow-hidden rounded-md border border-t-4 border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900",
+        estadoAccent[justificacion.estado],
       )}
     >
       <CardContent className="flex h-full flex-1 flex-col p-5">
@@ -60,13 +69,18 @@ export function JustificacionCard({
                 {justificacion.empleado}
               </h3>
               <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                {justificacion.codigo} · {justificacion.dept}
+                {justificacion.codigo} · {justificacion.tipo}
               </p>
             </div>
           </div>
 
-          <Badge className={cn("shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest", estadoStyles[justificacion.estado])}>
-            {justificacion.estado}
+          <Badge
+            className={cn(
+              "shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest",
+              estadoStyles[justificacion.estado],
+            )}
+          >
+            {etiquetaEstado[justificacion.estado]}
           </Badge>
         </div>
 
@@ -86,7 +100,7 @@ export function JustificacionCard({
               Periodo
             </span>
             <span className="text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-              {justificacion.fechaInicio} / {justificacion.fechaFin}
+              {justificacion.fechas}
             </span>
           </div>
 
@@ -96,7 +110,10 @@ export function JustificacionCard({
               Solicita
             </span>
             <span className="text-right text-xs font-bold uppercase text-[#004a99] dark:text-blue-200">
-              {justificacion.solicitanteRol === "supervisor" ? "Supervisor" : "Empleado"}
+              {justificacion.supervisor ||
+                (justificacion.solicitanteRol === "supervisor"
+                  ? "Supervisor"
+                  : "Admin")}
             </span>
           </div>
         </div>
@@ -107,7 +124,9 @@ export function JustificacionCard({
 
         {justificacion.comentarioAdmin && (
           <div className="mt-4 min-h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-            <span className="font-black uppercase text-slate-400">Comentario admin: </span>
+            <span className="font-black uppercase text-slate-400">
+              Comentario admin:{" "}
+            </span>
             {justificacion.comentarioAdmin}
           </div>
         )}
@@ -120,16 +139,31 @@ export function JustificacionCard({
               {justificacion.documento.originalName}
             </p>
             <p className="line-clamp-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              {justificacion.documento.mimeType} · {justificacion.documento.sizeLabel}
+              {justificacion.documento.tieneArchivo
+                ? "Documento adjunto"
+                : "Sin documento"}
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Button variant="outline" size="sm" className="h-8 rounded-md text-[10px] font-black uppercase" onClick={onViewDocument}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-md text-[10px] font-black uppercase"
+              onClick={onViewDocument}
+              disabled={!justificacion.documento.tieneArchivo}
+            >
               <Eye size={14} />
               Ver
             </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" onClick={onDownloadDocument} title="Descargar PDF">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 rounded-md"
+              onClick={onDownloadDocument}
+              title="Descargar documento"
+              disabled={!justificacion.documento.tieneArchivo}
+            >
               <Download size={15} />
             </Button>
             <Button

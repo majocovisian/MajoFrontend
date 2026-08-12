@@ -17,8 +17,24 @@ import type {
   EstadoJustificacion,
   Justificacion,
 } from "@/types/justificacion.types";
-import { CheckCircle2, Clock3, FileCheck2, FileText, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  FileCheck2,
+  FileText,
+  XCircle,
+  Loader2,
+} from "lucide-react";
 
+// Deduplica por id+fechaInicio+estado: garantiza nunca duplicados en UI, sin importar lo que entregue el hook
+const deduplicarJustificaciones = (lista: Justificacion[]): Justificacion[] =>
+  Array.from(
+    new Map(
+      lista.map((j) => [`${j.id}-${j.fechaInicio}-${j.estado}`, j]),
+    ).values(),
+  );
+
+// Configuracion visual por estado: value es el estado REAL (lowercase), label es lo que se muestra
 const estados: Array<{
   value: EstadoJustificacion;
   label: string;
@@ -26,19 +42,19 @@ const estados: Array<{
   className: string;
 }> = [
   {
-    value: "Pendiente",
+    value: "pendiente",
     label: "Pendientes",
     icon: Clock3,
     className: "text-amber-600",
   },
   {
-    value: "Aprobado",
+    value: "aprobado",
     label: "Aprobadas",
     icon: CheckCircle2,
     className: "text-emerald-600",
   },
   {
-    value: "Desaprobado",
+    value: "rechazado",
     label: "Desaprobadas",
     icon: XCircle,
     className: "text-red-600",
@@ -112,7 +128,7 @@ function JustificacionesGrid({
     <div className={`grid auto-rows-fr gap-4 ${columnsClassName}`}>
       {items.map((j) => (
         <JustificacionCard
-          key={j.id}
+          key={`${j.id}-${j.fechaInicio}-${j.estado}`}
           justificacion={j}
           onApprove={() => onApprove(j)}
           onReject={() => onReject(j)}
@@ -125,9 +141,11 @@ function JustificacionesGrid({
 }
 
 export function JustificacionesContainer() {
+  // Renombramos a Raw lo que viene del hook para deduplicarlo antes de renderizar
   const {
-    justificacionesPorEstado,
+    justificacionesPorEstado: justificacionesPorEstadoRaw,
     selectedJustificacion,
+    loading,
     isAprobarModalOpen,
     setIsAprobarModalOpen,
     isDesaprobarModalOpen,
@@ -141,6 +159,19 @@ export function JustificacionesContainer() {
     openDocumento,
   } = useJustificaciones();
 
+  // DEDUP FINAL e infalible: limpia cada bucket por estado justo antes de renderizar
+  const justificacionesPorEstado = React.useMemo(() => {
+    return {
+      pendiente: deduplicarJustificaciones(
+        justificacionesPorEstadoRaw.pendiente,
+      ),
+      aprobado: deduplicarJustificaciones(justificacionesPorEstadoRaw.aprobado),
+      rechazado: deduplicarJustificaciones(
+        justificacionesPorEstadoRaw.rechazado,
+      ),
+    };
+  }, [justificacionesPorEstadoRaw]);
+
   const [currentTime, setCurrentTime] = React.useState(new Date());
 
   React.useEffect(() => {
@@ -148,11 +179,14 @@ export function JustificacionesContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedTime = currentTime
+    .toLocaleTimeString("es-PE", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
   const formattedDate = currentTime.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -161,8 +195,8 @@ export function JustificacionesContainer() {
   });
 
   return (
-    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
-      {/* ── HEADER ── */}
+    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-dark-bg md:p-6 xl:p-8">
+      {/* ── HEADER ─ */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -190,6 +224,7 @@ export function JustificacionesContainer() {
         </div>
       </header>
 
+      {/* KPIs por estado (claves lowercase reales) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {estados.map(({ value, label, icon: Icon, className }) => (
           <div
@@ -233,18 +268,24 @@ export function JustificacionesContainer() {
         </TabsList>
 
         <TabsContent value="tablero" className="mt-0">
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-            {estados.map((estado) => (
-              <JustificacionStateSection
-                key={estado.value}
-                estado={estado.value}
-                items={justificacionesPorEstado[estado.value]}
-                onApprove={openApprove}
-                onReject={openReject}
-                onViewDocument={openDocumento}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div className="flex min-h-44 items-center justify-center rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <Loader2 size={28} className="animate-spin text-[#0061bd]" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+              {estados.map((estado) => (
+                <JustificacionStateSection
+                  key={estado.value}
+                  estado={estado.value}
+                  items={justificacionesPorEstado[estado.value]}
+                  onApprove={openApprove}
+                  onReject={openReject}
+                  onViewDocument={openDocumento}
+                />
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         {estados.map((estado) => (

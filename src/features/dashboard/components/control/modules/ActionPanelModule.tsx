@@ -1,6 +1,5 @@
 // src/features/dashboard/components/control/modules/ActionPanelModule.tsx
 "use client";
-
 import React from "react";
 import {
   LogIn,
@@ -10,10 +9,11 @@ import {
   LogOut,
   FileText,
   Receipt,
+  ReceiptText,
   Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic"; // Ajusta si exportas el tipo
+import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
 
 interface ActionPanelModuleProps {
   logic: UseAttendanceLogicReturn;
@@ -21,6 +21,7 @@ interface ActionPanelModuleProps {
   onReturnBano: () => void;
   onDocsClick: () => void;
   onReceiptsClick: () => void;
+  onFacturaClick: () => void; // 👈 NUEVA
 }
 
 export function ActionPanelModule({
@@ -29,6 +30,7 @@ export function ActionPanelModule({
   onReturnBano,
   onDocsClick,
   onReceiptsClick,
+  onFacturaClick, // 👈 NUEVA
 }: ActionPanelModuleProps) {
   const {
     shiftState,
@@ -49,7 +51,7 @@ export function ActionPanelModule({
         <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
           <LogIn size={14} /> Panel de Acciones de Jornada
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <Button
             onClick={() => handleMarkAction("entrada")}
             disabled={shiftState !== "NOT_STARTED"}
@@ -181,6 +183,15 @@ export function ActionPanelModule({
           >
             <Receipt size={22} className="text-white" />
             <span>REC. HONORARIOS</span>
+          </Button>
+
+          {/* 🆕 NUEVO: VER FACTURA */}
+          <Button
+            onClick={onFacturaClick}
+            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-linear-to-br from-sky-600 to-cyan-800 hover:from-sky-500 hover:to-cyan-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-sky-500/20"
+          >
+            <ReceiptText size={22} className="text-white" />
+            <span>VER FACTURA</span>
           </Button>
         </div>
       </section>

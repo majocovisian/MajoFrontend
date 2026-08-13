@@ -8,10 +8,12 @@ const api = axios.create({
 });
 
 // Request Interceptor
-api.interceptors.request.use(
-  (config) => config, // La cookie se envía sola por withCredentials: true
-  (error) => Promise.reject(error),
-);
+api.interceptors.request.use((config) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    config.headers.delete("Content-Type");
+  }
+  return config;
+});
 
 // Response Interceptor
 api.interceptors.response.use(

@@ -1,6 +1,5 @@
 // src/features/dashboard/components/ControlAsistencia.tsx
 "use client";
-
 import React, { useState } from "react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { Clock } from "lucide-react";
@@ -22,14 +21,13 @@ export function ControlAsistencia() {
   const [banosModalOpen, setBanosModalOpen] = useState(false);
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [showReceiptsModal, setShowReceiptsModal] = useState(false);
+  const [showFacturaModal, setShowFacturaModal] = useState(false); // 👈 NUEVO
   const [selectedDayInfo, setSelectedDayInfo] = useState<any>(null);
 
-  // Handler para retorno de baño (CORREGIDO: convierte ID a number y retorna Promise)
+  // Handler para retorno de baño
   const handleReturnBano = async () => {
     if (!activeBano || !logic.user?.id) return;
-
     try {
-      // Convierte banoId a number explícitamente
       await logic.liberarBano(
         Number(activeBano.banoId),
         logic.user.id.toString(),
@@ -41,7 +39,7 @@ export function ControlAsistencia() {
     }
   };
 
-  // Handler para seleccionar baño (CORREGIDO: ahora es async y retorna Promise<void>)
+  // Handler para seleccionar baño
   const handleBanoSelected = async (bano: any) => {
     try {
       startBanoUsage(bano.id, bano.nombre, logic.selectedEmployee);
@@ -108,8 +106,8 @@ export function ControlAsistencia() {
         onReturnBano={handleReturnBano}
         onDocsClick={() => setShowDocsModal(true)}
         onReceiptsClick={() => setShowReceiptsModal(true)}
+        onFacturaClick={() => setShowFacturaModal(true)} // 👈 NUEVO
       />
-
       <MetricsCalendarModule logic={logic} onDaySelect={setSelectedDayInfo} />
 
       {/* CONTENEDOR DE MODALES */}
@@ -118,12 +116,14 @@ export function ControlAsistencia() {
         setShowDocs={setShowDocsModal}
         showReceipts={showReceiptsModal}
         setShowReceipts={setShowReceiptsModal}
+        showFactura={showFacturaModal}          // 👈 NUEVO
+        setShowFactura={setShowFacturaModal}    // 👈 NUEVO
         selectedDayInfo={selectedDayInfo}
         setSelectedDayInfo={setSelectedDayInfo}
         logic={logic}
       />
 
-      {/* Modal de Baños (CORREGIDO: usa handleBanoSelected async) */}
+      {/* Modal de Baños */}
       <BanosModal
         open={banosModalOpen}
         onOpenChange={setBanosModalOpen}

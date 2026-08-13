@@ -5,7 +5,6 @@ export interface Factura {
   rol: "Empleado" | "Practicante" | "Supervisor";
   area: string;
   ruc: string;
-  monto: number;
   estado: "Subida" | "Pendiente" | "Reemplazada";
   fecha: string;
   periodo: string;

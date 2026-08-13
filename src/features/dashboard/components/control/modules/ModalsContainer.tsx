@@ -39,6 +39,7 @@ import { MESES } from "@/features/dashboard/constants/dashboard.constants";
 import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
 import { honorariosService } from "@/features/honorarios/services/honorariosService";
 import type { MiEstadoHonorarios } from "@/features/honorarios/services/honorariosService";
+import { FacturaEmpleadoModal } from "@/features/facturas/components/FacturaEmpleadoModal"; // 👈 NUEVO
 
 interface ModalsContainerProps {
   showDocs: boolean;
@@ -47,6 +48,8 @@ interface ModalsContainerProps {
   setShowReceipts: (v: boolean) => void;
   selectedDayInfo: any;
   setSelectedDayInfo: (v: any) => void;
+  showFactura: boolean; // 👈 NUEVO
+  setShowFactura: (v: boolean) => void; // 👈 NUEVO
   logic: UseAttendanceLogicReturn;
 }
 
@@ -57,6 +60,8 @@ export function ModalsContainer({
   setShowReceipts,
   selectedDayInfo,
   setSelectedDayInfo,
+  showFactura, // 👈 NUEVO
+  setShowFactura, // 👈 NUEVO
   logic,
 }: ModalsContainerProps) {
   const [documentsList, setDocumentsList] = useState<any[]>([]);
@@ -251,9 +256,15 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL RECIBOS POR HONORARIOS - CONECTADO AL BACKEND */}
+      {/* MODAL RECIBOS POR HONORARIOS - CONECTADO AL BACKEND (SIN DESBORDE) */}
       <Dialog open={showReceipts} onOpenChange={setShowReceipts}>
-        <DialogContent className="w-[min(580px,calc(100vw-2rem))] max-w-[min(580px,calc(100vw-2rem))] sm:max-w-[min(580px,calc(100vw-2rem))] bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6">
+        <DialogContent
+          className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-hidden"
+          style={{
+            width: "min(580px, calc(100vw - 2rem))",
+            maxWidth: "min(580px, calc(100vw - 2rem))",
+          }}
+        >
           <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
             <DialogTitle className="text-xl font-black text-violet-600 dark:text-[#c084fc] flex items-center gap-2">
               <Receipt size={24} /> Pago de Honorarios
@@ -403,6 +414,9 @@ export function ModalsContainer({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* 🆕 MODAL VER FACTURA (empleado) */}
+      <FacturaEmpleadoModal open={showFactura} onOpenChange={setShowFactura} />
     </>
   );
 }
@@ -455,8 +469,9 @@ function RecibosHonorariosEmpleadoContent() {
         estado.anioActual,
       );
 
+      // 👇 FIX: acceso seguro a mensaje (evita error de TS)
       setUploadMessage(
-        `✅ ${resultado.mensaje || "Recibo subido correctamente"}`,
+        `✅ ${(resultado as any)?.mensaje || "Recibo subido correctamente"}`,
       );
 
       // Recargar estado
@@ -491,7 +506,7 @@ function RecibosHonorariosEmpleadoContent() {
   }
 
   return (
-    <div className="space-y-4 my-4">
+    <div className="my-4 w-full max-w-full space-y-4">
       <input
         ref={fileInputRef}
         type="file"
@@ -530,11 +545,11 @@ function RecibosHonorariosEmpleadoContent() {
         </div>
 
         {estado.yaEnvio && estado.recibo && (
-          <div className="mt-3 flex items-center justify-between rounded-lg bg-white/60 dark:bg-slate-900/40 p-3">
-            <div className="flex items-center gap-2">
-              <FileText size={16} className="text-violet-500" />
-              <div>
-                <p className="text-xs font-bold text-slate-800 dark:text-white">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-white/60 dark:bg-slate-900/40 p-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <FileText size={16} className="shrink-0 text-violet-500" />
+              <div className="min-w-0">
+                <p className="break-all text-xs font-bold text-slate-800 dark:text-white">
                   {estado.recibo.nombreArchivo || "Recibo enviado"}
                 </p>
                 <p className="text-[10px] text-slate-500">
@@ -548,7 +563,7 @@ function RecibosHonorariosEmpleadoContent() {
               onClick={() =>
                 honorariosService.descargarRecibo(estado.recibo!.id)
               }
-              className="h-8 w-8 rounded-lg text-slate-500 hover:text-violet-600"
+              className="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-violet-600"
               title="Descargar mi recibo"
             >
               <Download size={15} />

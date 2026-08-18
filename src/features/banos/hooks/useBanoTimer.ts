@@ -1,145 +1,108 @@
+// src/features/banos/hooks/useBanoTimer.ts
 "use client";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { banosService } from "../services/banosService";
 
-import { useState, useEffect } from "react";
+const LIMITE_FALLBACK_SEG = 20 * 60;
 
-interface BanoUsageRecord {
-  id: string;
-  banoId: string;
-  banoNombre: string;
-  usuario: string;
-  horaEntrada: string;
-  horaSalida?: string;
-  duracion?: number; // en segundos
-  timestamp: number;
-}
+export function useBanoTimer(idEmpleado: string | null) {
+  const [limiteSeg, setLimiteSeg] = useState(LIMITE_FALLBACK_SEG);
+  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0);
+  const [exceso, setExceso] = useState(0);
+  const [restante, setRestante] = useState(LIMITE_FALLBACK_SEG);
+  const [activo, setActivo] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-interface UseBanoTimerReturn {
-  isInBano: boolean;
-  activeBano: BanoUsageRecord | null;
-  duracion: number;
-  formatDuracion: string;
-  startBanoUsage: (banoId: string, banoNombre: string, usuario: string) => void;
-  endBanoUsage: () => BanoUsageRecord | null;
-  getAllRecords: () => BanoUsageRecord[];
-  formatTime: (seconds: number) => string;
-}
-
-const STORAGE_KEY = "majo_bano_usage_records";
-const ACTIVE_BANO_KEY = "majo_active_bano";
-
-export function useBanoTimer(): UseBanoTimerReturn {
-  const [isInBano, setIsInBano] = useState(false);
-  const [activeBano, setActiveBano] = useState<BanoUsageRecord | null>(null);
-  const [duracion, setDuracion] = useState(0);
-
-  // Cargar datos del localStorage al montar
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedActive = localStorage.getItem(ACTIVE_BANO_KEY);
-      if (savedActive) {
-        try {
-          const parsed = JSON.parse(savedActive);
-          setActiveBano(parsed);
-          setIsInBano(true);
-          setDuracion(0);
-        } catch (e) {
-          console.error("Error loading active bano:", e);
-        }
-      }
+  const detenerIntervalo = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
     }
   }, []);
 
-  // Cronómetro activo
-  useEffect(() => {
-    if (!isInBano) return;
-
-    const interval = setInterval(() => {
-      setDuracion((prev) => prev + 1);
+  const arrancarIntervalo = useCallback(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      setTiempoTranscurrido((prev) => prev + 1);
     }, 1000);
+  }, []);
 
-    return () => clearInterval(interval);
-  }, [isInBano]);
+  // exceso y restante siempre derivados del total y del limite real
+  useEffect(() => {
+    setExceso(Math.max(0, tiempoTranscurrido - limiteSeg));
+    setRestante(Math.max(0, limiteSeg - tiempoTranscurrido));
+  }, [tiempoTranscurrido, limiteSeg]);
 
-  const formatTime = (seconds: number): string => {
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    return `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const startBanoUsage = (banoId: string, banoNombre: string, usuario: string) => {
-    const now = new Date();
-    const record: BanoUsageRecord = {
-      id: `BANO-${Date.now()}`,
-      banoId,
-      banoNombre,
-      usuario,
-      horaEntrada: now.toLocaleTimeString("es-ES"),
-      timestamp: Date.now(),
-    };
-
-    setActiveBano(record);
-    setIsInBano(true);
-    setDuracion(0);
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem(ACTIVE_BANO_KEY, JSON.stringify(record));
-    }
-  };
-
-  const endBanoUsage = (): BanoUsageRecord | null => {
-    if (!activeBano) return null;
-
-    const now = new Date();
-    const recordCompleto: BanoUsageRecord = {
-      ...activeBano,
-      horaSalida: now.toLocaleTimeString("es-ES"),
-      duracion,
-    };
-
-    // Guardar en historial
-    if (typeof window !== "undefined") {
-      const existingRecords = localStorage.getItem(STORAGE_KEY);
-      let records: BanoUsageRecord[] = [];
-
-      try {
-        records = existingRecords ? JSON.parse(existingRecords) : [];
-      } catch (e) {
-        console.error("Error parsing records:", e);
-      }
-
-      records.push(recordCompleto);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      localStorage.removeItem(ACTIVE_BANO_KEY);
-    }
-
-    setActiveBano(null);
-    setIsInBano(false);
-    setDuracion(0);
-
-    return recordCompleto;
-  };
-
-  const getAllRecords = (): BanoUsageRecord[] => {
-    if (typeof window === "undefined") return [];
-
-    const saved = localStorage.getItem(STORAGE_KEY);
+  // Sincronizacion con el servidor: el servidor dice cuantos segundos
+  // lleva el turno abierto. El navegador solo suma +1 por segundo.
+  const sincronizarConBackend = useCallback(async () => {
+    if (!idEmpleado) return;
     try {
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.error("Error loading records:", e);
-      return [];
+      const data = await banosService.obtenerExcesoDiario(idEmpleado);
+      const limite = (data.limite_min ?? 20) * 60;
+      setLimiteSeg(limite);
+      const baseSeg = (data.tiempo_total_min ?? 0) * 60;
+      const turnoSeg = data.turno_activo_segundos ?? null;
+      setActivo(turnoSeg !== null);
+      setTiempoTranscurrido(baseSeg + (turnoSeg ?? 0));
+      if (turnoSeg !== null) arrancarIntervalo();
+      else detenerIntervalo();
+    } catch (err) {
+      console.error("Error sincronizando exceso diario:", err);
     }
-  };
+  }, [idEmpleado, arrancarIntervalo, detenerIntervalo]);
+
+  // Hidratacion al montar / F5
+  useEffect(() => {
+    sincronizarConBackend();
+    return detenerIntervalo;
+  }, [sincronizarConBackend, detenerIntervalo]);
+
+  // Despues de ocupar el baño: el servidor ya creo el turno,
+  // solo sincroniza y deja que el intervalo corra.
+  const iniciarTimer = useCallback(async () => {
+    setLoading(true);
+    await sincronizarConBackend();
+    setLoading(false);
+  }, [sincronizarConBackend]);
+
+  // Despues de liberar: detiene el tick y resincroniza totales.
+  const detenerTimer = useCallback(async () => {
+    detenerIntervalo();
+    setActivo(false);
+    await sincronizarConBackend();
+  }, [sincronizarConBackend, detenerIntervalo]);
+
+  // Compatibilidad con el componente: ahora solo resincroniza.
+  const hidratarEstado = useCallback(
+    (
+      _turnoActivo?: { hora_inicio: string } | null,
+      _tiempoTotalMin?: number,
+      _excesoMin?: number,
+    ) => {
+      sincronizarConBackend();
+    },
+    [sincronizarConBackend],
+  );
 
   return {
-    isInBano,
-    activeBano,
-    duracion,
-    formatDuracion: formatTime(duracion),
-    startBanoUsage,
-    endBanoUsage,
-    getAllRecords,
-    formatTime,
+    tiempoTranscurrido,
+    exceso,
+    restante,
+    activo,
+    loading,
+    limiteSeg,
+    iniciarTimer,
+    detenerTimer,
+    hidratarEstado,
+    sincronizarConBackend,
+    formatoTiempo: (segundos: number) => {
+      const m = Math.floor(segundos / 60)
+        .toString()
+        .padStart(2, "0");
+      const s = (segundos % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    },
   };
 }

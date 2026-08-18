@@ -45,8 +45,12 @@ interface Props {
   role: UserRole;
 }
 
-const ANIOS = Array.from({ length: 10 }, (_, i) =>
-  (new Date().getFullYear() - i).toString(),
+// ✅ AÑOS DINÁMICOS: desde 2025 hasta el año actual del sistema.
+//    2026 → [2025, 2026] · 2027 → [2025, 2026, 2027] (automático, sin tocar código)
+const ANIO_INICIO = 2025;
+const ANIOS = Array.from(
+  { length: Math.max(new Date().getFullYear(), ANIO_INICIO) - ANIO_INICIO + 1 },
+  (_, i) => (ANIO_INICIO + i).toString(),
 );
 
 const MESES = [
@@ -82,7 +86,6 @@ export function EstadisticasFilters({
   role,
 }: Props) {
   const [open, setOpen] = React.useState(false);
-
   const empleadoSeleccionado = empleados.find(
     (emp) => emp.id_empleado === filtros.empleadoId,
   );
@@ -107,7 +110,7 @@ export function EstadisticasFilters({
             muestraFiltroEstado ? "md:grid-cols-4" : "md:grid-cols-3",
           )}
         >
-          {/* COMBOBOX BUSCABLE DE EMPLEADOS */}
+          {/* 1️⃣ EMPLEADO */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Empleado
@@ -178,7 +181,7 @@ export function EstadisticasFilters({
             </Popover>
           </div>
 
-          {/* SELECT DE ESTADO (SOLO ADMIN) */}
+          {/* 2️⃣ ESTADO (SOLO ADMIN) */}
           {muestraFiltroEstado && (
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
@@ -198,25 +201,7 @@ export function EstadisticasFilters({
             </div>
           )}
 
-          {/* SELECT DE AÑO */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
-              Año
-            </label>
-            <select
-              value={filtros.anio}
-              onChange={(e) => updateFiltro("anio", e.target.value)}
-              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            >
-              {ANIOS.map((anio) => (
-                <option key={anio} value={anio}>
-                  {anio}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* SELECT DE MES */}
+          {/* 3️⃣ MES (antes iba después del año) */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Mes
@@ -229,6 +214,24 @@ export function EstadisticasFilters({
               {MESES.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 4️⃣ AÑO (solo 2025 → actual, automático) */}
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+              Año
+            </label>
+            <select
+              value={filtros.anio}
+              onChange={(e) => updateFiltro("anio", e.target.value)}
+              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            >
+              {ANIOS.map((anio) => (
+                <option key={anio} value={anio}>
+                  {anio}
                 </option>
               ))}
             </select>

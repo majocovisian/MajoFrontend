@@ -3,20 +3,28 @@
 
 import React from "react";
 import Image from "next/image";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle2, Clock, Wrench } from "lucide-react";
-import type { Bano } from "@/types/bano.types";
+import { AlertCircle, CheckCircle2, Clock, Wrench, Trash2 } from "lucide-react";
+import type { Bano } from "@/types/bano.types"; // ✅ ruta corregida
 import type { LayoutRole } from "@/features/layout/types/layout.types";
 
 interface BanoCardProps {
   bano: Bano;
   role: LayoutRole;
+  currentUserId?: string;
   currentUserName?: string;
-  onOcupar?: (banoId: string) => void;
-  onLiberar?: (banoId: string) => void;
-  onMaintenance?: (banoId: string) => void; // Ahora funciona como toggle para admin
+  onOcupar?: () => void;
+  onLiberar?: () => void;
+  onMaintenance?: () => void;
+  onEliminar?: () => void;
   editComponent?: React.ReactNode;
   hideActions?: boolean;
   selectable?: boolean;
@@ -51,10 +59,12 @@ const estadoConfig = {
 export function BanoCard({
   bano,
   role,
+  currentUserId,
   currentUserName,
   onOcupar,
   onLiberar,
   onMaintenance,
+  onEliminar,
   editComponent,
   hideActions = false,
   selectable = false,
@@ -63,30 +73,41 @@ export function BanoCard({
 }: BanoCardProps) {
   const config = estadoConfig[bano.estado as keyof typeof estadoConfig];
   const IconComponent = config?.icon || CheckCircle2;
-  
-  const isCurrentUserOccupyingBano = bano.estado === "ocupado" && bano.usuarioActual === currentUserName;
+
+  // ✅ Verificar si el usuario actual ocupa este baño
+  const isCurrentUserOccupying =
+    bano.estado === "ocupado" && bano.ocupado_por?.id === currentUserId;
+
+  // ✅ Nombre del ocupante
+  const ocupanteNombre = bano.ocupado_por
+    ? `${bano.ocupado_por.nombres} ${bano.ocupado_por.apellidos}`
+    : null;
 
   return (
     <Card
-      className={`overflow-hidden transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 ${selectable ? 'cursor-pointer hover:shadow-xl' : ''} ${isSelected ? 'ring-2 ring-teal-500' : ''}`}
+      className={`overflow-hidden transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 ${selectable ? "cursor-pointer hover:shadow-xl" : ""} ${isSelected ? "ring-2 ring-teal-500" : ""}`}
       onClick={selectable ? onSelect : undefined}
     >
       {/* IMAGEN */}
       <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
         <Image
-          src={bano.imagenUrl || "/images/bano-1.jpg"}
+          src={bano.url_imagen || "/images/bano-1.jpg"}
           alt={bano.nombre}
           fill
           className="object-cover"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e2e8f0' width='100' height='100'/%3E%3Ctext x='50' y='50' font-size='14' fill='%23475569' text-anchor='middle' dominant-baseline='middle'%3EBaño%3C/text%3E%3C/svg%3E";
+            target.src =
+              "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e2e8f0' width='100' height='100'/%3E%3Ctext x='50' y='50' font-size='14' fill='%23475569' text-anchor='middle' dominant-baseline='middle'%3EBaño%3C/text%3E%3C/svg%3E";
           }}
         />
-        
+
         {/* BADGE ESTADO */}
         <div className="absolute top-2 right-2">
-          <Badge variant={config.badge as any} className="flex items-center gap-1">
+          <Badge
+            variant={config.badge as any}
+            className="flex items-center gap-1"
+          >
             <IconComponent size={14} />
             {bano.estado.charAt(0).toUpperCase() + bano.estado.slice(1)}
           </Badge>
@@ -95,7 +116,10 @@ export function BanoCard({
         {/* PISO */}
         {bano.piso && (
           <div className="absolute top-2 left-2">
-            <Badge variant="outline" className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+            <Badge
+              variant="outline"
+              className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm"
+            >
               Piso {bano.piso}
             </Badge>
           </div>
@@ -107,16 +131,20 @@ export function BanoCard({
         <CardTitle className="text-lg">{bano.nombre}</CardTitle>
         <CardDescription className="flex items-center gap-1">
           <Clock size={14} />
-          Limpieza: {bano.ultimaLimpieza || "No registrada"}
+          {ocupanteNombre
+            ? `Ocupado desde: ${new Date(bano.ocupado_por!.hora_inicio).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}`
+            : "Disponible"}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {/* USUARIO ACTUAL */}
-        {bano.estado === "ocupado" && bano.usuarioActual && (
-          <div className={`p-2 rounded-md ${config.bgClass} ${config.textClass}`}>
+        {bano.estado === "ocupado" && ocupanteNombre && (
+          <div
+            className={`p-2 rounded-md ${config.bgClass} ${config.textClass}`}
+          >
             <p className="text-sm font-medium">
-              Ocupado por: <span className="font-bold">{bano.usuarioActual}</span>
+              Ocupado por: <span className="font-bold">{ocupanteNombre}</span>
             </p>
           </div>
         )}
@@ -124,7 +152,9 @@ export function BanoCard({
         {/* MENSAJES DE ESTADO */}
         {bano.estado === "mantenimiento" && (
           <div className="p-2 rounded-md bg-yellow-50 dark:bg-yellow-950/20 text-yellow-700 dark:text-yellow-400">
-            <p className="text-sm font-medium">En mantenimiento - No disponible</p>
+            <p className="text-sm font-medium">
+              En mantenimiento - No disponible
+            </p>
           </div>
         )}
 
@@ -133,7 +163,10 @@ export function BanoCard({
           <div className="flex gap-2 pt-2">
             {bano.estado === "disponible" && (
               <Button
-                onClick={() => onOcupar?.(bano.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOcupar?.();
+                }}
                 className="w-full bg-green-600 hover:bg-green-700"
                 size="sm"
               >
@@ -141,9 +174,12 @@ export function BanoCard({
               </Button>
             )}
 
-            {isCurrentUserOccupyingBano && (
+            {isCurrentUserOccupying && (
               <Button
-                onClick={() => onLiberar?.(bano.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLiberar?.();
+                }}
                 className="w-full bg-orange-600 hover:bg-orange-700"
                 size="sm"
               >
@@ -151,7 +187,7 @@ export function BanoCard({
               </Button>
             )}
 
-            {bano.estado === "ocupado" && !isCurrentUserOccupyingBano && (
+            {bano.estado === "ocupado" && !isCurrentUserOccupying && (
               <Button disabled className="w-full" size="sm">
                 Ocupado
               </Button>
@@ -172,22 +208,44 @@ export function BanoCard({
               {editComponent ? (
                 <div className="flex-1">{editComponent}</div>
               ) : null}
-              
-              {/* Botón Toggle Mantenimiento / Disponible */}
+
               <Button
-                onClick={() => onMaintenance?.(bano.id)}
-                variant={bano.estado === "mantenimiento" ? "default" : "outline"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMaintenance?.();
+                }}
+                variant={
+                  bano.estado === "mantenimiento" ? "default" : "outline"
+                }
                 size="sm"
                 className="flex-1"
               >
-                {bano.estado === "mantenimiento" ? "Salir Mant." : "Marcar Mant."}
+                {bano.estado === "mantenimiento"
+                  ? "Salir Mant."
+                  : "Marcar Mant."}
+              </Button>
+
+              <Button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm(`¿Eliminar baño "${bano.nombre}"?`)) {
+                    onEliminar?.();
+                  }
+                }}
+                variant="destructive"
+                size="sm"
+                className="px-2"
+              >
+                <Trash2 size={14} />
               </Button>
             </div>
 
-            {/* Solo mostrar Liberar si está OCUPADO (no en mantenimiento) */}
             {bano.estado === "ocupado" && (
               <Button
-                onClick={() => onLiberar?.(bano.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLiberar?.();
+                }}
                 variant="destructive"
                 size="sm"
                 className="w-full"
@@ -203,7 +261,10 @@ export function BanoCard({
           <div className="flex gap-2 pt-2">
             {bano.estado === "ocupado" && (
               <Button
-                onClick={() => onLiberar?.(bano.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLiberar?.();
+                }}
                 variant="destructive"
                 size="sm"
                 className="w-full"
@@ -213,7 +274,10 @@ export function BanoCard({
             )}
 
             <Button
-              onClick={() => onMaintenance?.(bano.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMaintenance?.();
+              }}
               variant={bano.estado === "mantenimiento" ? "default" : "outline"}
               size="sm"
               className="w-full"

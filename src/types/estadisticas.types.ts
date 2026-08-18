@@ -1,3 +1,5 @@
+// src/types/estadisticas.types.ts
+
 // Filtros reales usados por la API /api/estadisticas/:anio/:mes/:id
 export interface EstadisticaFiltros {
   empleadoId: string;
@@ -12,10 +14,28 @@ export interface MetricCardData {
   i?: string;
 }
 
+// Estructura de la justificación detallada por día
+export interface JustificacionDetalleCalendario {
+  estado: "aprobado" | "pendiente" | "rechazado";
+  tipo: string;
+  motivo: string;
+  comentario_admin: string | null;
+  fecha_inicio: string;
+  fecha_fin: string;
+}
+
 // Estructura de un dia devuelta por la API real
 export interface DiaDetalle {
   dia: number;
-  estado: "libre" | "puntual" | "tardanza" | "falta" | "justificado";
+  estado:
+    | "libre"
+    | "puntual"
+    | "tardanza"
+    | "falta"
+    | "justificado"
+    | "pendiente"
+    | "feriado"
+    | "no_laborable";
   registroId: string | null;
   entrada: string | null;
   inicio_break: string | null;
@@ -24,9 +44,17 @@ export interface DiaDetalle {
   fin_almuerzo: string | null;
   salida: string | null;
   tardanza_minutos: number;
+  horas_laborales_minutos: number;
+  horas_extras_minutos: number;
+  horas_faltantes_minutos: number;
+  exceso_break: number;
+  exceso_almuerzo: number;
   exceso_bano: number;
   justificado: boolean;
   esLaborable: boolean;
+  esFuturo?: boolean;
+  feriado?: FeriadoInfo | null;
+  justificacionDetalle?: JustificacionDetalleCalendario | null;
 }
 
 // KPIs mensuales devueltos por la API
@@ -38,6 +66,10 @@ export interface KpisMensual {
   justificaciones: number;
   tiempoTardanzaMinutos: number;
   tiempoBanoMinutos: number;
+  feriados?: number;
+  tiempoLaborableMinutos?: number;
+  tiempoExtrasMinutos?: number;
+  tiempoFaltantesMinutos?: number;
 }
 
 // Datos del empleado en la respuesta
@@ -56,7 +88,7 @@ export interface ResumenPorRutaResponse {
   kpisMensual: KpisMensual;
 }
 
-// Formato plano que consume el componente de calendario
+// Formato plano que consumen calendario y modal del dia
 export interface CalendarDayData {
   dia: number;
   estado: DiaDetalle["estado"];
@@ -68,4 +100,19 @@ export interface CalendarDayData {
   inicioAlmuerzo: string | null;
   finAlmuerzo: string | null;
   salida: string | null;
+  justificacionDetalle?: JustificacionDetalleCalendario | null;
+  feriado: FeriadoInfo | null;
+  exceso_bano: number;
+  exceso_break: number;
+  exceso_almuerzo: number;
+  esLaborable: boolean;
+  esFuturo?: boolean;
+}
+
+export interface FeriadoInfo {
+  id: string;
+  nombre: string;
+  tipo: "feriado" | "no_laborable" | "jornada_parcial";
+  es_medio_dia: boolean;
+  horas_extras_aplica: boolean;
 }

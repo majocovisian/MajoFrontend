@@ -1,33 +1,103 @@
+// src/lib/socket.ts
 import { io, Socket } from "socket.io-client";
 
 // URL del servidor Socket.IO, mismo puerto que el backend NestJS.
 const SOCKET_URL =
   process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
 
-let socket: Socket | null = null;
+let socketHorarios: Socket | null = null;
+let socketFeriados: Socket | null = null;
+let socketEstadisticas: Socket | null = null;
+let socketAsistencia: Socket | null = null;
+let socketBanos: Socket | null = null;
 
-// Inicializa la conexión Socket.IO solo una vez (singleton).
-export const initSocket = (): Socket => {
-  if (!socket) {
-    socket = io(SOCKET_URL, {
-      autoConnect: false,
-      // Solo websocket, sin polling, para que las cookies funcionen bien
-      transports: ["websocket"],
-      withCredentials: true,
-    });
-  }
-  return socket;
+const options = {
+  transports: ["websocket"],
+  withCredentials: true,
 };
 
-// Obtiene la instancia actual del socket sin crear una nueva.
 export const getSocket = (): Socket | null => {
-  return socket;
+  if (typeof window === "undefined") return null;
+  if (!socketAsistencia) {
+    socketAsistencia = io(`${SOCKET_URL}/asistencia`, options);
+  }
+  return socketAsistencia;
 };
 
-// Cierra la conexión y limpia la referencia.
-export const disconnectSocket = () => {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
+export const getSocketHorarios = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketHorarios) {
+    socketHorarios = io(`${SOCKET_URL}/horarios`, options);
   }
+  return socketHorarios;
 };
+
+export const getSocketFeriados = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketFeriados) {
+    socketFeriados = io(`${SOCKET_URL}/feriados`, options);
+  }
+  return socketFeriados;
+};
+
+export const getSocketEstadisticas = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketEstadisticas) {
+    socketEstadisticas = io(`${SOCKET_URL}/estadisticas`, options);
+  }
+  return socketEstadisticas;
+};
+
+export const getSocketAsistencia = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketAsistencia) {
+    socketAsistencia = io(`${SOCKET_URL}/asistencia`, options);
+  }
+  return socketAsistencia;
+};
+
+export const getSocketBanos = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketBanos) {
+    socketBanos = io(`${SOCKET_URL}/banos`, options);
+  }
+  return socketBanos;
+};
+
+export const disconnectSockets = () => {
+  socketHorarios?.disconnect();
+  socketHorarios = null;
+  socketFeriados?.disconnect();
+  socketFeriados = null;
+  socketEstadisticas?.disconnect();
+  socketEstadisticas = null;
+  socketAsistencia?.disconnect();
+  socketAsistencia = null;
+  socketBanos?.disconnect();
+  socketBanos = null;
+};
+
+// Compatibilidad con código viejo
+export const initSocket = getSocket;
+export const disconnectSocket = disconnectSockets;
+
+// Debug en consola del navegador: __sockets.asistencia.connected, etc.
+if (typeof window !== "undefined") {
+  (window as any).__sockets = {
+    get asistencia() {
+      return socketAsistencia;
+    },
+    get banos() {
+      return socketBanos;
+    },
+    get horarios() {
+      return socketHorarios;
+    },
+    get feriados() {
+      return socketFeriados;
+    },
+    get estadisticas() {
+      return socketEstadisticas;
+    },
+  };
+}

@@ -18,8 +18,8 @@ interface BanosModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   banos: Bano[];
+  currentUserId?: string;
   currentUserName?: string;
-  // ✅ NUEVA FIRMA ASÍNCRONA: Recibe ID y retorna promesa
   onBanoSelected?: (banoId: string) => Promise<void>;
 }
 
@@ -27,16 +27,18 @@ export function BanosModal({
   open,
   onOpenChange,
   banos,
+  currentUserId,
   currentUserName,
   onBanoSelected,
 }: BanosModalProps) {
   const [selectedBanoId, setSelectedBanoId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // ✅ Los baños se actualizan en tiempo real vía WebSocket desde useBanos en el padre
+
   const selectedBano = banos.find((b) => b.id === selectedBanoId) ?? null;
 
   const handleSelect = (bano: Bano) => {
-    // ✅ FILTRO ACTUALIZADO A 'DISPONIBLE'
     if (bano.estado === "disponible") {
       setSelectedBanoId(bano.id);
     }
@@ -47,28 +49,25 @@ export function BanosModal({
 
     setIsProcessing(true);
     try {
-      // ✅ ESPERAR A QUE EL BACKEND CONFIRME LA OCUPACIÓN
       await onBanoSelected(selectedBano.id);
       setSelectedBanoId(null);
       onOpenChange(false);
     } catch (error) {
       console.error("Error al ocupar baño:", error);
-      // El toast ya lo maneja el hook, pero mantenemos el modal abierto si falla
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const handleOpenChange = (value: boolean) => {
+    if (!value && !isProcessing) {
+      setSelectedBanoId(null);
+    }
+    onOpenChange(value);
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        if (!value && !isProcessing) {
-          setSelectedBanoId(null);
-        }
-        onOpenChange(value);
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="md:w-[60vh] md:max-w-[60vh] max-h-[80vh] overflow-y-auto [&::-webkit-scrollbar]:none [-ms-overflow-style:none] [scrollbar-width:none]">
         <DialogHeader>
           <DialogTitle>Selecciona un Baño</DialogTitle>
@@ -83,6 +82,7 @@ export function BanosModal({
               key={bano.id}
               bano={bano}
               role="empleado"
+              currentUserId={currentUserId}
               currentUserName={currentUserName}
               hideActions
               selectable

@@ -1,7 +1,7 @@
 // src/features/banos/components/CrearBanoModal.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -20,11 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, Loader2 } from "lucide-react";
-import type { CreateBanoDto } from "@/types/bano.types";
+import { Plus, Loader2, Upload, X } from "lucide-react";
+import type { CreateBanoDto } from "@/types/bano.types"; // ✅ ruta corregida
 
 interface CrearBanoModalProps {
-  onCrear: (data: CreateBanoDto) => Promise<void>;
+  onCrear: (data: CreateBanoDto, imagen?: File) => Promise<void>;
 }
 
 export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
@@ -33,8 +33,30 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
   const [formData, setFormData] = useState({
     nombre: "",
     piso: "0",
-    imagenUrl: "/images/bano-default.jpg",
   });
+  const [imagenFile, setImagenFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImagenFile(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    }
+  };
+
+  const removeImage = () => {
+    setImagenFile(null);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,17 +64,16 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
 
     setIsLoading(true);
     try {
-      await onCrear({
-        nombre: formData.nombre,
-        piso: formData.piso, // String según DTO
-        url_imagen: formData.imagenUrl || null,
-      });
+      await onCrear(
+        {
+          nombre: formData.nombre,
+          piso: formData.piso,
+        },
+        imagenFile || undefined,
+      );
       setOpen(false);
-      setFormData({
-        nombre: "",
-        piso: "0",
-        imagenUrl: "/images/bano-default.jpg",
-      });
+      setFormData({ nombre: "", piso: "0" });
+      removeImage();
     } catch (error) {
       console.error("Error creando baño:", error);
     } finally {
@@ -60,8 +81,16 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
     }
   };
 
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen);
+    if (!newOpen) {
+      setFormData({ nombre: "", piso: "0" });
+      removeImage();
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
           <Plus size={18} />
@@ -111,24 +140,59 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
             </Select>
           </div>
 
+          {/* ✅ UPLOAD DE IMAGEN REAL */}
           <div className="space-y-2">
-            <Label htmlFor="imagenUrl">URL de Imagen</Label>
-            <Input
-              id="imagenUrl"
-              placeholder="https://example.com/bano.jpg"
-              value={formData.imagenUrl}
-              onChange={(e) =>
-                setFormData({ ...formData, imagenUrl: e.target.value })
-              }
-              disabled={isLoading}
-            />
+            <Label>Imagen del Baño</Label>
+            <div className="flex items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="imagen-upload"
+                disabled={isLoading}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex-1 gap-2"
+                disabled={isLoading}
+              >
+                <Upload size={16} />
+                {imagenFile ? imagenFile.name : "Seleccionar imagen"}
+              </Button>
+              {imagenFile && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={removeImage}
+                  disabled={isLoading}
+                >
+                  <X size={16} />
+                </Button>
+              )}
+            </div>
+
+            {/* Preview */}
+            {previewUrl && (
+              <div className="relative h-32 w-full rounded-md overflow-hidden border">
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
               className="flex-1"
               disabled={isLoading}
             >
@@ -140,7 +204,10 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
               disabled={isLoading || !formData.nombre.trim()}
             >
               {isLoading ? (
-                <Loader2 className="animate-spin h-4 w-4" />
+                <>
+                  <Loader2 className="animate-spin h-4 w-4 mr-2" />
+                  Creando...
+                </>
               ) : (
                 "Crear"
               )}

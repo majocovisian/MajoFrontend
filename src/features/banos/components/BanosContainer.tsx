@@ -5,7 +5,8 @@ import React from "react";
 import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
-import { useBanosManager } from "../hooks/useBanosManager";
+import { useBanos } from "../hooks/useBanos"; // ✅ nuevo hook
+import { banosService } from "../services/banosService"; // ✅ import estático
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { Toilet } from "lucide-react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
@@ -14,86 +15,99 @@ import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
 
 export function BanosContainer() {
   const { role, user } = useLayoutSession();
-  const {
-    banos,
-    isLoading,
-    ocuparBano,
-    liberarBano,
-    crearBano,
-    actualizarBano,
-    cambiarAMantenimiento,
-  } = useBanosManager();
+
+  // ✅ NUEVO: useBanos reemplaza a useBanosManager (lista + socket + ocupar/liberar)
+  const { banos, loading, ocupar, liberar } = useBanos(user?.id?.toString());
 
   const { formattedTime, formattedDate } = useClock();
 
-  // ✅ HANDLERS ASÍNCRONOS PARA ACCIONES DE TARJETA
+  // ✅ HANDLER: Ocupar baño (solo empleado)
   const handleOcupar = async (banoId: string) => {
     if (!user?.id) {
       toast.error("No se pudo identificar tu cuenta");
       return;
     }
-    await ocuparBano(banoId, user.id.toString());
-  };
-
-  // ✅ CORRECCIÓN CRÍTICA: Lógica condicional por rol
-  const handleLiberar = async (banoId: string) => {
     try {
-      // Solo empleado pasa su ID. Admin/Sup liberan cualquier baño (undefined).
-      const empleadoId = role === "empleado" ? user?.id?.toString() : undefined;
-
-      if (role === "empleado" && !empleadoId) {
-        toast.error("No se pudo identificar tu cuenta");
-        return;
-      }
-
-      await liberarBano(banoId, empleadoId);
-      toast.success("Baño liberado correctamente");
-    } catch (error) {
-      console.error("Error al liberar:", error);
-      toast.error("No se pudo liberar el baño");
+      await ocupar(banoId);
+      toast.success("Baño ocupado correctamente");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo ocupar el baño");
     }
   };
 
-  // ✅ TOGGLE INTELIGENTE: Entra o Sale de Mantenimiento
+  // ✅ HANDLER: Liberar baño (empleado libera el suyo, admin puede liberar cualquiera)
+  // Nota: el backend identifica al empleado por el JWT del socket, no por el banoId
+  const handleLiberar = async (_banoId: string) => {
+    try {
+      await liberar();
+      toast.success("Baño liberado correctamente");
+    } catch (error: any) {
+      console.error("Error al liberar:", error);
+      toast.error(error.message || "No se pudo liberar el baño");
+    }
+  };
+
+  // ✅ HANDLER: Toggle mantenimiento (solo admin)
   const handleMaintenance = async (banoId: string) => {
     const bano = banos.find((b) => b.id === banoId);
-
     if (!bano) return;
 
     try {
-      if (bano.estado === "mantenimiento") {
-        // SI YA ESTÁ EN MANTENIMIENTO → LO SACAMOS (DISPONIBLE)
-        await actualizarBano(banoId, { estado: "disponible" });
-        toast.success("Baño marcado como Disponible");
-      } else {
-        // SI NO ESTÁ → LO PONEMOS EN MANTENIMIENTO
-        await cambiarAMantenimiento(banoId);
-      }
-    } catch (error) {
+      const nuevoEstado =
+        bano.estado === "mantenimiento" ? "disponible" : "mantenimiento";
+
+      await banosService.editar(banoId, { estado: nuevoEstado });
+      // El WebSocket actualizará automáticamente la lista en todos los paneles
+      toast.success(
+        nuevoEstado === "mantenimiento"
+          ? "Baño marcado como Mantenimiento"
+          : "Baño marcado como Disponible",
+      );
+    } catch (error: any) {
       console.error("Error cambiando estado:", error);
-      toast.error("No se pudo actualizar el estado del baño");
+      toast.error(error.message || "No se pudo actualizar el estado del baño");
     }
   };
 
-  // ✅ WRAPPERS PARA ADAPTAR FIRMAS DE MODALES
-  const handleCrear = async (data: CreateBanoDto) => {
+  // ✅ HANDLER: Crear baño (admin)
+  const handleCrear = async (data: CreateBanoDto, imagen?: File) => {
     try {
-      await crearBano(data);
-    } catch (error) {
+      await banosService.crear(data, imagen);
+      toast.success("Baño creado correctamente");
+    } catch (error: any) {
       console.error("Error creando baño:", error);
+      toast.error(error.message || "No se pudo crear el baño");
     }
   };
 
-  const handleActualizar = async (id: string, data: UpdateBanoDto) => {
+  // ✅ HANDLER: Actualizar baño (admin)
+  const handleActualizar = async (
+    id: string,
+    data: UpdateBanoDto,
+    imagen?: File,
+  ) => {
     try {
-      await actualizarBano(id, data);
-    } catch (error) {
+      await banosService.editar(id, data, imagen);
+      toast.success("Baño actualizado correctamente");
+    } catch (error: any) {
       console.error("Error actualizando baño:", error);
+      toast.error(error.message || "No se pudo actualizar el baño");
     }
   };
 
-  // ✅ ESTADO DE CARGA NATIVO DEL HOOK
-  if (isLoading) {
+  // ✅ HANDLER: Eliminar baño (admin)
+  const handleEliminar = async (id: string) => {
+    try {
+      await banosService.eliminar(id);
+      toast.success("Baño eliminado correctamente");
+    } catch (error: any) {
+      console.error("Error eliminando baño:", error);
+      toast.error(error.message || "No se pudo eliminar el baño");
+    }
+  };
+
+  // ✅ ESTADO DE CARGA
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="animate-pulse text-slate-600 dark:text-slate-400">
@@ -103,7 +117,7 @@ export function BanosContainer() {
     );
   }
 
-  // ✅ ESTADÍSTICAS ALINEADAS CON ENUM 'DISPONIBLE'
+  // ✅ ESTADÍSTICAS
   const estadisticas = {
     total: banos.length,
     ocupados: banos.filter((b) => b.estado === "ocupado").length,
@@ -186,10 +200,12 @@ export function BanosContainer() {
             key={bano.id}
             bano={bano}
             role={role}
+            currentUserId={user?.id?.toString()}
             currentUserName={user?.name}
             onOcupar={() => handleOcupar(bano.id)}
             onLiberar={() => handleLiberar(bano.id)}
             onMaintenance={() => handleMaintenance(bano.id)}
+            onEliminar={() => handleEliminar(bano.id)}
             editComponent={
               role === "admin" ? (
                 <EditarBanoModal bano={bano} onActualizar={handleActualizar} />

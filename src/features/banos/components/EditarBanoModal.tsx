@@ -1,7 +1,7 @@
 // src/features/banos/components/EditarBanoModal.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -20,12 +20,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Pencil, Loader2 } from "lucide-react";
-import type { Bano, UpdateBanoDto } from "@/types/bano.types";
+import { Pencil, Loader2, Upload, X } from "lucide-react";
+import type { Bano, UpdateBanoDto } from "@/types/bano.types"; // ✅ ruta corregida
 
 interface EditarBanoModalProps {
   bano: Bano;
-  onActualizar: (id: string, data: UpdateBanoDto) => Promise<void>;
+  onActualizar: (
+    id: string,
+    data: UpdateBanoDto,
+    imagen?: File,
+  ) => Promise<void>;
 }
 
 export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
@@ -34,18 +38,46 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
   const [formData, setFormData] = useState({
     nombre: bano.nombre,
     piso: bano.piso ?? "0",
-    imagenUrl: bano.imagenUrl ?? "",
   });
+  const [imagenFile, setImagenFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setFormData({
         nombre: bano.nombre,
         piso: bano.piso ?? "0",
-        imagenUrl: bano.imagenUrl ?? "",
       });
+      // Mostrar imagen existente como preview inicial
+      if (bano.url_imagen) {
+        setPreviewUrl(bano.url_imagen);
+      } else {
+        setPreviewUrl(null);
+      }
+      setImagenFile(null);
     }
   }, [open, bano]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImagenFile(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    }
+  };
+
+  const removeImage = () => {
+    setImagenFile(null);
+    if (previewUrl && previewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setPreviewUrl(bano.url_imagen || null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -53,11 +85,14 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
 
     setIsLoading(true);
     try {
-      await onActualizar(bano.id, {
-        nombre: formData.nombre,
-        piso: formData.piso,
-        url_imagen: formData.imagenUrl || null,
-      });
+      await onActualizar(
+        bano.id,
+        {
+          nombre: formData.nombre,
+          piso: formData.piso,
+        },
+        imagenFile || undefined,
+      );
       setOpen(false);
     } catch (error) {
       console.error("Error actualizando baño:", error);
@@ -66,8 +101,19 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
     }
   };
 
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen);
+    if (!newOpen) {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setImagenFile(null);
+      setPreviewUrl(null);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="flex-1">
           <Pencil size={16} className="mr-2" /> Editar
@@ -114,16 +160,52 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
             </Select>
           </div>
 
+          {/* ✅ UPLOAD DE IMAGEN REAL */}
           <div className="space-y-2">
-            <Label htmlFor="imagenUrl">URL de imagen</Label>
-            <Input
-              id="imagenUrl"
-              value={formData.imagenUrl}
-              onChange={(e) =>
-                setFormData({ ...formData, imagenUrl: e.target.value })
-              }
-              disabled={isLoading}
-            />
+            <Label>Imagen del Baño</Label>
+            <div className="flex items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="imagen-edit-upload"
+                disabled={isLoading}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex-1 gap-2"
+                disabled={isLoading}
+              >
+                <Upload size={16} />
+                {imagenFile ? imagenFile.name : "Cambiar imagen"}
+              </Button>
+              {(imagenFile || bano.url_imagen) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={removeImage}
+                  disabled={isLoading}
+                >
+                  <X size={16} />
+                </Button>
+              )}
+            </div>
+
+            {/* Preview */}
+            {previewUrl && (
+              <div className="relative h-32 w-full rounded-md overflow-hidden border">
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex gap-2 pt-4">
@@ -131,7 +213,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
               Cancelar
@@ -142,7 +224,10 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
               disabled={isLoading || !formData.nombre.trim()}
             >
               {isLoading ? (
-                <Loader2 className="animate-spin h-4 w-4" />
+                <>
+                  <Loader2 className="animate-spin h-4 w-4 mr-2" />
+                  Guardando...
+                </>
               ) : (
                 "Guardar"
               )}

@@ -1,7 +1,6 @@
+// src/features/dashboard/components/AdminDashboard.tsx
 "use client";
-
 import * as React from "react";
-import { useState, useEffect } from "react";
 import {
   Users,
   UserCheck,
@@ -23,38 +22,10 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-// Importes de chart y recharts removidos (movidos a AttendanceChart)
-
 import { useClock } from "@/features/dashboard/hooks/useClock";
+import { useAdminDashboard } from "../hooks/useAdminDashboard";
 import { AttendanceChart } from "./AttendanceChart";
 
-/* ─── Datos de demostración (listos para backend) ─── */
-import {
-  kpiDataMock,
-  chartDataByPeriodMock as chartDataByPeriod,
-  recentActivityMock as recentActivity,
-  topRankingMock as topRanking,
-} from "@/mocks/dashboard.mock";
-
-const kpiData = [
-  ...kpiDataMock.map((k, i) => ({
-    ...k,
-    icon: [Users, UserCheck, Clock, UserMinus][i],
-    color: [
-      "text-blue-600",
-      "text-emerald-600",
-      "text-amber-600",
-      "text-rose-600",
-    ][i],
-    bg: ["bg-blue-50", "bg-emerald-50", "bg-amber-50", "bg-rose-50"][i],
-  })),
-];
-
-type Period = "semanal" | "diario" | "mensual";
-
-// Actividades y ranking importados transparentes desde mocks.
-
-/* ─── Helper de colores de estado ─── */
 function estadoBadge(estado: string) {
   if (estado === "Puntual")
     return "bg-emerald-100/70 text-emerald-700 border-emerald-200";
@@ -63,27 +34,62 @@ function estadoBadge(estado: string) {
   return "bg-rose-100/70 text-rose-700 border-rose-200";
 }
 
-/* ─── Componente principal ─── */
 export function AdminDashboard() {
-  const [isLoading, setIsLoading] = useState(true);
-
   const { currentTime, formattedTime, formattedDate } = useClock();
+  const {
+    period,
+    setPeriod,
+    kpisHoy,
+    serie,
+    registrosRecientes,
+    top5Mes,
+    loading,
+  } = useAdminDashboard();
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 900);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const handleAction = (action: string) => {
-    // setActiveAction(action)
-    setTimeout(() => {
-      // action finish
-    }, 1500);
-  };
+  const kpiData = kpisHoy
+    ? [
+        {
+          label: "Empleados Activos",
+          value: kpisHoy.empleadosActivos,
+          icon: Users,
+          color: "text-blue-600",
+          bg: "bg-blue-50",
+          trend: "+2 este mes",
+          trendUp: true,
+        },
+        {
+          label: "Asistencia Hoy",
+          value: `${kpisHoy.asistenciaPorcentaje}%`,
+          icon: UserCheck,
+          color: "text-emerald-600",
+          bg: "bg-emerald-50",
+          trend: "+1.2% vs ayer",
+          trendUp: true,
+        },
+        {
+          label: "Tardanzas Hoy",
+          value: kpisHoy.tardanzas,
+          icon: Clock,
+          color: "text-amber-600",
+          bg: "bg-amber-50",
+          trend: "-3 vs ayer",
+          trendUp: false,
+        },
+        {
+          label: "Ausentes Hoy",
+          value: kpisHoy.ausentes,
+          icon: UserMinus,
+          color: "text-rose-600",
+          bg: "bg-rose-50",
+          trend: "Estable",
+          trendUp: false,
+        },
+      ]
+    : [];
 
   return (
     <div className="w-full min-h-full p-5 md:p-8 space-y-6 font-inter">
-      {/* ── HEADER ── */}
+      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -113,9 +119,9 @@ export function AdminDashboard() {
 
       <Separator className="bg-slate-200" />
 
-      {/* ── KPI CARDS ── */}
+      {/* KPI CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {isLoading
+        {loading
           ? Array.from({ length: 4 }).map((_, i) => (
               <Card key={i} className="border-none shadow-lg rounded-md">
                 <CardContent className="p-5 space-y-3">
@@ -159,10 +165,16 @@ export function AdminDashboard() {
             ))}
       </div>
 
-      {/* ── GRÁFICO ── */}
-      <AttendanceChart isLoading={isLoading} currentTime={currentTime} />
+      {/* GRÁFICO */}
+      <AttendanceChart
+        isLoading={loading}
+        currentTime={currentTime}
+        period={period}
+        setPeriod={setPeriod}
+        serie={serie}
+      />
 
-      {/* ── TABLA DE ACTIVIDAD RECIENTE + RANKING ── */}
+      {/* TABLA DE ACTIVIDAD RECIENTE + RANKING */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Actividad reciente */}
         <Card className="lg:col-span-2 border-none shadow-xl rounded-md overflow-hidden">
@@ -195,7 +207,7 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {isLoading
+                {loading
                   ? Array.from({ length: 4 }).map((_, i) => (
                       <tr key={i}>
                         <td className="px-6 py-3">
@@ -215,7 +227,7 @@ export function AdminDashboard() {
                         </td>
                       </tr>
                     ))
-                  : recentActivity.map((r, i) => (
+                  : registrosRecientes.map((r, i) => (
                       <tr
                         key={i}
                         className="hover:bg-slate-50/80 transition-colors group"
@@ -249,7 +261,7 @@ export function AdminDashboard() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">
-                          {r.hora}
+                          {r.hora ?? "--:--"}
                         </td>
                         <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
                           {r.area}
@@ -273,11 +285,11 @@ export function AdminDashboard() {
             </p>
           </CardHeader>
           <CardContent className="px-4 pb-5 pt-2 space-y-2">
-            {isLoading
+            {loading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-16 w-full rounded-2xl" />
                 ))
-              : topRanking.map((r) => (
+              : top5Mes.map((r) => (
                   <div
                     key={r.pos}
                     className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}
@@ -291,6 +303,9 @@ export function AdminDashboard() {
                       <p className="text-sm font-semibold text-slate-800 uppercase truncate">
                         {r.nombre}
                       </p>
+                      <p className="text-xs font-bold text-slate-500">
+                        {r.porcentaje}% puntualidad
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -298,7 +313,7 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* ── ACCESOS RÁPIDOS ── */}
+      {/* ACCESOS RÁPIDOS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-8">
         {[
           {

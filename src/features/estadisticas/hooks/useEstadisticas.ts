@@ -1,5 +1,7 @@
+// src/features/estadisticas/hooks/useEstadisticas.ts
 import { useState, useEffect, useMemo } from "react";
 import { estadisticasService } from "../services/estadisticasService";
+import { getSocketEstadisticas } from "@/lib/socket";
 import type {
   EstadisticaFiltros,
   MetricCardData,
@@ -7,14 +9,12 @@ import type {
 } from "@/types/estadisticas.types";
 import type { UserRole } from "@/types/auth.types";
 
-// Empleado minimo para el combobox buscable
 interface EmpleadoOption {
   id_empleado: string;
   nombres: string;
   apellidos: string;
 }
 
-// Filtros reducidos a 3 campos segun acuerdo: empleado + mes + anio
 const filtrosIniciales: EstadisticaFiltros = {
   empleadoId: "",
   mes: String(new Date().getMonth() + 1),
@@ -25,25 +25,22 @@ export function useEstadisticas(role: UserRole) {
   const [filtros, setFiltros] = useState<EstadisticaFiltros>(filtrosIniciales);
   const [filtroEstado, setFiltroEstado] = useState<
     "activo" | "inactivo" | "todos"
-  >("activo");
-
-  // Filtros aplicados (solo se actualizan al pulsar "Aplicar Filtro")
+  >("activo"); // ✅ FIX: tipo genérico corregido
   const [filtrosAplicados, setFiltrosAplicados] =
     useState<EstadisticaFiltros | null>(null);
-
   const [empleados, setEmpleados] = useState<EmpleadoOption[]>([]);
   const [calendarData, setCalendarData] = useState<CalendarDayData[]>([]);
   const [metrics, setMetrics] = useState<MetricCardData[]>([]);
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(new Date());
 
-  // Reloj del header (hora y fecha actualizadas cada minuto)
+  // Reloj del header
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(t);
   }, []);
 
-  // Carga la lista de empleados segun rol al montar (una sola linea, tecnico)
+  // Lista de empleados según rol + filtro de estado
   useEffect(() => {
     let activo = true;
     estadisticasService
@@ -57,24 +54,45 @@ export function useEstadisticas(role: UserRole) {
     };
   }, [role, filtroEstado]);
 
-  // Llama a la API real con los filtros aplicados y pobla calendario + KPIs
-  const cargarResumen = async (f: EstadisticaFiltros) => {
+  // silencioso = true → refresco por socket sin spinner ni parpadeo
+  const cargarResumen = async (f: EstadisticaFiltros, silencioso = false) => {
     if (!f.empleadoId) return;
-    setLoading(true);
+    if (!silencioso) setLoading(true);
     try {
       const { data, metrics: m } = await estadisticasService.getResumen(f);
       setCalendarData(data);
       setMetrics(m);
     } catch (err: any) {
       console.error("Error cargando resumen", err);
-      setCalendarData([]);
-      setMetrics([]);
+      if (!silencioso) {
+        setCalendarData([]);
+        setMetrics([]);
+      }
     } finally {
-      setLoading(false);
+      if (!silencioso) setLoading(false);
     }
   };
 
-  // Actualiza un campo del filtro (empleado, mes o anio)
+  // ✅ TIEMPO REAL: editar/borrar un registro refresca el mes al instante
+  useEffect(() => {
+    const s = getSocketEstadisticas();
+    const onEvento = ({ tipo, payload }: any) => {
+      const idVisto = filtrosAplicados?.empleadoId;
+      if (!idVisto) return;
+      // solo refresca si el cambio es del empleado que estás viendo
+      if (
+        payload?.id_empleado &&
+        String(payload.id_empleado) !== String(idVisto)
+      )
+        return;
+      cargarResumen(filtrosAplicados, true);
+    };
+    s?.on("estadisticas:registro", onEvento);
+    return () => {
+      s?.off("estadisticas:registro", onEvento);
+    };
+  }, [filtrosAplicados]);
+
   const updateFiltro = <K extends keyof EstadisticaFiltros>(
     key: K,
     value: EstadisticaFiltros[K],
@@ -82,7 +100,6 @@ export function useEstadisticas(role: UserRole) {
     setFiltros((prev) => ({ ...prev, [key]: value }));
   };
 
-  // Al limpiar, volver a activo por defecto
   const clearFilters = () => {
     setFiltros(filtrosIniciales);
     setFiltroEstado("activo");
@@ -91,7 +108,6 @@ export function useEstadisticas(role: UserRole) {
     setMetrics([]);
   };
 
-  // Aplica los filtros actuales: valida empleado y dispara la llamada a la API
   const applyFilters = () => {
     if (!filtros.empleadoId) return;
     const f = { ...filtros };
@@ -99,10 +115,8 @@ export function useEstadisticas(role: UserRole) {
     cargarResumen(f);
   };
 
-  // Solo mostrar stats cuando se haya aplicado un filtro con empleado valido
   const showStats = !!filtrosAplicados && calendarData.length > 0;
 
-  // Formatea minutos totales a HH:MM para las cards de tiempo
   const formatMinutesToHHMM = (minutos: number): string => {
     const h = Math.floor(minutos / 60);
     const m = minutos % 60;
@@ -145,5 +159,6 @@ export function useEstadisticas(role: UserRole) {
     formattedDate,
     filtroEstado,
     setFiltroEstado,
+    filtrosAplicados,
   };
 }

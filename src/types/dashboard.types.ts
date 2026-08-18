@@ -1,3 +1,25 @@
+// src/features/dashboard/types/dashboard.types.ts
+
+import type {
+  HorarioRegistro,
+  ReporteDiario,
+  EstadisticasMensuales,
+  DiaCalendario,
+  ShiftState,
+} from "@/types/asistencia.types";
+
+export interface EmployeeUIData {
+  id: string;
+  nombre: string;
+  tipoEmpleado: string;
+  registroHoy: HorarioRegistro | null;
+  reporteHoy: ReporteDiario | null;
+  metricas: EstadisticasMensuales;
+  calendario: DiaCalendario[];
+  shiftState: ShiftState;
+  lastEntryDate: string;
+}
+
 export interface KpiData {
   label: string;
   value: string;
@@ -32,52 +54,6 @@ export interface TopRanking {
   valor: number;
   area: string;
   pct: number;
-}
-
-export interface EmployeeData {
-  id: number;
-  lastEntryDate: any;
-  cargo: string;
-  area: string;
-  tipoEmpleado: string;
-  shiftState: string;
-  breakLunchSeconds: number;
-  bathSeconds: number;
-  breakStartTime: number;
-  bathStartTime: number;
-  breakSeconds?: number;
-  lunchSeconds?: number;
-  workingSeconds?: number;
-  overtimeSeconds?: number;
-  overtimeStartTime?: number;
-  workingStartTime?: number;
-  registeredTimes: {
-    entrada: string;
-    salida: string; // ✅ AGREGAR ESTA LÍNEA (faltaba)
-    breakInicio: string;
-    breakFin: string;
-    almuerzoInicio: string;
-    almuerzoFin: string;
-    bañoInicio: string;
-    bañoFin: string;
-  };
-  metrics: {
-    asistencias: string;
-    puntualidad: string;
-    tardanzas: string;
-    faltas: string;
-    tiempoTardanza: string;
-    excesoBano: string;
-    horasLaboralesMes?: string;
-    horasExtrasMes?: string;
-  };
-  calendar: Array<{
-    dia: number;
-    valor: string;
-    tipo: string;
-    mes: string;
-    anio: string;
-  }>;
 }
 
 export interface DocumentInfo {

@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Calendar,
+  CalendarClock,
   CheckSquare,
   ClipboardList,
   Download,
@@ -140,6 +141,12 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Toilet,
         label: "Gestión de Baños",
         href: "/banos",
+        roles: ["admin"],
+      },
+      {
+        icon: CalendarClock,
+        label: "Gestión de Tiempos",
+        href: "/tiempos",
         roles: ["admin"],
       },
     ],

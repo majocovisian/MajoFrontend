@@ -100,7 +100,6 @@ export function MetricsCalendarModule({
         return formatMinutos(estadisticasMensuales.horas_extras_minutos);
       case "Exceso de Bano":
         return formatMinutos(estadisticasMensuales.exceso_bano_minutos);
-      // NUEVO: los minutos de tardanza que pediste
       case "Minutos Tardanza":
         return formatMinutos(estadisticasMensuales.tardanza_minutos);
       default:

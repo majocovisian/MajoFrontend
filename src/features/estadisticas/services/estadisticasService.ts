@@ -118,4 +118,26 @@ export const estadisticasService = {
     const res = await api.get(`/estadisticas/dia/${empleadoId}/${fecha}`);
     return extraerBody(res);
   },
+
+  getReporteDia: async (
+    modo: "recientes" | "todos" = "recientes",
+    search = "",
+  ): Promise<{
+    kpis: {
+      total: number;
+      asistieron: number;
+      puntuales: number;
+      tardanzas: number;
+      ausentes: number;
+    };
+    registros: any[];
+    empleados: { id: string; nombre: string }[];
+    modo: string;
+    fecha: string;
+  }> => {
+    const res = await api.get(`/estadisticas/reporte-dia`, {
+      params: { modo, search },
+    });
+    return extraerBody(res);
+  },
 };

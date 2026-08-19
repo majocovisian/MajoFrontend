@@ -52,7 +52,6 @@ export interface EstadisticasMensuales {
   horas_laborales_minutos: number;
   horas_extras_minutos: number;
   exceso_bano_minutos: number;
-  // Suma de minutos de tardanza del mes (opcional: el fallback no lo trae)
   tardanza_minutos?: number;
 }
 

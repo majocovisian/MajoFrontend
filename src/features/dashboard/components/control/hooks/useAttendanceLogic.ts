@@ -156,6 +156,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
           horas_laborales_minutos: k.tiempoLaborableMinutos ?? 0,
           horas_extras_minutos: k.tiempoExtrasMinutos ?? 0,
           exceso_bano_minutos: k.tiempoBanoMinutos ?? 0,
+          tardanza_minutos: k.tiempoTardanzaMinutos ?? 0,
         };
       }
       if (Array.isArray(res?.data)) {

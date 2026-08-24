@@ -10,6 +10,7 @@ let socketFeriados: Socket | null = null;
 let socketEstadisticas: Socket | null = null;
 let socketAsistencia: Socket | null = null;
 let socketBanos: Socket | null = null;
+let socketCatalogos: Socket | null = null;
 
 const options = {
   transports: ["websocket"],
@@ -60,8 +61,22 @@ export const getSocketBanos = (): Socket | null => {
   if (typeof window === "undefined") return null;
   if (!socketBanos) {
     socketBanos = io(`${SOCKET_URL}/banos`, options);
+    socketBanos.on("connect_error", (err) => {
+      console.error("[socket:banos] error de conexión:", err.message);
+    });
   }
   return socketBanos;
+};
+
+export const getSocketCatalogos = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketCatalogos) {
+    socketCatalogos = io(`${SOCKET_URL}/catalogos`, options);
+    socketCatalogos.on("connect_error", (err) => {
+      console.error("[socket:catalogos] error de conexión:", err.message);
+    });
+  }
+  return socketCatalogos;
 };
 
 export const disconnectSockets = () => {
@@ -75,6 +90,8 @@ export const disconnectSockets = () => {
   socketAsistencia = null;
   socketBanos?.disconnect();
   socketBanos = null;
+  socketCatalogos?.disconnect();
+  socketCatalogos = null;
 };
 
 // Compatibilidad con código viejo
@@ -89,6 +106,9 @@ if (typeof window !== "undefined") {
     },
     get banos() {
       return socketBanos;
+    },
+    get catalogos() {
+      return socketCatalogos;
     },
     get horarios() {
       return socketHorarios;

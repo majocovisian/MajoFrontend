@@ -121,7 +121,7 @@ export function FacturasContainer() {
         <KpiCard
           title="Reemplazos"
           value={kpis.reemplazadas}
-          detail={`S/ ${kpis.montoTotal.toFixed(2)} total`}
+          detail="documentos sustituidos"
           icon={<RefreshCcw className="h-4 w-4" />}
         />
       </div>

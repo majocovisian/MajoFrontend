@@ -1,6 +1,4 @@
-// src/features/tiempo/components/HorariosTab.tsx
 "use client";
-
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Search } from "lucide-react";
 import { useHorarios, Horario } from "@/features/tiempos/hooks/useHorarios";
@@ -17,10 +15,8 @@ type FiltroEstado = "activos" | "inactivos" | "todos";
 export function HorariosTab() {
   const { horarios, cargando, flashId, crear, actualizar, toggleEstado } =
     useHorarios();
-
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("activos");
-
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState<Horario | null>(null);
   const [confirm, setConfirm] = useState<{
@@ -75,7 +71,7 @@ export function HorariosTab() {
     if (!confirm) return;
     setProcesando(true);
     try {
-      await confirm.accion(); // el socket actualiza el listado en vivo
+      await confirm.accion();
       setModalAbierto(false);
     } finally {
       setProcesando(false);
@@ -86,12 +82,12 @@ export function HorariosTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-black uppercase tracking-widest text-slate-500">
+        <h2 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
           Listado de horarios
         </h2>
         <button
           onClick={abrirCrear}
-          className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors"
+          className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500"
         >
           <Plus size={16} /> Nuevo horario
         </button>
@@ -108,7 +104,7 @@ export function HorariosTab() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Ej: Turno 1"
-              className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd]"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
           </div>
         </div>
@@ -119,11 +115,17 @@ export function HorariosTab() {
           <select
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value as FiltroEstado)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold uppercase text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0061bd]"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold uppercase text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           >
-            <option value="activos">Activos</option>
-            <option value="inactivos">Inactivos</option>
-            <option value="todos">Todos</option>
+            <option value="activos" className="dark:bg-slate-900">
+              Activos
+            </option>
+            <option value="inactivos" className="dark:bg-slate-900">
+              Inactivos
+            </option>
+            <option value="todos" className="dark:bg-slate-900">
+              Todos
+            </option>
           </select>
         </div>
       </div>
@@ -135,7 +137,7 @@ export function HorariosTab() {
           <Skeleton className="h-20 w-full rounded-md" />
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="rounded-md border border-dashed border-slate-300 p-10 text-center text-sm font-bold text-slate-500">
+        <div className="rounded-md border border-dashed border-slate-300 p-10 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:text-slate-400">
           {horarios.length === 0
             ? "No hay horarios creados todavía."
             : "No se encontraron horarios con los filtros actuales."}
@@ -153,7 +155,7 @@ export function HorariosTab() {
                 <p className="text-base font-black uppercase text-[#004a99] dark:text-white">
                   {h.nombre}
                 </p>
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   {fmtHora(h.hora_entrada)} – {fmtHora(h.hora_salida)}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1">
@@ -166,8 +168,8 @@ export function HorariosTab() {
                         key={d.n}
                         className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
                           dia?.es_laborable
-                            ? "bg-blue-100 text-[#004a99]"
-                            : "bg-slate-100 text-slate-400 line-through"
+                            ? "bg-blue-100 text-[#004a99] dark:bg-blue-900/30 dark:text-blue-300"
+                            : "bg-slate-100 text-slate-400 line-through dark:bg-slate-800 dark:text-slate-500"
                         }`}
                       >
                         {d.corto}
@@ -176,12 +178,11 @@ export function HorariosTab() {
                   })}
                 </div>
               </div>
-
               <div className="flex items-center gap-3">
                 <button
                   title="Editar"
                   onClick={() => abrirEditar(h)}
-                  className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   <Pencil size={16} />
                 </button>

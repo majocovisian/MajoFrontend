@@ -1,13 +1,11 @@
-// src/types/catalogo.types.ts
-
 export type OptionItem = {
   id: number;
   name: string;
   description?: string;
   group?: string;
+  activo?: boolean;
 };
 
-// ✅ Agregamos las claves de los nuevos catálogos
 export type CatalogoKey =
   | "campanas"
   | "roles"
@@ -18,11 +16,10 @@ export type CatalogoKey =
   | "tarea-categoria"
   | "tipo-noticia";
 
-// Ahora soporta todos los catálogos definidos en CatalogoKey
 export type CatalogosFormularios = Record<CatalogoKey, OptionItem[]>;
 
 export interface CatalogoMeta {
-  key: CatalogoKey; // ✅ Tipado estricto: no permite keys inventadas
+  key: CatalogoKey;
   label: string;
   description: string;
   group: string;

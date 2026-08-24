@@ -9,6 +9,7 @@ import {
   LogOut,
   FileText,
   Receipt,
+  ReceiptText,
   Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ interface ActionPanelModuleProps {
   onReturnBano: () => void;
   onDocsClick: () => void;
   onReceiptsClick: () => void;
+  onFacturaClick: () => void; // 👈 NUEVA
 }
 
 const formatTime = (dateStr: string | null): string => {
@@ -95,6 +97,7 @@ export function ActionPanelModule({
   onReturnBano,
   onDocsClick,
   onReceiptsClick,
+  onFacturaClick, // 👈 NUEVA
 }: ActionPanelModuleProps) {
   const {
     shiftState,
@@ -351,6 +354,15 @@ export function ActionPanelModule({
           >
             <Receipt size={22} className="text-white" />
             <span>REC. HONORARIOS</span>
+          </Button>
+
+          {/* 🆕 NUEVO: VER FACTURA */}
+          <Button
+            onClick={onFacturaClick}
+            className="h-20 w-full font-black uppercase text-[10px] tracking-wider rounded-xl shadow-md bg-linear-to-br from-sky-600 to-cyan-800 hover:from-sky-500 hover:to-cyan-700 text-white transition-all duration-300 hover:scale-105 flex flex-col justify-center items-center gap-1.5 cursor-pointer border border-sky-500/20"
+          >
+            <ReceiptText size={22} className="text-white" />
+            <span>VER FACTURA</span>
           </Button>
         </div>
       </section>

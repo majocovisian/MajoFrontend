@@ -1,6 +1,9 @@
-// src/features/formularios/hooks/useFormularios.ts
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { formulariosService } from "../services/formulariosService";
+import {
+  formulariosService,
+  CATALOGOS_META,
+} from "../services/formulariosService";
+import { getSocketCatalogos } from "@/lib/socket";
 import type {
   CatalogoKey,
   CatalogosFormularios,
@@ -12,14 +15,11 @@ interface BackendCatalogoItem {
   id: string | number;
   nombre: string;
   descripcion?: string | null;
-  codigo_iso?: string;
-  cantidad_caracteres?: number;
-  codigo?: string;
+  activo?: boolean;
 }
 
-// ✅ MAPA DE ENDPOINTS DINÁMICO (evita if/else hardcodeados)
 const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
-  campanas: "/campanas",
+  campanas: "/catalogos/campanas",
   roles: "/catalogos/roles",
   "tipo-empleado": "/catalogos/tipo-empleado",
   nacionalidad: "/catalogos/nacionalidad",
@@ -30,7 +30,6 @@ const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
 };
 
 export function useFormularios() {
-  // ✅ ESTADO INICIAL CON TODAS LAS CLAVES
   const [data, setData] = useState<CatalogosFormularios>({
     campanas: [],
     roles: [],
@@ -42,162 +41,178 @@ export function useFormularios() {
     "tipo-noticia": [],
   });
 
-  const [catalogosMeta, setCatalogosMeta] = useState<CatalogoMeta[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [categoria, setCategoria] = useState<CatalogoKey>("campanas");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [mostrarInactivos, setMostrarInactivos] = useState(false);
 
-  // ✅ CARGA PARALELA DE TODOS LOS CATÁLOGOS
   useEffect(() => {
     async function fetchCatalogos() {
-      try {
-        setIsLoading(true);
+      setIsLoading(true);
+      const keys = Object.keys(CATALOGO_ENDPOINTS) as CatalogoKey[];
 
-        const meta = formulariosService.getCatalogosMeta();
+      // Promise.allSettled: si un catálogo falla, los demás igual se cargan
+      const results = await Promise.allSettled(
+        keys.map(async (key) => {
+          const endpoint = CATALOGO_ENDPOINTS[key];
+          const raw = await formulariosService.getCatalogo(endpoint);
 
-        // Fetch dinámico usando el mapa de endpoints
-        const fetchPromises = (
-          Object.keys(CATALOGO_ENDPOINTS) as CatalogoKey[]
-        ).map(async (key) => {
-          const serviceMethod =
-            key === "campanas"
-              ? formulariosService.getCampanas
-              : key === "roles"
-                ? formulariosService.getRoles
-                : key === "tipo-empleado"
-                  ? formulariosService.getTipoEmpleado
-                  : key === "nacionalidad"
-                    ? formulariosService.getNacionalidad
-                    : key === "doc-identidad"
-                      ? formulariosService.getDocIdentidad
-                      : key === "banco"
-                        ? formulariosService.getBanco
-                        : key === "tarea-categoria"
-                          ? formulariosService.getTareaCategoria
-                          : formulariosService.getTipoNoticia;
+          if (!Array.isArray(raw)) {
+            throw new Error(
+              `Respuesta inesperada en ${endpoint}: se esperaba un array y llegó ${typeof raw} -> ${JSON.stringify(raw).slice(0, 200)}`,
+            );
+          }
 
-          const raw = await serviceMethod();
-          return {
-            key,
-            items: (raw as any[]).map((item: BackendCatalogoItem) => ({
+          const items: OptionItem[] = (raw as BackendCatalogoItem[]).map(
+            (item) => ({
               id: Number(item.id),
               name: item.nombre,
               description: item.descripcion || undefined,
-            })),
-          };
-        });
+              activo: item.activo !== false,
+            }),
+          );
 
-        const [metaResult, ...results] = await Promise.all([
-          meta,
-          ...fetchPromises,
-        ]);
+          return { key, items };
+        }),
+      );
 
-        const mappedData = results.reduce(
-          (acc, { key, items }) => ({
-            ...acc,
-            [key]: items,
-          }),
-          {} as CatalogosFormularios,
-        );
+      const mappedData = {} as CatalogosFormularios;
 
-        setCatalogosMeta(metaResult);
-        setData(mappedData);
-      } catch (error) {
-        console.error("Error crítico cargando catálogos:", error);
-      } finally {
-        setIsLoading(false);
-      }
+      results.forEach((result, index) => {
+        const key = keys[index];
+        if (result.status === "fulfilled") {
+          mappedData[key] = result.value.items;
+        } else {
+          console.error(
+            `Error cargando catálogo "${key}" (${CATALOGO_ENDPOINTS[key]}):`,
+            result.reason,
+          );
+          mappedData[key] = [];
+        }
+      });
+
+      setData(mappedData);
+      setIsLoading(false);
     }
     fetchCatalogos();
   }, []);
 
+  useEffect(() => {
+    const socket = getSocketCatalogos();
+    if (!socket) return;
+
+    const handleCatalogoActualizado = (event: {
+      catalogo: CatalogoKey;
+      tipo: "creado" | "actualizado" | "eliminado";
+      payload: BackendCatalogoItem;
+    }) => {
+      const { catalogo, tipo, payload } = event;
+      if (!CATALOGO_ENDPOINTS[catalogo]) return;
+
+      setData((prev) => {
+        const list = [...(prev[catalogo] || [])];
+        const id = Number(payload.id);
+        const index = list.findIndex((o) => o.id === id);
+
+        if (tipo === "eliminado") {
+          if (index !== -1) list.splice(index, 1);
+          return { ...prev, [catalogo]: list };
+        }
+
+        const item: OptionItem = {
+          id,
+          name: payload.nombre,
+          description: payload.descripcion || undefined,
+          activo: payload.activo !== false,
+        };
+
+        if (index !== -1) {
+          list[index] = item;
+        } else {
+          list.push(item);
+        }
+
+        return { ...prev, [catalogo]: list };
+      });
+    };
+
+    socket.on("catalogo:actualizado", handleCatalogoActualizado);
+
+    return () => {
+      socket.off("catalogo:actualizado", handleCatalogoActualizado);
+    };
+  }, []);
+
   const currentOptions = useMemo<OptionItem[]>(
-    () => data[categoria] || [],
-    [data, categoria],
+    () =>
+      data[categoria]?.filter((o) => mostrarInactivos || o.activo !== false) ||
+      [],
+    [data, categoria, mostrarInactivos],
   );
 
   const currentMeta = useMemo<CatalogoMeta | undefined>(
-    () => catalogosMeta.find((m) => m.key === categoria) ?? catalogosMeta[0],
-    [catalogosMeta, categoria],
+    () => CATALOGOS_META.find((m) => m.key === categoria) ?? CATALOGOS_META[0],
+    [categoria],
   );
 
-  // ✅ CREATE DINÁMICO
   const addOption = useCallback(
     async (name: string) => {
       if (!name.trim()) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
-        const nuevoItemRaw = (await formulariosService.createCatalogoItem(
-          endpoint,
-          { name },
-        )) as unknown as BackendCatalogoItem;
-
-        const nuevoItem: OptionItem = {
-          id: Number(nuevoItemRaw.id),
-          name: nuevoItemRaw.nombre || name,
-          description: nuevoItemRaw.descripcion || undefined,
-        };
-
-        setData((prev) => ({
-          ...prev,
-          [categoria]: [...(prev[categoria] || []), nuevoItem],
-        }));
+        await formulariosService.createCatalogoItem(endpoint, { name });
       } catch (error) {
-        console.error(`Error creando ${categoria}:`, error);
+        console.error(`Error creando en ${categoria}:`, error);
         throw error;
       }
     },
     [categoria],
   );
 
-  // ✅ DELETE DINÁMICO
   const deleteOption = useCallback(
     async (id: number) => {
+      const item = data[categoria]?.find((o) => o.id === id);
+      const confirmed = window.confirm(
+        `¿Estás seguro de desactivar "${item?.name}"?`,
+      );
+
+      if (!confirmed) return;
+
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
-        // Pasamos el endpoint base y el ID como segundo argumento
         await formulariosService.deleteCatalogoItem(endpoint, id.toString());
-
-        setData((prev) => ({
-          ...prev,
-          [categoria]: (prev[categoria] || []).filter((o) => o.id !== id),
-        }));
       } catch (error) {
-        console.error(`Error eliminando ${categoria}:`, error);
+        console.error(`Error eliminando en ${categoria}:`, error);
         throw error;
       }
     },
-    [categoria],
+    [categoria, data],
   );
 
-  // ✅ UPDATE DINÁMICO
   const updateOption = useCallback(
     async (id: number, newName: string) => {
       if (!newName.trim()) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
-        // Pasamos los 3 argumentos requeridos
-        const updatedItemRaw = (await formulariosService.updateCatalogoItem(
-          endpoint,
-          id.toString(),
-          { name: newName },
-        )) as unknown as BackendCatalogoItem;
-
-        const updatedItem: OptionItem = {
-          id: Number(updatedItemRaw.id),
-          name: updatedItemRaw.nombre || newName,
-          description: updatedItemRaw.descripcion || undefined,
-        };
-
-        setData((prev) => ({
-          ...prev,
-          [categoria]: (prev[categoria] || []).map((o) =>
-            o.id === id ? updatedItem : o,
-          ),
-        }));
+        await formulariosService.updateCatalogoItem(endpoint, id.toString(), {
+          name: newName,
+        });
         setEditingId(null);
       } catch (error) {
-        console.error(`Error actualizando ${categoria}:`, error);
+        console.error(`Error actualizando en ${categoria}:`, error);
+        throw error;
+      }
+    },
+    [categoria],
+  );
+
+  const reactivarOption = useCallback(
+    async (id: number) => {
+      try {
+        const endpoint = CATALOGO_ENDPOINTS[categoria];
+        await formulariosService.reactivarCatalogoItem(endpoint, id.toString());
+      } catch (error) {
+        console.error(`Error reactivando en ${categoria}:`, error);
         throw error;
       }
     },
@@ -210,9 +225,12 @@ export function useFormularios() {
         const list = [...(prev[categoria] || [])];
         const draggedIndex = list.findIndex((o) => o.id === draggedId);
         const targetIndex = list.findIndex((o) => o.id === targetId);
+
         if (draggedIndex === -1 || targetIndex === -1) return prev;
+
         const [draggedItem] = list.splice(draggedIndex, 1);
         list.splice(targetIndex, 0, draggedItem);
+
         return { ...prev, [categoria]: list };
       });
     },
@@ -222,7 +240,7 @@ export function useFormularios() {
   return {
     categoria,
     setCategoria,
-    catalogosMeta,
+    catalogosMeta: CATALOGOS_META,
     currentMeta,
     currentOptions,
     editingId,
@@ -230,7 +248,10 @@ export function useFormularios() {
     addOption,
     deleteOption,
     updateOption,
+    reactivarOption,
     reorderOptions,
+    mostrarInactivos,
+    setMostrarInactivos,
     isLoading,
   };
 }

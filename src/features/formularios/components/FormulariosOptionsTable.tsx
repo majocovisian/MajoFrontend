@@ -1,6 +1,7 @@
-// src/features/formularios/components/FormulariosOptionsTable.tsx
+"use client";
+
 import * as React from "react";
-import { Edit, GripVertical, Layers3, Trash2 } from "lucide-react";
+import { Edit, GripVertical, Layers3, RotateCcw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -10,12 +11,15 @@ import type { CatalogoMeta, OptionItem } from "@/types/catalogo.types";
 
 interface Props {
   options: OptionItem[];
-  currentMeta?: CatalogoMeta; // ✅ Opcional
+  currentMeta?: CatalogoMeta;
   editingId: number | null;
   setEditingId: (id: number | null) => void;
   onUpdate: (id: number, name: string) => void;
   onDelete: (id: number) => void;
+  onReactivate: (id: number) => void;
   onReorder: (draggedId: number, targetId: number) => void;
+  mostrarInactivos: boolean;
+  onMostrarInactivosChange: (value: boolean) => void;
 }
 
 export function FormulariosOptionsTable({
@@ -25,19 +29,22 @@ export function FormulariosOptionsTable({
   setEditingId,
   onUpdate,
   onDelete,
+  onReactivate,
   onReorder,
+  mostrarInactivos,
+  onMostrarInactivosChange,
 }: Props) {
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
   const [editValue, setEditValue] = React.useState("");
 
   if (!currentMeta) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white text-center shadow-sm">
-        <Layers3 className="mb-4 h-12 w-12 text-slate-300" />
-        <h3 className="text-lg font-black text-slate-600">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-300 bg-white text-center shadow-sm transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
+        <Layers3 className="mb-4 h-12 w-12 text-slate-300 dark:text-slate-600" />
+        <h3 className="text-lg font-black text-slate-600 dark:text-slate-300">
           Sin categoría seleccionada
         </h3>
-        <p className="mt-2 max-w-xs text-sm text-slate-500">
+        <p className="mt-2 max-w-xs text-sm text-slate-500 dark:text-slate-400">
           Selecciona una categoría del panel izquierdo.
         </p>
       </div>
@@ -48,52 +55,85 @@ export function FormulariosOptionsTable({
     setEditingId(id);
     setEditValue(name);
   };
+
   const handleDragStart = (event: React.DragEvent, id: number) => {
     setDraggedId(id);
     event.dataTransfer.effectAllowed = "move";
   };
+
   const handleDrop = (event: React.DragEvent, targetId: number) => {
     event.preventDefault();
-    if (draggedId !== null && draggedId !== targetId)
+    if (draggedId !== null && draggedId !== targetId) {
       onReorder(draggedId, targetId);
+    }
     setDraggedId(null);
   };
 
   return (
-    <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
-      <div className="flex flex-row items-center justify-between gap-4 border-b border-slate-100 px-8 pb-6 pt-8">
+    <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-2xl border-2 border-slate-300 bg-white text-left shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-col gap-4 border-b-2 border-slate-200 p-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-[#004a99]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-blue-700 transition-colors duration-200 dark:bg-slate-800 dark:text-blue-400">
             <Layers3 className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-blue-600 dark:text-blue-400">
               {currentMeta.group}
             </p>
-            <h3 className="text-xl font-black uppercase text-slate-900">
+            <h3 className="text-xl font-black uppercase text-slate-900 dark:text-slate-100">
               {currentMeta.label}
             </h3>
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {currentMeta.description}
             </p>
           </div>
         </div>
         <Badge
           variant="secondary"
-          className="rounded-full bg-slate-100 px-3 py-1 font-black text-slate-600 hover:bg-slate-100"
+          className="w-fit rounded-full bg-slate-100 px-3 py-1 font-black text-slate-600 transition-colors duration-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           {options.length} opciones
         </Badge>
       </div>
 
-      <div className="grid gap-3 border-b border-slate-100 bg-slate-50 px-8 py-4 md:grid-cols-3">
+      <div className="flex items-center gap-3 border-b-2 border-slate-200 px-6 py-4 dark:border-slate-800">
+        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+          Mostrar
+        </span>
+        <div className="inline-flex gap-1 rounded-xl border-2 border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
+          <button
+            type="button"
+            onClick={() => onMostrarInactivosChange(false)}
+            className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase transition-all ${
+              !mostrarInactivos
+                ? "bg-white text-blue-700 shadow-sm dark:bg-slate-800 dark:text-blue-400"
+                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+            }`}
+          >
+            Activos
+          </button>
+          <button
+            type="button"
+            onClick={() => onMostrarInactivosChange(true)}
+            className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase transition-all ${
+              mostrarInactivos
+                ? "bg-white text-blue-700 shadow-sm dark:bg-slate-800 dark:text-blue-400"
+                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+            }`}
+          >
+            Todos
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 border-b-2 border-slate-200 bg-slate-50 p-6 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-950 sm:grid-cols-3">
         <MiniStat label="Formulario" value="RRHH" />
         <MiniStat label="Campo" value={currentMeta.label} />
         <MiniStat label="Orden" value="Arrastrable" />
       </div>
 
       <CardContent className="flex-1 p-0">
-        <div className="px-4 py-3">
+        <div className="overflow-x-auto">
           <Table>
             <TableBody>
               {options.map((option, index) => (
@@ -103,24 +143,26 @@ export function FormulariosOptionsTable({
                   onDragStart={(e) => handleDragStart(e, option.id)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => handleDrop(e, option.id)}
-                  className={`group cursor-grab border-b border-slate-100 transition-colors hover:bg-slate-50 active:cursor-grabbing ${draggedId === option.id ? "opacity-50" : ""}`}
+                  className={`group cursor-grab border-b-2 border-slate-200 transition-colors hover:bg-slate-50 active:cursor-grabbing dark:border-slate-800 dark:hover:bg-slate-800/50 ${
+                    option.activo === false ? "opacity-60" : ""
+                  }`}
                 >
                   <TableCell className="w-16 py-4 pl-4 text-center">
-                    <div className="inline-flex rounded-xl bg-slate-100 p-1.5 text-slate-400 transition-colors group-hover:bg-slate-200 group-hover:text-slate-600">
+                    <div className="inline-flex rounded-lg bg-slate-100 p-1.5 text-slate-400 transition-colors duration-200 group-hover:bg-slate-200 group-hover:text-slate-600 dark:bg-slate-800 dark:text-slate-500 dark:group-hover:bg-slate-700 dark:group-hover:text-slate-300">
                       <GripVertical className="h-4 w-4" />
                     </div>
                   </TableCell>
                   <TableCell className="w-16 py-4">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#004a99]/10 text-xs font-black text-[#004a99]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-700/10 text-xs font-black text-blue-700 transition-colors duration-200 dark:bg-blue-500/20 dark:text-blue-400">
                       {index + 1}
                     </span>
                   </TableCell>
-                  <TableCell className="text-left text-sm font-black text-slate-800">
+                  <TableCell className="text-left text-sm font-black text-slate-800 dark:text-slate-200">
                     {editingId === option.id ? (
                       <Input
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="h-9 max-w-70 rounded-xl border-slate-200 py-1"
+                        className="h-9 max-w-xs rounded-xl border-2 border-slate-300 py-1 dark:border-slate-700 dark:bg-slate-950"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === "Enter") onUpdate(option.id, editValue);
@@ -129,9 +171,19 @@ export function FormulariosOptionsTable({
                       />
                     ) : (
                       <div>
-                        <p>{option.name}</p>
+                        <div className="flex items-center gap-2">
+                          <p>{option.name}</p>
+                          {option.activo === false && (
+                            <Badge
+                              variant="secondary"
+                              className="rounded-full bg-red-100 px-2 py-0 text-[10px] font-black uppercase text-red-600 dark:bg-red-900/30 dark:text-red-400"
+                            >
+                              Inactivo
+                            </Badge>
+                          )}
+                        </div>
                         {option.description && (
-                          <p className="mt-1 text-xs font-medium text-slate-500">
+                          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             {option.description}
                           </p>
                         )}
@@ -145,7 +197,7 @@ export function FormulariosOptionsTable({
                           <Button
                             size="sm"
                             onClick={() => onUpdate(option.id, editValue)}
-                            className="h-8 rounded-full bg-emerald-500 font-bold text-white hover:bg-emerald-600"
+                            className="h-8 rounded-full bg-emerald-500 font-bold text-white transition-colors hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                           >
                             Guardar
                           </Button>
@@ -153,7 +205,7 @@ export function FormulariosOptionsTable({
                             size="sm"
                             variant="ghost"
                             onClick={() => setEditingId(null)}
-                            className="h-8 rounded-full text-slate-500"
+                            className="h-8 rounded-full text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                           >
                             Cancelar
                           </Button>
@@ -164,18 +216,31 @@ export function FormulariosOptionsTable({
                             size="icon"
                             variant="ghost"
                             onClick={() => startEdit(option.id, option.name)}
-                            className="h-8 w-8 rounded-full text-[#0061bd] hover:bg-blue-50 hover:text-[#004b93]"
+                            className="h-8 w-8 rounded-full text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-900/30 dark:hover:text-blue-300"
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => onDelete(option.id)}
-                            className="h-8 w-8 rounded-full text-red-500 hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {option.activo === false ? (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => onReactivate(option.id)}
+                              title="Reactivar"
+                              className="h-8 w-8 rounded-full text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-300"
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => onDelete(option.id)}
+                              title="Desactivar"
+                              className="h-8 w-8 rounded-full text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-900/30 dark:hover:text-red-300"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </>
                       )}
                     </div>
@@ -186,7 +251,7 @@ export function FormulariosOptionsTable({
                 <TableRow>
                   <TableCell
                     colSpan={4}
-                    className="py-10 text-center text-sm font-semibold text-slate-500"
+                    className="py-10 text-center text-sm font-semibold text-slate-500 dark:text-slate-400"
                   >
                     No hay opciones registradas para este catálogo.
                   </TableCell>
@@ -202,11 +267,13 @@ export function FormulariosOptionsTable({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3">
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+    <div className="rounded-xl border-2 border-slate-300 bg-white p-3 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
         {label}
       </p>
-      <p className="mt-1 text-sm font-black text-slate-800">{value}</p>
+      <p className="mt-1 text-sm font-black text-slate-800 dark:text-slate-200">
+        {value}
+      </p>
     </div>
   );
 }

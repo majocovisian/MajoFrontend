@@ -34,6 +34,7 @@ export function ControlAsistencia() {
   const [banosModalOpen, setBanosModalOpen] = useState(false);
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [showReceiptsModal, setShowReceiptsModal] = useState(false);
+  const [showFacturaModal, setShowFacturaModal] = useState(false); // 👈 NUEVO
   const [selectedDayInfo, setSelectedDayInfo] = useState<any>(null);
 
   // ✅ Hidratar timer de baño con el estado del día (F5)
@@ -108,23 +109,6 @@ export function ControlAsistencia() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 text-xs font-medium">
-            {logic.socketStatus === "conectado" ? (
-              <>
-                <Wifi size={14} className="text-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  En vivo
-                </span>
-              </>
-            ) : (
-              <>
-                <WifiOff size={14} className="text-rose-500" />
-                <span className="text-rose-600 dark:text-rose-400">
-                  Desconectado
-                </span>
-              </>
-            )}
-          </div>
           <div className="text-right">
             <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
               {formattedTime}
@@ -147,6 +131,7 @@ export function ControlAsistencia() {
         onReturnBano={handleReturnBano}
         onDocsClick={() => setShowDocsModal(true)}
         onReceiptsClick={() => setShowReceiptsModal(true)}
+        onFacturaClick={() => setShowFacturaModal(true)} // 👈 NUEVO
       />
       <MetricsCalendarModule logic={logic} onDaySelect={setSelectedDayInfo} />
 
@@ -155,6 +140,8 @@ export function ControlAsistencia() {
         setShowDocs={setShowDocsModal}
         showReceipts={showReceiptsModal}
         setShowReceipts={setShowReceiptsModal}
+        showFactura={showFacturaModal} // 👈 NUEVO
+        setShowFactura={setShowFacturaModal} // 👈 NUEVO
         selectedDayInfo={selectedDayInfo}
         setSelectedDayInfo={setSelectedDayInfo}
         logic={logic}

@@ -1,8 +1,20 @@
 "use client"
 
 import Image from "next/image"
+import { Suspense } from "react"
+import { useSearchParams } from "next/navigation"
 import { LoginForm } from "@/features/auth/components/LoginForm"
 import Script from 'next/script'
+
+function AvisoSesionExpirada() {
+  const params = useSearchParams()
+  if (params.get("sesion") !== "expirada") return null
+  return (
+    <div className="mb-5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
+      Tu sesión expiró por inactividad. Inicia sesión nuevamente.
+    </div>
+  )
+}
 
 export default function LoginPage() {
   return (
@@ -29,6 +41,9 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white dark:bg-slate-950 md:bg-transparent dark:md:bg-transparent flex items-center justify-center p-8">
         <div className="w-full max-w-100">
+          <Suspense>
+            <AvisoSesionExpirada />
+          </Suspense>
           <LoginForm />
         </div>
       </div>

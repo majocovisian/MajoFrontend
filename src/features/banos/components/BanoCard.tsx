@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+// ✅ ELIMINADO: import Image from "next/image";
 import {
   Card,
   CardContent,
@@ -13,8 +13,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, CheckCircle2, Clock, Wrench, Trash2 } from "lucide-react";
-import type { Bano } from "@/types/bano.types"; // ✅ ruta corregida
+import type { Bano } from "@/types/bano.types";
 import type { LayoutRole } from "@/features/layout/types/layout.types";
+import { getUrlImagen } from "@/lib/imagen";
 
 interface BanoCardProps {
   bano: Bano;
@@ -88,13 +89,12 @@ export function BanoCard({
       className={`overflow-hidden transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 ${selectable ? "cursor-pointer hover:shadow-xl" : ""} ${isSelected ? "ring-2 ring-teal-500" : ""}`}
       onClick={selectable ? onSelect : undefined}
     >
-      {/* IMAGEN */}
+      {/* IMAGEN - ✅ CAMBIADO: <img> en lugar de <Image> */}
       <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
-        <Image
-          src={bano.url_imagen || "/images/bano-1.jpg"}
+        <img
+          src={getUrlImagen(bano.url_imagen) || "/images/bano-1.jpg"}
           alt={bano.nombre}
-          fill
-          className="object-cover"
+          className="absolute inset-0 w-full h-full object-cover"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.src =

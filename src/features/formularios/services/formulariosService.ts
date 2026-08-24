@@ -1,8 +1,7 @@
-// src/features/formularios/services/formulariosService.ts
 import api from "@/lib/api";
 import type { CatalogoMeta, OptionItem } from "@/types/catalogo.types";
 
-const CATALOGOS_META: CatalogoMeta[] = [
+export const CATALOGOS_META: CatalogoMeta[] = [
   {
     key: "campanas",
     label: "Campañas",
@@ -18,7 +17,7 @@ const CATALOGOS_META: CatalogoMeta[] = [
   {
     key: "tipo-empleado",
     label: "Tipo Empleado",
-    description: "Clasificación contractual (Planilla, Locador, etc.)",
+    description: "Clasificación contractual",
     group: "RRHH",
   },
   {
@@ -56,104 +55,39 @@ const CATALOGOS_META: CatalogoMeta[] = [
 export const formulariosService = {
   getCatalogosMeta: () => CATALOGOS_META,
 
-  getCampanas: async () => {
-    try {
-      return await api.get("/campanas");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
+  getCatalogo: async (endpoint: string) => {
+    // El interceptor de axios (lib/api.ts) ya devuelve response.data directamente
+    const data = await api.get(endpoint);
+    return data || [];
   },
 
-  getRoles: async () => {
-    try {
-      return await api.get("/roles");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getTipoEmpleado: async () => {
-    try {
-      return await api.get("/catalogos/tipo-empleado");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getNacionalidad: async () => {
-    try {
-      return await api.get("/catalogos/nacionalidad");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getDocIdentidad: async () => {
-    try {
-      return await api.get("/catalogos/doc-identidad");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getBanco: async () => {
-    try {
-      return await api.get("/catalogos/banco");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getTareaCategoria: async () => {
-    try {
-      return await api.get("/catalogos/tarea-categoria");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  getTipoNoticia: async () => {
-    try {
-      return await api.get("/catalogos/tipo-noticia");
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  },
-
-  createCatalogoItem: async (
-    endpoint: string,
-    data: { name: string; extra?: any },
-  ): Promise<OptionItem> => {
-    const payload: any = { nombre: data.name };
-
-    if (data.extra) Object.assign(payload, data.extra);
-
-    return (await api.post(endpoint, payload)) as unknown as OptionItem;
+  createCatalogoItem: async (endpoint: string, data: { name: string }) => {
+    const created = await api.post(endpoint, { nombre: data.name });
+    return created as unknown as OptionItem;
   },
 
   updateCatalogoItem: async (
     endpoint: string,
     id: string,
-    data: { name: string; extra?: any },
-  ): Promise<OptionItem> => {
-    const payload: any = { nombre: data.name };
-    if (data.extra) Object.assign(payload, data.extra);
-
-    return (await api.put(
-      `${endpoint}/${id}`,
-      payload,
-    )) as unknown as OptionItem;
+    data: { name: string },
+  ) => {
+    const updated = await api.put(`${endpoint}/${id}`, { nombre: data.name });
+    return updated as unknown as OptionItem;
   },
 
   deleteCatalogoItem: async (endpoint: string, id: string) => {
-    await api.delete(`${endpoint}/${id}`);
+    await formulariosService.setActivoCatalogoItem(endpoint, id, false);
+  },
+
+  reactivarCatalogoItem: async (endpoint: string, id: string) => {
+    await formulariosService.setActivoCatalogoItem(endpoint, id, true);
+  },
+
+  setActivoCatalogoItem: async (
+    endpoint: string,
+    id: string,
+    activo: boolean,
+  ) => {
+    await api.put(`${endpoint}/${id}`, { activo });
   },
 };

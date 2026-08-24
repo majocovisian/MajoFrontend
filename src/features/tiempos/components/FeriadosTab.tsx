@@ -1,6 +1,4 @@
-// src/features/tiempo/components/FeriadosTab.tsx
 "use client";
-
 import { useMemo, useState } from "react";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -35,6 +33,7 @@ const MESES = [
   "Noviembre",
   "Diciembre",
 ];
+
 const MESES_CORTO = [
   "Ene",
   "Feb",
@@ -49,6 +48,7 @@ const MESES_CORTO = [
   "Nov",
   "Dic",
 ];
+
 const SEMANA = ["L", "M", "Mi", "J", "V", "S", "D"];
 
 const fmtDia = (iso: string) => {
@@ -58,10 +58,10 @@ const fmtDia = (iso: string) => {
 
 const tipoClase = (t: string) =>
   t === "feriado"
-    ? "bg-red-100 text-red-700"
+    ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
     : t === "no_laborable"
-      ? "bg-amber-100 text-amber-700"
-      : "bg-sky-100 text-sky-700";
+      ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+      : "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300";
 
 const tipoTexto = (t: string) =>
   t === "feriado"
@@ -87,7 +87,6 @@ export function FeriadosTab() {
   } | null>(null);
   const [procesando, setProcesando] = useState(false);
 
-  // ✅ hoy en zona Lima (no UTC)
   const hoyKey = dayjs().tz("America/Lima").format("YYYY-MM-DD");
 
   const porDia = useMemo(() => {
@@ -106,7 +105,6 @@ export function FeriadosTab() {
     return map;
   }, [feriados]);
 
-  // ✅ agrupa registros del mismo feriado (1 tarjeta por grupo)
   const grupos = useMemo(() => {
     const map = new Map<string, Feriado[]>();
     for (const f of feriados) {
@@ -155,6 +153,7 @@ export function FeriadosTab() {
     setEditando(null);
     setModalAbierto(true);
   };
+
   const abrirEditar = (g: Grupo) => {
     setEditando(g);
     setModalAbierto(true);
@@ -162,9 +161,7 @@ export function FeriadosTab() {
 
   const pedirEliminar = (g: Grupo) => {
     setConfirm({
-      mensaje: `¿Eliminar "${g.rep.nombre}" (${fmtDia(g.rep.fecha)})${
-        g.items.length > 1 ? ` para ${g.items.length} empleados` : ""
-      }? Se quitará de todos los calendarios.`,
+      mensaje: `¿Eliminar "${g.rep.nombre}" (${fmtDia(g.rep.fecha)})${g.items.length > 1 ? ` para ${g.items.length} empleados` : ""}? Se quitará de todos los calendarios.`,
       accion: () => eliminarGrupo(g.rep.id),
     });
   };
@@ -173,11 +170,7 @@ export function FeriadosTab() {
     setConfirm({
       mensaje: editando
         ? `¿Guardar los cambios de "${payload.nombre}"?`
-        : `¿Registrar "${payload.nombre}" como ${tipoTexto(payload.tipo).toUpperCase()}${
-            payload.aplica_todos
-              ? " para TODOS"
-              : ` para ${payload.id_empleados?.length ?? 0} empleado(s)`
-          }?`,
+        : `¿Registrar "${payload.nombre}" como ${tipoTexto(payload.tipo).toUpperCase()}${payload.aplica_todos ? " para TODOS" : ` para ${payload.id_empleados?.length ?? 0} empleado(s)`}?`,
       accion: () =>
         editando ? actualizarGrupo(editando.rep.id, payload) : crear(payload),
     });
@@ -201,7 +194,7 @@ export function FeriadosTab() {
       ...feriados.map((f) => [
         f.nombre,
         f.fecha.slice(0, 10),
-        f.fecha_fin?.slice(0, 10) ?? "",
+        f.fecha_fin?.slice(0, 10) ?? " ",
         f.tipo,
         f.horas_extras_aplica ? "si" : "no",
       ]),
@@ -218,19 +211,19 @@ export function FeriadosTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xs font-black uppercase tracking-widest text-slate-500">
+        <h2 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
           Calendario de feriados
         </h2>
         <div className="flex gap-2">
           <button
             onClick={exportarCSV}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           >
             <Download size={15} /> Exportar
           </button>
           <button
             onClick={abrirCrear}
-            className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             <Plus size={16} /> Nuevo feriado
           </button>
@@ -240,7 +233,7 @@ export function FeriadosTab() {
       <div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <button
           onClick={() => setMesRef((m) => m.subtract(1, "month"))}
-          className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+          className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ChevronLeft size={16} />
         </button>
@@ -249,7 +242,7 @@ export function FeriadosTab() {
         </p>
         <button
           onClick={() => setMesRef((m) => m.add(1, "month"))}
-          className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+          className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ChevronRight size={16} />
         </button>
@@ -293,7 +286,7 @@ export function FeriadosTab() {
                       : "bg-slate-50 opacity-50 dark:bg-slate-800"
                   } ${fer ? "cursor-pointer" : ""} ${key === hoyKey ? "ring-2 ring-inset ring-[#0061bd]" : ""}`}
                 >
-                  <p className="text-[11px] font-black text-slate-500">
+                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400">
                     {c.date()}
                   </p>
                   {fer && (
@@ -312,11 +305,11 @@ export function FeriadosTab() {
       )}
 
       <div className="space-y-2">
-        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">
+        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
           Próximos
         </h3>
         {proximos.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm font-bold text-slate-500">
+          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:text-slate-400">
             No hay feriados próximos registrados.
           </p>
         ) : (
@@ -331,7 +324,7 @@ export function FeriadosTab() {
                 <p className="text-sm font-black uppercase text-[#004a99] dark:text-white">
                   {g.rep.nombre}
                 </p>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   {fmtDia(g.rep.fecha)}
                   {g.rep.fecha_fin ? ` → ${fmtDia(g.rep.fecha_fin)}` : ""}
                   {" · "}
@@ -340,7 +333,7 @@ export function FeriadosTab() {
               </div>
               <div className="flex items-center gap-2">
                 {!g.rep.aplica_todos && g.items.length > 1 && (
-                  <span className="rounded bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-600">
+                  <span className="rounded bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     {g.items.length} emp.
                   </span>
                 )}
@@ -350,21 +343,21 @@ export function FeriadosTab() {
                   {tipoTexto(g.rep.tipo)}
                 </span>
                 {g.rep.horas_extras_aplica && (
-                  <span className="rounded bg-blue-100 px-2 py-1 text-[10px] font-black uppercase text-[#004a99]">
+                  <span className="rounded bg-blue-100 px-2 py-1 text-[10px] font-black uppercase text-[#004a99] dark:bg-blue-900/30 dark:text-blue-300">
                     HE
                   </span>
                 )}
                 <button
                   title="Editar"
                   onClick={() => abrirEditar(g)}
-                  className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+                  className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   <Pencil size={14} />
                 </button>
                 <button
                   title="Eliminar"
                   onClick={() => pedirEliminar(g)}
-                  className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                  className="rounded-md border border-red-200 bg-white p-2 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-slate-800 dark:text-red-400 dark:hover:bg-red-900/20"
                 >
                   <Trash2 size={14} />
                 </button>

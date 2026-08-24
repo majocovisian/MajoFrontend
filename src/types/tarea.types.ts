@@ -19,15 +19,15 @@ export type CategoriaTarea =
   | "Comercial";
 
 export interface TareaPersona {
-  id: string;
+  id: string | number;
   nombre: string;
   rol: UserRole;
-  departamento: string;
-  email: string;
+  departamento?: string;
+  email?: string;
 }
 
 export interface TareaEvidencia {
-  id: string;
+  id: string | number;
   nombre: string;
   tipo: string;
   peso: string;
@@ -36,10 +36,17 @@ export interface TareaEvidencia {
 }
 
 export interface TareaActividad {
-  id: string;
+  id: string | number;
   autor: string;
   rol: UserRole;
-  tipo: "creada" | "iniciada" | "enviada" | "aprobada" | "devuelta" | "comentario" | "cancelada";
+  tipo:
+    | "creada"
+    | "iniciada"
+    | "enviada"
+    | "aprobada"
+    | "devuelta"
+    | "comentario"
+    | "cancelada";
   mensaje: string;
   fecha: string;
 }
@@ -47,31 +54,37 @@ export interface TareaActividad {
 export interface Tarea {
   id: string | number;
   titulo: string;
-  descripcion: string;
-  categoria: CategoriaTarea;
+  descripcion?: string;
+  categoria?: CategoriaTarea;
   prioridad: PrioridadTarea;
   estado: EstadoTarea;
   progreso: number;
-  asignadoA: TareaPersona;
-  asignadoPor: TareaPersona;
-  supervisor: TareaPersona;
-  fechaCreacion: string;
-  fechaVencimiento: string;
+
+  idCreador?: number;
+  idEmpleado?: number;
+
+  asignadoA?: TareaPersona;
+  asignadoPor?: TareaPersona;
+  supervisor?: TareaPersona;
+
+  fechaCreacion?: string;
+  fechaVencimiento?: string;
   entregadoEn?: string;
   aprobadoEn?: string;
-  etiquetas: string[];
-  entregableEsperado: string;
+  etiquetas?: string[];
+  entregableEsperado?: string;
   comentarioEntrega?: string;
   comentarioRevision?: string;
-  evidencias: TareaEvidencia[];
-  actividad: TareaActividad[];
+  evidencias?: TareaEvidencia[];
+  actividad?: TareaActividad[];
 }
 
 export interface CrearTareaInput {
   titulo: string;
-  descripcion: string;
-  categoria: CategoriaTarea;
+  descripcion?: string;
+  categoria?: CategoriaTarea;
   prioridad: PrioridadTarea;
-  fechaVencimiento: string;
-  asignadosIds: string[]; 
+  fechaVencimiento?: string;
+  entregableEsperado?: string;
+  asignadosIds: (string | number)[];
 }

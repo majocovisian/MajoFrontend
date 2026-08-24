@@ -1,182 +1,197 @@
-import * as React from "react";
-import { tareaPersonasMock } from "@/mocks/tareas.mock";
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LayoutRole } from "@/features/layout/types/layout.types";
-import type { CrearTareaInput, Tarea, TareaPersona } from "@/types/tarea.types";
+import type { Tarea, TareaPersona } from "@/types/tarea.types";
+import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 import { tareasService } from "../services/tareasService";
-
-// 1. Recibe el ID real del usuario para buscarlo en la base
-function getPersonaForRole(
-  role: LayoutRole,
-  userId?: string | number,
-): TareaPersona {
-  if (userId) {
-    const personaEncontrada = tareaPersonasMock.find(
-      (p) => p.id === String(userId),
-    );
-    if (personaEncontrada) return personaEncontrada;
-  }
-
-  // Fallbacks de seguridad por si algo falla
-  if (role === "admin")
-    return (
-      tareaPersonasMock.find((p) => p.rol === "admin") || tareaPersonasMock[0]
-    );
-  if (role === "supervisor")
-    return (
-      tareaPersonasMock.find((p) => p.rol === "supervisor") ||
-      tareaPersonasMock[1]
-    );
-  return tareaPersonasMock.find((p) => p.id === "3") || tareaPersonasMock[2];
-}
-
-function canSeeTask(role: LayoutRole, persona: TareaPersona, tarea: Tarea) {
-  if (role === "admin") return true;
-  if (role === "supervisor") {
-    return (
-      tarea.supervisor.id === persona.id ||
-      tarea.asignadoA.id === persona.id ||
-      tarea.asignadoPor.id === persona.id
-    );
-  }
-  return tarea.asignadoA.id === persona.id;
-}
+import { useTareasSocket } from "./useTareasSocket";
 
 export function useTareas(role: LayoutRole, userId?: string | number) {
-  // Pasamos el role y el userId a la función
-  const personaActual = React.useMemo(
-    () => getPersonaForRole(role, userId),
-    [role, userId],
-  );
-  const [tareas, setTareas] = React.useState<Tarea[]>(() =>
-    tareasService.getTareasSnapshot(),
-  );
-  const [personas] = React.useState<TareaPersona[]>(tareaPersonasMock);
-  const [selectedTarea, setSelectedTarea] = React.useState<Tarea | null>(null);
-  const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
-  const [isSubmitModalOpen, setIsSubmitModalOpen] = React.useState(false);
-  const [isReviewModalOpen, setIsReviewModalOpen] = React.useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+  const [tareas, setTareas] = useState<Tarea[]>([]);
+  const [personas, setPersonas] = useState<TareaPersona[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const tareasVisibles = React.useMemo(
-    () => tareas.filter((tarea) => canSeeTask(role, personaActual, tarea)),
-    [personaActual, role, tareas],
-  );
+  // Modales
+  const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const createTarea = React.useCallback(
-    async (input: CrearTareaInput) => {
-      // Recibimos las múltiples tareas creadas
-      const nuevasTareas = await tareasService.createTarea(
-        input,
-        personaActual,
-      );
-
-      // Las agregamos todas al inicio de nuestra lista de tareas
-      setTareas((prev) => [...nuevasTareas, ...prev]);
-      setIsCreateModalOpen(false);
-    },
-    [personaActual],
-  );
-
-  const updateLocalTask = React.useCallback((updated: Tarea) => {
-    setTareas((prev) =>
-      prev.map((tarea) => (tarea.id === updated.id ? updated : tarea)),
+  // Identificar usuario actual
+  const personaActual = useMemo<TareaPersona>(() => {
+    return (
+      personas.find((p) => String(p.id) === String(userId)) || {
+        id: String(userId || "0"),
+        nombre: "Usuario Activo",
+        email: "usuario@empresa.com",
+        rol: role,
+        departamento: "Operaciones",
+      }
     );
-    setSelectedTarea(updated);
+  }, [personas, userId, role]);
+
+  // Carga inicial desde PostgreSQL
+  const cargarDatos = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [tareasData, personasData] = await Promise.all([
+        tareasService.getTareas(role, userId),
+        tareasService.getPersonas(role, userId),
+      ]);
+      setTareas(tareasData);
+      setPersonas(personasData);
+    } catch (error) {
+      console.error("Error al cargar datos de tareas:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [role, userId]);
+
+  const upsertTarea = useCallback((tarea: Tarea) => {
+    setTareas((prev) => {
+      const existe = prev.some((t) => String(t.id) === String(tarea.id));
+      return existe
+        ? prev.map((t) => (String(t.id) === String(tarea.id) ? tarea : t))
+        : [tarea, ...prev];
+    });
   }, []);
 
-  const startTarea = React.useCallback(
-    async (tarea: Tarea) => {
-      const updated = await tareasService.updateTareaStatus(
-        tarea,
-        "En Progreso",
-        personaActual,
-        "La tarea fue iniciada.",
+  const upsertTareas = useCallback((tareasNuevas: Tarea[]) => {
+    setTareas((prev) => {
+      const existentesIds = new Set(prev.map((t) => String(t.id)));
+      const sinDuplicar = tareasNuevas.filter(
+        (t) => !existentesIds.has(String(t.id)),
       );
-      updateLocalTask({ ...updated, progreso: Math.max(updated.progreso, 35) });
-    },
-    [personaActual, updateLocalTask],
+      const actualizadas = prev.map((t) => {
+        const actualizacion = tareasNuevas.find(
+          (nueva) => String(nueva.id) === String(t.id),
+        );
+        return actualizacion || t;
+      });
+      return [...sinDuplicar, ...actualizadas];
+    });
+  }, []);
+
+  useEffect(() => {
+    cargarDatos();
+  }, [cargarDatos]);
+
+  // Escuchar eventos en Tiempo Real (Socket.io <- PG NOTIFY)
+  useTareasSocket(
+    useCallback(({ action, tarea }) => {
+      if (action === "DELETE") {
+        setTareas((prev) => prev.filter((t) => String(t.id) !== String(tarea.id)));
+        return;
+      }
+      upsertTarea(tarea);
+    }, [])
   );
 
-  const submitTarea = React.useCallback(
-    async (tarea: Tarea, comentario: string, evidenciaNombre: string) => {
-      const updated = await tareasService.submitTarea(
-        tarea,
-        personaActual,
+  // Filtrado de tareas según rol
+  const tareasVisibles = useMemo(() => tareas, [tareas]);
+
+  // Handler Acciones con compatibilidad para string | number
+  const createTarea = async (input: NuevoCrearTareaInput) => {
+    try {
+      const nuevasTareas = await tareasService.crearTarea(input, userId);
+      upsertTareas(nuevasTareas);
+      setIsCreateModalOpen(false);
+    } catch (err) {
+      console.error("Error creando tarea:", err);
+    }
+  };
+
+  const startTarea = async (tarea: Tarea) => {
+    try {
+      const actualizada = await tareasService.iniciarTarea(String(tarea.id));
+      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+    } catch (err) {
+      console.error("Error al iniciar tarea:", err);
+    }
+  };
+
+  const submitTarea = async (tarea: Tarea, comentario: string, archivo: File | null) => {
+    try {
+      const actualizada = await tareasService.entregarTarea(
+        String(tarea.id),
         comentario,
-        evidenciaNombre,
+        archivo,
       );
-      updateLocalTask(updated);
+      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
       setIsSubmitModalOpen(false);
-    },
-    [personaActual, updateLocalTask],
-  );
+      setSelectedTarea(null);
+    } catch (err) {
+      console.error("Error enviando entrega:", err);
+    }
+  };
 
-  const approveTarea = React.useCallback(
-    async (tarea: Tarea, comentario: string) => {
-      const updated = await tareasService.approveTarea(
-        tarea,
-        personaActual,
-        comentario,
-      );
-      updateLocalTask(updated);
+  const approveTarea = async (tarea: Tarea, comentario: string) => {
+    try {
+      const actualizada = await tareasService.aprobarTarea(String(tarea.id), comentario);
+      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
       setIsReviewModalOpen(false);
-    },
-    [personaActual, updateLocalTask],
-  );
+      setSelectedTarea(null);
+    } catch (err) {
+      console.error("Error aprobando tarea:", err);
+    }
+  };
 
-  const returnTarea = React.useCallback(
-    async (tarea: Tarea, comentario: string) => {
-      const updated = await tareasService.returnTarea(
-        tarea,
-        personaActual,
-        comentario,
-      );
-      updateLocalTask(updated);
+  const returnTarea = async (tarea: Tarea, comentario: string) => {
+    try {
+      const actualizada = await tareasService.devolverTarea(String(tarea.id), comentario);
+      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
       setIsReviewModalOpen(false);
-    },
-    [personaActual, updateLocalTask],
-  );
+      setSelectedTarea(null);
+    } catch (err) {
+      console.error("Error devolviendo tarea:", err);
+    }
+  };
 
-  const cancelTarea = React.useCallback(
-    async (tarea: Tarea) => {
-      const updated = await tareasService.updateTareaStatus(
-        tarea,
-        "Cancelada",
-        personaActual,
-        "Tarea cancelada desde administración.",
-      );
-      updateLocalTask(updated);
-    },
-    [personaActual, updateLocalTask],
-  );
+  const cancelTarea = async (tarea: Tarea) => {
+    try {
+      const actualizada = await tareasService.cancelarTarea(String(tarea.id));
+      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+    } catch (err) {
+      console.error("Error cancelando tarea:", err);
+    }
+  };
 
-  // El delete parcheado con el ID
-  const deleteTarea = React.useCallback(async (id: Tarea["id"]) => {
-    await tareasService.deleteTarea(id);
-    setTareas((prev) => prev.filter((tarea) => tarea.id !== id));
-    setIsDeleteModalOpen(false);
-  }, []);
+  // Se flexibiliza el tipo a string | number
+  const deleteTarea = async (tareaId: string | number) => {
+    try {
+      await tareasService.eliminarTarea(String(tareaId));
+      setTareas((prev) => prev.filter((t) => String(t.id) !== String(tareaId)));
+      setIsDeleteModalOpen(false);
+      setSelectedTarea(null);
+    } catch (err) {
+      console.error("Error eliminando tarea:", err);
+    }
+  };
 
-  const openSubmit = React.useCallback((tarea: Tarea) => {
+  // Abrir Modales
+  const openSubmit = (tarea: Tarea) => {
     setSelectedTarea(tarea);
     setIsSubmitModalOpen(true);
-  }, []);
+  };
 
-  const openReview = React.useCallback((tarea: Tarea) => {
+  const openReview = (tarea: Tarea) => {
     setSelectedTarea(tarea);
     setIsReviewModalOpen(true);
-  }, []);
+  };
 
-  const openDelete = React.useCallback((tarea: Tarea) => {
+  const openDelete = (tarea: Tarea) => {
     setSelectedTarea(tarea);
     setIsDeleteModalOpen(true);
-  }, []);
+  };
 
   return {
     tareas,
     tareasVisibles,
     personas,
     personaActual,
+    loading,
     selectedTarea,
     isCreateModalOpen,
     setIsCreateModalOpen,
@@ -196,5 +211,6 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     openSubmit,
     openReview,
     openDelete,
+    refetch: cargarDatos,
   };
 }

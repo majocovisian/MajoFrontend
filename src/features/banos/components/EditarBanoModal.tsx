@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Pencil, Loader2, Upload, X } from "lucide-react";
-import type { Bano, UpdateBanoDto } from "@/types/bano.types"; // ✅ ruta corregida
+import type { Bano, UpdateBanoDto } from "@/types/bano.types";
+import { getUrlImagen } from "@/lib/imagen";
 
 interface EditarBanoModalProps {
   bano: Bano;
@@ -49,12 +50,8 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
         nombre: bano.nombre,
         piso: bano.piso ?? "0",
       });
-      // Mostrar imagen existente como preview inicial
-      if (bano.url_imagen) {
-        setPreviewUrl(bano.url_imagen);
-      } else {
-        setPreviewUrl(null);
-      }
+      // Mostrar imagen existente (URL absoluta) como preview inicial
+      setPreviewUrl(getUrlImagen(bano.url_imagen));
       setImagenFile(null);
     }
   }, [open, bano]);
@@ -73,7 +70,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
     if (previewUrl && previewUrl.startsWith("blob:")) {
       URL.revokeObjectURL(previewUrl);
     }
-    setPreviewUrl(bano.url_imagen || null);
+    setPreviewUrl(getUrlImagen(bano.url_imagen));
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }

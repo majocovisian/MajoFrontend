@@ -1,171 +1,125 @@
-import { tareaPersonasMock, tareasMock } from "@/mocks/tareas.mock";
-import type {
-  CrearTareaInput,
-  EstadoTarea,
-  Tarea,
-  TareaActividad,
-  TareaEvidencia,
-  TareaPersona,
-} from "@/types/tarea.types";
+import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { Tarea, TareaPersona } from "@/types/tarea.types";
+import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 
-function wait(ms = 180) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+const BASE_BACKEND = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
+).replace(/\/api$/, "");
+
+export const urlArchivo = (ruta?: string) =>
+  ruta ? `${BASE_BACKEND}${ruta}` : undefined;
+
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("authUser");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return parsed?.token ?? "";
+  } catch {
+    return "";
+  }
 }
 
-function nowLabel() {
-  return new Date().toLocaleString("sv-SE").replace("T", " ").slice(0, 16);
-}
+// Helper para peticiones HTTP
+async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const token = getAuthToken();
+  const esFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
 
-function makeActivity(
-  autor: TareaPersona,
-  tipo: TareaActividad["tipo"],
-  mensaje: string
-): TareaActividad {
-  return {
-    id: `act-${Date.now()}-${Math.round(Math.random() * 1000)}`,
-    autor: autor.nombre,
-    rol: autor.rol,
-    tipo,
-    mensaje,
-    fecha: nowLabel(),
-  };
+  const res = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      ...(esFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
+  });
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem("authUser");
+      if (typeof window !== "undefined" && !window.location.pathname.includes("/login")) {
+        window.location.href = "/login?sesion=expirada";
+      }
+      throw new Error("Sesión expirada");
+    }
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
+  }
+  return res.json();
 }
 
 export const tareasService = {
-  getTareasSnapshot: (): Tarea[] => tareasMock.map((tarea) => ({ ...tarea })),
-
-  getPersonas: async (): Promise<TareaPersona[]> => {
-    await wait();
-    return tareaPersonasMock;
+  // Obtener todas las tareas visibles según rol y ID
+  getTareas: async (role: LayoutRole, userId?: string | number): Promise<Tarea[]> => {
+    return fetchAPI<Tarea[]>(`/tareas?role=${role}&userId=${userId ?? ""}`);
   },
 
-  createTarea: async (input: CrearTareaInput, autor: TareaPersona): Promise<Tarea[]> => {
-    await wait();
+  // Obtener usuarios/colaboradores asignables desde PostgreSQL
+  getPersonas: async (role: LayoutRole, userId?: string | number): Promise<TareaPersona[]> => {
+    return fetchAPI<TareaPersona[]>(`/tareas/personas?role=${role}&userId=${userId ?? ""}`);
+  },
 
-    // Creamos una tarea independiente por CADA persona seleccionada
-    const nuevasTareas = input.asignadosIds.map((asignadoId, index): Tarea => {
-      const asignadoA = tareaPersonasMock.find((persona) => persona.id === asignadoId);
-
-      if (!asignadoA) {
-        throw new Error(`No se encontró el asignado con ID ${asignadoId}.`);
-      }
-
-      return {
-        id: `TAR-${Date.now().toString().slice(-4)}${index}`, // Genera IDs únicos
-        titulo: input.titulo,
-        descripcion: input.descripcion,
-        categoria: input.categoria,
-        prioridad: input.prioridad,
-        estado: "Pendiente",
-        progreso: 0,
-        asignadoA,
-        asignadoPor: autor,
-        supervisor: autor, // El autor (supervisor/admin) es automáticamente el supervisor
-        fechaCreacion: new Date().toISOString().slice(0, 10),
-        fechaVencimiento: input.fechaVencimiento,
-        etiquetas: ["asignación"], // Etiqueta por defecto
-        entregableEsperado: "Cumplir con lo descrito en la tarea.", // Entregable por defecto
-        evidencias: [],
-        actividad: [
-          makeActivity(
-            autor,
-            "creada",
-            `Tarea creada y asignada a ${asignadoA.nombre}.`
-          ),
-        ],
-      };
+  // Crear una o varias tareas (para múltiples asignados)
+  crearTarea: async (input: NuevoCrearTareaInput, creadorId?: string | number): Promise<Tarea[]> => {
+    return fetchAPI<Tarea[]>("/tareas", {
+      method: "POST",
+      body: JSON.stringify({ ...input, creadorId }),
     });
-
-    return nuevasTareas; 
   },
 
-  updateTareaStatus: async (
-    tarea: Tarea,
-    nuevoEstado: EstadoTarea,
-    autor: TareaPersona,
-    mensaje: string
-  ): Promise<Tarea> => {
-    await wait();
-    return {
-      ...tarea,
-      estado: nuevoEstado,
-      progreso: nuevoEstado === "Completada" ? 100 : tarea.progreso,
-      aprobadoEn: nuevoEstado === "Completada" ? nowLabel() : tarea.aprobadoEn,
-      actividad: [
-        makeActivity(autor, "comentario", mensaje),
-        ...tarea.actividad,
-      ],
-    };
+  // Iniciar tarea (pasa a "En Progreso")
+  iniciarTarea: async (tareaId: string | number): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/iniciar`, {
+      method: "PATCH",
+    });
   },
 
-  submitTarea: async (
-    tarea: Tarea,
-    autor: TareaPersona,
+  // Entregar tarea (pasa a "En Revisión")
+  entregarTarea: async (
+    tareaId: string | number,
     comentario: string,
-    evidenciaNombre: string
+    archivo: File | null,
   ): Promise<Tarea> => {
-    await wait();
-    const evidencia: TareaEvidencia = {
-      id: `ev-${Date.now()}`,
-      nombre: evidenciaNombre || "Evidencia_Tarea.pdf",
-      tipo: "application/pdf",
-      peso: "480 KB",
-      subidoEn: nowLabel(),
-    };
-
-    return {
-      ...tarea,
-      estado: "En Revisión",
-      progreso: 92,
-      entregadoEn: nowLabel(),
-      comentarioEntrega: comentario,
-      evidencias: [evidencia, ...tarea.evidencias],
-      actividad: [
-        makeActivity(autor, "enviada", comentario || "Entrega enviada para revisión."),
-        ...tarea.actividad,
-      ],
-    };
+    const formData = new FormData();
+    formData.append("comentario", comentario);
+    if (archivo) formData.append("archivo", archivo);
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/entregar`, {
+      method: "PATCH",
+      body: formData,
+    });
   },
 
-  returnTarea: async (
-    tarea: Tarea,
-    autor: TareaPersona,
-    comentario: string
-  ): Promise<Tarea> => {
-    await wait();
-    return {
-      ...tarea,
-      estado: "Devuelta",
-      progreso: Math.min(tarea.progreso, 75),
-      comentarioRevision: comentario,
-      actividad: [
-        makeActivity(autor, "devuelta", comentario),
-        ...tarea.actividad,
-      ],
-    };
+  // Aprobar tarea (pasa a "Completada")
+  aprobarTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/aprobar`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario }),
+    });
   },
 
-  approveTarea: async (
-    tarea: Tarea,
-    autor: TareaPersona,
-    comentario: string
-  ): Promise<Tarea> => {
-    await wait();
-    return {
-      ...tarea,
-      estado: "Completada",
-      progreso: 100,
-      aprobadoEn: nowLabel(),
-      comentarioRevision: comentario,
-      actividad: [
-        makeActivity(autor, "aprobada", comentario || "Entrega aprobada."),
-        ...tarea.actividad,
-      ],
-    };
+  // Devolver tarea con observaciones (pasa a "Devuelta")
+  devolverTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/devolver`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario }),
+    });
   },
 
-  deleteTarea: async (id: Tarea["id"]): Promise<void> => {
-    await wait();
-    console.log(`🗑️ Tarea ${id} eliminada exitosamente en el servidor simulado.`);
+  // Cancelar tarea
+  cancelarTarea: async (tareaId: string | number): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/cancelar`, {
+      method: "PATCH",
+    });
+  },
+
+  // Eliminar tarea físicamente de la BD
+  eliminarTarea: async (tareaId: string | number): Promise<{ success: boolean; id: string | number }> => {
+    return fetchAPI<{ success: boolean; id: string | number }>(`/tareas/${tareaId}`, {
+      method: "DELETE",
+    });
   },
 };

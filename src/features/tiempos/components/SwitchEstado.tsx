@@ -13,7 +13,7 @@ export function SwitchEstado({ activo, onChange }: Props) {
       title={activo ? "Desactivar" : "Activar"}
       onClick={onChange}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${
-        activo ? "bg-green-500" : "bg-slate-300"
+        activo ? "bg-green-500" : "bg-slate-300 dark:bg-slate-700"
       }`}
     >
       <span

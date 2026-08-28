@@ -10,27 +10,22 @@ export function DashboardSidebarProfile({
   user,
 }: {
   isCollapsed: boolean;
-  user: LayoutUser | null; // Permitimos null por si acaso
+  user: LayoutUser | null;
 }) {
   const [isMounted, setIsMounted] = useState(false);
 
-  // Evitamos el error estricto del linter con el setTimeout
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setIsMounted(true);
-    }, 0);
-    return () => clearTimeout(timeoutId);
+    setIsMounted(true);
   }, []);
 
-  // Si estamos en el servidor (no montado) o no hay usuario válido, 
-  // mostramos el esqueleto de carga. Así el servidor y el cliente dibujan lo mismo.
   if (!isMounted || !user) {
     return (
       <div className={cn("py-4 transition-all", isCollapsed && "px-0")}>
         <div
           className={cn(
             "flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900/70 animate-pulse",
-            isCollapsed && "justify-center border-transparent bg-transparent p-0 shadow-none"
+            isCollapsed &&
+              "justify-center border-transparent bg-transparent p-0 shadow-none",
           )}
         >
           <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200 dark:bg-slate-800" />
@@ -45,25 +40,23 @@ export function DashboardSidebarProfile({
     );
   }
 
-  // Una vez montado en el navegador, mostramos tus datos reales (Luis)
   return (
     <div className={cn("py-4 transition-all", isCollapsed && "px-0")}>
       <div
         className={cn(
           "flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900/70",
-          isCollapsed && "justify-center border-transparent bg-transparent p-0 shadow-none"
+          isCollapsed &&
+            "justify-center border-transparent bg-transparent p-0 shadow-none",
         )}
       >
         <Avatar className="h-10 w-10 shrink-0 border-2 border-[#004a99]/20 shadow-sm dark:border-blue-400/20">
           <AvatarImage src={user.avatarUrl} alt={user.name} />
           <AvatarFallback className="bg-[#004a99] text-white">
-            {/* 🟢 Si no se ha montado, muestra un indicador neutro para que coincida con el servidor */}
-            {!isMounted ? "--" : user.initials}
+            {user.initials}
           </AvatarFallback>
         </Avatar>
-        
-        {/* 🟢 Protegemos todo el bloque de texto dinámico con la validación de montado */}
-        {!isCollapsed && isMounted && (
+
+        {!isCollapsed && (
           <div className="min-w-0 overflow-hidden">
             <span className="block truncate text-[13px] font-black leading-none text-slate-900 dark:text-white">
               {user.shortName}

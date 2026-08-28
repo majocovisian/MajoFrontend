@@ -1,4 +1,3 @@
-// src/features/perfil/components/PerfilContactData.tsx
 import * as React from "react";
 import {
   Phone,
@@ -25,15 +24,15 @@ function DetailItem({
   return (
     <div className="flex items-start gap-3">
       {Icon && (
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <Icon size={15} />
         </div>
       )}
       <div className="flex flex-col space-y-0.5 min-w-0 flex-1">
-        <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">
           {label}
         </label>
-        <div className="text-sm font-bold text-slate-700 tracking-tight pb-2 border-b border-slate-100 break-all">
+        <div className="text-sm font-bold text-foreground tracking-tight pb-2 border-b border-border break-all">
           {value || "—"}
         </div>
       </div>
@@ -58,23 +57,19 @@ export function PerfilContactData({ profile }: Props) {
       <div className="space-y-4 pl-1">
         <DetailItem label="Teléfono" value={profile.telefono} icon={Phone} />
         <DetailItem
-          label="WhatsApp"
-          value={profile.whatsapp}
-          icon={MessageCircle}
-        />
-        <DetailItem
           label="Email Personal"
           value={profile.correo_personal}
           icon={Mail}
         />
-        <DetailItem label="Dirección" value={profile.direccion} icon={MapPin} />
       </div>
-
       {hasEmergency && (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-4">
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-4 dark:bg-amber-950/30 dark:border-amber-800">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={14} className="text-amber-600" />
-            <h4 className="text-[10px] font-black text-amber-700 uppercase tracking-widest">
+            <AlertTriangle
+              size={14}
+              className="text-amber-600 dark:text-amber-400"
+            />
+            <h4 className="text-[10px] font-black text-amber-700 dark:text-amber-300 uppercase tracking-widest">
               Contacto de Emergencia
             </h4>
           </div>

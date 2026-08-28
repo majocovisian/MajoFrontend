@@ -23,7 +23,10 @@ function getAuthToken(): string {
 }
 
 // Helper para peticiones HTTP
-async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
+async function fetchAPI<T>(
+  endpoint: string,
+  options?: RequestInit,
+): Promise<T> {
   const token = getAuthToken();
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
@@ -41,7 +44,10 @@ async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> 
   if (!res.ok) {
     if (res.status === 401) {
       localStorage.removeItem("authUser");
-      if (typeof window !== "undefined" && !window.location.pathname.includes("/login")) {
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.includes("/login")
+      ) {
         window.location.href = "/login?sesion=expirada";
       }
       throw new Error("Sesión expirada");
@@ -54,17 +60,28 @@ async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> 
 
 export const tareasService = {
   // Obtener todas las tareas visibles según rol y ID
-  getTareas: async (role: LayoutRole, userId?: string | number): Promise<Tarea[]> => {
+  getTareas: async (
+    role: LayoutRole,
+    userId?: string | number,
+  ): Promise<Tarea[]> => {
     return fetchAPI<Tarea[]>(`/tareas?role=${role}&userId=${userId ?? ""}`);
   },
 
   // Obtener usuarios/colaboradores asignables desde PostgreSQL
-  getPersonas: async (role: LayoutRole, userId?: string | number): Promise<TareaPersona[]> => {
-    return fetchAPI<TareaPersona[]>(`/tareas/personas?role=${role}&userId=${userId ?? ""}`);
+  getPersonas: async (
+    role: LayoutRole,
+    userId?: string | number,
+  ): Promise<TareaPersona[]> => {
+    return fetchAPI<TareaPersona[]>(
+      `/tareas/personas?role=${role}&userId=${userId ?? ""}`,
+    );
   },
 
   // Crear una o varias tareas (para múltiples asignados)
-  crearTarea: async (input: NuevoCrearTareaInput, creadorId?: string | number): Promise<Tarea[]> => {
+  crearTarea: async (
+    input: NuevoCrearTareaInput,
+    creadorId?: string | number,
+  ): Promise<Tarea[]> => {
     return fetchAPI<Tarea[]>("/tareas", {
       method: "POST",
       body: JSON.stringify({ ...input, creadorId }),
@@ -94,7 +111,10 @@ export const tareasService = {
   },
 
   // Aprobar tarea (pasa a "Completada")
-  aprobarTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+  aprobarTarea: async (
+    tareaId: string | number,
+    comentario: string,
+  ): Promise<Tarea> => {
     return fetchAPI<Tarea>(`/tareas/${tareaId}/aprobar`, {
       method: "PATCH",
       body: JSON.stringify({ comentario }),
@@ -102,7 +122,10 @@ export const tareasService = {
   },
 
   // Devolver tarea con observaciones (pasa a "Devuelta")
-  devolverTarea: async (tareaId: string | number, comentario: string): Promise<Tarea> => {
+  devolverTarea: async (
+    tareaId: string | number,
+    comentario: string,
+  ): Promise<Tarea> => {
     return fetchAPI<Tarea>(`/tareas/${tareaId}/devolver`, {
       method: "PATCH",
       body: JSON.stringify({ comentario }),
@@ -117,9 +140,14 @@ export const tareasService = {
   },
 
   // Eliminar tarea físicamente de la BD
-  eliminarTarea: async (tareaId: string | number): Promise<{ success: boolean; id: string | number }> => {
-    return fetchAPI<{ success: boolean; id: string | number }>(`/tareas/${tareaId}`, {
-      method: "DELETE",
-    });
+  eliminarTarea: async (
+    tareaId: string | number,
+  ): Promise<{ success: boolean; id: string | number }> => {
+    return fetchAPI<{ success: boolean; id: string | number }>(
+      `/tareas/${tareaId}`,
+      {
+        method: "DELETE",
+      },
+    );
   },
 };

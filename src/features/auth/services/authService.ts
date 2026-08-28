@@ -1,4 +1,3 @@
-// src/features/auth/services/authService.ts
 import api from "@/lib/api";
 import type { UserCredentials, AuthUser, UserRole } from "@/types/auth.types";
 
@@ -70,7 +69,19 @@ export const authService = {
         apellidos?: string;
         cargo?: string;
         photoUrl?: string;
+        url_foto_perfil?: string;
+        foto_perfil?: string;
       };
+
+      const resolvedPhoto =
+        user.photoUrl || user.url_foto_perfil || user.foto_perfil || "";
+
+      if (!resolvedPhoto) {
+        console.warn(
+          "[authService.me] El backend no devolvió ningún campo de foto reconocido. Revisa la respuesta real de /auth/me.",
+          user,
+        );
+      }
 
       return {
         id: user.id_empleado || user.id,
@@ -80,7 +91,7 @@ export const authService = {
         rol: mapBackendRoleToUserRole(user.rol),
         cargo: user.cargo || "",
         usuarioRed: user.usuario,
-        photoUrl: user.photoUrl || "",
+        photoUrl: resolvedPhoto,
         token: "",
       };
     } catch (error) {

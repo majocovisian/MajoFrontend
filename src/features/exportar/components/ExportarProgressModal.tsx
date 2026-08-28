@@ -12,27 +12,46 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (val: boolean) => void;
   progress: number;
+  tipoReporte: string;
 }
 
-export function ExportarProgressModal({ isOpen, onOpenChange, progress }: Props) {
+export function ExportarProgressModal({
+  isOpen,
+  onOpenChange,
+  progress,
+  tipoReporte,
+}: Props) {
+  const getTituloReporte = () => {
+    switch (tipoReporte) {
+      case "diario":
+        return "Reporte Diario de Asistencia";
+      case "mensual":
+        return "Reporte Mensual de Asistencia";
+      case "ventas":
+        return "Reporte de Ventas";
+      default:
+        return "Archivo Excel";
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[450px] p-10 rounded-[2rem] border-none shadow-2xl flex flex-col items-center">
+      <DialogContent className="sm:max-w-112.5 p-10 rounded-4xl border-none shadow-2xl flex flex-col items-center">
         <div className="relative mb-6">
           <div className="bg-green-100 p-6 rounded-3xl">
             <FileText size={60} className="text-green-600" strokeWidth={1.5} />
           </div>
-          <div className="absolute -bottom-2 -right-2 bg-[#4e81ee] p-1.5 rounded-full text-white shadow-lg animate-spin-slow">
+          <div className="absolute -bottom-2 -right-2 bg-[#4e81ee] p-1.5 rounded-full text-white shadow-lg animate-spin">
             <Loader2 size={16} />
           </div>
         </div>
 
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-xl font-black text-slate-800 text-center uppercase tracking-tight">
-            Generando archivo Excel...
+            Generando {getTituloReporte()}...
           </DialogTitle>
           <p className="text-xs font-semibold text-slate-400 text-center">
-            Descargando reporte de asistencia 20/02/26
+            Preparando archivo Excel con los datos solicitados
           </p>
         </DialogHeader>
 

@@ -1,6 +1,4 @@
-// src/features/perfil/components/PerfilContainer.tsx
 "use client";
-
 import * as React from "react";
 import { usePerfil } from "../hooks/usePerfil";
 import { PerfilSidebar } from "./PerfilSidebar";
@@ -39,7 +37,7 @@ function EditableField({
 }) {
   return (
     <div className="flex flex-col space-y-1.5">
-      <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+      <label className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">
         {label}
       </label>
       <Input
@@ -49,7 +47,7 @@ function EditableField({
         placeholder={placeholder}
         disabled={disabled}
         onChange={(e) => onChange(name, e.target.value)}
-        className="h-9 text-sm font-medium rounded-lg border-slate-200 focus:border-[#004a99] focus:ring-[#004a99]/20"
+        className="h-9 text-sm font-medium rounded-lg border-border focus:border-[#004a99] focus:ring-[#004a99]/20"
       />
     </div>
   );
@@ -58,10 +56,10 @@ function EditableField({
 function InfoItem({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex flex-col space-y-0.5">
-      <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">
         {label}
       </span>
-      <span className="text-sm font-bold text-slate-700">{value || "—"}</span>
+      <span className="text-sm font-bold text-foreground">{value || "—"}</span>
     </div>
   );
 }
@@ -96,7 +94,6 @@ export function PerfilContainer() {
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Sincronizar formValues cuando profile carga
   React.useEffect(() => {
     if (profile.id) {
       setFormValues({
@@ -116,7 +113,6 @@ export function PerfilContainer() {
     }
   }, [profile]);
 
-  // Auto-dismiss mensajes
   React.useEffect(() => {
     if (successMsg) {
       const t = setTimeout(() => setSuccessMsg(null), 3000);
@@ -131,7 +127,6 @@ export function PerfilContainer() {
     }
   }, [errorMsg]);
 
-  // Reloj
   React.useEffect(() => {
     const clock = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(clock);
@@ -176,18 +171,15 @@ export function PerfilContainer() {
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    // Validar tamaño (5MB)
     if (file.size > 5 * 1024 * 1024) {
       setErrorMsg("La imagen no debe superar 5MB");
       return;
     }
-
     setUploading(true);
     setErrorMsg(null);
     try {
       await uploadFoto(file);
-      setSuccessMsg("Foto actualizada correctamente");
+      window.location.reload();
     } catch {
       setErrorMsg("Error al subir la foto");
     } finally {
@@ -252,13 +244,11 @@ export function PerfilContainer() {
       if (formValues.cci !== (profile.cci ?? "")) payload.cci = formValues.cci;
       if (formValues.numero_cuenta !== (profile.numero_cuenta ?? ""))
         payload.numero_cuenta = formValues.numero_cuenta;
-
       if (Object.keys(payload).length === 0) {
         setSuccessMsg("No hay cambios para guardar");
         setIsEditing(false);
         return;
       }
-
       await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
       setIsEditing(false);
@@ -277,13 +267,12 @@ export function PerfilContainer() {
       }
     : profile;
 
-  // Loading
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-[#004a99]" />
-          <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+          <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
             Cargando expediente...
           </p>
         </div>
@@ -291,7 +280,6 @@ export function PerfilContainer() {
     );
   }
 
-  // Error
   if (error) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
@@ -312,22 +300,22 @@ export function PerfilContainer() {
 
   return (
     <div className="relative h-auto w-full font-inter p-4 md:p-6 lg:p-8 space-y-6 bg-transparent animate-in fade-in duration-500">
-      {/* Toast de éxito */}
       {successMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          <p className="text-sm font-bold text-emerald-700">{successMsg}</p>
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:bg-emerald-950 dark:border-emerald-800">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+            {successMsg}
+          </p>
         </div>
       )}
-
-      {/* Toast de error */}
       {errorMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
-          <AlertCircle className="h-5 w-5 text-red-500" />
-          <p className="text-sm font-bold text-red-600">{errorMsg}</p>
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:bg-red-950 dark:border-red-800">
+          <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400" />
+          <p className="text-sm font-bold text-red-600 dark:text-red-300">
+            {errorMsg}
+          </p>
         </div>
       )}
-
       <input
         ref={fileInputRef}
         type="file"
@@ -335,10 +323,8 @@ export function PerfilContainer() {
         className="hidden"
         onChange={handleAvatarFile}
       />
-
       <div className="relative z-10 space-y-6 flex flex-col w-full pb-10">
-        {/* HEADER */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background px-6 py-5 shadow-sm">
           <div className="flex min-w-0 items-center gap-4">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex">
               <UserCircle size={24} />
@@ -350,8 +336,8 @@ export function PerfilContainer() {
               <h1 className="mt-0.5 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
                 Perfil Corporativo
               </h1>
-              <p className="mt-1 text-xs font-medium text-slate-400">
-                Expediente digital del colaborador · ID #{profile.id}
+              <p className="mt-1 text-xs font-medium text-muted-foreground">
+                Expediente digital del empleado
               </p>
             </div>
           </div>
@@ -364,17 +350,14 @@ export function PerfilContainer() {
             </p>
             <p
               suppressHydrationWarning
-              className="mt-1 text-[11px] font-bold capitalize text-slate-400"
+              className="mt-1 text-[11px] font-bold capitalize text-muted-foreground"
             >
               {formattedDate}
             </p>
           </div>
         </header>
-
-        {/* LAYOUT */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-          {/* Sidebar */}
-          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-border rounded-xl overflow-hidden bg-background shadow-sm">
+          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-border">
             <PerfilSidebar
               profile={sidebarProfile}
               roleLabel={getRoleLabel()}
@@ -386,13 +369,9 @@ export function PerfilContainer() {
               onCancelClick={handleCancel}
             />
           </div>
-
-          {/* Contenido */}
           <div className="lg:col-span-8 flex flex-col">
             <PerfilQuickStats profile={sidebarProfile} />
-
             <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-              {/* Columna izquierda */}
               <div className="space-y-8">
                 {isEditing ? (
                   <section className="space-y-6">
@@ -452,7 +431,6 @@ export function PerfilContainer() {
                 ) : (
                   <PerfilPersonalData profile={sidebarProfile} />
                 )}
-
                 {isEditing ? (
                   <section className="space-y-6">
                     <div className="flex items-center gap-2 pb-2 border-b-2 border-[#00a3e0]/10">
@@ -506,8 +484,6 @@ export function PerfilContainer() {
                   <PerfilContactData profile={sidebarProfile} />
                 )}
               </div>
-
-              {/* Columna derecha */}
               <div className="space-y-8">
                 {isEditing ? (
                   <section className="space-y-6">
@@ -539,10 +515,8 @@ export function PerfilContainer() {
                 ) : (
                   <PerfilSecurityData profile={sidebarProfile} />
                 )}
-
-                {/* Info Laboral (siempre visible) */}
                 <section className="space-y-4">
-                  <div className="flex items-center gap-2 pb-2 border-b-2 border-slate-200">
+                  <div className="flex items-center gap-2 pb-2 border-b-2 border-border">
                     <div className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-600 text-white">
                       <GraduationCap size={14} />
                     </div>
@@ -552,24 +526,13 @@ export function PerfilContainer() {
                   </div>
                   <div className="grid grid-cols-2 gap-4 pl-1">
                     <InfoItem label="Rol" value={profile.rol} />
-                    <InfoItem
-                      label="Tipo Empleado"
-                      value={profile.tipo_empleado?.replace(/_/g, " ") ?? null}
-                    />
-                    <InfoItem label="Horario" value={profile.horario} />
                     <InfoItem label="Campaña" value={profile.campana} />
                     <InfoItem
                       label="Nacionalidad"
                       value={profile.nacionalidad}
                     />
-                    <InfoItem
-                      label="Antigüedad"
-                      value={calcAntiguedad(profile.fecha_ingreso)}
-                    />
                   </div>
                 </section>
-
-                {/* Practicante (condicional) */}
                 {profile.practicante && (
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b-2 border-purple-200">
@@ -600,8 +563,6 @@ export function PerfilContainer() {
                     </div>
                   </section>
                 )}
-
-                {/* Hijos (condicional) */}
                 {profile.hijos.length > 0 && (
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b-2 border-pink-200">
@@ -616,12 +577,12 @@ export function PerfilContainer() {
                       {profile.hijos.map((hijo) => (
                         <div
                           key={hijo.id}
-                          className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/50 px-4 py-3"
+                          className="flex items-center justify-between rounded-lg border border-border bg-muted/50 px-4 py-3"
                         >
-                          <span className="text-sm font-bold text-slate-700">
+                          <span className="text-sm font-bold text-foreground">
                             {hijo.nombres} {hijo.apellidos}
                           </span>
-                          <span className="text-xs font-medium text-slate-400">
+                          <span className="text-xs font-medium text-muted-foreground">
                             {hijo.fecha_nacimiento}
                           </span>
                         </div>
@@ -631,16 +592,14 @@ export function PerfilContainer() {
                 )}
               </div>
             </div>
-
-            {/* Footer de edición */}
             {isEditing && (
-              <div className="p-6 border-t border-slate-200 bg-slate-50/80">
+              <div className="p-6 border-t border-border bg-muted/50">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                       Modo Edición
                     </p>
-                    <p className="text-sm text-slate-500 mt-0.5">
+                    <p className="text-sm text-muted-foreground mt-0.5">
                       Presiona guardar para aplicar los cambios o cancelar para
                       descartarlos.
                     </p>
@@ -648,7 +607,7 @@ export function PerfilContainer() {
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
-                      className="border-slate-200 text-slate-600 font-bold text-[10px] h-10 rounded-lg uppercase tracking-wider px-6"
+                      className="border-border text-foreground font-bold text-[10px] h-10 rounded-lg uppercase tracking-wider px-6"
                       onClick={handleCancel}
                     >
                       Cancelar

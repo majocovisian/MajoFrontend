@@ -1,4 +1,3 @@
-// src/features/perfil/components/PerfilPersonalData.tsx
 import * as React from "react";
 import { UserCircle2, FileText, Globe, Calendar, MapPin } from "lucide-react";
 import { UserProfile } from "../types/perfil.types";
@@ -19,15 +18,15 @@ function DetailItem({
   return (
     <div className="flex items-start gap-3">
       {Icon && (
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <Icon size={15} />
         </div>
       )}
       <div className="flex flex-col space-y-0.5 min-w-0 flex-1">
-        <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">
           {label}
         </label>
-        <div className="text-sm font-bold text-slate-700 tracking-tight pb-2 border-b border-slate-100 break-all">
+        <div className="text-sm font-bold text-foreground tracking-tight pb-2 border-b border-border break-all">
           {value || "—"}
         </div>
       </div>
@@ -67,7 +66,6 @@ export function PerfilPersonalData({ profile }: Props) {
   const documentoCompleto = [profile.tipo_documento, profile.numero_documento]
     .filter(Boolean)
     .join(" ");
-
   const fechaNac = profile.fecha_nacimiento
     ? `${formatDate(profile.fecha_nacimiento)} ${calcEdad(profile.fecha_nacimiento)}`
     : null;
@@ -84,8 +82,13 @@ export function PerfilPersonalData({ profile }: Props) {
       </div>
       <div className="space-y-4 pl-1">
         <DetailItem
-          label="Nombres Completos"
-          value={`${profile.nombres} ${profile.apellidos}`.trim()}
+          label="Nombres"
+          value={profile.nombres}
+          icon={UserCircle2}
+        />
+        <DetailItem
+          label="Apellidos"
+          value={profile.apellidos}
           icon={UserCircle2}
         />
         <DetailItem
@@ -104,7 +107,6 @@ export function PerfilPersonalData({ profile }: Props) {
           icon={Calendar}
         />
         <DetailItem label="Dirección" value={profile.direccion} icon={MapPin} />
-        <DetailItem label="Distrito" value={profile.distrito} icon={MapPin} />
       </div>
     </div>
   );

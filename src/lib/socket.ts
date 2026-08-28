@@ -1,7 +1,6 @@
 // src/lib/socket.ts
 import { io, Socket } from "socket.io-client";
 
-// URL del servidor Socket.IO, mismo puerto que el backend NestJS.
 const SOCKET_URL =
   process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
 
@@ -11,6 +10,7 @@ let socketEstadisticas: Socket | null = null;
 let socketAsistencia: Socket | null = null;
 let socketBanos: Socket | null = null;
 let socketCatalogos: Socket | null = null;
+let socketComisiones: Socket | null = null;
 
 const options = {
   transports: ["websocket"],
@@ -79,6 +79,17 @@ export const getSocketCatalogos = (): Socket | null => {
   return socketCatalogos;
 };
 
+export const getSocketComisiones = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketComisiones) {
+    socketComisiones = io(SOCKET_URL, options);
+    socketComisiones.on("connect_error", (err) => {
+      console.error("[socket:comisiones] error de conexión:", err.message);
+    });
+  }
+  return socketComisiones;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -92,13 +103,13 @@ export const disconnectSockets = () => {
   socketBanos = null;
   socketCatalogos?.disconnect();
   socketCatalogos = null;
+  socketComisiones?.disconnect();
+  socketComisiones = null;
 };
 
-// Compatibilidad con código viejo
 export const initSocket = getSocket;
 export const disconnectSocket = disconnectSockets;
 
-// Debug en consola del navegador: __sockets.asistencia.connected, etc.
 if (typeof window !== "undefined") {
   (window as any).__sockets = {
     get asistencia() {
@@ -109,6 +120,9 @@ if (typeof window !== "undefined") {
     },
     get catalogos() {
       return socketCatalogos;
+    },
+    get comisiones() {
+      return socketComisiones;
     },
     get horarios() {
       return socketHorarios;

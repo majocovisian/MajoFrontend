@@ -2,7 +2,7 @@
 import api from "@/lib/api";
 import { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
 
-const DEFAULT_AVATAR_URL = "/images/Hu.webp";
+const DEFAULT_AVATAR_URL = "/images/perfildefault.png";
 
 function mapResponse(data: any): UserProfile {
   return {
@@ -18,6 +18,7 @@ function mapResponse(data: any): UserProfile {
     fecha_nacimiento: data.fecha_nacimiento,
     direccion: data.direccion,
     url_foto_perfil: data.url_foto_perfil || DEFAULT_AVATAR_URL,
+    photoUrl: data.url_foto_perfil || data.photoUrl || DEFAULT_AVATAR_URL,
     nacionalidad: data.nacionalidad,
     distrito: data.distrito,
     fecha_ingreso: data.fecha_ingreso ?? "",

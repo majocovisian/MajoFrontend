@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   ArrowLeft,
@@ -14,7 +13,7 @@ import {
   ArrowDownAZ,
   ArrowUpZA,
   Search,
-  ChevronLeft
+  ChevronLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -39,6 +38,41 @@ const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "Devuelta", label: "Devueltas" },
   { value: "Completada", label: "Completadas" },
 ];
+
+const BASE_BACKEND = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
+).replace(/\/api$/, "");
+
+function construirUrlFoto(urlFotoPerfil?: string | null): string | null {
+  if (!urlFotoPerfil) return null;
+  if (urlFotoPerfil.startsWith("http")) return urlFotoPerfil;
+  return `${BASE_BACKEND}${urlFotoPerfil}`;
+}
+
+function AvatarFoto({ url, nombre }: { url?: string | null; nombre: string }) {
+  const [error, setError] = React.useState(false);
+  const fotoUrl = construirUrlFoto(url);
+  const inicial = nombre.charAt(0).toUpperCase();
+
+  if (!fotoUrl || error) {
+    return (
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#004a99] text-sm font-bold text-white">
+        {inicial}
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-10 w-10 overflow-hidden rounded-full bg-[#004a99]">
+      <img
+        src={fotoUrl}
+        alt={nombre}
+        className="h-full w-full object-cover"
+        onError={() => setError(true)}
+      />
+    </div>
+  );
+}
 
 export function TareasContainer() {
   const { role, user } = useLayoutSession();
@@ -69,14 +103,16 @@ export function TareasContainer() {
   } = useTareas(role, user?.id);
 
   const [activeFilter, setActiveFilter] = React.useState<"Todas" | EstadoTarea>(
-    "Todas",
+    "Pendiente",
   );
   const [detailsTarea, setDetailsTarea] = React.useState<Tarea | null>(null);
   const [currentTime, setCurrentTime] = React.useState(() => new Date());
 
-  // ESTADOS DEL SUPERVISOR
   const [mainTab, setMainTab] = React.useState<string>("equipo");
   const [teamSubTab, setTeamSubTab] = React.useState<"directorio" | "tareas">(
+    "directorio",
+  );
+  const [adminSubTab, setAdminSubTab] = React.useState<"directorio" | "todos">(
     "directorio",
   );
   const [viewingEmployee, setViewingEmployee] =
@@ -100,18 +136,18 @@ export function TareasContainer() {
   const [busquedaPersonal, setBusquedaPersonal] = React.useState("");
   const [ordenAZ, setOrdenAZ] = React.useState<"asc" | "desc">("asc");
 
-  // Quita acentos y mayúsculas para buscar "jose" y que aparezca "JOSE SALVADOR..."
   const normalizarTexto = (s: string) =>
-    s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
 
-  // Lista del directorio según rol (si ya tenías una similar, reemplázala por esta)
   const directorio = React.useMemo(() => {
     if (role === "admin") return personas.filter((p) => p.rol !== "admin");
     if (role === "supervisor") return equipoVisible;
     return [];
   }, [role, personas, equipoVisible]);
 
-  // 🔍 Buscador + orden alfabético
   const directorioFiltrado = React.useMemo(() => {
     const texto = normalizarTexto(busquedaPersonal.trim());
     const lista = texto
@@ -124,7 +160,6 @@ export function TareasContainer() {
     );
   }, [directorio, busquedaPersonal, ordenAZ]);
 
-  // EL CEREBRO: Decide qué tareas mostrar según los tabs activos
   const activeBoardTasks = React.useMemo(() => {
     if (role === "supervisor" || role === "admin") {
       if (viewingEmployee) {
@@ -137,7 +172,8 @@ export function TareasContainer() {
           if (teamSubTab === "tareas") {
             const teamIds = equipoVisible.map((e) => String(e.id));
             return tareas.filter(
-              (tarea) => tarea.asignadoA && teamIds.includes(String(tarea.asignadoA.id)),
+              (tarea) =>
+                tarea.asignadoA && teamIds.includes(String(tarea.asignadoA.id)),
             );
           }
           return [];
@@ -148,15 +184,21 @@ export function TareasContainer() {
           );
         }
       }
+      if (role === "admin") {
+        if (adminSubTab === "todos") {
+          return tareas;
+        }
+        return [];
+      }
       return [];
     }
-
     return tareasVisibles;
   }, [
     role,
     mainTab,
     viewingEmployee,
     teamSubTab,
+    adminSubTab,
     tareas,
     tareasVisibles,
     equipoVisible,
@@ -214,16 +256,20 @@ export function TareasContainer() {
           filtro.value === "Todas"
             ? activeBoardTasks.length
             : activeBoardTasks.filter((tarea) => tarea.estado === filtro.value)
-              .length,
+                .length,
       })),
     [activeBoardTasks],
   );
 
-  const formattedTime = currentTime?.toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedTime = currentTime
+    ?.toLocaleTimeString("es-PE", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
+
   const formattedDate = currentTime?.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -272,7 +318,6 @@ export function TareasContainer() {
         className="gap-4"
       >
         <TareaStatusTabs items={statusTabs} />
-
         {filtros.map((filtro) => (
           <TabsContent key={filtro.value} value={filtro.value} className="mt-0">
             {filteredTasks.length === 0 ? (
@@ -409,11 +454,12 @@ export function TareasContainer() {
                         {personaActual.departamento}
                       </p>
                     </div>
+
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                         <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-slate-800 dark:bg-slate-950/50">
                           <tr>
-                            <th className="p-4 w-32">ID Empleado</th>
+                            <th className="p-4 w-16">Foto</th>
                             <th className="p-4">Nombre Completo</th>
                             <th className="p-4 text-right">Acciones</th>
                           </tr>
@@ -424,8 +470,11 @@ export function TareasContainer() {
                               key={miembro.id}
                               className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                             >
-                              <td className="p-4 font-black uppercase tracking-wider text-[#0061bd]">
-                                EMP-{String(miembro.id).padStart(4, "0")}
+                              <td className="p-4">
+                                <AvatarFoto
+                                  url={miembro.urlFotoPerfil}
+                                  nombre={miembro.nombre}
+                                />
                               </td>
                               <td className="p-4 font-bold text-slate-900 dark:text-white">
                                 {miembro.nombre}
@@ -501,94 +550,135 @@ export function TareasContainer() {
         </Tabs>
       ) : role === "admin" ? (
         !viewingEmployee ? (
-          <div className="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-              <div>
-                <h2 className="flex items-center gap-2 text-sm font-black uppercase text-slate-800 dark:text-slate-100">
-                  <UsersRound size={16} className="text-[#004a99]" />
-                  Directorio del personal
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Personal a cargo del {role === "admin" ? "administrador" : "supervisor"}
-                </p>
-              </div>
+          <Tabs
+            value={adminSubTab}
+            onValueChange={(v) => setAdminSubTab(v as "directorio" | "todos")}
+          >
+            <div className="mb-4 flex items-center justify-between animate-in fade-in">
+              <TabsList className="bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+                <TabsTrigger
+                  value="directorio"
+                  className="text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:text-[#004a99] data-[state=active]:bg-slate-50 dark:data-[state=active]:bg-slate-800"
+                >
+                  Directorio
+                </TabsTrigger>
+                <TabsTrigger
+                  value="todos"
+                  className="text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:text-[#004a99] data-[state=active]:bg-slate-50 dark:data-[state=active]:bg-slate-800"
+                >
+                  Todos
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <div className="relative">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    value={busquedaPersonal}
-                    onChange={(e) => setBusquedaPersonal(e.target.value)}
-                    placeholder="Buscar empleado..."
-                    className="h-9 w-56 rounded-md pl-8 text-xs font-semibold"
-                  />
+            <TabsContent value="directorio" className="mt-0">
+              <div className="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-sm font-black uppercase text-slate-800 dark:text-slate-100">
+                      <UsersRound size={16} className="text-[#004a99]" />
+                      Directorio del personal
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Personal a cargo del{" "}
+                      {role === "admin" ? "administrador" : "supervisor"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <Search
+                        size={14}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <Input
+                        value={busquedaPersonal}
+                        onChange={(e) => setBusquedaPersonal(e.target.value)}
+                        placeholder="Buscar empleado..."
+                        className="h-9 w-56 rounded-md pl-8 text-xs font-semibold"
+                      />
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 gap-1.5 rounded-md text-[10px] font-black uppercase"
+                      onClick={() =>
+                        setOrdenAZ((o) => (o === "asc" ? "desc" : "asc"))
+                      }
+                      title="Cambiar orden alfabético"
+                    >
+                      {ordenAZ === "asc" ? (
+                        <ArrowDownAZ size={14} />
+                      ) : (
+                        <ArrowUpZA size={14} />
+                      )}
+                      {ordenAZ === "asc" ? "A – Z" : "Z – A"}
+                    </Button>
+                  </div>
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 gap-1.5 rounded-md text-[10px] font-black uppercase"
-                  onClick={() => setOrdenAZ((o) => (o === "asc" ? "desc" : "asc"))}
-                  title="Cambiar orden alfabético"
-                >
-                  {ordenAZ === "asc" ? <ArrowDownAZ size={14} /> : <ArrowUpZA size={14} />}
-                  {ordenAZ === "asc" ? "A – Z" : "Z – A"}
-                </Button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-                <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-slate-800 dark:bg-slate-950/50">
-                  <tr>
-                    <th className="p-4 w-32">ID</th>
-                    <th className="p-4">Nombre Completo</th>
-                    <th className="p-4 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {directorioFiltrado.map((miembro) => (
-                    <tr
-                      key={miembro.id}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                    >
-                      <td className="p-4 font-black uppercase tracking-wider text-[#0061bd]">
-                        {miembro.rol === "supervisor" ? "SUP" : "EMP"}-
-                        {String(miembro.id).padStart(4, "0")}
-                      </td>
-                      <td className="p-4 font-bold text-slate-900 dark:text-white">
-                        {miembro.nombre}
-                      </td>
-                      <td className="p-4 text-right">
-                        <Button
-                          size="sm"
-                          className="h-8 bg-[#004a99] text-[10px] font-black uppercase text-white hover:bg-[#0061bd]"
-                          onClick={() => setViewingEmployee(miembro)}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-slate-800 dark:bg-slate-950/50">
+                      <tr>
+                        <th className="p-4 w-16">Foto</th>
+                        <th className="p-4">Nombre Completo</th>
+                        <th className="p-4 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {directorioFiltrado.map((miembro) => (
+                        <tr
+                          key={miembro.id}
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                         >
-                          <Eye size={14} className="mr-1.5" />
-                          Ver Bandeja
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {directorioFiltrado.length === 0 && (
-                    <tr>
-                      <td colSpan={3} className="p-8 text-center">
-                        <div className="flex flex-col items-center justify-center text-slate-400">
-                          <UsersRound size={32} className="mb-2 opacity-50" />
-                          <p>
-                            {busquedaPersonal
-                              ? `Sin resultados para "${busquedaPersonal}".`
-                              : "No hay personal asignado."}
-                          </p>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                          <td className="p-4">
+                            <AvatarFoto
+                              url={miembro.urlFotoPerfil}
+                              nombre={miembro.nombre}
+                            />
+                          </td>
+                          <td className="p-4 font-bold text-slate-900 dark:text-white">
+                            {miembro.nombre}
+                          </td>
+                          <td className="p-4 text-right">
+                            <Button
+                              size="sm"
+                              className="h-8 bg-[#004a99] text-[10px] font-black uppercase text-white hover:bg-[#0061bd]"
+                              onClick={() => setViewingEmployee(miembro)}
+                            >
+                              <Eye size={14} className="mr-1.5" />
+                              Ver Bandeja
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                      {directorioFiltrado.length === 0 && (
+                        <tr>
+                          <td colSpan={3} className="p-8 text-center">
+                            <div className="flex flex-col items-center justify-center text-slate-400">
+                              <UsersRound
+                                size={32}
+                                className="mb-2 opacity-50"
+                              />
+                              <p>
+                                {busquedaPersonal
+                                  ? `Sin resultados para "${busquedaPersonal}".`
+                                  : "No hay personal asignado."}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="todos" className="mt-0">
+              {TableroDeTareas}
+            </TabsContent>
+          </Tabs>
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -624,13 +714,14 @@ export function TareasContainer() {
           role === "admin"
             ? personas.filter((p) => p.rol !== "admin")
             : role === "supervisor"
-              ? personas.filter((p) => p.rol === "empleado" || p.rol === "practicante")
+              ? personas.filter(
+                  (p) => p.rol === "empleado" || p.rol === "practicante",
+                )
               : personas
         }
         asignadoFijo={viewingEmployee}
         onCreate={createTarea}
       />
-
       <TareaCompleteModal
         isOpen={isSubmitModalOpen}
         onClose={() => setIsSubmitModalOpen(false)}
@@ -639,7 +730,6 @@ export function TareasContainer() {
           selectedTarea && submitTarea(selectedTarea, comentario, archivo)
         }
       />
-
       <TareaReviewModal
         isOpen={isReviewModalOpen}
         onClose={() => setIsReviewModalOpen(false)}
@@ -651,14 +741,12 @@ export function TareasContainer() {
           selectedTarea && returnTarea(selectedTarea, comentario)
         }
       />
-
       <TareaDeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         tarea={selectedTarea}
         onConfirm={() => selectedTarea && deleteTarea(selectedTarea.id)}
       />
-
       <TareaDetailsModal
         isOpen={Boolean(detailsTarea)}
         onClose={() => setDetailsTarea(null)}

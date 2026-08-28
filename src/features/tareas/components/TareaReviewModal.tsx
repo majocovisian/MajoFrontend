@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   CheckCircle2,
@@ -28,7 +27,13 @@ interface Props {
   onReturn: (comentario: string) => void;
 }
 
-export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }: Props) {
+export function TareaReviewModal({
+  isOpen,
+  onClose,
+  tarea,
+  onApprove,
+  onReturn,
+}: Props) {
   const [comentario, setComentario] = React.useState("");
 
   const resetAndClose = () => {
@@ -38,14 +43,15 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
-      <DialogContent className="!w-[min(780px,calc(100vw-2rem))] !max-w-[min(780px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(780px,calc(100vw-2rem))]">
+      <DialogContent className="w-[min(980px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(780px,calc(100vw-2rem))]!">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
             <CheckCircle2 size={20} />
             Revisión de entrega
           </DialogTitle>
           <DialogDescription>
-            Aprueba la tarea si la evidencia cumple, o devuélvela con observaciones claras.
+            Aprueba la tarea si la evidencia cumple, o devuélvela con
+            observaciones claras.
           </DialogDescription>
         </DialogHeader>
 
@@ -53,15 +59,13 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
           <div className="grid max-h-[70vh] gap-4 overflow-y-auto p-6 lg:grid-cols-[1fr_280px]">
             <section className="space-y-4">
               <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{tarea.id}</p>
-                <h3 className="mt-1 text-base font-black uppercase text-slate-900 dark:text-white">
+                <h3 className="text-base font-black uppercase text-slate-900 dark:text-white">
                   {tarea.titulo}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                   {tarea.comentarioEntrega || "Sin comentario de entrega."}
                 </p>
               </div>
-
               <div>
                 <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Mensaje para el responsable
@@ -75,13 +79,14 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
               </div>
             </section>
 
-            {/* 👇 ASIDE ACTUALIZADO: evidencias clickeables (ver + descargar) */}
             <aside className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Evidencias
               </p>
               {(tarea.evidencias ?? []).length === 0 ? (
-                <p className="text-sm font-semibold text-slate-500">Sin archivos adjuntos.</p>
+                <p className="text-sm font-semibold text-slate-500">
+                  Sin archivos adjuntos.
+                </p>
               ) : (
                 (tarea.evidencias ?? []).map((evidencia) => {
                   const url = urlArchivo(evidencia.url);
@@ -91,7 +96,10 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
                       className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950"
                     >
                       <div className="flex items-start gap-2">
-                        <FileText size={16} className="mt-0.5 shrink-0 text-[#004a99]" />
+                        <FileText
+                          size={16}
+                          className="mt-0.5 shrink-0 text-[#004a99]"
+                        />
                         {url ? (
                           <a
                             href={url}
@@ -105,7 +113,8 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
                               {evidencia.nombre}
                             </p>
                             <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                              {evidencia.tipo} · {evidencia.peso} · clic para ver
+                              {evidencia.tipo} · {evidencia.peso} · clic para
+                              ver
                             </p>
                           </a>
                         ) : (
@@ -138,12 +147,15 @@ export function TareaReviewModal({ isOpen, onClose, tarea, onApprove, onReturn }
         )}
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-          <Button variant="outline" className="rounded-md font-bold" onClick={resetAndClose}>
+          <Button
+            variant="outline"
+            className="rounded-md font-bold"
+            onClick={resetAndClose}
+          >
             Cancelar
           </Button>
           <Button
-            variant="outline"
-            className="rounded-md font-black uppercase text-red-600 hover:bg-red-50"
+            className="rounded-md bg-red-600 font-black uppercase text-white hover:bg-red-700"
             onClick={() => {
               onReturn(comentario);
               setComentario("");

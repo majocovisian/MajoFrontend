@@ -24,6 +24,7 @@ export interface TareaPersona {
   rol: UserRole;
   departamento?: string;
   email?: string;
+  urlFotoPerfil?: string | null;
 }
 
 export interface TareaEvidencia {
@@ -59,14 +60,11 @@ export interface Tarea {
   prioridad: PrioridadTarea;
   estado: EstadoTarea;
   progreso: number;
-
   idCreador?: number;
   idEmpleado?: number;
-
   asignadoA?: TareaPersona;
   asignadoPor?: TareaPersona;
   supervisor?: TareaPersona;
-
   fechaCreacion?: string;
   fechaVencimiento?: string;
   entregadoEn?: string;

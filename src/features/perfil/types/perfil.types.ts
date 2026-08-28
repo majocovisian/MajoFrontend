@@ -27,6 +27,7 @@ export interface UserProfile {
   fecha_nacimiento: string | null;
   direccion: string | null;
   url_foto_perfil: string | null;
+  photoUrl: string | null;
   nacionalidad: string | null;
   distrito: string | null;
   fecha_ingreso: string;

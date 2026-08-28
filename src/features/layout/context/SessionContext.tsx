@@ -1,0 +1,182 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+} from "react";
+import type { LayoutRole, LayoutUser } from "../types/layout.types";
+import type { AuthUser } from "@/types/auth.types";
+import { authService } from "@/features/auth/services/authService";
+import { withCacheBuster } from "@/lib/imageCacheBuster";
+import {
+  DEFAULT_LAYOUT_ROLE,
+  DEFAULT_LAYOUT_USER,
+  LAYOUT_ROLE_LABELS,
+} from "../constants/layout.constants";
+
+const ROLE_KEY = "userRole";
+const USER_KEY = "authUser";
+
+interface SessionContextValue {
+  role: LayoutRole;
+  user: LayoutUser;
+  photoVersion: number;
+  refreshUser: () => Promise<void>;
+  applyProfileUpdate: (data: {
+    nombres?: string;
+    apellidos?: string;
+    url_foto_perfil?: string | null;
+  }) => void;
+}
+
+const SessionContext = createContext<SessionContextValue | null>(null);
+
+function readStoredAuthUser(): AuthUser | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(USER_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AuthUser;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredRole(): LayoutRole {
+  if (typeof window === "undefined") return DEFAULT_LAYOUT_ROLE;
+  const value = window.localStorage.getItem(ROLE_KEY);
+  if (
+    value === "admin" ||
+    value === "supervisor" ||
+    value === "empleado" ||
+    value === "practicante"
+  ) {
+    return value;
+  }
+  return DEFAULT_LAYOUT_ROLE;
+}
+
+function buildAvatarUrl(
+  photoUrl: string | undefined | null,
+  photoVersion: number,
+): string {
+  if (!photoUrl) return DEFAULT_LAYOUT_USER.avatarUrl;
+  const base = withCacheBuster(photoUrl);
+  const separator = base.includes("?") ? "&" : "?";
+  return `${base}${separator}pv=${photoVersion}`;
+}
+
+function buildLayoutUser(
+  authUser: AuthUser | null,
+  role: LayoutRole,
+  photoVersion: number,
+): LayoutUser {
+  const fullName = authUser
+    ? `${authUser.nombre} ${authUser.apellidos ?? ""}`.trim()
+    : DEFAULT_LAYOUT_USER.name;
+  const initials = fullName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  return {
+    ...DEFAULT_LAYOUT_USER,
+    id: authUser?.id,
+    name: fullName,
+    shortName: fullName,
+    initials: initials || DEFAULT_LAYOUT_USER.initials,
+    role,
+    roleLabel: LAYOUT_ROLE_LABELS[role],
+    avatarUrl: buildAvatarUrl(authUser?.photoUrl, photoVersion),
+  };
+}
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [role, setRole] = useState<LayoutRole>(DEFAULT_LAYOUT_ROLE);
+  const [photoVersion, setPhotoVersion] = useState(0);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const fresh = await authService.me();
+      const stored = readStoredAuthUser();
+      const merged: AuthUser = {
+        ...stored,
+        ...fresh,
+        photoUrl:
+          (fresh as any).url_foto_perfil ||
+          fresh.photoUrl ||
+          stored?.photoUrl ||
+          "",
+        token: stored?.token ?? fresh.token,
+      };
+      window.localStorage.setItem(USER_KEY, JSON.stringify(merged));
+      setAuthUser(merged);
+      setPhotoVersion(Date.now()); // 👈 CAMBIADO
+    } catch {
+      setAuthUser(readStoredAuthUser());
+    }
+  }, []);
+
+  const applyProfileUpdate = useCallback(
+    (data: {
+      nombres?: string;
+      apellidos?: string;
+      url_foto_perfil?: string | null;
+    }) => {
+      const stored = readStoredAuthUser();
+      if (!stored) return;
+      const updated: AuthUser = { ...stored };
+      if (data.url_foto_perfil) updated.photoUrl = data.url_foto_perfil;
+      if (data.nombres) updated.nombre = data.nombres;
+      if (data.apellidos) updated.apellidos = data.apellidos;
+      window.localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      setAuthUser(updated);
+      setPhotoVersion(Date.now()); // 👈 CAMBIADO
+    },
+    [],
+  );
+
+  useEffect(() => {
+    setAuthUser(readStoredAuthUser());
+    setRole(readStoredRole());
+    refreshUser();
+    const handleChange = () => {
+      setAuthUser(readStoredAuthUser());
+      setRole(readStoredRole());
+      refreshUser();
+    };
+    window.addEventListener("storage", handleChange);
+    window.addEventListener("majo:session-change", handleChange);
+    return () => {
+      window.removeEventListener("storage", handleChange);
+      window.removeEventListener("majo:session-change", handleChange);
+    };
+  }, [refreshUser]);
+
+  const user = useMemo(
+    () => buildLayoutUser(authUser, role, photoVersion),
+    [authUser, role, photoVersion],
+  );
+
+  const value = useMemo(
+    () => ({ role, user, photoVersion, refreshUser, applyProfileUpdate }),
+    [role, user, photoVersion, refreshUser, applyProfileUpdate],
+  );
+
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
+}
+
+export function useSessionContext() {
+  const ctx = useContext(SessionContext);
+  if (!ctx)
+    throw new Error("useSessionContext debe usarse dentro de SessionProvider");
+  return ctx;
+}

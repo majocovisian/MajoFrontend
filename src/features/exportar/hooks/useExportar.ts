@@ -1,29 +1,83 @@
 import { useState, useCallback } from "react";
-import { exportarService } from "../services/exportarService";
+import {
+  exportarService,
+  ReporteDiarioParams,
+  ReporteMensualParams,
+  ReporteVentasParams,
+} from "src/features/exportar/services/exportarService";
+
+export type TipoReporte = "diario" | "mensual" | "ventas";
 
 export function useExportar() {
   const [isExporting, setIsExporting] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [tipoReporte, setTipoReporte] = useState<TipoReporte>("diario");
 
-  const exportarExcel = useCallback(async () => {
+  const exportarDiario = useCallback(async (params: ReporteDiarioParams) => {
     setIsExporting(true);
     setProgress(0);
-    
+    setTipoReporte("diario");
+
     try {
-      await exportarService.generarReporteDiario((p) => {
-        setProgress(p);
-      });
-      console.log("Reporte generado con éxito");
+      await exportarService.generarReporteDiario(params, (p) => setProgress(p));
+      console.log("✅ Reporte diario generado con éxito");
     } catch (error) {
-      console.error("Error al exportar:", error);
+      console.error("❌ Error al exportar reporte diario:", error);
+      alert("Error al generar el reporte diario. Intente nuevamente.");
     } finally {
-      setIsExporting(false);
+      setTimeout(() => {
+        setIsExporting(false);
+        setProgress(0);
+      }, 500);
+    }
+  }, []);
+
+  const exportarMensual = useCallback(async (params: ReporteMensualParams) => {
+    setIsExporting(true);
+    setProgress(0);
+    setTipoReporte("mensual");
+
+    try {
+      await exportarService.generarReporteMensual(params, (p) =>
+        setProgress(p),
+      );
+      console.log("✅ Reporte mensual generado con éxito");
+    } catch (error) {
+      console.error("❌ Error al exportar reporte mensual:", error);
+      alert("Error al generar el reporte mensual. Intente nuevamente.");
+    } finally {
+      setTimeout(() => {
+        setIsExporting(false);
+        setProgress(0);
+      }, 500);
+    }
+  }, []);
+
+  const exportarVentas = useCallback(async (params: ReporteVentasParams) => {
+    setIsExporting(true);
+    setProgress(0);
+    setTipoReporte("ventas");
+
+    try {
+      await exportarService.generarReporteVentas(params, (p) => setProgress(p));
+      console.log("✅ Reporte de ventas generado con éxito");
+    } catch (error) {
+      console.error("❌ Error al exportar reporte de ventas:", error);
+      alert("Error al generar el reporte de ventas. Intente nuevamente.");
+    } finally {
+      setTimeout(() => {
+        setIsExporting(false);
+        setProgress(0);
+      }, 500);
     }
   }, []);
 
   return {
     isExporting,
     progress,
-    exportarExcel
+    tipoReporte,
+    exportarDiario,
+    exportarMensual,
+    exportarVentas,
   };
 }

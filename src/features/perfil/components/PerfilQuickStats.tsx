@@ -1,4 +1,3 @@
-// src/features/perfil/components/PerfilQuickStats.tsx
 import * as React from "react";
 import { Clock, Briefcase, CalendarDays } from "lucide-react";
 import { UserProfile } from "../types/perfil.types";
@@ -40,20 +39,20 @@ function StatCard({
   color: string;
 }) {
   return (
-    <div className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 bg-white hover:shadow-sm transition-shadow">
+    <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-background hover:shadow-sm transition-shadow">
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${color}`}
       >
         <Icon size={18} className="text-white" />
       </div>
-      <div className="min-w-0">
-        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none">
+      <div className="min-w-0 flex-1">
+        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest leading-none">
           {label}
         </p>
-        <p className="mt-1 text-lg font-black text-slate-800 leading-none truncate">
+        <p className="mt-1 text-lg font-black text-foreground leading-tight wrap-break-word">
           {value}
         </p>
-        <p className="mt-1 text-[9px] font-medium text-slate-400 truncate">
+        <p className="mt-1 text-[9px] font-medium text-muted-foreground wrap-break-word">
           {sub}
         </p>
       </div>
@@ -63,7 +62,7 @@ function StatCard({
 
 export function PerfilQuickStats({ profile }: Props) {
   return (
-    <div className="p-6 border-b border-slate-200 bg-slate-50/50">
+    <div className="p-6 border-b border-border bg-muted/30">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           icon={CalendarDays}
@@ -77,7 +76,7 @@ export function PerfilQuickStats({ profile }: Props) {
           label="Tipo Empleado"
           value={
             profile.tipo_empleado
-              ? profile.tipo_empleado.replace(/_/g, " ")
+              ? profile.tipo_empleado.replace(/_/g, "  ")
               : profile.rol || "—"
           }
           sub={

@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { comisionService } from "../services/comisionService";
+import { useComisionesSocket } from "./useComisionesSocket"; // 👈 Importamos el nuevo hook
 import type {
   Venta,
   AsesorResumen,
   MetricasComision,
 } from "@/types/comision.types";
 import type { UserRole } from "@/types/auth.types";
-import type { Socket } from "socket.io-client";
 
 const METRICAS_VACIAS: MetricasComision = {
   total: 0,
@@ -17,11 +17,7 @@ const METRICAS_VACIAS: MetricasComision = {
   canceladas: 0,
 };
 
-export function useComisiones(
-  role?: UserRole,
-  userId?: number,
-  socket?: Socket | null,
-) {
+export function useComisiones(role?: UserRole, userId?: number) {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [asesores, setAsesores] = useState<AsesorResumen[]>([]);
   const [metrics, setMetrics] = useState<MetricasComision>(METRICAS_VACIAS);
@@ -36,7 +32,6 @@ export function useComisiones(
     async (silencioso = false) => {
       try {
         if (!silencioso) setLoading(true);
-
         if (!role || role === "empleado") {
           const data = await comisionService.getMisVentas();
           setVentas(data.ventas);
@@ -65,14 +60,12 @@ export function useComisiones(
     async (idAsesor: string, silencioso = false) => {
       try {
         if (!silencioso) setLoading(true);
-
         let data;
         if (role === "supervisor") {
           data = await comisionService.getVentasAsesorEquipo(idAsesor);
         } else {
           data = await comisionService.getVentasAsesorAdmin(idAsesor);
         }
-
         setVentas(data.ventas);
         setMetrics(data.stats);
       } catch (error) {
@@ -84,93 +77,44 @@ export function useComisiones(
     [role],
   );
 
-  // Carga inicial con loading visible
+  // Carga inicial
   useEffect(() => {
     cargarDatos(false);
   }, [cargarDatos]);
 
-  // Carga al seleccionar asesor con loading visible
+  // Carga al seleccionar asesor
   useEffect(() => {
     if (selectedAsesor) {
       cargarVentasAsesor(selectedAsesor.id_empleado, false);
     }
   }, [selectedAsesor, cargarVentasAsesor]);
 
-  // Determina si un evento de socket afecta a este usuario.
-  // Empleado: solo si la venta es suya.
-  // Supervisor/Admin en listado: siempre (porque las métricas globales cambian).
-  // Supervisor/Admin en vista de asesor: solo si la venta es de ese asesor.
-  const meAfecta = useCallback(
-    (venta: any): boolean => {
-      if (!venta || !venta.id_asesor) return true; // Si no hay info, recargar por seguridad
+  // 🔥 AQUÍ ESTÁ LA MAGIA: Escuchamos el socket y actuamos en silencio
+  useComisionesSocket((payload) => {
+    console.log(
+      `[WS Comisiones] Acción detectada: ${payload.action}`,
+      payload.comision,
+    );
 
-      const idAsesorVenta = String(venta.id_asesor);
+    // Determinamos si nos afecta (para no recargar innecesariamente)
+    const idAsesorVenta = String(payload.comision.id_asesor);
+    let nosAfecta = true;
 
-      if (!role || role === "empleado") {
-        // Empleado: solo le afecta si la venta es suya
-        // userId no lo tenemos acá directamente, pero podemos comparar
-        // con las ventas actuales
-        return (
-          ventas.some((v) => v.id === String(venta.id)) ||
-          idAsesorVenta === String(ventas[0]?.id_asesor)
-        );
-      }
+    if (role === "empleado" && userId) {
+      nosAfecta = idAsesorVenta === String(userId);
+    } else if (selectedAsesor) {
+      nosAfecta = idAsesorVenta === selectedAsesor.id_empleado;
+    }
 
+    // Si nos afecta, recargamos los datos en modo "silencioso" (sin spinner de carga)
+    if (nosAfecta) {
       if (selectedAsesor) {
-        // Supervisor/Admin viendo un asesor: solo si es ese asesor
-        return idAsesorVenta === selectedAsesor.id_empleado;
+        cargarVentasAsesor(selectedAsesor.id_empleado, true);
+      } else {
+        cargarDatos(true);
       }
-
-      // Supervisor/Admin en listado general: las métricas globales cambian
-      return true;
-    },
-    [role, selectedAsesor, ventas],
-  );
-
-  // Socket.IO: solo recarga si el evento afecta a este usuario
-  useEffect(() => {
-    if (!socket) return;
-
-    const onVentaCreada = (venta: any) => {
-      if (meAfecta(venta)) {
-        if (selectedAsesor) {
-          cargarVentasAsesor(selectedAsesor.id_empleado, true);
-        } else {
-          cargarDatos(true);
-        }
-      }
-    };
-
-    const onVentaActualizada = (venta: any) => {
-      if (meAfecta(venta)) {
-        if (selectedAsesor) {
-          cargarVentasAsesor(selectedAsesor.id_empleado, true);
-        } else {
-          cargarDatos(true);
-        }
-      }
-    };
-
-    const onVentaEliminada = (venta: any) => {
-      if (meAfecta(venta)) {
-        if (selectedAsesor) {
-          cargarVentasAsesor(selectedAsesor.id_empleado, true);
-        } else {
-          cargarDatos(true);
-        }
-      }
-    };
-
-    socket.on("comision:creada", onVentaCreada);
-    socket.on("comision:actualizada", onVentaActualizada);
-    socket.on("comision:eliminada", onVentaEliminada);
-
-    return () => {
-      socket.off("comision:creada", onVentaCreada);
-      socket.off("comision:actualizada", onVentaActualizada);
-      socket.off("comision:eliminada", onVentaEliminada);
-    };
-  }, [socket, selectedAsesor, cargarDatos, cargarVentasAsesor, meAfecta]);
+    }
+  });
 
   const handleSelectAsesor = (asesor: AsesorResumen) => {
     setSelectedAsesor(asesor);
@@ -185,7 +129,6 @@ export function useComisiones(
     cargarDatos(false);
   };
 
-  // Refresh manual silencioso
   const refresh = () => {
     if (selectedAsesor) {
       cargarVentasAsesor(selectedAsesor.id_empleado, true);

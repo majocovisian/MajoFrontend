@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import { useExportar } from "../hooks/useExportar";
 import { ExportarCard } from "./ExportarCard";
@@ -7,7 +6,14 @@ import { ExportarProgressModal } from "./ExportarProgressModal";
 import { Download } from "lucide-react";
 
 export function ExportarContainer() {
-  const { isExporting, progress, exportarExcel } = useExportar();
+  const {
+    isExporting,
+    progress,
+    tipoReporte,
+    exportarDiario,
+    exportarMensual,
+    exportarVentas,
+  } = useExportar();
   const [currentTime, setCurrentTime] = React.useState(new Date());
 
   React.useEffect(() => {
@@ -15,11 +21,15 @@ export function ExportarContainer() {
     return () => clearInterval(clock);
   }, []);
 
-  const formattedTime = currentTime.toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).replace('a. m.', 'AM').replace('p. m.', 'PM');
+  const formattedTime = currentTime
+    .toLocaleTimeString("es-PE", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
+
   const formattedDate = currentTime.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -60,8 +70,13 @@ export function ExportarContainer() {
 
         {/* CARD CENTRAL */}
         <div className="flex justify-center w-full">
-          <div className="w-full max-w-4xl">
-            <ExportarCard onExport={exportarExcel} isExporting={isExporting} />
+          <div className="w-full max-w-5xl">
+            <ExportarCard
+              onExportDiario={exportarDiario}
+              onExportMensual={exportarMensual}
+              onExportVentas={exportarVentas}
+              isExporting={isExporting}
+            />
           </div>
         </div>
       </div>
@@ -71,6 +86,7 @@ export function ExportarContainer() {
         isOpen={isExporting}
         onOpenChange={() => {}}
         progress={progress}
+        tipoReporte={tipoReporte}
       />
     </div>
   );

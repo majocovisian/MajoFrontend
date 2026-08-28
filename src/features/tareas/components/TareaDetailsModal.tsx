@@ -1,6 +1,12 @@
 "use client";
-
-import { CalendarDays, FileText, History, UserRound, Download, ExternalLink } from "lucide-react";
+import {
+  CalendarDays,
+  FileText,
+  History,
+  UserRound,
+  Download,
+  ExternalLink,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -22,7 +28,7 @@ interface Props {
 export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="!w-[min(980px,calc(100vw-2rem))] !max-w-[min(980px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(980px,calc(100vw-2rem))]">
+      <DialogContent className="w-[min(980px,calc(100vw-2rem))]! max-w-[min(980px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(980px,calc(100vw-2rem))]!">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
             <FileText size={20} />
@@ -39,9 +45,11 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
               <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0061bd]">
-                      {tarea.id} · {tarea.categoria}
-                    </p>
+                    {tarea.categoria && (
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0061bd]">
+                        {tarea.categoria}
+                      </p>
+                    )}
                     <h3 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-white">
                       {tarea.titulo}
                     </h3>
@@ -56,10 +64,26 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
-                <Info icon={UserRound} label="Responsable" value={`${tarea.asignadoA?.nombre ?? "—"} · ${tarea.asignadoA?.departamento ?? "—"}`} />
-                <Info icon={UserRound} label="Supervisor" value={`${tarea.supervisor?.nombre ?? "—"} · ${tarea.supervisor?.departamento ?? "—"}`} />
-                <Info icon={CalendarDays} label="Creación" value={tarea.fechaCreacion ?? "—"} />
-                <Info icon={CalendarDays} label="Vencimiento" value={tarea.fechaVencimiento ?? "—"} />
+                <Info
+                  icon={UserRound}
+                  label="Responsable"
+                  value={`${tarea.asignadoA?.nombre ?? "—"} · ${tarea.asignadoA?.departamento ?? "—"}`}
+                />
+                <Info
+                  icon={UserRound}
+                  label="Supervisor"
+                  value={`${tarea.supervisor?.nombre ?? "—"} · ${tarea.supervisor?.departamento ?? "—"}`}
+                />
+                <Info
+                  icon={CalendarDays}
+                  label="Creación"
+                  value={tarea.fechaCreacion ?? "—"}
+                />
+                <Info
+                  icon={CalendarDays}
+                  label="Vencimiento"
+                  value={tarea.fechaVencimiento ?? "—"}
+                />
               </div>
 
               <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
@@ -74,10 +98,16 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
               {(tarea.comentarioEntrega || tarea.comentarioRevision) && (
                 <div className="grid gap-3 md:grid-cols-2">
                   {tarea.comentarioEntrega && (
-                    <Note label="Comentario de entrega" value={tarea.comentarioEntrega} />
+                    <Note
+                      label="Comentario de entrega"
+                      value={tarea.comentarioEntrega}
+                    />
                   )}
                   {tarea.comentarioRevision && (
-                    <Note label="Comentario de revisión" value={tarea.comentarioRevision} />
+                    <Note
+                      label="Comentario de revisión"
+                      value={tarea.comentarioRevision}
+                    />
                   )}
                 </div>
               )}
@@ -89,16 +119,20 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                   <span className="text-slate-400">Progreso</span>
                   <span className="text-[#004a99]">{tarea.progreso}%</span>
                 </div>
-                <Progress value={tarea.progreso} indicatorClassName="bg-[#004a99]" className="mt-3 h-2 bg-slate-100" />
+                <Progress
+                  value={tarea.progreso}
+                  indicatorClassName="bg-[#004a99]"
+                  className="mt-3 h-2 bg-slate-100"
+                />
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-black uppercase text-slate-600">
                     {tarea.prioridad}
                   </Badge>
-                  {(tarea.etiquetas ?? []).map((tag) => (
-                    <Badge key={tag} className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500">
-                      {tag}
+                  {tarea.categoria && (
+                    <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500">
+                      {tarea.categoria}
                     </Badge>
-                  ))}
+                  )}
                 </div>
               </div>
 
@@ -108,7 +142,9 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                 </p>
                 <div className="mt-3 space-y-2">
                   {(tarea.evidencias ?? []).length === 0 ? (
-                    <p className="text-sm font-semibold text-slate-500">Sin evidencias adjuntas.</p>
+                    <p className="text-sm font-semibold text-slate-500">
+                      Sin evidencias adjuntas.
+                    </p>
                   ) : (
                     (tarea.evidencias ?? []).map((evidencia) => {
                       const url = urlArchivo(evidencia.url);
@@ -126,16 +162,22 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                               title="Abrir en nueva pestaña"
                             >
                               <p className="truncate text-xs font-black text-slate-900 group-hover:text-[#004a99] group-hover:underline dark:text-white">
-                                <ExternalLink size={11} className="mr-1 inline" />
+                                <ExternalLink
+                                  size={11}
+                                  className="mr-1 inline"
+                                />
                                 {evidencia.nombre}
                               </p>
                               <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                                {evidencia.tipo} · {evidencia.peso} · clic para ver
+                                {evidencia.tipo} · {evidencia.peso} · clic para
+                                ver
                               </p>
                             </a>
                           ) : (
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-black text-slate-900 dark:text-white">{evidencia.nombre}</p>
+                              <p className="truncate text-xs font-black text-slate-900 dark:text-white">
+                                {evidencia.nombre}
+                              </p>
                               <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                                 {evidencia.tipo} · {evidencia.peso}
                               </p>
@@ -165,8 +207,13 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                 </p>
                 <div className="mt-3 space-y-2">
                   {(tarea.actividad ?? []).slice(0, 5).map((activity) => (
-                    <div key={activity.id} className="border-l-2 border-[#004a99]/25 pl-3">
-                      <p className="text-xs font-black text-slate-800 dark:text-white">{activity.mensaje}</p>
+                    <div
+                      key={activity.id}
+                      className="border-l-2 border-[#004a99]/25 pl-3"
+                    >
+                      <p className="text-xs font-black text-slate-800 dark:text-white">
+                        {activity.mensaje}
+                      </p>
                       <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         {activity.autor} · {activity.fecha}
                       </p>
@@ -197,7 +244,9 @@ function Info({
         <Icon size={13} />
         {label}
       </p>
-      <p className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">
+        {value}
+      </p>
     </div>
   );
 }
@@ -205,8 +254,12 @@ function Info({
 function Note({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-4">
-      <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">{label}</p>
-      <p className="mt-2 text-sm font-semibold leading-6 text-slate-700 dark:text-slate-200">{value}</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">
+        {label}
+      </p>
+      <p className="mt-2 text-sm font-semibold leading-6 text-slate-700 dark:text-slate-200">
+        {value}
+      </p>
     </div>
   );
 }

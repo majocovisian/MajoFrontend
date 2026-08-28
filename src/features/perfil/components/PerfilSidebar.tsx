@@ -1,9 +1,10 @@
-// src/features/perfil/components/PerfilSidebar.tsx
 import * as React from "react";
 import { Camera, Edit2, Save, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserProfile } from "../types/perfil.types";
+import { withCacheBuster } from "@/lib/imageCacheBuster";
+import { useSessionContext } from "@/features/layout/context/SessionContext";
 
 interface Props {
   profile: UserProfile;
@@ -16,7 +17,7 @@ interface Props {
   onCancelClick?: () => void;
 }
 
-const DEFAULT_AVATAR = "/images/Hu.webp";
+const DEFAULT_AVATAR = "/images/perfildefault.png";
 
 export function PerfilSidebar({
   profile,
@@ -29,24 +30,22 @@ export function PerfilSidebar({
   onCancelClick,
 }: Props) {
   const isActive = profile.estado?.toLowerCase() === "activo";
-  const [imgError, setImgError] = React.useState(false);
+  const { photoVersion } = useSessionContext();
 
-  const avatarSrc =
-    !imgError && profile.url_foto_perfil
-      ? profile.url_foto_perfil.startsWith("http")
-        ? profile.url_foto_perfil
-        : `http://localhost:3000${profile.url_foto_perfil}`
-      : DEFAULT_AVATAR;
+  const avatarSrc = React.useMemo(() => {
+    if (!profile.url_foto_perfil) return DEFAULT_AVATAR;
+    const base = withCacheBuster(profile.url_foto_perfil);
+    const separator = base.includes("?") ? "&" : "?";
+    return `${base}${separator}pv=${photoVersion}`;
+  }, [profile.url_foto_perfil, photoVersion]);
 
   return (
-    <div className="p-8 flex flex-col items-center text-center space-y-6 bg-gradient-to-b from-slate-50 to-white h-full">
-      {/* Avatar */}
-      <div className="w-full max-w-[220px] aspect-square relative rounded-xl overflow-hidden border-4 border-white shadow-lg group">
+    <div className="p-8 flex flex-col items-center text-center space-y-6 bg-gradient-to-b from-background to-muted/30 h-full">
+      <div className="w-full max-w-[220px] aspect-square relative rounded-xl overflow-hidden border-4 border-background shadow-lg group">
         <img
           src={avatarSrc}
           alt={`${profile.nombres} ${profile.apellidos}`}
           className="w-full h-full object-cover"
-          onError={() => setImgError(true)}
         />
         {isEditing && (
           <button
@@ -60,10 +59,8 @@ export function PerfilSidebar({
           </button>
         )}
       </div>
-
-      {/* Nombre y Rol */}
       <div className="space-y-2 w-full">
-        <h2 className="text-xl font-black text-slate-900 leading-tight uppercase truncate">
+        <h2 className="text-xl font-black text-foreground leading-tight uppercase truncate">
           {profile.nombres} {profile.apellidos}
         </h2>
         <div className="flex flex-col items-center gap-1">
@@ -71,32 +68,29 @@ export function PerfilSidebar({
             className={`text-[10px] font-black px-3 py-1 uppercase tracking-wider ${
               isActive
                 ? "bg-[#004a99] text-white"
-                : "bg-slate-200 text-slate-500"
+                : "bg-muted text-muted-foreground"
             }`}
           >
             {roleLabel}
           </Badge>
           {profile.tipo_empleado && (
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
               {profile.tipo_empleado.replace(/_/g, " ")}
             </span>
           )}
         </div>
       </div>
-
-      {/* Botones */}
       <div className="w-full pt-2 space-y-2">
         {!isEditing && (
           <Button
             onClick={onAvatarClick}
             variant="outline"
             size="sm"
-            className="w-full border-slate-200 text-slate-600 font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider hover:bg-slate-50"
+            className="w-full border-border text-foreground font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider hover:bg-muted"
           >
             <Camera className="w-3.5 h-3.5 mr-2" /> Cambiar Foto
           </Button>
         )}
-
         {isEditing ? (
           <div className="grid gap-2">
             <Button
@@ -118,7 +112,7 @@ export function PerfilSidebar({
             <Button
               variant="outline"
               onClick={onCancelClick}
-              className="w-full border-slate-200 text-slate-600 font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider"
+              className="w-full border-border text-foreground font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider"
             >
               <X className="w-3.5 h-3.5 mr-2" /> Cancelar
             </Button>
@@ -133,45 +127,27 @@ export function PerfilSidebar({
           </Button>
         )}
       </div>
-
-      {/* Info rápida */}
-      <div className="w-full pt-4 border-t border-slate-200 space-y-3">
+      <div className="w-full pt-4 border-t border-border space-y-3">
         <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
             Estado
           </span>
-          <Badge
-            variant="outline"
-            className={`font-black text-[8px] px-2 py-0.5 uppercase ${
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-bold text-[10px] ${
               isActive
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                : "bg-red-50 text-red-500 border-red-200"
+                ?  "text-emerald-900 border-emerald-800"
+                : "bg-red-200 text-red-900 border-red-400"
             }`}
           >
             {isActive ? "● Activo" : "○ Inactivo"}
-          </Badge>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-            Distrito
-          </span>
-          <span className="text-[10px] font-black text-slate-700 uppercase">
-            {profile.distrito || "—"}
           </span>
         </div>
+        <div className="flex justify-between items-center"></div>
         <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-            ID Empleado
-          </span>
-          <span className="text-[10px] font-black text-[#004a99]">
-            #{profile.id}
-          </span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
             Ingreso
           </span>
-          <span className="text-[10px] font-black text-slate-700">
+          <span className="text-[10px] font-black text-foreground">
             {profile.fecha_ingreso || "—"}
           </span>
         </div>

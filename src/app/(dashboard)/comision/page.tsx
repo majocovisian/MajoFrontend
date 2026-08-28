@@ -4,10 +4,10 @@ import { ComisionContainer } from "@/features/comision/components/ComisionContai
 
 export default function ComisionPage() {
   return (
-    <div className="relative w-full h-full bg-white overflow-hidden">
+    <div className="relative w-full min-h-full bg-white">
       <div className="absolute top-0 left-0 w-full h-75 bg-white z-0" />
       <div className="absolute top-75 left-0 w-full h-full bg-white z-0" />
-      
+
       <ComisionContainer />
     </div>
   );

@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   Dialog,
@@ -23,11 +22,10 @@ import { ShoppingCart } from "lucide-react";
 import type { EstadoVentaBackend, Campana } from "@/types/comision.types";
 import { ESTADO_LABELS } from "@/types/comision.types";
 
-// Estructura tipada del formulario de venta.
 interface SaleFormData {
   dni_cliente: string;
   nombre_cliente: string;
-  id_campana: number | null;
+  id_campana: string | null;
   estado: EstadoVentaBackend;
 }
 
@@ -35,16 +33,13 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   formData: SaleFormData;
-  setField: (field: keyof SaleFormData, value: string | number | null) => void;
+  setField: (field: keyof SaleFormData, value: string | null) => void;
   editingSaleId: string | null;
   saving: boolean;
   campanas: Campana[];
   onSave: () => void;
 }
 
-// Modal de formulario para crear o editar una venta.
-// Las campañas vienen desde la API, no están hardcodeadas.
-// El select de estado siempre está visible, tanto al crear como al editar.
 export function FormComisionModal({
   isOpen,
   onOpenChange,
@@ -57,18 +52,17 @@ export function FormComisionModal({
 }: Props) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-150 p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
-        {/* Encabezado del modal con ícono y título dinámico */}
-        <DialogHeader className="p-6 pb-4 border-b border-gray-100">
+      <DialogContent className="sm:max-w-150 p-0 overflow-hidden bg-white dark:bg-slate-800 rounded-2xl border-none shadow-2xl">
+        <DialogHeader className="p-6 pb-4 border-b border-gray-100 dark:border-slate-700">
           <div className="flex items-start gap-4">
-            <div className="bg-blue-50 p-3 rounded-xl text-[#0061bd]">
+            <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#0061bd]">
               <ShoppingCart size={24} />
             </div>
             <div className="text-left">
-              <DialogTitle className="text-xl font-bold text-gray-900">
+              <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
                 {editingSaleId ? "Editar Venta" : "Registro de Venta"}
               </DialogTitle>
-              <DialogDescription className="text-sm text-gray-500 mt-1">
+              <DialogDescription className="text-sm text-gray-500 dark:text-slate-400 mt-1">
                 {editingSaleId
                   ? "Actualice los datos o el estado de esta venta"
                   : "Ingrese los datos de la nueva contratación para procesarla"}
@@ -76,15 +70,12 @@ export function FormComisionModal({
             </div>
           </div>
         </DialogHeader>
-
         <div className="p-6 space-y-6 text-left">
-          {/* Fila superior: DNI y Campaña en dos columnas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Campo DNI del cliente sin maxLength fijo por ahora */}
             <div className="space-y-2">
               <Label
                 htmlFor="dni"
-                className="text-xs font-bold text-gray-700 uppercase"
+                className="text-xs font-bold text-gray-700 dark:text-slate-300 uppercase"
               >
                 DNI Cliente
               </Label>
@@ -93,49 +84,45 @@ export function FormComisionModal({
                 placeholder="12345678"
                 value={formData.dni_cliente}
                 onChange={(e) => setField("dni_cliente", e.target.value)}
-                className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
+                className="bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
               />
             </div>
-
-            {/* Select de campaña poblado desde la API */}
             <div className="space-y-2">
               <Label
                 htmlFor="campana"
-                className="text-xs font-bold text-gray-700 uppercase"
+                className="text-xs font-bold text-gray-700 dark:text-slate-300 uppercase"
               >
                 Campaña
               </Label>
               <Select
-                value={formData.id_campana?.toString() || ""}
-                onValueChange={(v) =>
-                  setField("id_campana", v ? parseInt(v) : null)
-                }
+                value={formData.id_campana ?? ""}
+                onValueChange={(v) => setField("id_campana", v || null)}
               >
-                <SelectTrigger className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl">
+                <SelectTrigger className="bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl">
                   <SelectValue placeholder="Seleccionar campaña" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white dark:bg-slate-800">
                   {campanas.length === 0 ? (
                     <SelectItem value="" disabled>
                       Cargando campañas...
                     </SelectItem>
                   ) : (
-                    campanas.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nombre}
-                      </SelectItem>
-                    ))
+                    campanas
+                      .filter((c) => c.activo === true)
+                      .map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nombre}
+                        </SelectItem>
+                      ))
                   )}
                 </SelectContent>
               </Select>
             </div>
           </div>
-
-          {/* Campo nombre del cliente, ocupa todo el ancho */}
           <div className="space-y-2">
             <Label
               htmlFor="nombre"
-              className="text-xs font-bold text-gray-700 uppercase"
+              className="text-xs font-bold text-gray-700 dark:text-slate-300 uppercase"
             >
               Nombre Cliente
             </Label>
@@ -144,15 +131,13 @@ export function FormComisionModal({
               placeholder="Marcos Paz"
               value={formData.nombre_cliente}
               onChange={(e) => setField("nombre_cliente", e.target.value)}
-              className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
+              className="bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl"
             />
           </div>
-
-          {/* Select de estado, siempre visible tanto al crear como al editar */}
-          <div className="space-y-2 pt-2 border-t border-gray-100">
+          <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-slate-700">
             <Label
               htmlFor="estado"
-              className="text-xs font-bold text-gray-700 uppercase"
+              className="text-xs font-bold text-gray-700 dark:text-slate-300 uppercase"
             >
               Estado de la Venta
             </Label>
@@ -160,11 +145,10 @@ export function FormComisionModal({
               value={formData.estado}
               onValueChange={(v) => setField("estado", v as EstadoVentaBackend)}
             >
-              <SelectTrigger className="bg-gray-50 border-gray-200 focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl font-bold">
+              <SelectTrigger className="bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white focus:border-[#0061bd] focus:ring-[#0061bd] rounded-xl font-bold">
                 <SelectValue placeholder="Seleccionar Estado" />
               </SelectTrigger>
-              <SelectContent>
-                {/* Opciones de estado con colores para identificar rápido */}
+              <SelectContent className="bg-white dark:bg-slate-800">
                 <SelectItem
                   value="firmado"
                   className="text-amber-600 font-bold"
@@ -187,9 +171,7 @@ export function FormComisionModal({
             </Select>
           </div>
         </div>
-
-        {/* Footer con botones de guardar y cancelar */}
-        <DialogFooter className="p-6 pt-2 bg-gray-50 flex sm:justify-start gap-3">
+        <DialogFooter className="p-6 pt-2 bg-gray-50 dark:bg-slate-900/50 flex sm:justify-start gap-3">
           <Button
             className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold rounded-xl px-8 shadow-md"
             onClick={onSave}
@@ -203,7 +185,7 @@ export function FormComisionModal({
           </Button>
           <Button
             variant="outline"
-            className="rounded-xl font-semibold text-gray-600 bg-white border-gray-200 hover:bg-gray-100"
+            className="rounded-xl font-semibold text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-700"
             onClick={() => onOpenChange(false)}
             disabled={saving}
           >

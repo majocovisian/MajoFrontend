@@ -1,5 +1,4 @@
 "use client";
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LayoutRole } from "@/features/layout/types/layout.types";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
@@ -12,14 +11,12 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   const [personas, setPersonas] = useState<TareaPersona[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Modales
   const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  // Identificar usuario actual
   const personaActual = useMemo<TareaPersona>(() => {
     return (
       personas.find((p) => String(p.id) === String(userId)) || {
@@ -32,7 +29,6 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     );
   }, [personas, userId, role]);
 
-  // Carga inicial desde PostgreSQL
   const cargarDatos = useCallback(async () => {
     try {
       setLoading(true);
@@ -78,21 +74,44 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     cargarDatos();
   }, [cargarDatos]);
 
-  // Escuchar eventos en Tiempo Real (Socket.io <- PG NOTIFY)
-  useTareasSocket(
-    useCallback(({ action, tarea }) => {
-      if (action === "DELETE") {
-        setTareas((prev) => prev.filter((t) => String(t.id) !== String(tarea.id)));
-        return;
+  const perteneceAlUsuario = useCallback(
+    (tarea: Tarea): boolean => {
+      if (!userId) return false;
+      const uid = String(userId);
+      if (role === "admin") return true;
+      if (role === "supervisor") {
+        return (
+          String(tarea.idCreador) === uid ||
+          String(tarea.idEmpleado) === uid ||
+          String(tarea.asignadoA?.id) === uid ||
+          String(tarea.asignadoPor?.id) === uid
+        );
       }
-      upsertTarea(tarea);
-    }, [])
+      return (
+        String(tarea.idEmpleado) === uid || String(tarea.asignadoA?.id) === uid
+      );
+    },
+    [role, userId],
   );
 
-  // Filtrado de tareas según rol
+  useTareasSocket(
+    useCallback(
+      ({ action, tarea }) => {
+        if (action === "DELETE") {
+          setTareas((prev) =>
+            prev.filter((t) => String(t.id) !== String(tarea.id)),
+          );
+          return;
+        }
+        if (!perteneceAlUsuario(tarea)) return;
+        upsertTarea(tarea);
+      },
+      [perteneceAlUsuario, upsertTarea],
+    ),
+  );
+
   const tareasVisibles = useMemo(() => tareas, [tareas]);
 
-  // Handler Acciones con compatibilidad para string | number
   const createTarea = async (input: NuevoCrearTareaInput) => {
     try {
       const nuevasTareas = await tareasService.crearTarea(input, userId);
@@ -106,20 +125,28 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   const startTarea = async (tarea: Tarea) => {
     try {
       const actualizada = await tareasService.iniciarTarea(String(tarea.id));
-      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
     } catch (err) {
       console.error("Error al iniciar tarea:", err);
     }
   };
 
-  const submitTarea = async (tarea: Tarea, comentario: string, archivo: File | null) => {
+  const submitTarea = async (
+    tarea: Tarea,
+    comentario: string,
+    archivo: File | null,
+  ) => {
     try {
       const actualizada = await tareasService.entregarTarea(
         String(tarea.id),
         comentario,
         archivo,
       );
-      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
       setIsSubmitModalOpen(false);
       setSelectedTarea(null);
     } catch (err) {
@@ -129,8 +156,13 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
 
   const approveTarea = async (tarea: Tarea, comentario: string) => {
     try {
-      const actualizada = await tareasService.aprobarTarea(String(tarea.id), comentario);
-      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+      const actualizada = await tareasService.aprobarTarea(
+        String(tarea.id),
+        comentario,
+      );
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
       setIsReviewModalOpen(false);
       setSelectedTarea(null);
     } catch (err) {
@@ -140,8 +172,13 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
 
   const returnTarea = async (tarea: Tarea, comentario: string) => {
     try {
-      const actualizada = await tareasService.devolverTarea(String(tarea.id), comentario);
-      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+      const actualizada = await tareasService.devolverTarea(
+        String(tarea.id),
+        comentario,
+      );
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
       setIsReviewModalOpen(false);
       setSelectedTarea(null);
     } catch (err) {
@@ -152,13 +189,14 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   const cancelTarea = async (tarea: Tarea) => {
     try {
       const actualizada = await tareasService.cancelarTarea(String(tarea.id));
-      setTareas((prev) => prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)));
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
     } catch (err) {
       console.error("Error cancelando tarea:", err);
     }
   };
 
-  // Se flexibiliza el tipo a string | number
   const deleteTarea = async (tareaId: string | number) => {
     try {
       await tareasService.eliminarTarea(String(tareaId));
@@ -170,7 +208,6 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     }
   };
 
-  // Abrir Modales
   const openSubmit = (tarea: Tarea) => {
     setSelectedTarea(tarea);
     setIsSubmitModalOpen(true);

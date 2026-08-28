@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   CheckCircle2,
@@ -181,17 +180,19 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           {title}
         </p>
-        <div className="text-[#004a99]">{icon}</div>
+        <div className="text-[#004a99] dark:text-[#5C9DFF]">{icon}</div>
       </div>
-      <p className="mt-3 text-3xl font-black leading-none text-slate-950">
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
         {value}
       </p>
-      <p className="mt-2 text-xs font-bold text-slate-500">{detail}</p>
+      <p className="mt-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+        {detail}
+      </p>
     </Card>
   );
 }

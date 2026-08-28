@@ -1,4 +1,3 @@
-// src/lib/socket.ts
 import { io, Socket } from "socket.io-client";
 
 const SOCKET_URL =
@@ -11,6 +10,7 @@ let socketAsistencia: Socket | null = null;
 let socketBanos: Socket | null = null;
 let socketCatalogos: Socket | null = null;
 let socketComisiones: Socket | null = null;
+let socketHonorarios: Socket | null = null;
 
 const options = {
   transports: ["websocket"],
@@ -90,6 +90,17 @@ export const getSocketComisiones = (): Socket | null => {
   return socketComisiones;
 };
 
+export const getSocketHonorarios = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketHonorarios) {
+    socketHonorarios = io(SOCKET_URL, options);
+    socketHonorarios.on("connect_error", (err) => {
+      console.error("[socket:honorarios] error de conexión:", err.message);
+    });
+  }
+  return socketHonorarios;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -105,6 +116,8 @@ export const disconnectSockets = () => {
   socketCatalogos = null;
   socketComisiones?.disconnect();
   socketComisiones = null;
+  socketHonorarios?.disconnect();
+  socketHonorarios = null;
 };
 
 export const initSocket = getSocket;
@@ -123,6 +136,9 @@ if (typeof window !== "undefined") {
     },
     get comisiones() {
       return socketComisiones;
+    },
+    get honorarios() {
+      return socketHonorarios;
     },
     get horarios() {
       return socketHorarios;

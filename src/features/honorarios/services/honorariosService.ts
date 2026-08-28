@@ -1,4 +1,19 @@
-import api from "@/lib/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+
+const MESES_NOMBRES = [
+  "ENERO",
+  "FEBRERO",
+  "MARZO",
+  "ABRIL",
+  "MAYO",
+  "JUNIO",
+  "JULIO",
+  "AGOSTO",
+  "SEPTIEMBRE",
+  "OCTUBRE",
+  "NOVIEMBRE",
+  "DICIEMBRE",
+];
 
 export interface ReciboHonorarios {
   id: string;
@@ -12,7 +27,9 @@ export interface ReciboHonorarios {
   fileUrl: string | null;
   fileSize: string | null;
   fecha: string;
+  hora?: string;
   reciboId: string | null;
+  fotoPerfil?: string | null;
 }
 
 export interface MiEstadoHonorarios {
@@ -40,56 +57,51 @@ export interface MiReciboHistorial {
   fecha: string;
 }
 
-const MESES_NOMBRES = [
-  "ENERO",
-  "FEBRERO",
-  "MARZO",
-  "ABRIL",
-  "MAYO",
-  "JUNIO",
-  "JULIO",
-  "AGOSTO",
-  "SEPTIEMBRE",
-  "OCTUBRE",
-  "NOVIEMBRE",
-  "DICIEMBRE",
-];
-
-function getFileNameFromDisposition(disposition: string | null): string {
-  if (!disposition) return "recibo.pdf";
-  // Intentar filename*=UTF-8'' primero
-  const utf8Match = disposition.match(/filename\*=(?:UTF-8''|utf-8'')(.+)/i);
-  if (utf8Match) return decodeURIComponent(utf8Match[1]);
-  // Luego filename="..."
-  const match = disposition.match(/filename="?([^";]+)"?/);
-  return match ? match[1] : "recibo.pdf";
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("authUser");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return parsed?.token ?? "";
+  } catch {
+    return "";
+  }
 }
 
-async function downloadBlob(
-  url: string,
-  defaultName: string,
+async function fetchAPI<T>(
+  endpoint: string,
   options?: RequestInit,
-) {
-  const response = await fetch(url, {
-    credentials: "include",
+): Promise<T> {
+  const token = getAuthToken();
+  const esFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
+
+  const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
+    credentials: "include",
+    headers: {
+      ...(esFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new Error(error?.message || "Error descargando");
+  if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem("authUser");
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.includes("/login")
+      ) {
+        window.location.href = "/login?sesion=expirada";
+      }
+      throw new Error("Sesión expirada");
+    }
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
   }
-
-  const blob = await response.blob();
-  const blobUrl = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = blobUrl;
-  link.download = defaultName;
-
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.URL.revokeObjectURL(blobUrl);
+  return res.json();
 }
 
 export const honorariosService = {
@@ -97,40 +109,19 @@ export const honorariosService = {
     mes?: number,
     anio?: number,
   ): Promise<ReciboHonorarios[]> => {
-    try {
-      const params: any = {};
-      if (mes) params.mes = mes;
-      if (anio) params.anio = anio;
-      return await api.get("/honorarios/lista", { params });
-    } catch (e) {
-      console.error("Error cargando lista de honorarios:", e);
-      return [];
-    }
+    const params = new URLSearchParams();
+    if (mes) params.append("mes", mes.toString());
+    if (anio) params.append("anio", anio.toString());
+    const query = params.toString() ? `?${params.toString()}` : "";
+    return fetchAPI<ReciboHonorarios[]>(`/honorarios/lista${query}`);
   },
 
   getMiEstado: async (): Promise<MiEstadoHonorarios> => {
-    try {
-      return await api.get("/honorarios/mi-estado");
-    } catch (e) {
-      console.error("Error cargando mi estado de honorarios:", e);
-      return {
-        mesActual: new Date().getMonth() + 1,
-        anioActual: new Date().getFullYear(),
-        mesNombre: MESES_NOMBRES[new Date().getMonth()],
-        puedeSubir: false,
-        yaEnvio: false,
-        recibo: null,
-      };
-    }
+    return fetchAPI<MiEstadoHonorarios>("/honorarios/mi-estado");
   },
 
   getMisRecibos: async (): Promise<MiReciboHistorial[]> => {
-    try {
-      return await api.get("/honorarios/mis-recibos");
-    } catch (e) {
-      console.error("Error cargando mis recibos:", e);
-      return [];
-    }
+    return fetchAPI<MiReciboHistorial[]>("/honorarios/mis-recibos");
   },
 
   subirRecibo: async (
@@ -146,84 +137,85 @@ export const honorariosService = {
     if (empleadoId) {
       formData.append("empleadoId", empleadoId.toString());
     }
-
-    return await api.post("/honorarios/subir", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+    return fetchAPI<any>("/honorarios/subir", {
+      method: "POST",
+      body: formData,
     });
   },
 
-  // Descargar individual → APELLIDO_NOMBRE_MES_AÑO.pdf
   descargarRecibo: async (id: string, fileName?: string) => {
-    try {
-      await downloadBlob(
-        `${api.defaults.baseURL}/honorarios/descargar/${id}`,
-        fileName || "recibo.pdf",
-      );
-    } catch (e: any) {
-      console.error("Error descargando recibo:", e);
-      alert(e.message || "No se pudo descargar el recibo");
+    const token = getAuthToken();
+    const response = await fetch(`${API_URL}/honorarios/descargar/${id}`, {
+      credentials: "include",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.message || "Error descargando");
     }
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = fileName || "recibo.pdf";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
   },
 
-  // Ver PDF en pestaña nueva
   verRecibo: async (id: string) => {
-    try {
-      const response = await fetch(
-        `${api.defaults.baseURL}/honorarios/ver/${id}`,
-        { credentials: "include" },
-      );
-
-      if (!response.ok) throw new Error("No se pudo abrir el recibo");
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      window.open(url, "_blank");
-    } catch (e: any) {
-      console.error("Error viendo recibo:", e);
-      alert(e.message || "No se pudo abrir el recibo");
-    }
+    const token = getAuthToken();
+    const response = await fetch(`${API_URL}/honorarios/ver/${id}`, {
+      credentials: "include",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!response.ok) throw new Error("No se pudo abrir el recibo");
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, "_blank");
   },
 
-  // Descargar ZIP → HONORARIOS_(MES_AÑO).zip
   descargarZip: async (ids?: number[], mes?: number, anio?: number) => {
-    try {
-      const now = new Date();
-      const mesVal = mes || now.getMonth() + 1;
-      const anioVal = anio || now.getFullYear();
-      const mesNombre = MESES_NOMBRES[mesVal - 1];
-      const zipName = `HONORARIOS_${mesNombre}_${anioVal}.zip`;
+    const token = getAuthToken();
+    const now = new Date();
+    const mesVal = mes || now.getMonth() + 1;
+    const anioVal = anio || now.getFullYear();
+    const mesNombre = MESES_NOMBRES[mesVal - 1];
+    const zipName = `HONORARIOS_${mesNombre}_${anioVal}.zip`;
 
-      const response = await fetch(
-        `${api.defaults.baseURL}/honorarios/descargar-zip`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ids: ids || [], mes: mesVal, anio: anioVal }),
-        },
-      );
+    const response = await fetch(`${API_URL}/honorarios/descargar-zip`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ ids: ids || [], mes: mesVal, anio: anioVal }),
+    });
 
-      if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.message || "Error descargando ZIP");
-      }
-
-      const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = zipName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
-    } catch (e: any) {
-      console.error("Error descargando ZIP:", e);
-      throw e;
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.message || "Error descargando ZIP");
     }
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = zipName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
   },
 
   eliminarRecibo: async (id: string) => {
-    return await api.delete(`/honorarios/${id}`);
+    return fetchAPI<any>(`/honorarios/${id}`, {
+      method: "DELETE",
+    });
   },
 };

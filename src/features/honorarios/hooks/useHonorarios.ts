@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { honorariosService } from "../services/honorariosService";
+import { useHonorariosSocket } from "./useHonorariosSocket";
 import type { ReciboHonorarios } from "../services/honorariosService";
 
 export function useHonorarios() {
@@ -14,20 +15,23 @@ export function useHonorarios() {
   const mesActual = ahora.getMonth() + 1;
   const anioActual = ahora.getFullYear();
 
-  const loadData = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const recibos = await honorariosService.getLista(mesActual, anioActual);
-      setData(recibos);
-    } catch (error) {
-      console.error("Error cargando honorarios:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [mesActual, anioActual]);
+  const loadData = useCallback(
+    async (silencioso = false) => {
+      try {
+        if (!silencioso) setIsLoading(true);
+        const recibos = await honorariosService.getLista(mesActual, anioActual);
+        setData(recibos);
+      } catch (error) {
+        console.error("Error cargando honorarios:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [mesActual, anioActual],
+  );
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
 
   const listaMeses = useMemo(() => {
@@ -81,7 +85,7 @@ export function useHonorarios() {
     async (id: number, file: File) => {
       try {
         await honorariosService.subirRecibo([file], mesActual, anioActual, id);
-        await loadData();
+        await loadData(true);
       } catch (error) {
         console.error("Error subiendo recibo:", error);
       }
@@ -98,7 +102,6 @@ export function useHonorarios() {
     }
   }, []);
 
-  // Descargar TODOS los subidos
   const downloadAllUploaded = useCallback(async () => {
     const uploaded = data.filter((r) => r.reciboId);
     if (uploaded.length === 0) {
@@ -112,7 +115,6 @@ export function useHonorarios() {
     }
   }, [data, mesActual, anioActual]);
 
-  // Descargar SELECCIONADOS (ids viene del modal)
   const downloadSelected = useCallback(
     async (ids: number[]) => {
       if (ids.length === 0) {
@@ -127,6 +129,11 @@ export function useHonorarios() {
     },
     [mesActual, anioActual],
   );
+
+  useHonorariosSocket((action, payload) => {
+    if (payload.mes !== mesActual || payload.anio !== anioActual) return;
+    loadData(true);
+  });
 
   return {
     recibos: datosFiltrados,

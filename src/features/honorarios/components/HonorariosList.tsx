@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Download,
   Eye,
@@ -7,8 +8,6 @@ import {
   Upload,
   UserRound,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -19,6 +18,10 @@ import {
 } from "@/components/ui/table";
 import { honorariosService } from "../services/honorariosService";
 import type { ReciboHonorarios } from "../services/honorariosService";
+
+const BACKEND_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+  "http://localhost:3000";
 
 interface Props {
   recibos: ReciboHonorarios[];
@@ -47,44 +50,44 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd] dark:text-[#5C9DFF]">
             Control mensual
           </p>
-          <h2 className="mt-1 text-xl font-black uppercase text-slate-900">
+          <h2 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-white">
             Recibos de empleados
           </h2>
-          <p className="mt-1 text-sm font-medium text-slate-500">
+          <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
             Administra recibos de empleados, practicantes y supervisores.
           </p>
         </div>
-        <Badge className="rounded-full bg-[#004a99]/10 px-3 py-1 font-black text-[#004a99] hover:bg-[#004a99]/10">
+        <div className="rounded-full bg-[#004a99]/10 px-3 py-1 font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
           {recibos.length} registros
-        </Badge>
+        </div>
       </div>
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="border-b border-slate-200 hover:bg-slate-50">
-              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">
+          <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+            <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Empleado
               </TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Periodo
               </TableHead>
-              <TableHead className="text-center text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <TableHead className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Estado
               </TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Archivo
               </TableHead>
-              <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <TableHead className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Acciones
               </TableHead>
-              <TableHead className="pr-6 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <TableHead className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Subir / Reemplazar
               </TableHead>
             </TableRow>
@@ -93,15 +96,23 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
             {recibos.map((recibo) => (
               <TableRow
                 key={recibo.id}
-                className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3"
+                className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-slate-800/50"
               >
                 <TableCell className="px-6 py-4">
                   <div className="flex min-w-65 items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#004a99]/10 text-[#004a99]">
-                      <UserRound className="h-5 w-5" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#004a99]/10 text-[#004a99] overflow-hidden dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                      {recibo.fotoPerfil ? (
+                        <ImageWithFallback
+                          src={`${BACKEND_URL}${recibo.fotoPerfil}`}
+                          alt={recibo.empleado}
+                          fallbackIcon={<UserRound className="h-5 w-5" />}
+                        />
+                      ) : (
+                        <UserRound className="h-5 w-5" />
+                      )}
                     </div>
                     <div>
-                      <p className="text-sm font-black uppercase text-slate-900">
+                      <p className="text-sm font-black uppercase text-slate-900 dark:text-white">
                         {recibo.empleado}
                       </p>
                       <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -110,21 +121,21 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs font-black text-slate-700">
+                <TableCell className="px-6 py-4 text-xs font-black text-slate-700 dark:text-slate-300">
                   {recibo.periodo}
                 </TableCell>
-                <TableCell className="text-center">
-                  {getEstadoBadge(recibo.estado)}
+                <TableCell className="px-6 py-4 text-center">
+                  <EstadoBadge estado={recibo.estado} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-6 py-4">
                   {recibo.fileName ? (
                     <div className="min-w-55">
-                      <p className="flex items-center gap-2 truncate text-xs font-black text-slate-800">
-                        <FileText className="h-4 w-4 text-[#004a99]" />
+                      <p className="flex items-center gap-2 truncate text-xs font-black text-slate-800 dark:text-slate-200">
+                        <FileText className="h-4 w-4 text-[#004a99] dark:text-[#5C9DFF]" />
                         {recibo.fileName}
                       </p>
                       <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {recibo.fecha}
+                        {recibo.fecha} {recibo.hora && `• ${recibo.hora}`}
                       </p>
                     </div>
                   ) : (
@@ -133,53 +144,43 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-2">
-                    <Button
+                <TableCell className="px-6 py-4">
+                  <div className="flex justify-center gap-2">
+                    <button
                       onClick={() => handleView(recibo)}
-                      variant="outline"
-                      size="icon"
-                      className={`h-9 w-9 rounded-xl ${
-                        recibo.reciboId
-                          ? "border-blue-100 text-[#004a99] hover:bg-[#004a99] hover:text-white"
-                          : "cursor-not-allowed text-slate-300"
+                      disabled={!recibo.reciboId}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:bg-white dark:text-slate-600 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] ${
+                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
                       }`}
                     >
                       <Eye size={16} />
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       onClick={() => handleDownload(recibo)}
-                      variant="outline"
-                      size="icon"
-                      className={`h-9 w-9 rounded-xl ${
-                        recibo.reciboId
-                          ? "border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white"
-                          : "cursor-not-allowed text-slate-300"
+                      disabled={!recibo.reciboId}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:bg-white dark:text-slate-600 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 ${
+                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
                       }`}
                     >
                       <Download size={16} />
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       onClick={() => onDelete(recibo.id)}
-                      variant="outline"
-                      size="icon"
-                      className={`h-9 w-9 rounded-xl ${
-                        recibo.reciboId
-                          ? "border-red-100 text-red-500 hover:bg-red-500 hover:text-white"
-                          : "cursor-not-allowed text-slate-300"
-                      }`}
                       disabled={!recibo.reciboId}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:bg-white dark:text-slate-600 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 ${
+                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
+                      }`}
                     >
                       <Trash2 size={16} />
-                    </Button>
+                    </button>
                   </div>
                 </TableCell>
-                <TableCell className="pr-6 text-right">
-                  <Button
+                <TableCell className="px-6 py-4 text-center">
+                  <button
                     onClick={() => onUpload(recibo.empleadoId)}
-                    className={`h-9 rounded-full px-4 text-[10px] font-black uppercase shadow-sm ${
+                    className={`flex h-9 items-center rounded-full px-4 text-[10px] font-black uppercase shadow-sm transition-colors ${
                       recibo.reciboId
-                        ? "bg-slate-900 text-white hover:bg-slate-700"
+                        ? "bg-slate-900 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
                         : "bg-[#004a99] text-white hover:bg-[#0061bd]"
                     }`}
                   >
@@ -189,7 +190,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                       <Upload className="mr-2 h-3.5 w-3.5" />
                     )}
                     {recibo.reciboId ? "Reemplazar" : "Subir"}
-                  </Button>
+                  </button>
                 </TableCell>
               </TableRow>
             ))}
@@ -197,7 +198,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
               <TableRow>
                 <TableCell
                   colSpan={6}
-                  className="h-40 text-center text-xs font-black uppercase tracking-[0.2em] text-slate-300"
+                  className="h-40 text-center text-xs font-black uppercase tracking-[0.2em] text-slate-300 dark:text-slate-600"
                 >
                   No hay recibos con los filtros actuales
                 </TableCell>
@@ -210,24 +211,47 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
   );
 }
 
-function getEstadoBadge(estado: ReciboHonorarios["estado"]) {
-  if (estado === "Subido") {
-    return (
-      <Badge className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-black text-emerald-700 hover:bg-emerald-50">
-        Subido
-      </Badge>
-    );
+function ImageWithFallback({
+  src,
+  alt,
+  fallbackIcon,
+}: {
+  src: string;
+  alt: string;
+  fallbackIcon: React.ReactNode;
+}) {
+  const [error, setError] = useState(false);
+
+  if (error) {
+    return <>{fallbackIcon}</>;
   }
-  if (estado === "Reemplazado") {
-    return (
-      <Badge className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[10px] font-black text-blue-700 hover:bg-blue-50">
-        Reemplazado
-      </Badge>
-    );
-  }
+
   return (
-    <Badge className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-black text-amber-700 hover:bg-amber-50">
-      No subido
-    </Badge>
+    <img
+      src={src}
+      alt={alt}
+      className="h-full w-full object-cover"
+      onError={() => setError(true)}
+    />
+  );
+}
+
+type EstadoHonorario = ReciboHonorarios["estado"];
+
+const ESTADO_STYLES: Record<EstadoHonorario, { bg: string; text: string }> = {
+  Subido: { bg: "#22c55e", text: "#ffffff" },
+  Reemplazado: { bg: "#3b82f6", text: "#ffffff" },
+  "No subido": { bg: "#f59e0b", text: "#ffffff" },
+};
+
+function EstadoBadge({ estado }: { estado: EstadoHonorario }) {
+  const style = ESTADO_STYLES[estado];
+  return (
+    <div
+      style={{ backgroundColor: style.bg, color: style.text }}
+      className="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
+    >
+      {estado}
+    </div>
   );
 }

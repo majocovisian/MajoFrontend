@@ -68,7 +68,6 @@ export function HonorariosFilters({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Solo empleados que tienen recibo subido
   const uploadedRecibos = allRecibos.filter((r) => r.reciboId);
 
   const toggleOne = (id: string) => {
@@ -100,7 +99,6 @@ export function HonorariosFilters({
       alert("Selecciona al menos un empleado.");
       return;
     }
-
     onDownloadSelected(ids);
     setShowSelectModal(false);
     setSelectedIds(new Set());
@@ -108,7 +106,7 @@ export function HonorariosFilters({
 
   return (
     <>
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid flex-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div className="space-y-2">
@@ -120,8 +118,8 @@ export function HonorariosFilters({
                 <Input
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder=""
-                  className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700"
+                  placeholder=" "
+                  className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
             </div>
@@ -148,7 +146,6 @@ export function HonorariosFilters({
             />
           </div>
 
-          {/* Botón Descargar con dropdown */}
           <div className="relative" ref={menuRef}>
             <Button
               onClick={() => setShowMenu(!showMenu)}
@@ -160,22 +157,21 @@ export function HonorariosFilters({
                 className={`ml-2 h-3.5 w-3.5 transition-transform ${showMenu ? "rotate-180" : ""}`}
               />
             </Button>
-
             {showMenu && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+              <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => {
                     onDownloadAll();
                     setShowMenu(false);
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 cursor-pointer"
+                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-700"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
                     <Package size={18} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-slate-800 uppercase">
+                    <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
                       Descarga masiva
                     </p>
                     <p className="text-[10px] font-medium text-slate-400">
@@ -183,9 +179,7 @@ export function HonorariosFilters({
                     </p>
                   </div>
                 </button>
-
-                <div className="border-t border-slate-100" />
-
+                <div className="border-t border-slate-100 dark:border-slate-700" />
                 <button
                   type="button"
                   onClick={() => {
@@ -193,13 +187,13 @@ export function HonorariosFilters({
                     setSelectedIds(new Set());
                     setShowSelectModal(true);
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-emerald-50 cursor-pointer"
+                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-700"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
                     <CheckSquare size={18} />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-slate-800 uppercase">
+                    <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
                       Seleccionar empleados
                     </p>
                     <p className="text-[10px] font-medium text-slate-400">
@@ -214,30 +208,27 @@ export function HonorariosFilters({
         </div>
       </div>
 
-      {/* MODAL DE SELECCIÓN */}
       {showSelectModal && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="w-[min(500px,calc(100vw-2rem))] max-h-[80vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="w-[min(500px,calc(100vw-2rem))] max-h-[80vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-700">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0061bd]">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0061bd] dark:text-[#5C9DFF]">
                   Seleccionar empleados
                 </p>
-                <h3 className="text-lg font-black text-slate-900 uppercase">
+                <h3 className="text-lg font-black text-slate-900 uppercase dark:text-white">
                   Descargar recibos
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSelectModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer dark:hover:bg-slate-800"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Lista */}
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-1">
               {uploadedRecibos.length === 0 ? (
                 <p className="py-8 text-center text-xs font-bold text-slate-400">
@@ -250,7 +241,7 @@ export function HonorariosFilters({
                     tabIndex={0}
                     onClick={toggleAll}
                     onKeyDown={(e) => e.key === "Enter" && toggleAll()}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50 cursor-pointer mb-2 border border-slate-100"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50 cursor-pointer mb-2 border border-slate-100 dark:hover:bg-slate-800 dark:border-slate-700"
                   >
                     <Checkbox
                       checked={
@@ -259,7 +250,7 @@ export function HonorariosFilters({
                       }
                       className="rounded"
                     />
-                    <span className="text-xs font-black text-slate-700 uppercase">
+                    <span className="text-xs font-black text-slate-700 uppercase dark:text-white">
                       {selectedIds.size === uploadedRecibos.length
                         ? "Deseleccionar todos"
                         : "Seleccionar todos"}
@@ -268,7 +259,6 @@ export function HonorariosFilters({
                       {selectedIds.size}/{uploadedRecibos.length}
                     </span>
                   </div>
-
                   {uploadedRecibos.map((recibo) => (
                     <div
                       key={recibo.id}
@@ -280,8 +270,8 @@ export function HonorariosFilters({
                       }
                       className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
                         selectedIds.has(recibo.id)
-                          ? "bg-[#004a99]/5 border border-[#004a99]/20"
-                          : "hover:bg-slate-50 border border-transparent"
+                          ? "bg-[#004a99]/5 border border-[#004a99]/20 dark:bg-[#5C9DFF]/10 dark:border-[#5C9DFF]/30"
+                          : "hover:bg-slate-50 border border-transparent dark:hover:bg-slate-800"
                       }`}
                     >
                       <Checkbox
@@ -289,7 +279,7 @@ export function HonorariosFilters({
                         className="rounded"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-black text-slate-800 uppercase truncate">
+                        <p className="text-xs font-black text-slate-800 uppercase truncate dark:text-white">
                           {recibo.empleado}
                         </p>
                         <p className="text-[10px] font-medium text-slate-400 truncate">
@@ -302,8 +292,7 @@ export function HonorariosFilters({
               )}
             </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4">
+            <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 dark:border-slate-700">
               <p className="text-[10px] font-bold text-slate-400">
                 {selectedIds.size} seleccionado(s)
               </p>
@@ -311,7 +300,7 @@ export function HonorariosFilters({
                 <Button
                   variant="outline"
                   onClick={() => setShowSelectModal(false)}
-                  className="h-9 rounded-full px-4 text-[10px] font-black uppercase cursor-pointer"
+                  className="h-9 rounded-full px-4 text-[10px] font-black uppercase cursor-pointer dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 >
                   Cancelar
                 </Button>
@@ -351,15 +340,15 @@ function FilterSelect({
         {label}
       </p>
       <Select onValueChange={onChange} value={value}>
-        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700">
+        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
           <SelectValue placeholder="Seleccionar" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
           {values.map((item) => (
             <SelectItem
               key={item}
               value={item}
-              className="text-xs font-bold uppercase"
+              className="text-xs font-bold uppercase dark:text-white dark:focus:bg-slate-700"
             >
               {item === "todos" ? allLabel : item.replace(/_/g, " ")}
             </SelectItem>

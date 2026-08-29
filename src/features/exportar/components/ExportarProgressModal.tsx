@@ -36,7 +36,8 @@ export function ExportarProgressModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-112.5 p-10 rounded-4xl border-none shadow-2xl flex flex-col items-center">
+      {/* Ancho reducido de sm:max-w-112.5 a sm:max-w-sm para que se vea proporcionado */}
+      <DialogContent className="sm:max-w-sm p-10 rounded-4xl border-none shadow-2xl flex flex-col items-center">
         <div className="relative mb-6">
           <div className="bg-green-100 p-6 rounded-3xl">
             <FileText size={60} className="text-green-600" strokeWidth={1.5} />

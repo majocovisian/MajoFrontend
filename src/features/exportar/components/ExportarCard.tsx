@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Empleado,
@@ -36,7 +35,6 @@ export function ExportarCard({
   const [cargandoEmpleados, setCargandoEmpleados] = React.useState(true);
   const [tipoReporte, setTipoReporte] = React.useState<TipoReporte>("diario");
 
-  // Filtros Diario
   const [fechaDiario, setFechaDiario] = React.useState(
     new Date().toISOString().split("T")[0],
   );
@@ -44,7 +42,6 @@ export function ExportarCard({
     "activo" | "inactivo" | "todos"
   >("activo");
 
-  // Filtros Mensual
   const [mesMensual, setMesMensual] = React.useState(new Date().getMonth() + 1);
   const [anioMensual, setAnioMensual] = React.useState(
     new Date().getFullYear(),
@@ -56,7 +53,6 @@ export function ExportarCard({
   const [todosEmpleadosMensual, setTodosEmpleadosMensual] =
     React.useState(true);
 
-  // Filtros Ventas
   const [periodoVentas, setPeriodoVentas] = React.useState<"dia" | "mes">(
     "mes",
   );
@@ -102,7 +98,6 @@ export function ExportarCard({
     "Noviembre",
     "Diciembre",
   ];
-  const estadosVenta = ["Firmado", "Cierre Completo", "Cancelada"];
 
   const handleExport = () => {
     if (tipoReporte === "diario") {
@@ -155,10 +150,15 @@ export function ExportarCard({
     value: (idx + 1).toString(),
     label: mes,
   }));
-  const opcionesAnio = [2024, 2025, 2026, 2027, 2028].map((anio) => ({
-    value: anio.toString(),
-    label: anio.toString(),
-  }));
+
+  const currentYear = new Date().getFullYear();
+  const opcionesAnio = [currentYear - 1, currentYear, currentYear + 1].map(
+    (anio) => ({
+      value: anio.toString(),
+      label: anio.toString(),
+    }),
+  );
+
   const opcionesEmpleados = empleados.map((emp) => ({
     value: emp.id,
     label: emp.nombre,
@@ -171,15 +171,9 @@ export function ExportarCard({
   ];
 
   return (
-    <Card className="bg-white rounded-[2rem] shadow-1xl border border-white/50 p-8 md:p-12 flex flex-col items-center text-center space-y-8 shrink-0 relative">
-      <div className="absolute top-6 right-6">
-        <div className="bg-slate-100 p-3 rounded-xl hover:bg-slate-200 transition-colors cursor-pointer">
-          <Filter size={20} className="text-slate-600" />
-        </div>
-      </div>
-
+    <Card className="bg-white rounded-4xl shadow-1xl border border-white/50 p-8 md:p-12 flex flex-col items-center text-center space-y-8 shrink-0 relative dark:bg-slate-900 dark:border-slate-800">
       <div className="space-y-4 pt-4">
-        <h2 className="text-3xl md:text-4xl font-black text-[#004a99] uppercase tracking-tighter leading-none">
+        <h2 className="text-3xl md:text-4xl font-black text-[#004a99] uppercase tracking-tighter leading-none dark:text-white">
           EXPORTAR EXCEL
         </h2>
         <p className="text-sm font-semibold text-slate-400 max-w-md mx-auto leading-relaxed">
@@ -188,33 +182,33 @@ export function ExportarCard({
       </div>
 
       <div className="w-full max-w-5xl">
-        <div className="grid grid-cols-3 gap-2 bg-slate-100 rounded-xl p-1">
+        <div className="grid grid-cols-3 gap-2 bg-slate-100 rounded-xl p-1 dark:bg-slate-800">
           <button
             onClick={() => setTipoReporte("diario")}
-            className={`rounded-lg px-4 py-2 font-bold text-xs uppercase tracking-wide transition-all ${
+            className={`rounded-lg px-4 py-3 font-bold text-xs uppercase tracking-wide transition-all border-2 ${
               tipoReporte === "diario"
-                ? "bg-[#4e81ee] text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-200"
+                ? "bg-[#4e81ee] text-white shadow-md border-[#4e81ee]"
+                : "text-slate-600 hover:bg-slate-200 hover:border-slate-300 border-transparent dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:border-slate-600"
             }`}
           >
             REPORTE DIARIO
           </button>
           <button
             onClick={() => setTipoReporte("mensual")}
-            className={`rounded-lg px-4 py-2 font-bold text-xs uppercase tracking-wide transition-all ${
+            className={`rounded-lg px-4 py-3 font-bold text-xs uppercase tracking-wide transition-all border-2 ${
               tipoReporte === "mensual"
-                ? "bg-[#4e81ee] text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-200"
+                ? "bg-[#4e81ee] text-white shadow-md border-[#4e81ee]"
+                : "text-slate-600 hover:bg-slate-200 hover:border-slate-300 border-transparent dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:border-slate-600"
             }`}
           >
             REPORTE MENSUAL
           </button>
           <button
             onClick={() => setTipoReporte("ventas")}
-            className={`rounded-lg px-4 py-2 font-bold text-xs uppercase tracking-wide transition-all ${
+            className={`rounded-lg px-4 py-3 font-bold text-xs uppercase tracking-wide transition-all border-2 ${
               tipoReporte === "ventas"
-                ? "bg-[#4e81ee] text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-200"
+                ? "bg-[#4e81ee] text-white shadow-md border-[#4e81ee]"
+                : "text-slate-600 hover:bg-slate-200 hover:border-slate-300 border-transparent dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:border-slate-600"
             }`}
           >
             REPORTE MENSUAL VENTA
@@ -226,18 +220,18 @@ export function ExportarCard({
         {tipoReporte === "diario" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 FECHA
               </Label>
-              <Input
+              <input
                 type="date"
                 value={fechaDiario}
                 onChange={(e) => setFechaDiario(e.target.value)}
-                className="rounded-xl border-slate-200 focus:border-[#4e81ee] h-11"
+                className="flex h-11 w-full items-center rounded-xl border border-input bg-background px-4 py-2 text-sm font-bold text-foreground ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all hover:border-[#4e81ee] hover:shadow-md dark:scheme-dark"
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 ESTADO EMPLEADO
               </Label>
               <CustomSelect
@@ -252,7 +246,7 @@ export function ExportarCard({
         {tipoReporte === "mensual" && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 EMPLEADOS
               </Label>
               <CustomMultiSelect
@@ -265,7 +259,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 ESTADO EMPLEADO
               </Label>
               <CustomSelect
@@ -275,7 +269,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 MES
               </Label>
               <CustomSelect
@@ -285,7 +279,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 AÑO
               </Label>
               <CustomSelect
@@ -300,7 +294,7 @@ export function ExportarCard({
         {tipoReporte === "ventas" && (
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 EMPLEADOS
               </Label>
               <CustomMultiSelect
@@ -313,7 +307,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 ESTADO EMPLEADO
               </Label>
               <CustomSelect
@@ -323,7 +317,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 MES
               </Label>
               <CustomSelect
@@ -333,7 +327,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 AÑO
               </Label>
               <CustomSelect
@@ -343,7 +337,7 @@ export function ExportarCard({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-bold text-slate-700 text-left">
+              <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
                 ESTADOS VENTA
               </Label>
               <CustomMultiSelect
@@ -374,8 +368,8 @@ export function ExportarCard({
       </Button>
 
       <div className="w-full max-w-5xl text-left">
-        <div className="bg-slate-50/80 rounded-[1.2rem] p-6 border border-slate-100 shadow-inner">
-          <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2 uppercase tracking-tight">
+        <div className="bg-slate-50/80 rounded-[1.2rem] p-6 border border-slate-100 shadow-inner dark:bg-slate-800/50 dark:border-slate-700">
+          <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2 uppercase tracking-tight dark:text-slate-200">
             {tipoReporte === "diario" && (
               <>
                 <Info size={16} className="text-slate-400" /> EXPORTACIÓN DIARIA
@@ -403,9 +397,9 @@ export function ExportarCard({
               ].map((item, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight"
+                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight dark:text-slate-400"
                 >
-                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0" />
+                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0 dark:bg-slate-600" />
                   {item}
                 </li>
               ))}
@@ -417,9 +411,9 @@ export function ExportarCard({
               ].map((item, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight"
+                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight dark:text-slate-400"
                 >
-                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0" />
+                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0 dark:bg-slate-600" />
                   {item}
                 </li>
               ))}
@@ -431,9 +425,9 @@ export function ExportarCard({
               ].map((item, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight"
+                  className="flex items-start gap-3 text-[11px] font-bold text-slate-500 leading-tight dark:text-slate-400"
                 >
-                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0" />
+                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-300 shrink-0 dark:bg-slate-600" />
                   {item}
                 </li>
               ))}

@@ -37,19 +37,26 @@ export function CustomSelect({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-[#4e81ee] focus:outline-none focus:ring-2 focus:ring-[#4e81ee]/20 transition-all"
+        className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-background px-4 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:border-[#4e81ee] hover:shadow-md"
       >
-        <span className={selectedOption ? "text-slate-800" : "text-slate-400"}>
+        <span
+          className={
+            selectedOption
+              ? "text-foreground font-bold"
+              : "text-muted-foreground font-bold"
+          }
+        >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
           size={16}
-          className={`text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          className={`text-muted-foreground transition-transform duration-200 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
-
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute z-50 w-full mt-2 rounded-xl border border-input bg-background shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
           <div className="max-h-60 overflow-y-auto py-1">
             {options.map((option) => (
               <button
@@ -59,7 +66,7 @@ export function CustomSelect({
                   onChange(option.value);
                   setIsOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-blue-100 hover:text-[#4e81ee] dark:hover:bg-slate-700 dark:hover:text-blue-400"
               >
                 <span>{option.label}</span>
                 {value === option.value && (

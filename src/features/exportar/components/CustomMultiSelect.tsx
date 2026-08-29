@@ -62,30 +62,39 @@ export function CustomMultiSelect({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-[#4e81ee] focus:outline-none focus:ring-2 focus:ring-[#4e81ee]/20 transition-all"
+        className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-background px-4 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:border-[#4e81ee] hover:shadow-md"
       >
         <span
-          className={`truncate ${allSelected || selectedCount > 0 ? "text-slate-800" : "text-slate-400"}`}
+          className={`truncate ${
+            allSelected || selectedCount > 0
+              ? "text-foreground font-bold"
+              : "text-muted-foreground font-bold"
+          }`}
         >
           {displayText}
         </span>
         <ChevronDown
           size={16}
-          className={`text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          className={`text-muted-foreground transition-transform duration-200 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
-
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute z-50 w-full mt-2 rounded-xl border border-input bg-background shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
           <div className="max-h-64 overflow-y-auto py-1">
             {onToggleAll && (
               <button
                 type="button"
                 onClick={() => onToggleAll(!allSelected)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-[#4e81ee] bg-blue-50/50 hover:bg-blue-50 border-b border-slate-100 transition-colors"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-[#4e81ee] bg-blue-50/50 border-b border-input transition-colors hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50"
               >
                 <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${allSelected ? "bg-[#4e81ee] border-[#4e81ee]" : "border-slate-300 bg-white"}`}
+                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                    allSelected
+                      ? "bg-[#4e81ee] border-[#4e81ee]"
+                      : "border-input bg-background"
+                  }`}
                 >
                   {allSelected && <Check size={12} className="text-white" />}
                 </div>
@@ -97,10 +106,14 @@ export function CustomMultiSelect({
                 key={option.value}
                 type="button"
                 onClick={() => toggleOption(option.value)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium hover:bg-slate-50 transition-colors text-left"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-foreground transition-colors text-left hover:bg-blue-100 hover:text-[#4e81ee] dark:hover:bg-slate-700 dark:hover:text-blue-400"
               >
                 <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${value.includes(option.value) ? "bg-[#4e81ee] border-[#4e81ee]" : "border-slate-300 bg-white"}`}
+                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
+                    value.includes(option.value)
+                      ? "bg-[#4e81ee] border-[#4e81ee]"
+                      : "border-input bg-background"
+                  }`}
                 >
                   {value.includes(option.value) && (
                     <Check size={12} className="text-white" />

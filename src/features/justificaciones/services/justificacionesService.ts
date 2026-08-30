@@ -1,18 +1,5 @@
-import { api } from "@/lib/axios";
-import type {
-  Justificacion,
-  JustificacionRaw,
-  CrearJustificacionPayload,
-} from "@/types/justificacion.types";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
 
-// justificacionesService.ts
-const extraerBody = <T>(res: any): T => {
-  // Soporta ambos casos: si el interceptor ya extrajo .data o si vino raw
-  const body = res?.data !== undefined ? res.data : res;
-  return body as T;
-};
-
-// Formatea un rango de fechas legible: igual => "05/02/2026"; distinto => "05/02 - 07/02/2026"
 const formatearRango = (inicio: string, fin: string): string => {
   const fmt = (iso: string) => {
     const [y, m, d] = iso.slice(0, 10).split("-");
@@ -23,8 +10,7 @@ const formatearRango = (inicio: string, fin: string): string => {
     : `${fmt(inicio)} - ${fmt(fin)}`;
 };
 
-// Adapta la respuesta cruda del backend al formato que consume la UI de la lista
-const adaptarJustificacion = (raw: JustificacionRaw): Justificacion => {
+const adaptarJustificacion = (raw: any): any => {
   const detalleEmpleado =
     raw.usuario_justificacion_id_empleadoTousuario?.usuario_detalle;
   const nombreEmpleado = detalleEmpleado
@@ -55,15 +41,59 @@ const adaptarJustificacion = (raw: JustificacionRaw): Justificacion => {
       tieneArchivo: !!raw.archivo_ruta,
     },
     comentarioAdmin: raw.comentario_admin ?? undefined,
+    creadoEn: raw.creado_en,
+    actualizadoEn: raw.actualizado_en,
     raw,
   };
 };
 
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("authUser");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return parsed?.token ?? "";
+  } catch {
+    return "";
+  }
+}
+
+async function fetchAPI<T>(
+  endpoint: string,
+  options?: RequestInit,
+): Promise<T> {
+  const token = getAuthToken();
+  const esFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
+  const res = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      ...(esFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
+  });
+  if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem("authUser");
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.includes("/login")
+      ) {
+        window.location.href = "/login?sesion=expirada";
+      }
+      throw new Error("Sesión expirada");
+    }
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error en HTTP: ${res.status}`);
+  }
+  return res.json();
+}
+
 export const justificacionesService = {
-  // Crea una justificacion (multipart/form-data: campos + 1 archivo opcional)
-  crearJustificacion: async (
-    payload: CrearJustificacionPayload,
-  ): Promise<Justificacion> => {
+  crearJustificacion: async (payload: any): Promise<any> => {
     const formData = new FormData();
     formData.append("id_empleado", payload.id_empleado);
     formData.append("tipo_justificacion", payload.tipo_justificacion);
@@ -71,48 +101,45 @@ export const justificacionesService = {
     formData.append("fecha_fin", payload.fecha_fin);
     formData.append("motivo", payload.motivo);
     if (payload.archivo) formData.append("archivo", payload.archivo);
-
-    const res = await api.post(`/api/justificaciones`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+    const raw = await fetchAPI<any>("/justificaciones", {
+      method: "POST",
+      body: formData,
     });
-    return adaptarJustificacion(extraerBody<JustificacionRaw>(res));
+    return adaptarJustificacion(raw);
   },
-
-  // Lista justificaciones: Admin ve todas, Supervisor solo las suyas (filtra el backend por rol)
   getJustificaciones: async (filtros?: {
     estado?: string;
     id_empleado?: string;
   }) => {
-    const res = await api.get(`/api/justificaciones`, { params: filtros });
-    const raw = extraerBody<JustificacionRaw[]>(res);
+    const params = new URLSearchParams();
+    if (filtros?.estado) params.append("estado", filtros.estado);
+    if (filtros?.id_empleado) params.append("id_empleado", filtros.id_empleado);
+    const query = params.toString() ? `?${params.toString()}` : "";
+    const raw = await fetchAPI<any[]>(`/justificaciones${query}`);
     return Array.isArray(raw) ? raw.map(adaptarJustificacion) : [];
   },
-
-  // Detalle de una justificacion
-  getJustificacion: async (id: number | string): Promise<Justificacion> => {
-    const res = await api.get(`/api/justificaciones/${id}`);
-    return adaptarJustificacion(extraerBody<JustificacionRaw>(res));
+  getJustificacion: async (id: number | string): Promise<any> => {
+    const raw = await fetchAPI<any>(`/justificaciones/${id}`);
+    return adaptarJustificacion(raw);
   },
-
-  // Aprueba una justificacion (solo Admin); comentario opcional
   approveJustificacion: async (
     id: number | string,
     comentario?: string,
-  ): Promise<Justificacion> => {
-    const res = await api.patch(`/api/justificaciones/${id}/aprobar`, {
-      comentario_admin: comentario,
+  ): Promise<any> => {
+    const raw = await fetchAPI<any>(`/justificaciones/${id}/aprobar`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario_admin: comentario }),
     });
-    return adaptarJustificacion(extraerBody<JustificacionRaw>(res));
+    return adaptarJustificacion(raw);
   },
-
-  // Rechaza una justificacion (solo Admin); motivo/comentario opcional
   rejectJustificacion: async (
     id: number | string,
     motivo?: string,
-  ): Promise<Justificacion> => {
-    const res = await api.patch(`/api/justificaciones/${id}/rechazar`, {
-      comentario_admin: motivo,
+  ): Promise<any> => {
+    const raw = await fetchAPI<any>(`/justificaciones/${id}/rechazar`, {
+      method: "PATCH",
+      body: JSON.stringify({ comentario_admin: motivo }),
     });
-    return adaptarJustificacion(extraerBody<JustificacionRaw>(res));
+    return adaptarJustificacion(raw);
   },
 };

@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import { useJustificaciones } from "../hooks/useJustificaciones";
 import { JustificacionCard } from "./JustificacionCard";
@@ -26,7 +25,6 @@ import {
   Loader2,
 } from "lucide-react";
 
-// Deduplica por id+fechaInicio+estado: garantiza nunca duplicados en UI, sin importar lo que entregue el hook
 const deduplicarJustificaciones = (lista: Justificacion[]): Justificacion[] =>
   Array.from(
     new Map(
@@ -34,7 +32,6 @@ const deduplicarJustificaciones = (lista: Justificacion[]): Justificacion[] =>
     ).values(),
   );
 
-// Configuracion visual por estado: value es el estado REAL (lowercase), label es lo que se muestra
 const estados: Array<{
   value: EstadoJustificacion;
   label: string;
@@ -61,6 +58,18 @@ const estados: Array<{
   },
 ];
 
+const obtenerMasRecientes = (
+  items: Justificacion[],
+  limite: number = 5,
+): Justificacion[] =>
+  [...items]
+    .sort((a, b) => {
+      const fechaA = new Date(a.creadoEn).getTime();
+      const fechaB = new Date(b.creadoEn).getTime();
+      return fechaB - fechaA;
+    })
+    .slice(0, limite);
+
 function JustificacionStateSection({
   estado,
   items,
@@ -76,7 +85,6 @@ function JustificacionStateSection({
 }) {
   const config = estados.find((item) => item.value === estado) ?? estados[0];
   const Icon = config.icon;
-
   return (
     <section className="flex h-full flex-col rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -90,7 +98,6 @@ function JustificacionStateSection({
           {items.length}
         </Badge>
       </div>
-
       {items.length === 0 ? (
         <div className="flex min-h-44 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-950">
           <FileCheck2 size={28} className="text-slate-300" />
@@ -141,7 +148,6 @@ function JustificacionesGrid({
 }
 
 export function JustificacionesContainer() {
-  // Renombramos a Raw lo que viene del hook para deduplicarlo antes de renderizar
   const {
     justificacionesPorEstado: justificacionesPorEstadoRaw,
     selectedJustificacion,
@@ -159,7 +165,6 @@ export function JustificacionesContainer() {
     openDocumento,
   } = useJustificaciones();
 
-  // DEDUP FINAL e infalible: limpia cada bucket por estado justo antes de renderizar
   const justificacionesPorEstado = React.useMemo(() => {
     return {
       pendiente: deduplicarJustificaciones(
@@ -173,7 +178,6 @@ export function JustificacionesContainer() {
   }, [justificacionesPorEstadoRaw]);
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
-
   React.useEffect(() => {
     const clock = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(clock);
@@ -187,6 +191,7 @@ export function JustificacionesContainer() {
     })
     .replace("a. m.", "AM")
     .replace("p. m.", "PM");
+
   const formattedDate = currentTime.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -196,7 +201,6 @@ export function JustificacionesContainer() {
 
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-dark-bg md:p-6 xl:p-8">
-      {/* ── HEADER ─ */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -224,7 +228,6 @@ export function JustificacionesContainer() {
         </div>
       </header>
 
-      {/* KPIs por estado (claves lowercase reales) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {estados.map(({ value, label, icon: Icon, className }) => (
           <div
@@ -278,7 +281,10 @@ export function JustificacionesContainer() {
                 <JustificacionStateSection
                   key={estado.value}
                   estado={estado.value}
-                  items={justificacionesPorEstado[estado.value]}
+                  items={obtenerMasRecientes(
+                    justificacionesPorEstado[estado.value],
+                    5,
+                  )}
                   onApprove={openApprove}
                   onReject={openReject}
                   onViewDocument={openDocumento}
@@ -325,7 +331,6 @@ export function JustificacionesContainer() {
         ))}
       </Tabs>
 
-      {/* MODALES */}
       <JustificacionApproveModal
         isOpen={isAprobarModalOpen}
         onClose={() => setIsAprobarModalOpen(false)}
@@ -334,7 +339,6 @@ export function JustificacionesContainer() {
           selectedJustificacion && approve(selectedJustificacion.id, com)
         }
       />
-
       <JustificacionRejectModal
         isOpen={isDesaprobarModalOpen}
         onClose={() => setIsDesaprobarModalOpen(false)}
@@ -343,7 +347,6 @@ export function JustificacionesContainer() {
           selectedJustificacion && reject(selectedJustificacion.id, mot)
         }
       />
-
       <JustificacionDocumentModal
         isOpen={isDocumentoModalOpen}
         onClose={() => setIsDocumentoModalOpen(false)}

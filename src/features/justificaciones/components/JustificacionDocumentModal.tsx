@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   CalendarDays,
@@ -19,7 +18,6 @@ import {
 import type { Justificacion } from "@/types/justificacion.types";
 import { etiquetaEstado } from "@/types/justificacion.types";
 
-// URL base del backend para resolver las rutas de archivos subidos (/uploads/justificaciones/...)
 const API_BASE_URL =
   (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL) ||
   "http://localhost:3000";
@@ -30,35 +28,76 @@ interface Props {
   justificacion: Justificacion | null;
 }
 
-// Resuelve la ruta relativa del archivo a una URL absoluta del backend
 const resolverUrlArchivo = (ruta: string | null): string | null =>
   ruta ? `${API_BASE_URL}${ruta.startsWith("/") ? "" : "/"}${ruta}` : null;
 
-// Detecta si el archivo es una imagen segun su extension (una sola linea, tecnico)
 const esImagen = (nombre: string | null): boolean =>
   !!nombre && /\.(png|jpe?g|gif|webp|bmp)$/i.test(nombre);
 
-// Detecta si el archivo es un PDF segun su extension
 const esPdf = (nombre: string | null): boolean =>
   !!nombre && /\.pdf$/i.test(nombre);
 
-// Descarga el archivo REAL del backend (no genera PDF fake)
-export function downloadJustificacionPdf(justificacion: Justificacion) {
+function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = localStorage.getItem("authUser");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return parsed?.token ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function obtenerExtension(nombreArchivo: string): string {
+  const match = nombreArchivo.match(/\.[^.]+$/);
+  return match ? match[0] : "";
+}
+
+function construirNombreDescarga(justificacion: Justificacion): string {
+  const nombreEmpleado = justificacion.empleado
+    .toUpperCase()
+    .replace(/\s+/g, "_")
+    .replace(/[^A-Z0-9_ÑÁÉÍÓÚÜ]/g, "");
+  const fechaInicio = justificacion.fechaInicio.replace(/\//g, "-");
+  const extension = obtenerExtension(justificacion.documento.originalName);
+  return `JUSTIFICACION_${nombreEmpleado}_${fechaInicio}${extension}`;
+}
+
+export async function downloadJustificacionPdf(justificacion: Justificacion) {
   if (!justificacion.documento.tieneArchivo || !justificacion.documento.url)
     return;
   const url = resolverUrlArchivo(justificacion.documento.url);
   if (!url) return;
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = justificacion.documento.originalName || "documento";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+
+  try {
+    const token = getAuthToken();
+    const res = await fetch(url, {
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
+    const blob = await res.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = construirNombreDescarga(justificacion);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (err) {
+    console.error("Error al descargar el documento:", err);
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
 }
 
-// Abre el archivo REAL en una nueva ventana
 export function openJustificacionPdf(justificacion: Justificacion) {
   if (!justificacion.documento.tieneArchivo || !justificacion.documento.url)
     return;
@@ -83,7 +122,6 @@ export function JustificacionDocumentModal({
             Revisión del documento adjunto a la justificación.
           </DialogDescription>
         </DialogHeader>
-
         {justificacion && (
           <div className="grid max-h-[calc(92vh-96px)] min-h-155 grid-cols-1 overflow-y-auto lg:grid-cols-[320px_minmax(0,1fr)] lg:overflow-hidden">
             <aside className="border-b border-slate-200 bg-white p-5 lg:border-b-0 lg:border-r dark:border-slate-800 dark:bg-slate-950">
@@ -93,7 +131,6 @@ export function JustificacionDocumentModal({
               <h3 className="mt-1 text-sm font-black uppercase text-slate-900 dark:text-white">
                 {justificacion.empleado}
               </h3>
-
               <div className="mt-5 grid gap-3 text-xs">
                 <Info
                   label="Archivo"
@@ -110,7 +147,6 @@ export function JustificacionDocumentModal({
                   value={etiquetaEstado[justificacion.estado]}
                 />
               </div>
-
               <div className="mt-6 grid gap-2">
                 <Button
                   className="rounded-md bg-[#004a99] text-xs font-black uppercase text-white hover:bg-[#0061bd] disabled:opacity-40"
@@ -131,7 +167,6 @@ export function JustificacionDocumentModal({
                 </Button>
               </div>
             </aside>
-
             <div className="min-w-0 bg-slate-100 p-4 dark:bg-dark-bg lg:overflow-y-auto">
               <DocumentPreview justificacion={justificacion} />
             </div>
@@ -145,8 +180,6 @@ export function JustificacionDocumentModal({
 function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
   const { documento } = justificacion;
   const urlAbsoluta = resolverUrlArchivo(documento.url);
-
-  // Sin archivo adjunto: estado vacio
   if (!documento.tieneArchivo || !urlAbsoluta) {
     return (
       <article className="mx-auto flex min-h-140 max-w-190 flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-950">
@@ -160,7 +193,6 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
       </article>
     );
   }
-
   return (
     <article className="mx-auto min-h-140 max-w-190 rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
@@ -184,14 +216,12 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           </p>
         </div>
       </div>
-
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         <PreviewField
           icon={UserRound}
           label="Empleado"
           value={justificacion.empleado}
         />
-        <PreviewField label="Código" value={justificacion.codigo} />
         <PreviewField label="Tipo de solicitud" value={justificacion.tipo} />
         <PreviewField
           label="Solicita"
@@ -204,7 +234,6 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
         />
         <PreviewField label="Archivo" value={documento.originalName} />
       </div>
-
       <section className="mt-5 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           Detalle presentado
@@ -213,8 +242,6 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           {justificacion.casoDetalle}
         </p>
       </section>
-
-      {/* Preview real del archivo: PDF en iframe, imagen en img, otros sin preview */}
       <section className="mt-4 overflow-hidden rounded-md border border-slate-200 dark:border-slate-800">
         {esPdf(documento.originalName) ? (
           <iframe
@@ -224,7 +251,6 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           />
         ) : esImagen(documento.originalName) ? (
           <div className="flex items-center justify-center bg-slate-50 p-4 dark:bg-slate-900">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={urlAbsoluta}
               alt={documento.originalName}
@@ -249,7 +275,6 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           </div>
         )}
       </section>
-
       {justificacion.comentarioAdmin && (
         <section className="mt-4 rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-4">
           <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">

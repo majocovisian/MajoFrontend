@@ -12,6 +12,7 @@ let socketCatalogos: Socket | null = null;
 let socketComisiones: Socket | null = null;
 let socketHonorarios: Socket | null = null;
 let socketPerfiles: Socket | null = null;
+let socketJustificaciones: Socket | null = null;
 
 const options = {
   transports: ["websocket", "polling"],
@@ -119,6 +120,17 @@ export const getSocketPerfiles = (): Socket | null => {
   return socketPerfiles;
 };
 
+export const getSocketJustificaciones = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketJustificaciones) {
+    socketJustificaciones = io(SOCKET_URL, options);
+    socketJustificaciones.on("connect_error", (err) => {
+      console.error("[socket:justificaciones] error de conexión:", err.message);
+    });
+  }
+  return socketJustificaciones;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -138,6 +150,8 @@ export const disconnectSockets = () => {
   socketHonorarios = null;
   socketPerfiles?.disconnect();
   socketPerfiles = null;
+  socketJustificaciones?.disconnect();
+  socketJustificaciones = null;
 };
 
 export const initSocket = getSocket;
@@ -171,6 +185,9 @@ if (typeof window !== "undefined") {
     },
     get perfiles() {
       return socketPerfiles;
+    },
+    get justificaciones() {
+      return socketJustificaciones;
     },
   };
 }

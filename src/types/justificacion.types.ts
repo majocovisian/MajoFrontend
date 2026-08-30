@@ -34,20 +34,26 @@ export interface DocumentoJustificacion {
 }
 
 export interface Justificacion {
-  id: string;
+  id: number;
   empleado: string;
   codigo: string;
   tipo: string;
   estado: EstadoJustificacion;
-  solicitanteRol: RolSolicitanteJustificacion;
+  solicitanteRol: "supervisor" | "admin";
   supervisor: string;
   fechaInicio: string;
   fechaFin: string;
   fechas: string;
   casoDetalle: string;
-  documento: DocumentoJustificacion;
+  documento: {
+    originalName: string;
+    url: string | null;
+    tieneArchivo: boolean;
+  };
   comentarioAdmin?: string;
-  raw: JustificacionRaw;
+  creadoEn: string;
+  actualizadoEn: string;
+  raw?: any;
 }
 
 export type JustificacionesPorEstado = Record<

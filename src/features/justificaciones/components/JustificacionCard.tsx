@@ -25,21 +25,52 @@ interface Props {
   onDownloadDocument: () => void;
 }
 
-// Estilos por estado REAL (lowercase) devuelto por la API
 const estadoStyles: Record<EstadoJustificacion, string> = {
-  pendiente:
-    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20",
-  aprobado:
-    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20",
-  rechazado:
-    "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/20",
+  pendiente: "bg-amber-50 text-amber-700 border-amber-200",
+  aprobado: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  rechazado: "bg-red-50 text-red-700 border-red-200",
 };
 
-const estadoAccent: Record<EstadoJustificacion, string> = {
-  pendiente: "border-t-amber-500",
-  aprobado: "border-t-emerald-500",
-  rechazado: "border-t-red-500",
+// Color de la barra de acento superior según estado. Se aplica como
+// background-color inline sobre un div propio (no como border-top vía
+// clases de Tailwind), porque un border-top vía clases puede quedar
+// tapado por otras clases de borde (p.ej. dark:border-slate-800) según
+// el orden en que Tailwind genera las reglas en el CSS final. Un
+// background-color inline no tiene ninguna clase "dark:" que compita
+// con él, así que se ve igual en claro y oscuro.
+const estadoBorderColors: Record<EstadoJustificacion, string> = {
+  pendiente: "#f59e0b",
+  aprobado: "#10b981",
+  rechazado: "#ef4444",
 };
+
+const estadoBadgeColors: Record<
+  EstadoJustificacion,
+  { bg: string; text: string; border: string }
+> = {
+  pendiente: { bg: "#d97706", text: "#ffffff", border: "#f59e0b" },
+  aprobado: { bg: "#059669", text: "#ffffff", border: "#10b981" },
+  rechazado: { bg: "#dc2626", text: "#ffffff", border: "#ef4444" },
+};
+
+function EstadoBadge({ estado }: { estado: EstadoJustificacion }) {
+  const style = estadoBadgeColors[estado];
+  return (
+    <Badge
+      className={cn(
+        "shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest",
+        estadoStyles[estado],
+      )}
+      style={{
+        backgroundColor: style.bg,
+        color: style.text,
+        borderColor: style.border,
+      }}
+    >
+      {etiquetaEstado[estado]}
+    </Badge>
+  );
+}
 
 export function JustificacionCard({
   justificacion,
@@ -48,16 +79,18 @@ export function JustificacionCard({
   onViewDocument,
   onDownloadDocument,
 }: Props) {
-  // Solo se puede aprobar/rechazar cuando esta pendiente
   const isPending = justificacion.estado === "pendiente";
-
   return (
     <Card
       className={cn(
-        "group flex h-108.75 flex-col overflow-hidden rounded-md border border-t-4 border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900",
-        estadoAccent[justificacion.estado],
+        "group relative flex h-108.75 flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40 dark:hover:shadow-[0_0_20px_rgba(59,130,246,0.1)]",
       )}
     >
+      {/* Barra de acento superior. Ver comentario de estadoBorderColors. */}
+      <div
+        className="absolute inset-x-0 top-0 h-1"
+        style={{ backgroundColor: estadoBorderColors[justificacion.estado] }}
+      />
       <CardContent className="flex h-full flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
@@ -69,21 +102,12 @@ export function JustificacionCard({
                 {justificacion.empleado}
               </h3>
               <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                {justificacion.codigo} · {justificacion.tipo}
+                {justificacion.tipo}
               </p>
             </div>
           </div>
-
-          <Badge
-            className={cn(
-              "shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest",
-              estadoStyles[justificacion.estado],
-            )}
-          >
-            {etiquetaEstado[justificacion.estado]}
-          </Badge>
+          <EstadoBadge estado={justificacion.estado} />
         </div>
-
         <div className="mt-5 grid gap-3 rounded-md border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -93,7 +117,6 @@ export function JustificacionCard({
               {justificacion.tipo}
             </span>
           </div>
-
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
               <CalendarDays size={13} />
@@ -103,7 +126,6 @@ export function JustificacionCard({
               {justificacion.fechas}
             </span>
           </div>
-
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
             <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
               <UserRound size={13} />
@@ -117,11 +139,9 @@ export function JustificacionCard({
             </span>
           </div>
         </div>
-
         <p className="mt-4 min-h-12 line-clamp-2 text-sm font-medium leading-6 text-slate-600 dark:text-slate-300">
           {justificacion.casoDetalle}
         </p>
-
         {justificacion.comentarioAdmin && (
           <div className="mt-4 min-h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
             <span className="font-black uppercase text-slate-400">
@@ -130,9 +150,7 @@ export function JustificacionCard({
             {justificacion.comentarioAdmin}
           </div>
         )}
-
         {!justificacion.comentarioAdmin && <div className="mt-4 min-h-10" />}
-
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-black text-slate-800 dark:text-white">
@@ -144,7 +162,6 @@ export function JustificacionCard({
                 : "Sin documento"}
             </p>
           </div>
-
           <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="outline"

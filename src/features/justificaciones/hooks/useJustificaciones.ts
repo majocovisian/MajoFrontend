@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   EstadoJustificacion,
   Justificacion,
   CrearJustificacionPayload,
 } from "@/types/justificacion.types";
-import { justificacionesService } from "../services/justificacionesService"; // Ajusta la ruta si es necesario
+import { justificacionesService } from "../services/justificacionesService";
+import { useJustificacionesSocket } from "src/features/justificaciones/hooks/useJustificacionesSocket";
 
 const POR_ESTADO_VACIO: Record<EstadoJustificacion, Justificacion[]> = {
   pendiente: [],
@@ -13,107 +13,38 @@ const POR_ESTADO_VACIO: Record<EstadoJustificacion, Justificacion[]> = {
   rechazado: [],
 };
 
-// Deduplica por id manteniendo el orden de llegada
 const deduplicar = (lista: Justificacion[]): Justificacion[] =>
   Array.from(new Map(lista.map((j) => [String(j.id), j])).values());
 
 export function useJustificaciones() {
   const [justificaciones, setJustificaciones] = useState<Justificacion[]>([]);
-  const [loading, setLoading] = useState(true); // Empezamos en true para mostrar el loader inicial
+  const [loading, setLoading] = useState(true);
   const [selectedJustificacion, setSelectedJustificacion] =
     useState<Justificacion | null>(null);
-
   const [isAprobarModalOpen, setIsAprobarModalOpen] = useState(false);
   const [isDesaprobarModalOpen, setIsDesaprobarModalOpen] = useState(false);
   const [isDocumentoModalOpen, setIsDocumentoModalOpen] = useState(false);
 
-  // Refs para controlar el ciclo de vida y evitar race conditions sin usar AbortController
-  const socketRef = useRef<Socket | null>(null);
-  const activoRef = useRef(true);
-  const seqRef = useRef(0);
-
-  // Función central de carga, totalmente segura contra nulls
-  const cargarDatos = useCallback(async () => {
-    const miSecuencia = ++seqRef.current; // Tomamos un ticket único para esta petición
-
+  const cargarDatos = useCallback(async (silencioso = false) => {
     try {
+      if (!silencioso) setLoading(true);
       const data = await justificacionesService.getJustificaciones();
-
-      // Solo actualizamos el estado si seguimos montados Y si esta es la petición más reciente
-      if (activoRef.current && miSecuencia === seqRef.current) {
-        console.log("[DEBUG] Carga exitosa, aplicando datos:", data.length);
-        setJustificaciones(deduplicar(data));
-      }
+      setJustificaciones(deduplicar(data));
     } catch (err: any) {
-      console.error("[DEBUG] Error en cargarDatos:", err);
-      // No limpiamos el array aquí para no borrar datos previos si falla una recarga
+      console.error("Error cargando justificaciones:", err);
     } finally {
-      // Solo quitamos el loading si somos la petición más reciente
-      if (miSecuencia === seqRef.current) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   }, []);
 
-  // Efecto principal: Carga inicial + WebSockets
   useEffect(() => {
-    activoRef.current = true;
-    setLoading(true);
-
-    // 1. Carga inicial REST
-    cargarDatos();
-
-    // 2. Configuración del Socket
-    const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"}/justificaciones`;
-
-    // Evitamos crear múltiples sockets si el efecto se ejecuta varias veces
-    if (!socketRef.current) {
-      socketRef.current = io(socketUrl, {
-        transports: ["websocket"],
-        withCredentials: true,
-        reconnectionDelay: 1000,
-        reconnectionAttempts: 5,
-      });
-    }
-    const socket = socketRef.current;
-
-    // DEBOUNCE: Agrupa eventos rápidos (ej: creada + actualizada al mismo tiempo) en una sola recarga
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-    const recargarConDebounce = () => {
-      if (!activoRef.current) return;
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        if (activoRef.current) {
-          console.log("[DEBUG] Evento WS recibido, recargando datos...");
-          cargarDatos();
-        }
-      }, 300); // Espera 300ms antes de recargar
-    };
-
-    socket.on("justificacion:creada", recargarConDebounce);
-    socket.on("justificacion:actualizada", recargarConDebounce);
-    socket.on("justificacion:eliminada", recargarConDebounce);
-
-    socket.on("connect_error", (err) =>
-      console.warn("Socket justificaciones error:", err.message),
-    );
-
-    // Limpieza al desmontar el componente
-    return () => {
-      activoRef.current = false;
-      seqRef.current++; // Invalida cualquier petición en vuelo
-
-      if (debounceTimer) clearTimeout(debounceTimer);
-
-      socket.off("justificacion:creada", recargarConDebounce);
-      socket.off("justificacion:actualizada", recargarConDebounce);
-      socket.off("justificacion:eliminada", recargarConDebounce);
-      socket.disconnect();
-      socketRef.current = null;
-    };
+    cargarDatos(false);
   }, [cargarDatos]);
 
-  // Derivados con useMemo para rendimiento
+  useJustificacionesSocket(() => {
+    cargarDatos(true);
+  });
+
   const justificacionesUnicas = useMemo(
     () => deduplicar(justificaciones),
     [justificaciones],
@@ -129,11 +60,10 @@ export function useJustificaciones() {
         }
         return acc;
       },
-      { ...POR_ESTADO_VACIO, pendiente: [], aprobado: [], rechazado: [] }, // Aseguramos arrays vacíos nuevos
+      { ...POR_ESTADO_VACIO, pendiente: [], aprobado: [], rechazado: [] },
     );
   }, [justificacionesUnicas]);
 
-  // --- Acciones ---
   const crear = async (
     payload: CrearJustificacionPayload,
   ): Promise<boolean> => {

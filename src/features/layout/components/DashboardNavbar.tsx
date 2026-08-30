@@ -37,6 +37,7 @@ export function DashboardNavbar() {
     (section) => section.items,
   ).find((item) => item.href === pathname);
 
+  // Evita que el usuario se renderice hasta que esté montado para evitar mismatches
   const safeUser = mounted ? user : null;
 
   return (
@@ -74,6 +75,7 @@ export function DashboardNavbar() {
       </div>
 
       <div className="flex items-center gap-2">
+        {/* ✅ CORRECCIÓN DE HIDRATACIÓN: Placeholder estático hasta que 'mounted' sea true */}
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -81,18 +83,27 @@ export function DashboardNavbar() {
           aria-label="Cambiar tema"
           title="Cambiar tema"
         >
-          <div
-            className={cn(
-              "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600 shadow-md transition-transform duration-300",
-              isLight ? "translate-x-0" : "translate-x-7",
-            )}
-          >
-            {isLight ? <Sun size={12} /> : <Moon size={12} />}
-          </div>
           <div className="flex w-full justify-between px-1.5 text-blue-200 dark:text-slate-400">
             <Sun size={12} />
             <Moon size={12} />
           </div>
+
+          {!mounted ? (
+            // Este placeholder se renderiza en el servidor Y en el primer pintado del cliente (coinciden = sin error)
+            <div className="absolute flex h-5 w-5 items-center justify-center rounded-full bg-white/50 text-blue-600 shadow-md transition-transform duration-300 translate-x-0">
+              <Sun size={12} className="opacity-50" />
+            </div>
+          ) : (
+            // Una vez montado, se muestra el estado real del tema
+            <div
+              className={cn(
+                "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600 shadow-md transition-transform duration-300",
+                isLight ? "translate-x-0" : "translate-x-7",
+              )}
+            >
+              {isLight ? <Sun size={12} /> : <Moon size={12} />}
+            </div>
+          )}
         </button>
 
         <div className="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 p-1 shadow-inner">

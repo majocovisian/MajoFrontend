@@ -4,6 +4,7 @@ export type OptionItem = {
   description?: string;
   group?: string;
   activo?: boolean;
+  parentId?: number;
 };
 
 export type CatalogoKey =
@@ -14,7 +15,11 @@ export type CatalogoKey =
   | "doc-identidad"
   | "banco"
   | "tarea-categoria"
-  | "tipo-noticia";
+  | "tipo-noticia"
+  | "distrito"
+  | "instituto"
+  | "carrera"
+  | "ciclo";
 
 export type CatalogosFormularios = Record<CatalogoKey, OptionItem[]>;
 

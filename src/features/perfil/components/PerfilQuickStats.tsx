@@ -11,15 +11,30 @@ function calcAntiguedad(fechaIngreso: string): string {
   try {
     const inicio = new Date(fechaIngreso + "T00:00:00");
     const ahora = new Date();
-    const meses =
-      (ahora.getFullYear() - inicio.getFullYear()) * 12 +
-      (ahora.getMonth() - inicio.getMonth());
-    const años = Math.floor(meses / 12);
-    const mesesRestantes = meses % 12;
-    if (años === 0)
-      return `${mesesRestantes} mes${mesesRestantes !== 1 ? "es" : ""}`;
-    if (mesesRestantes === 0) return `${años} año${años !== 1 ? "s" : ""}`;
-    return `${años}a ${mesesRestantes}m`;
+    if (isNaN(inicio.getTime())) return "—";
+    if (ahora < inicio) return "0 días";
+
+    let years = ahora.getFullYear() - inicio.getFullYear();
+    let months = ahora.getMonth() - inicio.getMonth();
+    let days = ahora.getDate() - inicio.getDate();
+
+    if (days < 0) {
+      months -= 1;
+      const prevMonth = new Date(ahora.getFullYear(), ahora.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    const parts: string[] = [];
+    if (years > 0) parts.push(`${years} año${years !== 1 ? "s" : ""}`);
+    if (months > 0) parts.push(`${months} mes${months !== 1 ? "es" : ""}`);
+    if (days > 0 || parts.length === 0)
+      parts.push(`${days} día${days !== 1 ? "s" : ""}`);
+
+    return parts.join(" ");
   } catch {
     return "—";
   }
@@ -39,20 +54,21 @@ function StatCard({
   color: string;
 }) {
   return (
-    <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-background hover:shadow-sm transition-shadow">
+    <div className="flex items-start gap-4 p-5 rounded-xl border border-border bg-background hover:shadow-lg transition-all duration-300">
       <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${color}`}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
+        style={{ backgroundColor: color }}
       >
-        <Icon size={18} className="text-white" />
+        <Icon size={22} className="text-white" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest leading-none">
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest leading-none">
           {label}
         </p>
-        <p className="mt-1 text-lg font-black text-foreground leading-tight wrap-break-word">
+        <p className="mt-1.5 text-base sm:text-lg md:text-xl font-black text-foreground leading-tight break-words">
           {value}
         </p>
-        <p className="mt-1 text-[9px] font-medium text-muted-foreground wrap-break-word">
+        <p className="mt-1.5 text-xs font-medium text-muted-foreground break-words">
           {sub}
         </p>
       </div>
@@ -69,14 +85,14 @@ export function PerfilQuickStats({ profile }: Props) {
           label="Antigüedad"
           value={calcAntiguedad(profile.fecha_ingreso)}
           sub={`Desde ${profile.fecha_ingreso || "—"}`}
-          color="bg-[#004a99]"
+          color="#2563eb"
         />
         <StatCard
           icon={Briefcase}
           label="Tipo Empleado"
           value={
             profile.tipo_empleado
-              ? profile.tipo_empleado.replace(/_/g, "  ")
+              ? profile.tipo_empleado.replace(/_/g, " ")
               : profile.rol || "—"
           }
           sub={
@@ -84,7 +100,7 @@ export function PerfilQuickStats({ profile }: Props) {
               ? `Campaña: ${profile.campana}`
               : "Sin campaña asignada"
           }
-          color="bg-[#00a3e0]"
+          color="#f97316"
         />
         <StatCard
           icon={Clock}
@@ -95,7 +111,7 @@ export function PerfilQuickStats({ profile }: Props) {
               ? "● Actualmente activo"
               : "○ Actualmente inactivo"
           }
-          color="bg-emerald-500"
+          color="#10b981"
         />
       </div>
     </div>

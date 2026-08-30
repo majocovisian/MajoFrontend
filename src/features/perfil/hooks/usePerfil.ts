@@ -15,6 +15,7 @@ const DEFAULT_PROFILE: UserProfile = {
   fecha_nacimiento: null,
   direccion: null,
   url_foto_perfil: null,
+  photoUrl: null,
   nacionalidad: null,
   distrito: null,
   fecha_ingreso: "",

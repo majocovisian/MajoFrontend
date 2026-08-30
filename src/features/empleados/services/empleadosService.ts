@@ -1,39 +1,42 @@
 import api from "@/lib/api";
-import type { Empleado, CreateEmpleadoDto, UpdateEmpleadoDto } from "@/types/empleado.types";
-import { initialEmployeesData, initialCalendarDays, registroDiarioMock, solicitudesRegistroMock } from "@/mocks/empleados.mock";
+import { initialCalendarDays } from "@/mocks/empleados.mock";
+import type {
+  CatalogosResponse,
+  CodigoRegistroDiario,
+  CreateEmpleadoDto,
+  Empleado,
+  SolicitudRegistroEmpleado,
+  UpdateEmpleadoDto,
+} from "@/types/empleado.types";
+
+const extract = <T>(res: any): T =>
+  res?.data !== undefined ? (res.data as T) : (res as T);
 
 export const empleadosService = {
-  getMockEmployees: () => initialEmployeesData,
   getMockCalendarDays: () => initialCalendarDays,
-  getMockRegistrationCode: () => registroDiarioMock,
-  getMockRegistrationRequests: () => solicitudesRegistroMock,
-  buildDailyRegistrationCode: (generatedBy = "Administrador") => {
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, "0");
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const year = String(now.getFullYear()).slice(-2);
-
-    return {
-      codigo: `MAJO-${day}${month}${year}`,
-      fecha: now.toISOString().slice(0, 10),
-      generadoPor: generatedBy,
-      usos: 0,
-      limiteUsos: 25,
-      expiraEn: `${now.toISOString().slice(0, 10)} 23:59`,
-      activo: true,
-    };
-  },
-
-  getAll: () => api.get<Empleado[]>("/empleados"),
-
-  getById: (id: number) => api.get<Empleado>(`/empleados/${id}`),
-
-  create: (data: CreateEmpleadoDto) => api.post<Empleado>("/empleados", data),
-
-  update: (id: number, data: UpdateEmpleadoDto) =>
-    api.put<Empleado>(`/empleados/${id}`, data),
-
-  softDelete: (id: number) => api.delete(`/empleados/${id}`),
-
-  restore: (id: number) => api.patch(`/empleados/${id}/restore`),
+  getAll: async (): Promise<Empleado[]> => extract(await api.get("/empleados")),
+  create: async (data: CreateEmpleadoDto): Promise<Empleado> =>
+    extract(await api.post("/empleados", data)),
+  update: async (id: number, data: UpdateEmpleadoDto): Promise<Empleado> =>
+    extract(await api.put(`/empleados/${id}`, data)),
+  softDelete: async (id: number) =>
+    extract(await api.delete(`/empleados/${id}`)),
+  getCatalogos: async (): Promise<CatalogosResponse> =>
+    extract(await api.get("/empleados/catalogos")),
+  registrar: async (data: any) =>
+    extract(await api.post("/auth/registro", data)),
+  getCodigo: async (): Promise<CodigoRegistroDiario> =>
+    extract(await api.get("/auth/codigo-registro")),
+  generarCodigo: async (): Promise<CodigoRegistroDiario> =>
+    extract(await api.post("/auth/codigo-registro/generar")),
+  getSolicitudes: async (): Promise<SolicitudRegistroEmpleado[]> =>
+    extract(await api.get("/auth/solicitudes")),
+  aprobarSolicitud: async (id: number) =>
+    extract(await api.post(`/auth/solicitudes/${id}/aprobar`)),
+  rechazarSolicitud: async (id: number, motivo?: string) =>
+    extract(await api.post(`/auth/solicitudes/${id}/rechazar`, { motivo })),
+  borrarSolicitud: async (id: number) =>
+    extract(await api.delete(`/auth/solicitudes/${id}`)),
+  checkEmail: async (email: string): Promise<{ disponible: boolean }> =>
+    extract(await api.get("/auth/check-email", { params: { email } })),
 };

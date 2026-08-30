@@ -1,7 +1,5 @@
 import * as React from "react";
 import { Camera, Edit2, Save, X, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { UserProfile } from "../types/perfil.types";
 import { withCacheBuster } from "@/lib/imageCacheBuster";
 import { useSessionContext } from "@/features/layout/context/SessionContext";
@@ -29,7 +27,6 @@ export function PerfilSidebar({
   onSaveClick,
   onCancelClick,
 }: Props) {
-  const isActive = profile.estado?.toLowerCase() === "activo";
   const { photoVersion } = useSessionContext();
 
   const avatarSrc = React.useMemo(() => {
@@ -38,6 +35,14 @@ export function PerfilSidebar({
     const separator = base.includes("?") ? "&" : "?";
     return `${base}${separator}pv=${photoVersion}`;
   }, [profile.url_foto_perfil, photoVersion]);
+
+  const tipoEmpleadoLabel = profile.tipo_empleado
+    ? profile.tipo_empleado.replace(/_/g, " ")
+    : null;
+  const showRoleLabel =
+    roleLabel &&
+    roleLabel.trim().toLowerCase() !==
+      (tipoEmpleadoLabel || "").trim().toLowerCase();
 
   return (
     <div className="p-8 flex flex-col items-center text-center space-y-6 bg-gradient-to-b from-background to-muted/30 h-full">
@@ -59,95 +64,91 @@ export function PerfilSidebar({
           </button>
         )}
       </div>
+
       <div className="space-y-2 w-full">
-        <h2 className="text-xl font-black text-foreground leading-tight uppercase truncate">
+        <h2 className="text-2xl font-black text-foreground leading-tight uppercase truncate">
           {profile.nombres} {profile.apellidos}
         </h2>
-        <div className="flex flex-col items-center gap-1">
-          <Badge
-            className={`text-[10px] font-black px-3 py-1 uppercase tracking-wider ${
-              isActive
-                ? "bg-[#004a99] text-white"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {roleLabel}
-          </Badge>
-          {profile.tipo_empleado && (
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              {profile.tipo_empleado.replace(/_/g, " ")}
+        <div className="flex flex-col items-center gap-2">
+          {tipoEmpleadoLabel && (
+            <div className="px-4 py-1.5 rounded-full bg-[#004a99] text-white font-bold text-sm uppercase tracking-wider shadow-md">
+              {tipoEmpleadoLabel}
+            </div>
+          )}
+          {showRoleLabel && (
+            <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+              {roleLabel}
             </span>
           )}
         </div>
       </div>
-      <div className="w-full pt-2 space-y-2">
+
+      <div className="w-full pt-2 space-y-3">
         {!isEditing && (
-          <Button
+          <button
             onClick={onAvatarClick}
-            variant="outline"
-            size="sm"
-            className="w-full border-border text-foreground font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider hover:bg-muted"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-border bg-background hover:bg-muted transition-colors duration-200 font-bold text-sm uppercase tracking-wide"
           >
-            <Camera className="w-3.5 h-3.5 mr-2" /> Cambiar Foto
-          </Button>
+            <Camera className="w-4 h-4" />
+            Cambiar Foto
+          </button>
         )}
+
         {isEditing ? (
           <div className="grid gap-2">
-            <Button
+            <button
               onClick={onSaveClick}
               disabled={saveDisabled}
-              className="w-full bg-[#004a99] hover:bg-[#003a7a] text-white font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#004a99] hover:bg-[#003a7a] text-white font-bold text-sm uppercase tracking-wide transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveDisabled ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />{" "}
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   Guardando...
                 </>
               ) : (
                 <>
-                  <Save className="w-3.5 h-3.5 mr-2" /> Guardar Cambios
+                  <Save className="w-4 h-4" />
+                  Guardar Cambios
                 </>
               )}
-            </Button>
-            <Button
-              variant="outline"
+            </button>
+            <button
               onClick={onCancelClick}
-              className="w-full border-border text-foreground font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-border bg-background hover:bg-muted text-foreground font-bold text-sm uppercase tracking-wide transition-colors duration-200"
             >
-              <X className="w-3.5 h-3.5 mr-2" /> Cancelar
-            </Button>
+              <X className="w-4 h-4" />
+              Cancelar
+            </button>
           </div>
         ) : (
-          <Button
-            variant="outline"
+          <button
             onClick={onEditClick}
-            className="w-full border-[#004a99] text-[#004a99] font-bold text-[10px] rounded-lg h-10 uppercase tracking-wider hover:bg-[#004a99] hover:text-white"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-[#004a99] text-[#004a99] hover:bg-[#004a99] hover:text-white font-bold text-sm uppercase tracking-wide transition-all duration-200"
           >
-            <Edit2 className="w-3.5 h-3.5 mr-2" /> Editar Perfil
-          </Button>
+            <Edit2 className="w-4 h-4" />
+            Editar Perfil
+          </button>
         )}
       </div>
+
       <div className="w-full pt-4 border-t border-border space-y-3">
         <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
             Estado
           </span>
           <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-bold text-[10px] ${
-              isActive
-                ?  "text-emerald-900 border-emerald-800"
-                : "bg-red-200 text-red-900 border-red-400"
-            }`}
+            className="inline-flex items-center rounded-full px-3 py-1 font-bold text-sm shadow-md"
+            style={{ backgroundColor: "#22c55e", color: "white" }}
           >
-            {isActive ? "● Activo" : "○ Inactivo"}
+            ● Activo
           </span>
         </div>
-        <div className="flex justify-between items-center"></div>
         <div className="flex justify-between items-center">
-          <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
             Ingreso
           </span>
-          <span className="text-[10px] font-black text-foreground">
+          <span className="text-sm font-black text-foreground">
             {profile.fecha_ingreso || "—"}
           </span>
         </div>

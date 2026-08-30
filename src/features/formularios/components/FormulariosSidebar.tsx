@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import { Plus, Settings2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,6 +30,12 @@ export function FormulariosSidebar({
 }: Props) {
   const [newOption, setNewOption] = React.useState("");
 
+  // 🚫 Filtramos "roles" exclusivamente para la vista
+  const visibleCatalogos = React.useMemo(
+    () => catalogosMeta.filter((item) => item.key !== "roles"),
+    [catalogosMeta],
+  );
+
   const handleAdd = () => {
     if (newOption.trim()) {
       onAdd(newOption);
@@ -38,9 +43,10 @@ export function FormulariosSidebar({
     }
   };
 
-  const groups = [...new Set(catalogosMeta.map((item) => item.group))];
+  // Usamos visibleCatalogos para agrupar
+  const groups = [...new Set(visibleCatalogos.map((item) => item.group))];
 
-  if (!currentMeta || !catalogosMeta.length) {
+  if (!currentMeta || !visibleCatalogos.length) {
     return null;
   }
 
@@ -70,7 +76,8 @@ export function FormulariosSidebar({
                   <p className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                     {group}
                   </p>
-                  {catalogosMeta
+                  {/*  Aquí también usamos visibleCatalogos en lugar de catalogosMeta */}
+                  {visibleCatalogos
                     .filter((item) => item.group === group)
                     .map((item) => (
                       <SelectItem
@@ -85,7 +92,6 @@ export function FormulariosSidebar({
               ))}
             </SelectContent>
           </Select>
-
           <div className="rounded-xl border-2 border-blue-700/30 bg-blue-700/10 p-4 transition-colors duration-200 dark:border-blue-500/30 dark:bg-blue-500/10">
             <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-400">
               {currentMeta.group}
@@ -99,7 +105,6 @@ export function FormulariosSidebar({
           </div>
         </CardContent>
       </Card>
-
       <Card className="rounded-2xl border-2 border-slate-300 bg-white shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
         <CardContent className="p-6 space-y-4">
           <div className="text-left">

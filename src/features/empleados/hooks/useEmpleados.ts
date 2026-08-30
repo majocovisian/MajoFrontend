@@ -1,138 +1,194 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { io } from "socket.io-client";
 import { empleadosService } from "../services/empleadosService";
-import type { CodigoRegistroDiario, Empleado, SolicitudRegistroEmpleado } from "@/types/empleado.types";
+import type {
+  CodigoRegistroDiario,
+  Empleado,
+  SolicitudRegistroEmpleado,
+} from "@/types/empleado.types";
 
-function buildEmployeeFromRequest(request: SolicitudRegistroEmpleado, employees: Empleado[]): Empleado {
-  return {
-    id: Date.now(),
-    name: `${request.nombres} ${request.apellidos}`.trim(),
-    type: "Empleado",
-    role: request.cargoSolicitado,
-    area: request.areaSolicitada,
-    status: "Activo",
-    horario: request.horarioSolicitado,
-    photo: "",
-    fechaIngreso: new Date().toISOString().slice(0, 10),
-    origenRegistro: "auto_registro",
-    usuarioRed: request.email.split("@")[0],
-    email: request.email,
-    telefono: request.telefono,
-  };
-}
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const BASE_BACKEND = API_URL.replace(/\/api$/, "");
 
 export function useEmpleados() {
   const [empleados, setEmpleados] = useState<Empleado[]>([]);
-  const [registrationCode, setRegistrationCode] = useState<CodigoRegistroDiario>(() => empleadosService.getMockRegistrationCode());
-  const [registrationRequests, setRegistrationRequests] = useState<SolicitudRegistroEmpleado[]>(() => empleadosService.getMockRegistrationRequests());
+  const [registrationCode, setRegistrationCode] =
+    useState<CodigoRegistroDiario>({
+      codigo: "—",
+      fecha: "",
+      generadoPor: "",
+      usos: 0,
+      limiteUsos: 25,
+      expiraEn: "",
+      activo: false,
+    });
+  const [registrationRequests, setRegistrationRequests] = useState<
+    SolicitudRegistroEmpleado[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
-  
-  // Filtros
+
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterTipo, setFilterTipo] = useState<string>("all");
-  const [filterCargo, setFilterCargo] = useState<string>("all");
-  const [filterArea, setFilterArea] = useState<string>("all");
-  const [filterEstado, setFilterEstado] = useState<string>("all");
+  const [filterTipo, setFilterTipo] = useState("all");
+  const [filterCargo, setFilterCargo] = useState("all");
+  const [filterEstado, setFilterEstado] = useState("all");
   const [dateDesde, setDateDesde] = useState<Date>();
   const [dateHasta, setDateHasta] = useState<Date>();
 
-  useEffect(() => {
-    const load = async () => {
-      // Usar servicio que provee los mocks localmente
-      setEmpleados(empleadosService.getMockEmployees());
-      setIsLoading(false);
-      /*
-      // Cuando se integre API real:
-      try {
-        const { data } = await empleadosService.getAll();
-        setEmpleados(data);
-      } finally {
-        setIsLoading(false);
-      }
-      */
-    };
-    load();
+  const cargarEmpleados = useCallback(async () => {
+    try {
+      setEmpleados(await empleadosService.getAll());
+    } catch (e) {
+      console.error("Error cargando empleados:", e);
+    }
   }, []);
+
+  const cargarSolicitudes = useCallback(async () => {
+    try {
+      setRegistrationRequests(await empleadosService.getSolicitudes());
+    } catch (e) {
+      console.error("Error cargando solicitudes:", e);
+    }
+  }, []);
+
+  const cargarCodigo = useCallback(async () => {
+    try {
+      setRegistrationCode(await empleadosService.getCodigo());
+    } catch (e) {
+      console.error("Error cargando código:", e);
+    }
+  }, []);
+
+  const cargarTodo = useCallback(async () => {
+    setIsLoading(true);
+    await Promise.all([cargarEmpleados(), cargarSolicitudes(), cargarCodigo()]);
+    setIsLoading(false);
+  }, [cargarEmpleados, cargarSolicitudes, cargarCodigo]);
+
+  useEffect(() => {
+    cargarTodo();
+  }, [cargarTodo]);
+
+  // 🔔 Tiempo real: se refresca cuando el backend emite cambios
+  useEffect(() => {
+    const socket = io(BASE_BACKEND, { transports: ["websocket"] });
+    socket.on("empleados_cambio", () => cargarEmpleados());
+    socket.on("solicitudes_cambio", () => {
+      cargarSolicitudes();
+      cargarCodigo();
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [cargarEmpleados, cargarSolicitudes, cargarCodigo]);
 
   const filteredEmployees = useMemo(() => {
     return empleados.filter((employee) => {
       const search = searchTerm.toLowerCase();
-      const matchesSearch = [
-        employee.name,
-        employee.email ?? "",
-        employee.role,
-        employee.area,
-      ]
+      const matchesSearch = [employee.name, employee.email ?? "", employee.role]
         .join(" ")
         .toLowerCase()
         .includes(search);
-      
-      if (searchTerm.trim() !== "") {
-        return matchesSearch;
-      }
-
-      const matchesTipo = filterTipo === "all" || employee.type.toLowerCase() === filterTipo.toLowerCase();
-      const matchesCargo = filterCargo === "all" || employee.role.toLowerCase().includes(filterCargo.toLowerCase());
-      const matchesArea = filterArea === "all" || employee.area.toLowerCase().includes(filterArea.toLowerCase());
-      const matchesEstado = filterEstado === "all" || employee.status.toLowerCase() === filterEstado.toLowerCase();
-      const employeeDate = employee.fechaIngreso ? new Date(employee.fechaIngreso) : null;
-      const matchesDesde = !dateDesde || !employeeDate || employeeDate >= dateDesde;
-      const matchesHasta = !dateHasta || !employeeDate || employeeDate <= dateHasta;
-
-      return matchesTipo && matchesCargo && matchesArea && matchesEstado && matchesDesde && matchesHasta;
+      if (searchTerm.trim() !== "") return matchesSearch;
+      const matchesTipo =
+        filterTipo === "all" ||
+        employee.type.toLowerCase() === filterTipo.toLowerCase();
+      const matchesCargo =
+        filterCargo === "all" ||
+        employee.role.toLowerCase().includes(filterCargo.toLowerCase());
+      const matchesEstado =
+        filterEstado === "all" ||
+        employee.status.toLowerCase() === filterEstado.toLowerCase();
+      const employeeDate = employee.fechaIngreso
+        ? new Date(employee.fechaIngreso)
+        : null;
+      const matchesDesde =
+        !dateDesde || !employeeDate || employeeDate >= dateDesde;
+      const matchesHasta =
+        !dateHasta || !employeeDate || employeeDate <= dateHasta;
+      return (
+        matchesTipo &&
+        matchesCargo &&
+        matchesEstado &&
+        matchesDesde &&
+        matchesHasta
+      );
     });
-  }, [empleados, searchTerm, filterTipo, filterCargo, filterArea, filterEstado, dateDesde, dateHasta]);
+  }, [
+    empleados,
+    searchTerm,
+    filterTipo,
+    filterCargo,
+    filterEstado,
+    dateDesde,
+    dateHasta,
+  ]);
 
   const resetFilters = () => {
-    setSearchTerm(''); 
-    setFilterTipo('all'); 
-    setFilterCargo('all'); 
-    setFilterArea('all'); 
-    setFilterEstado('all'); 
-    setDateDesde(undefined); 
+    setSearchTerm("");
+    setFilterTipo("all");
+    setFilterCargo("all");
+    setFilterEstado("all");
+    setDateDesde(undefined);
     setDateHasta(undefined);
   };
 
   const deleteEmpleado = async (id: number) => {
-    setEmpleados((prev) => prev.filter((e) => e.id !== id));
-    // if (!USE_MOCK) await empleadosService.softDelete(id);
+    try {
+      await empleadosService.softDelete(id);
+      await cargarEmpleados();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  const addEmpleado = (empleado: Empleado) => {
-    setEmpleados((prev) => [
-      {
-        ...empleado,
-        fechaIngreso: empleado.fechaIngreso ?? new Date().toISOString().slice(0, 10),
-        origenRegistro: empleado.origenRegistro ?? "admin",
-      },
-      ...prev,
-    ]);
-  };
-
-  const updateEmpleado = (empleado: Empleado) => {
-    setEmpleados((prev) => prev.map((e) => (e.id === empleado.id ? empleado : e)));
-  };
-
-  const generateRegistrationCode = () => {
-    setRegistrationCode(empleadosService.buildDailyRegistrationCode("Administrador"));
-  };
-
-  const approveRegistrationRequest = (requestId: number) => {
-    const request = registrationRequests.find((item) => item.id === requestId);
-    if (!request) return;
-
-    setEmpleados((prev) => [buildEmployeeFromRequest(request, prev), ...prev]);
-    setRegistrationCode((prev) => ({ ...prev, usos: prev.usos + 1 }));
-    setRegistrationRequests((prev) => prev.filter((item) => item.id !== requestId));
-  };
-
-  const rejectRegistrationRequest = (requestId: number, observacion = "Rechazado por administración.") => {
-    setRegistrationRequests((prev) =>
-      prev.map((item) => (item.id === requestId ? { ...item, estado: "Rechazado", observacion } : item))
+  const addEmpleado = (empleado: Empleado) =>
+    setEmpleados((prev) => [empleado, ...prev]);
+  const updateEmpleado = (empleado: Empleado) =>
+    setEmpleados((prev) =>
+      prev.map((e) => (e.id === empleado.id ? empleado : e)),
     );
+
+  const generateRegistrationCode = async () => {
+    try {
+      setRegistrationCode(await empleadosService.generarCodigo());
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  const removeRegistrationRequest = (requestId: number) => {
-    setRegistrationRequests((prev) => prev.filter((item) => item.id !== requestId));
+  const approveRegistrationRequest = async (requestId: number) => {
+    try {
+      await empleadosService.aprobarSolicitud(requestId);
+      await Promise.all([
+        cargarSolicitudes(),
+        cargarEmpleados(),
+        cargarCodigo(),
+      ]);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const rejectRegistrationRequest = async (
+    requestId: number,
+    observacion = "Rechazado por administración.",
+  ) => {
+    try {
+      await empleadosService.rechazarSolicitud(requestId, observacion);
+      await cargarSolicitudes();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const removeRegistrationRequest = async (requestId: number) => {
+    try {
+      await empleadosService.borrarSolicitud(requestId);
+      await cargarSolicitudes();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return {
@@ -143,12 +199,16 @@ export function useEmpleados() {
     isLoading,
     searchTerm,
     setSearchTerm,
-    filterTipo, setFilterTipo,
-    filterCargo, setFilterCargo,
-    filterArea, setFilterArea,
-    filterEstado, setFilterEstado,
-    dateDesde, setDateDesde,
-    dateHasta, setDateHasta,
+    filterTipo,
+    setFilterTipo,
+    filterCargo,
+    setFilterCargo,
+    filterEstado,
+    setFilterEstado,
+    dateDesde,
+    setDateDesde,
+    dateHasta,
+    setDateHasta,
     resetFilters,
     deleteEmpleado,
     addEmpleado,

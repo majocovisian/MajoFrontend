@@ -1,5 +1,3 @@
-// src/features/perfil/types/perfil.types.ts
-
 export interface Hijo {
   id: string;
   nombres: string;
@@ -10,6 +8,7 @@ export interface Hijo {
 export interface Practicante {
   institucion: string;
   carrera: string;
+  ciclo: string | null;
   fecha_inicio: string;
   fecha_fin: string;
 }
@@ -21,7 +20,6 @@ export interface UserProfile {
   estado: string;
   ultimo_login: string | null;
   creado_en: string;
-
   nombres: string;
   apellidos: string;
   fecha_nacimiento: string | null;
@@ -31,28 +29,23 @@ export interface UserProfile {
   nacionalidad: string | null;
   distrito: string | null;
   fecha_ingreso: string;
-
   correo_personal: string | null;
   telefono: string | null;
   whatsapp: string | null;
   telefono_emergencia: string | null;
   contacto_emergencia: string | null;
-
   tipo_documento: string | null;
   numero_documento: string | null;
   fecha_emision: string | null;
   fecha_vencimiento: string | null;
-
   banco: string | null;
   numero_cuenta: string | null;
   cci: string | null;
   tipo_moneda: string | null;
-
   rol: string;
   campana: string | null;
   tipo_empleado: string | null;
   horario: string | null;
-
   practicante: Practicante | null;
   hijos: Hijo[];
 }
@@ -81,4 +74,10 @@ export interface UpdateUsuarioPayload {
   id_tipo_empleado?: number;
   id_campana?: number;
   id_horario?: number;
+  id_ciclo?: number;
+}
+
+export interface SelectOption {
+  id: string;
+  nombre: string;
 }

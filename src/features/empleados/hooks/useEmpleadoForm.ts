@@ -6,6 +6,8 @@ export type EmpleadoFormType = "normal" | "practicante" | "supervisor";
 export interface EmpleadoChild {
   id: number;
   nombre: string;
+  apellidos: string;
+  tipoDocumento: string;
   edad: string;
   dni: string;
 }
@@ -13,9 +15,9 @@ export interface EmpleadoChild {
 export interface EmpleadoFormState {
   nombres: string;
   apellidos: string;
+  fechaNacimiento: string;
   usuarioRed: string;
   cargo: string;
-  area: string;
   horario: string;
   password: string;
   confirmPassword: string;
@@ -24,23 +26,34 @@ export interface EmpleadoFormState {
   email: string;
   telefono: string;
   direccion: string;
-  pais: string;
-  ciudad: string;
+  nacionalidad: string;
+  distrito: string;
   banco: string;
   cci: string;
   institucion: string;
   carrera: string;
+  ciclo: string;
   practicaInicio: string;
+  practicaFin: string;
   hijos: EmpleadoChild[];
   photo: string;
 }
 
+const hijoVacio = (): EmpleadoChild => ({
+  id: Date.now(),
+  nombre: "",
+  apellidos: "",
+  tipoDocumento: "DNI",
+  edad: "",
+  dni: "",
+});
+
 const defaultValues: EmpleadoFormState = {
   nombres: "",
   apellidos: "",
+  fechaNacimiento: "",
   usuarioRed: "",
   cargo: "",
-  area: "",
   horario: "",
   password: "",
   confirmPassword: "",
@@ -49,14 +62,16 @@ const defaultValues: EmpleadoFormState = {
   email: "",
   telefono: "",
   direccion: "",
-  pais: "",
-  ciudad: "",
+  nacionalidad: "",
+  distrito: "",
   banco: "",
   cci: "",
   institucion: "",
   carrera: "",
+  ciclo: "",
   practicaInicio: "",
-  hijos: [{ id: Date.now(), nombre: "", edad: "", dni: "" }],
+  practicaFin: "",
+  hijos: [hijoVacio()],
   photo: "",
 };
 
@@ -64,7 +79,8 @@ function normalizeEmployeeType(type?: string): EmpleadoFormType {
   if (!type) return "normal";
   const t = type.toLowerCase();
   if (t.includes("practicante")) return "practicante";
-  if (t.includes("supervisor") || t.includes("super") || t.includes("admin")) return "supervisor";
+  if (t.includes("supervisor") || t.includes("super") || t.includes("admin"))
+    return "supervisor";
   return "normal";
 }
 
@@ -76,57 +92,70 @@ function splitName(name: string) {
   };
 }
 
-export function useEmpleadoForm(initialEmpleado?: Empleado | null, defaultEmployeeType: EmpleadoFormType = "normal") {
+export function useEmpleadoForm(
+  initialEmpleado?: Empleado | null,
+  defaultEmployeeType: EmpleadoFormType = "normal"
+) {
   const safeInitial = (initialEmpleado ?? {}) as Partial<EmpleadoFormState>;
+  const [employeeType, setEmployeeType] = useState<EmpleadoFormType>(
+    initialEmpleado
+      ? normalizeEmployeeType(initialEmpleado.type)
+      : defaultEmployeeType
+  );
 
-  const [employeeType, setEmployeeType] = useState<EmpleadoFormType>(initialEmpleado ? normalizeEmployeeType(initialEmpleado.type) : defaultEmployeeType);
   const [formValues, setFormValues] = useState<EmpleadoFormState>(() => ({
     ...defaultValues,
     ...splitName(initialEmpleado?.name || ""),
     cargo: initialEmpleado?.role || "",
-    area: initialEmpleado?.area || "",
     horario: initialEmpleado?.horario || "",
     usuarioRed: safeInitial.usuarioRed || "",
     email: safeInitial.email || "",
     telefono: safeInitial.telefono || "",
     direccion: safeInitial.direccion || "",
-    pais: safeInitial.pais || "",
-    ciudad: safeInitial.ciudad || "",
+    nacionalidad: safeInitial.nacionalidad || "",
+    distrito: safeInitial.distrito || "",
     banco: safeInitial.banco || "",
     cci: safeInitial.cci || "",
     institucion: safeInitial.institucion || "",
     carrera: safeInitial.carrera || "",
+    ciclo: safeInitial.ciclo || "",
     practicaInicio: safeInitial.practicaInicio || "",
-    hijos: safeInitial.hijos?.length ? safeInitial.hijos.map((child) => ({ ...child, id: child.id || Date.now() })) : defaultValues.hijos,
+    practicaFin: safeInitial.practicaFin || "",
+    photo: safeInitial.photo || "",
+    hijos: safeInitial.hijos?.length
+      ? safeInitial.hijos.map((c) => ({
+          ...c,
+          tipoDocumento: c.tipoDocumento || "DNI",
+          id: c.id || Date.now(),
+        }))
+      : defaultValues.hijos,
   }));
-  const [isPadreMadre, setIsPadreMadre] = useState(Boolean(safeInitial.hijos?.length));
 
-  const setField = <K extends keyof EmpleadoFormState>(field: K, value: EmpleadoFormState[K]) => {
-    setFormValues((prev) => ({ ...prev, [field]: value }));
-  };
+  const [isPadreMadre, setIsPadreMadre] = useState(
+    Boolean(safeInitial.hijos?.length)
+  );
 
-  const updateChild = (id: number, field: keyof EmpleadoChild, value: string) => {
+  const setField = <K extends keyof EmpleadoFormState>(
+    field: K,
+    value: EmpleadoFormState[K]
+  ) => setFormValues((prev) => ({ ...prev, [field]: value }));
+
+  const updateChild = (id: number, field: keyof EmpleadoChild, value: string) =>
     setFormValues((prev) => ({
       ...prev,
-      hijos: prev.hijos.map((child) =>
-        child.id === id ? { ...child, [field]: value } : child
+      hijos: prev.hijos.map((c) =>
+        c.id === id ? { ...c, [field]: value } : c
       ),
     }));
-  };
 
-  const addChild = () => {
-    setFormValues((prev) => ({
-      ...prev,
-      hijos: [...prev.hijos, { id: Date.now(), nombre: "", edad: "", dni: "" }],
-    }));
-  };
+  const addChild = () =>
+    setFormValues((prev) => ({ ...prev, hijos: [...prev.hijos, hijoVacio()] }));
 
-  const removeChild = () => {
+  const removeChild = () =>
     setFormValues((prev) => ({
       ...prev,
       hijos: prev.hijos.length > 1 ? prev.hijos.slice(0, -1) : prev.hijos,
     }));
-  };
 
   return {
     employeeType,

@@ -11,10 +11,14 @@ let socketBanos: Socket | null = null;
 let socketCatalogos: Socket | null = null;
 let socketComisiones: Socket | null = null;
 let socketHonorarios: Socket | null = null;
+let socketPerfiles: Socket | null = null;
 
 const options = {
-  transports: ["websocket"],
-  withCredentials: true,
+  transports: ["websocket", "polling"],
+  withCredentials: false,
+  reconnection: true,
+  reconnectionDelay: 1000,
+  reconnectionAttempts: 5,
 };
 
 export const getSocket = (): Socket | null => {
@@ -101,6 +105,20 @@ export const getSocketHonorarios = (): Socket | null => {
   return socketHonorarios;
 };
 
+export const getSocketPerfiles = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketPerfiles) {
+    socketPerfiles = io(SOCKET_URL, options);
+    socketPerfiles.on("connect_error", (err) => {
+      console.error("[socket:perfiles] error de conexión:", err.message);
+    });
+    socketPerfiles.on("perfil_actualizado", (data) => {
+      console.log("[socket:perfiles] perfil actualizado:", data);
+    });
+  }
+  return socketPerfiles;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -118,6 +136,8 @@ export const disconnectSockets = () => {
   socketComisiones = null;
   socketHonorarios?.disconnect();
   socketHonorarios = null;
+  socketPerfiles?.disconnect();
+  socketPerfiles = null;
 };
 
 export const initSocket = getSocket;
@@ -148,6 +168,9 @@ if (typeof window !== "undefined") {
     },
     get estadisticas() {
       return socketEstadisticas;
+    },
+    get perfiles() {
+      return socketPerfiles;
     },
   };
 }

@@ -33,7 +33,6 @@ import { CalendarDayStatus } from "@/types/asistencia.types";
 import {
   EMPLEADO_TIPOS,
   EMPLEADO_CARGOS,
-  EMPLEADO_AREAS,
   EMPLEADO_ESTADOS,
 } from "../constants/empleados.constants";
 import { useEmpleados } from "../hooks/useEmpleados";
@@ -59,8 +58,6 @@ export function AdminEmpleados() {
     setFilterTipo,
     filterCargo,
     setFilterCargo,
-    filterArea,
-    setFilterArea,
     filterEstado,
     setFilterEstado,
     dateDesde,
@@ -79,7 +76,6 @@ export function AdminEmpleados() {
 
   const { formattedTime, formattedDate } = useClock();
 
-  // Modals state
   const [isViewModalOpen, setIsViewModalOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] =
     React.useState<Empleado | null>(null);
@@ -185,8 +181,8 @@ export function AdminEmpleados() {
               Lista de empleados
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Filtra por tipo, cargo, área y estado para encontrar al
-              colaborador correcto.
+              Filtra por tipo, cargo y estado para encontrar al colaborador
+              correcto.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -209,15 +205,6 @@ export function AdminEmpleados() {
               )}
             </Button>
 
-            {/* Boton agregar supervisor desactivado 
-            <Button
-              onClick={() => handleOpenAddEdit(undefined, "supervisor")}
-              variant="outline"
-              className="rounded-full border-[#004a99]/20 px-5 py-3 text-sm font-black uppercase text-[#004a99] shadow-sm transition hover:bg-[#004a99]/5"
-            >
-              <UserPlus className="mr-2 h-4 w-4" /> Nuevo supervisor
-            </Button>
-            */}
             <Button
               onClick={() => handleOpenAddEdit(undefined, "normal")}
               className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md transition hover:bg-[#0056b3]"
@@ -241,12 +228,6 @@ export function AdminEmpleados() {
                 items={EMPLEADO_CARGOS}
                 value={filterCargo}
                 onChange={setFilterCargo}
-              />
-              <SelectFilter
-                placeholder="Área"
-                items={EMPLEADO_AREAS}
-                value={filterArea}
-                onChange={setFilterArea}
               />
               <SelectFilter
                 placeholder="Estado"
@@ -343,7 +324,6 @@ export function AdminEmpleados() {
   );
 }
 
-// Helpers locales para el contenedor
 function SelectFilter({
   placeholder,
   items,

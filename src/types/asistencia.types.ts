@@ -1,4 +1,12 @@
 // src/types/asistencia.types.ts
+export type CalendarDayStatus =
+  | "presente"
+  | "tarde"
+  | "ausente"
+  | "vacaciones"
+  | "feriado"
+  | "none";
+
 export type TipoMarca =
   | "entrada"
   | "inicio_break"

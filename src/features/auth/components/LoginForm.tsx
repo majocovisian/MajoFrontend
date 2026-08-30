@@ -94,24 +94,6 @@ export function LoginForm({ className }: { className?: string }) {
               required
               className="h-12 border-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-gray-400 bg-background"
             />
-            <div className="flex items-center justify-between mt-2 px-1">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <Checkbox
-                  id="remember"
-                  className="border-gray-300 data-[state=checked]:bg-black"
-                />
-                <span className="text-xs text-gray-500 group-hover:text-gray-700">
-                  Recuerdame
-                </span>
-              </label>
-              <a
-                href="#"
-                className="relative text-xs text-gray-500 font-medium group py-1"
-              >
-                ¿Olvidaste tu contraseña?
-                <span className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-black transition-all duration-300 group-hover:w-full"></span>
-              </a>
-            </div>
           </Field>
         </div>
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Shield, Landmark } from "lucide-react";
+import { Shield, Landmark, Hash } from "lucide-react";
 import { UserProfile } from "../types/perfil.types";
 
 interface Props {
@@ -38,11 +38,17 @@ export function PerfilSecurityData({ profile }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-6">
-        <div className="flex items-center gap-2 pb-2 border-b-2 border-border">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-700 text-white">
-            <Shield size={14} />
+        <div
+          className="flex items-center gap-2 pb-2 border-b-2"
+          style={{ borderColor: "rgba(79,70,229,0.3)" }}
+        >
+          <div
+            className="flex h-8 w-8 items-center justify-center rounded-md text-white"
+            style={{ backgroundColor: "#4f46e5" }}
+          >
+            <Shield size={18} />
           </div>
-          <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-widest">
             Cuenta
           </h3>
         </div>
@@ -54,18 +60,25 @@ export function PerfilSecurityData({ profile }: Props) {
           />
         </div>
       </div>
+
       <div className="space-y-6">
-        <div className="flex items-center gap-2 pb-2 border-b-2 border-emerald-200 dark:border-emerald-800">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-600 text-white">
-            <Landmark size={14} />
+        <div
+          className="flex items-center gap-2 pb-2 border-b-2"
+          style={{ borderColor: "rgba(13,148,136,0.3)" }}
+        >
+          <div
+            className="flex h-8 w-8 items-center justify-center rounded-md text-white"
+            style={{ backgroundColor: "#0d9488" }}
+          >
+            <Landmark size={18} />
           </div>
-          <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-widest">
             Datos Bancarios
           </h3>
         </div>
         <div className="space-y-4 pl-1">
           <DetailItem label="Banco" value={profile.banco} icon={Landmark} />
-          <DetailItem label="CCI" value={profile.cci} />
+          <DetailItem label="CCI" value={profile.cci} icon={Hash} />
         </div>
       </div>
     </div>

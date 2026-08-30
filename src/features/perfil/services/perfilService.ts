@@ -12,7 +12,6 @@ function mapResponse(data: any): UserProfile {
     estado: data.estado ?? "activo",
     ultimo_login: data.ultimo_login,
     creado_en: data.creado_en ?? "",
-
     nombres: data.nombres ?? "",
     apellidos: data.apellidos ?? "",
     fecha_nacimiento: data.fecha_nacimiento,
@@ -22,28 +21,23 @@ function mapResponse(data: any): UserProfile {
     nacionalidad: data.nacionalidad,
     distrito: data.distrito,
     fecha_ingreso: data.fecha_ingreso ?? "",
-
     correo_personal: data.correo_personal,
     telefono: data.telefono,
     whatsapp: data.whatsapp,
     telefono_emergencia: data.telefono_emergencia,
     contacto_emergencia: data.contacto_emergencia,
-
     tipo_documento: data.tipo_documento,
     numero_documento: data.numero_documento,
     fecha_emision: data.fecha_emision,
     fecha_vencimiento: data.fecha_vencimiento,
-
     banco: data.banco,
     numero_cuenta: data.numero_cuenta,
     cci: data.cci,
     tipo_moneda: data.tipo_moneda,
-
     rol: data.rol ?? "",
     campana: data.campana,
     tipo_empleado: data.tipo_empleado,
     horario: data.horario,
-
     practicante: data.practicante,
     hijos: data.hijos ?? [],
   };
@@ -81,9 +75,8 @@ export const perfilService = {
     const formData = new FormData();
     formData.append("foto", file);
 
-    const data = (await api.post(`/usuarios/${id}/foto`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    })) as any;
+    // ✅ CORRECCIÓN: Sin headers manuales. Axios detecta FormData automáticamente
+    const data = (await api.post(`/usuarios/${id}/foto`, formData)) as any;
 
     return mapResponse(data.usuario);
   },

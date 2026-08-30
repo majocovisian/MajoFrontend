@@ -8,7 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { CodigoRegistroDiario, SolicitudRegistroEmpleado } from "@/types/empleado.types";
+import type {
+  CodigoRegistroDiario,
+  SolicitudRegistroEmpleado,
+} from "@/types/empleado.types";
 import { RegistrationCodePanel } from "./RegistrationCodePanel";
 import { RegistrationRequestsPanel } from "./RegistrationRequestsPanel";
 
@@ -46,7 +49,8 @@ export function RegistrationRequestsModal({
                 Solicitudes de registro
               </DialogTitle>
               <DialogDescription className="mt-2 text-sm font-medium text-slate-500">
-                Administra el código diario y aprueba o rechaza las cuentas creadas por los usuarios.
+                Administra el código diario y aprueba o rechaza las cuentas
+                creadas por los usuarios.
               </DialogDescription>
             </div>
           </div>

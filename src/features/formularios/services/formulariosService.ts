@@ -50,39 +50,63 @@ export const CATALOGOS_META: CatalogoMeta[] = [
     description: "Clasificación de anuncios internos",
     group: "Comunicación",
   },
+  {
+    key: "distrito",
+    label: "Distritos",
+    description: "Distritos disponibles para domicilio del empleado",
+    group: "RRHH",
+  },
+  {
+    key: "instituto",
+    label: "Institutos",
+    description: "Institutos y universidades para practicantes",
+    group: "Prácticas",
+  },
+  {
+    key: "carrera",
+    label: "Carreras",
+    description: "Carreras asociadas a cada instituto",
+    group: "Prácticas",
+  },
+  {
+    key: "ciclo",
+    label: "Ciclos",
+    description: "Ciclos académicos para practicantes",
+    group: "Prácticas",
+  },
 ];
 
 export const formulariosService = {
   getCatalogosMeta: () => CATALOGOS_META,
-
   getCatalogo: async (endpoint: string) => {
-    // El interceptor de axios (lib/api.ts) ya devuelve response.data directamente
     const data = await api.get(endpoint);
     return data || [];
   },
-
-  createCatalogoItem: async (endpoint: string, data: { name: string }) => {
-    const created = await api.post(endpoint, { nombre: data.name });
+  createCatalogoItem: async (
+    endpoint: string,
+    data: { name: string; parentId?: number },
+  ) => {
+    const body: Record<string, unknown> = { nombre: data.name };
+    if (data.parentId !== undefined) body.id_instituto = data.parentId;
+    const created = await api.post(endpoint, body);
     return created as unknown as OptionItem;
   },
-
   updateCatalogoItem: async (
     endpoint: string,
     id: string,
-    data: { name: string },
+    data: { name: string; parentId?: number },
   ) => {
-    const updated = await api.put(`${endpoint}/${id}`, { nombre: data.name });
+    const body: Record<string, unknown> = { nombre: data.name };
+    if (data.parentId !== undefined) body.id_instituto = data.parentId;
+    const updated = await api.put(`${endpoint}/${id}`, body);
     return updated as unknown as OptionItem;
   },
-
   deleteCatalogoItem: async (endpoint: string, id: string) => {
     await formulariosService.setActivoCatalogoItem(endpoint, id, false);
   },
-
   reactivarCatalogoItem: async (endpoint: string, id: string) => {
     await formulariosService.setActivoCatalogoItem(endpoint, id, true);
   },
-
   setActivoCatalogoItem: async (
     endpoint: string,
     id: string,

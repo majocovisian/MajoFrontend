@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { usePerfil } from "../hooks/usePerfil";
+import { useFormularios } from "@/features/formularios/hooks/useFormularios";
 import { PerfilSidebar } from "./PerfilSidebar";
 import { PerfilQuickStats } from "./PerfilQuickStats";
 import { PerfilPersonalData } from "./PerfilPersonalData";
@@ -16,6 +17,7 @@ import {
   AlertCircle,
   Baby,
   GraduationCap,
+  Briefcase,
 } from "lucide-react";
 
 function EditableField({
@@ -53,6 +55,50 @@ function EditableField({
   );
 }
 
+function SelectField({
+  label,
+  value,
+  name,
+  options,
+  onChange,
+  placeholder = "Seleccionar...",
+  disabled,
+}: {
+  label: string;
+  value: number | "";
+  name: keyof UpdateUsuarioPayload;
+  options: { id: number; name: string }[];
+  onChange: (
+    name: keyof UpdateUsuarioPayload,
+    value: number | undefined,
+  ) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex flex-col space-y-1.5">
+      <label className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">
+        {label}
+      </label>
+      <select
+        value={value}
+        disabled={disabled}
+        onChange={(e) =>
+          onChange(name, e.target.value ? Number(e.target.value) : undefined)
+        }
+        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm font-medium focus:border-[#004a99] focus:outline-none focus:ring-2 focus:ring-[#004a99]/20"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((opt) => (
+          <option key={opt.id} value={opt.id}>
+            {opt.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function InfoItem({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex flex-col space-y-0.5">
@@ -85,7 +131,12 @@ function calcAntiguedad(fechaIngreso: string): string {
 
 export function PerfilContainer() {
   const { profile, loading, error, updateProfile, uploadFoto } = usePerfil();
+  const { data: catalogos } = useFormularios();
   const [currentTime, setCurrentTime] = React.useState(new Date());
+  const originalIdsRef = React.useRef<{
+    id_distrito?: number;
+    id_banco?: number;
+  }>({});
   const [isEditing, setIsEditing] = React.useState(false);
   const [formValues, setFormValues] = React.useState<UpdateUsuarioPayload>({});
   const [saving, setSaving] = React.useState(false);
@@ -96,6 +147,20 @@ export function PerfilContainer() {
 
   React.useEffect(() => {
     if (profile.id) {
+      const matchByName = (
+        list: { id: number; name: string }[] | undefined,
+        name: string | null,
+      ) =>
+        name
+          ? list?.find(
+              (o) => o.name.trim().toLowerCase() === name.trim().toLowerCase(),
+            )?.id
+          : undefined;
+
+      const id_distrito = matchByName(catalogos?.distrito, profile.distrito);
+      const id_banco = matchByName(catalogos?.banco, profile.banco);
+      originalIdsRef.current = { id_distrito, id_banco };
+
       setFormValues({
         nombres: profile.nombres,
         apellidos: profile.apellidos,
@@ -109,9 +174,11 @@ export function PerfilContainer() {
         numero_documento: profile.numero_documento ?? "",
         cci: profile.cci ?? "",
         numero_cuenta: profile.numero_cuenta ?? "",
+        id_distrito,
+        id_banco,
       });
     }
-  }, [profile]);
+  }, [profile, catalogos]);
 
   React.useEffect(() => {
     if (successMsg) {
@@ -152,14 +219,26 @@ export function PerfilContainer() {
     const rol = profile.rol?.toLowerCase();
     if (rol === "admin") return "Administrador";
     if (rol === "supervisor") return "Supervisor";
+    if (profile.rol) {
+      return (
+        profile.rol.charAt(0).toUpperCase() + profile.rol.slice(1).toLowerCase()
+      );
+    }
     return profile.tipo_empleado
       ? profile.tipo_empleado.replace(/_/g, " ")
-      : profile.rol || "Colaborador";
+      : "Colaborador";
   };
 
   const handleFieldChange = (
     name: keyof UpdateUsuarioPayload,
     value: string,
+  ) => {
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSelectChange = (
+    name: keyof UpdateUsuarioPayload,
+    value: number | undefined,
   ) => {
     setFormValues((prev) => ({ ...prev, [name]: value }));
   };
@@ -179,8 +258,13 @@ export function PerfilContainer() {
     setErrorMsg(null);
     try {
       await uploadFoto(file);
-      window.location.reload();
-    } catch {
+      setSuccessMsg("Foto actualizada correctamente");
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } catch (err) {
+      console.error("Error al subir foto:", err);
       setErrorMsg("Error al subir la foto");
     } finally {
       setUploading(false);
@@ -209,6 +293,8 @@ export function PerfilContainer() {
       numero_documento: profile.numero_documento ?? "",
       cci: profile.cci ?? "",
       numero_cuenta: profile.numero_cuenta ?? "",
+      id_distrito: originalIdsRef.current.id_distrito,
+      id_banco: originalIdsRef.current.id_banco,
     });
   };
 
@@ -244,14 +330,23 @@ export function PerfilContainer() {
       if (formValues.cci !== (profile.cci ?? "")) payload.cci = formValues.cci;
       if (formValues.numero_cuenta !== (profile.numero_cuenta ?? ""))
         payload.numero_cuenta = formValues.numero_cuenta;
+      if (formValues.id_distrito !== originalIdsRef.current.id_distrito)
+        payload.id_distrito = formValues.id_distrito;
+      if (formValues.id_banco !== originalIdsRef.current.id_banco)
+        payload.id_banco = formValues.id_banco;
+
       if (Object.keys(payload).length === 0) {
         setSuccessMsg("No hay cambios para guardar");
         setIsEditing(false);
         return;
       }
+
       await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
-      setIsEditing(false);
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
     } catch {
       setErrorMsg("Error al guardar los cambios");
     } finally {
@@ -301,17 +396,29 @@ export function PerfilContainer() {
   return (
     <div className="relative h-auto w-full font-inter p-4 md:p-6 lg:p-8 space-y-6 bg-transparent animate-in fade-in duration-500">
       {successMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:bg-emerald-950 dark:border-emerald-800">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-          <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+        <div
+          className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl shadow-lg animate-in slide-in-from-top-2 duration-300 px-5 py-3"
+          style={{
+            backgroundColor: "#ecfdf5",
+            border: "1px solid #a7f3d0",
+          }}
+        >
+          <CheckCircle2 className="h-5 w-5" style={{ color: "#059669" }} />
+          <p className="text-sm font-bold" style={{ color: "#047857" }}>
             {successMsg}
           </p>
         </div>
       )}
       {errorMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:bg-red-950 dark:border-red-800">
-          <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400" />
-          <p className="text-sm font-bold text-red-600 dark:text-red-300">
+        <div
+          className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl shadow-lg animate-in slide-in-from-top-2 duration-300 px-5 py-3"
+          style={{
+            backgroundColor: "#fef2f2",
+            border: "1px solid #fecaca",
+          }}
+        >
+          <AlertCircle className="h-5 w-5" style={{ color: "#ef4444" }} />
+          <p className="text-sm font-bold" style={{ color: "#b91c1c" }}>
             {errorMsg}
           </p>
         </div>
@@ -376,7 +483,10 @@ export function PerfilContainer() {
                 {isEditing ? (
                   <section className="space-y-6">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 pb-2 border-b-2 border-[#004a99]/10 w-full">
+                      <div
+                        className="flex items-center gap-2 pb-2 border-b-2 w-full"
+                        style={{ borderColor: "rgba(0,74,153,0.1)" }}
+                      >
                         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#004a99] text-white">
                           <UserCircle size={14} />
                         </div>
@@ -426,6 +536,14 @@ export function PerfilContainer() {
                         onChange={handleFieldChange}
                         placeholder="Dirección completa"
                       />
+                      <SelectField
+                        label="Distrito"
+                        name="id_distrito"
+                        value={formValues.id_distrito ?? ""}
+                        options={catalogos?.distrito ?? []}
+                        onChange={handleSelectChange}
+                        placeholder="Seleccionar distrito..."
+                      />
                     </div>
                   </section>
                 ) : (
@@ -433,8 +551,14 @@ export function PerfilContainer() {
                 )}
                 {isEditing ? (
                   <section className="space-y-6">
-                    <div className="flex items-center gap-2 pb-2 border-b-2 border-[#00a3e0]/10">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#00a3e0] text-white">
+                    <div
+                      className="flex items-center gap-2 pb-2 border-b-2"
+                      style={{ borderColor: "rgba(0,163,224,0.1)" }}
+                    >
+                      <div
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                        style={{ backgroundColor: "#00a3e0" }}
+                      >
                         <UserCircle size={14} />
                       </div>
                       <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
@@ -487,8 +611,14 @@ export function PerfilContainer() {
               <div className="space-y-8">
                 {isEditing ? (
                   <section className="space-y-6">
-                    <div className="flex items-center gap-2 pb-2 border-b-2 border-emerald-200">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-600 text-white">
+                    <div
+                      className="flex items-center gap-2 pb-2 border-b-2"
+                      style={{ borderColor: "rgba(13,148,136,0.3)" }}
+                    >
+                      <div
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                        style={{ backgroundColor: "#0d9488" }}
+                      >
                         <UserCircle size={14} />
                       </div>
                       <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
@@ -496,13 +626,23 @@ export function PerfilContainer() {
                       </h3>
                     </div>
                     <div className="grid gap-3">
-                      <EditableField
-                        label="Número de Cuenta"
-                        name="numero_cuenta"
-                        value={formValues.numero_cuenta ?? ""}
-                        onChange={handleFieldChange}
-                        placeholder="Número de cuenta"
+                      <SelectField
+                        label="Banco"
+                        name="id_banco"
+                        value={formValues.id_banco ?? ""}
+                        options={catalogos?.banco ?? []}
+                        onChange={handleSelectChange}
+                        placeholder="Seleccionar banco..."
                       />
+                      {profile.numero_cuenta && (
+                        <EditableField
+                          label="Número de Cuenta"
+                          name="numero_cuenta"
+                          value={formValues.numero_cuenta ?? ""}
+                          onChange={handleFieldChange}
+                          placeholder="Número de cuenta"
+                        />
+                      )}
                       <EditableField
                         label="CCI"
                         name="cci"
@@ -516,27 +656,35 @@ export function PerfilContainer() {
                   <PerfilSecurityData profile={sidebarProfile} />
                 )}
                 <section className="space-y-4">
-                  <div className="flex items-center gap-2 pb-2 border-b-2 border-border">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-600 text-white">
-                      <GraduationCap size={14} />
+                  <div
+                    className="flex items-center gap-2 pb-2 border-b-2"
+                    style={{ borderColor: "rgba(124,58,237,0.3)" }}
+                  >
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-md text-white"
+                      style={{ backgroundColor: "#7c3aed" }}
+                    >
+                      <Briefcase size={18} />
                     </div>
-                    <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
+                    <h3 className="text-sm font-black text-foreground uppercase tracking-widest">
                       Información Laboral
                     </h3>
                   </div>
                   <div className="grid grid-cols-2 gap-4 pl-1">
                     <InfoItem label="Rol" value={profile.rol} />
                     <InfoItem label="Campaña" value={profile.campana} />
-                    <InfoItem
-                      label="Nacionalidad"
-                      value={profile.nacionalidad}
-                    />
                   </div>
                 </section>
                 {profile.practicante && (
                   <section className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b-2 border-purple-200">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-purple-600 text-white">
+                    <div
+                      className="flex items-center gap-2 pb-2 border-b-2"
+                      style={{ borderColor: "rgba(192,38,211,0.3)" }}
+                    >
+                      <div
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                        style={{ backgroundColor: "#c026d3" }}
+                      >
                         <GraduationCap size={14} />
                       </div>
                       <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">
@@ -565,8 +713,14 @@ export function PerfilContainer() {
                 )}
                 {profile.hijos.length > 0 && (
                   <section className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b-2 border-pink-200">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-pink-500 text-white">
+                    <div
+                      className="flex items-center gap-2 pb-2 border-b-2"
+                      style={{ borderColor: "rgba(236,72,153,0.3)" }}
+                    >
+                      <div
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                        style={{ backgroundColor: "#ec4899" }}
+                      >
                         <Baby size={14} />
                       </div>
                       <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">

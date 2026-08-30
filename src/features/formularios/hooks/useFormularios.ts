@@ -16,6 +16,7 @@ interface BackendCatalogoItem {
   nombre: string;
   descripcion?: string | null;
   activo?: boolean;
+  id_instituto?: string | number | null;
 }
 
 const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
@@ -27,7 +28,22 @@ const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
   banco: "/catalogos/banco",
   "tarea-categoria": "/catalogos/tarea-categoria",
   "tipo-noticia": "/catalogos/tipo-noticia",
+  distrito: "/catalogos/distrito",
+  instituto: "/catalogos/instituto",
+  carrera: "/catalogos/carrera",
+  ciclo: "/catalogos/ciclo",
 };
+
+const mapBackendItem = (item: BackendCatalogoItem): OptionItem => ({
+  id: Number(item.id),
+  name: item.nombre,
+  description: item.descripcion || undefined,
+  activo: item.activo !== false,
+  parentId:
+    item.id_instituto !== undefined && item.id_instituto !== null
+      ? Number(item.id_instituto)
+      : undefined,
+});
 
 export function useFormularios() {
   const [data, setData] = useState<CatalogosFormularios>({
@@ -39,8 +55,11 @@ export function useFormularios() {
     banco: [],
     "tarea-categoria": [],
     "tipo-noticia": [],
+    distrito: [],
+    instituto: [],
+    carrera: [],
+    ciclo: [],
   });
-
   const [isLoading, setIsLoading] = useState(true);
   const [categoria, setCategoria] = useState<CatalogoKey>("campanas");
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -50,34 +69,22 @@ export function useFormularios() {
     async function fetchCatalogos() {
       setIsLoading(true);
       const keys = Object.keys(CATALOGO_ENDPOINTS) as CatalogoKey[];
-
-      // Promise.allSettled: si un catálogo falla, los demás igual se cargan
       const results = await Promise.allSettled(
         keys.map(async (key) => {
           const endpoint = CATALOGO_ENDPOINTS[key];
           const raw = await formulariosService.getCatalogo(endpoint);
-
           if (!Array.isArray(raw)) {
             throw new Error(
               `Respuesta inesperada en ${endpoint}: se esperaba un array y llegó ${typeof raw} -> ${JSON.stringify(raw).slice(0, 200)}`,
             );
           }
-
           const items: OptionItem[] = (raw as BackendCatalogoItem[]).map(
-            (item) => ({
-              id: Number(item.id),
-              name: item.nombre,
-              description: item.descripcion || undefined,
-              activo: item.activo !== false,
-            }),
+            mapBackendItem,
           );
-
           return { key, items };
         }),
       );
-
       const mappedData = {} as CatalogosFormularios;
-
       results.forEach((result, index) => {
         const key = keys[index];
         if (result.status === "fulfilled") {
@@ -90,7 +97,6 @@ export function useFormularios() {
           mappedData[key] = [];
         }
       });
-
       setData(mappedData);
       setIsLoading(false);
     }
@@ -119,25 +125,17 @@ export function useFormularios() {
           return { ...prev, [catalogo]: list };
         }
 
-        const item: OptionItem = {
-          id,
-          name: payload.nombre,
-          description: payload.descripcion || undefined,
-          activo: payload.activo !== false,
-        };
-
+        const item = mapBackendItem(payload);
         if (index !== -1) {
           list[index] = item;
         } else {
           list.push(item);
         }
-
         return { ...prev, [catalogo]: list };
       });
     };
 
     socket.on("catalogo:actualizado", handleCatalogoActualizado);
-
     return () => {
       socket.off("catalogo:actualizado", handleCatalogoActualizado);
     };
@@ -156,11 +154,14 @@ export function useFormularios() {
   );
 
   const addOption = useCallback(
-    async (name: string) => {
+    async (name: string, parentId?: number) => {
       if (!name.trim()) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
-        await formulariosService.createCatalogoItem(endpoint, { name });
+        await formulariosService.createCatalogoItem(endpoint, {
+          name,
+          parentId,
+        });
       } catch (error) {
         console.error(`Error creando en ${categoria}:`, error);
         throw error;
@@ -175,9 +176,7 @@ export function useFormularios() {
       const confirmed = window.confirm(
         `¿Estás seguro de desactivar "${item?.name}"?`,
       );
-
       if (!confirmed) return;
-
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
         await formulariosService.deleteCatalogoItem(endpoint, id.toString());
@@ -190,12 +189,13 @@ export function useFormularios() {
   );
 
   const updateOption = useCallback(
-    async (id: number, newName: string) => {
+    async (id: number, newName: string, parentId?: number) => {
       if (!newName.trim()) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
         await formulariosService.updateCatalogoItem(endpoint, id.toString(), {
           name: newName,
+          parentId,
         });
         setEditingId(null);
       } catch (error) {
@@ -225,12 +225,9 @@ export function useFormularios() {
         const list = [...(prev[categoria] || [])];
         const draggedIndex = list.findIndex((o) => o.id === draggedId);
         const targetIndex = list.findIndex((o) => o.id === targetId);
-
         if (draggedIndex === -1 || targetIndex === -1) return prev;
-
         const [draggedItem] = list.splice(draggedIndex, 1);
         list.splice(targetIndex, 0, draggedItem);
-
         return { ...prev, [categoria]: list };
       });
     },
@@ -252,6 +249,7 @@ export function useFormularios() {
     reorderOptions,
     mostrarInactivos,
     setMostrarInactivos,
+    data,
     isLoading,
   };
 }

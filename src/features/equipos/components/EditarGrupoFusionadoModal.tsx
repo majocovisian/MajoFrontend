@@ -1,13 +1,6 @@
-// src/features/equipos/components/EditarGrupoFusionadoModal.tsx
 "use client";
-
 import * as React from "react";
-import {
-  Merge,
-  UsersRound,
-  PlusCircle,
-  Trash2,
-} from "lucide-react";
+import { Merge, UsersRound, PlusCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -57,9 +50,7 @@ export function EditarGrupoFusionadoModal({
 
   React.useEffect(() => {
     if (!grupo || !isOpen) return;
-
     setNombreGrupo(grupo.nombre || "");
-
     const ids = new Set(
       (grupo.equiposOriginales || []).map((eq) => eq.equipoId),
     );
@@ -69,14 +60,12 @@ export function EditarGrupoFusionadoModal({
 
   if (!grupo) return null;
 
-  // Equipos actualmente en el grupo (según estado local)
   const equiposEnGrupo = (equipos || []).filter((eq) =>
     equiposEnGrupoIds.has(eq.id),
   );
 
-  // Equipos disponibles (no en el grupo)
   const equiposDisponibles = (equipos || []).filter(
-    (eq) => !equiposEnGrupoIds.has(eq.id) && eq.estado !== "Reestructuración",
+    (eq) => !equiposEnGrupoIds.has(eq.id) && eq.estado === "Activo",
   );
 
   const handleQuitarDelGrupo = (equipoId: string) => {
@@ -97,8 +86,6 @@ export function EditarGrupoFusionadoModal({
 
   const handleSubmit = () => {
     if (!nombreGrupo.trim() || equiposEnGrupoIds.size < 1) return;
-
-    // Calcular qué equipos se agregan y cuáles se quitan
     const agregarEquipos = [...equiposEnGrupoIds]
       .filter((id) => !equiposOriginalesIds.has(id))
       .map((id) => {
@@ -108,16 +95,13 @@ export function EditarGrupoFusionadoModal({
           supervisorId: eq?.supervisor?.id || "",
         };
       });
-
     const quitarEquipos = [...equiposOriginalesIds].filter(
       (id) => !equiposEnGrupoIds.has(id),
     );
-
     const data: any = {};
     if (nombreGrupo !== grupo.nombre) data.nombre = nombreGrupo;
     if (agregarEquipos.length > 0) data.agregarEquipos = agregarEquipos;
     if (quitarEquipos.length > 0) data.quitarEquipos = quitarEquipos;
-
     onGuardar(grupo.id, data);
     onClose();
   };
@@ -142,51 +126,49 @@ export function EditarGrupoFusionadoModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[min(700px,calc(100vw-2rem))]! max-w-[min(700px,calc(100vw-2rem))]! overflow-hidden rounded-xl p-0">
+      <DialogContent className="w-[min(700px,calc(100vw-2rem))]! max-w-[min(700px,calc(100vw-2rem))]! overflow-hidden rounded-xl p-0 dark:border-slate-800 dark:bg-slate-900">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-sky-400">
             <Merge size={20} /> Editar Grupo Fusionado
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm dark:text-slate-400">
             Modifica el nombre del grupo o agrega/remueve equipos.
           </DialogDescription>
         </DialogHeader>
 
         <div className="max-h-[70vh] space-y-5 overflow-y-auto p-6">
-          {/* Nombre del grupo */}
           <div>
-            <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
               Nombre del grupo fusionado
             </Label>
             <Input
               value={nombreGrupo}
               onChange={(e) => setNombreGrupo(e.target.value)}
               placeholder="Ej: Equipo Unificado Ventas"
-              className="rounded-lg font-bold"
+              className="rounded-lg text-sm font-bold dark:border-slate-700 dark:bg-slate-950 dark:text-white"
             />
           </div>
 
-          {/* Equipos en el grupo */}
           <div>
-            <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
               Equipos en el grupo ({equiposEnGrupo.length})
             </Label>
-            <div className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+            <div className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800 dark:bg-slate-950">
               {equiposEnGrupo.map((equipo) => (
                 <div
                   key={equipo.id}
-                  className="flex items-center justify-between rounded-lg border border-[#004a99]/10 bg-[#004a99]/5 p-3"
+                  className="flex items-center justify-between rounded-lg border border-[#004a99]/10 bg-[#004a99]/5 p-3 dark:border-sky-500/20 dark:bg-sky-500/10"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#004a99] text-white">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#004a99] text-white dark:bg-sky-600">
                       <UsersRound size={16} />
                     </div>
                     <div>
                       <p className="text-sm font-black text-slate-900 dark:text-white">
                         {equipo.supervisor?.nombre || "Sin Asignar"}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-slate-500">
-                        <span className="inline-flex items-center rounded-full bg-[#004a99]/10 px-2 py-0.5 text-[9px] font-black uppercase text-[#004a99]">
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center rounded-full bg-[#004a99]/10 px-2 py-0.5 text-xs font-black uppercase text-[#004a99] dark:bg-sky-500/20 dark:text-sky-400">
                           {equipo.nombre}
                         </span>
                         <span>·</span>
@@ -197,7 +179,7 @@ export function EditarGrupoFusionadoModal({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-lg"
+                    className="h-8 w-8 p-0 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-lg dark:hover:bg-red-950/30 dark:hover:text-red-400"
                     onClick={() => handleQuitarDelGrupo(equipo.id)}
                     title="Quitar del grupo"
                   >
@@ -206,37 +188,36 @@ export function EditarGrupoFusionadoModal({
                 </div>
               ))}
               {equiposEnGrupo.length === 0 && (
-                <p className="py-4 text-center text-xs font-bold text-slate-500">
+                <p className="py-4 text-center text-sm font-bold text-slate-500 dark:text-slate-400">
                   No hay equipos en este grupo
                 </p>
               )}
             </div>
           </div>
 
-          {/* Equipos disponibles para agregar */}
           {equiposDisponibles.length > 0 && (
             <div>
-              <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Agregar más equipos ({equiposDisponibles.length})
               </Label>
-              <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-800">
+              <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-800 dark:bg-slate-950">
                 {equiposDisponibles.map((equipo) => (
                   <button
                     key={equipo.id}
                     type="button"
                     onClick={() => handleAgregarAlGrupo(equipo.id)}
-                    className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3 transition-all hover:border-[#004a99]/30 hover:bg-[#004a99]/5 dark:border-slate-800"
+                    className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3 transition-all hover:border-[#004a99]/30 hover:bg-[#004a99]/5 dark:border-slate-800 dark:hover:border-sky-500/30 dark:hover:bg-sky-500/10"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                         <UsersRound size={16} />
                       </div>
                       <div className="text-left">
                         <p className="text-sm font-black text-slate-900 dark:text-white">
                           {equipo.supervisor?.nombre || "Sin Asignar"}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-slate-500">
-                          <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-700">
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black uppercase text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
                             {equipo.nombre}
                           </span>
                           <span>·</span>
@@ -246,33 +227,35 @@ export function EditarGrupoFusionadoModal({
                         </p>
                       </div>
                     </div>
-                    <PlusCircle size={16} className="shrink-0 text-[#004a99]" />
+                    <PlusCircle
+                      size={16}
+                      className="shrink-0 text-[#004a99] dark:text-sky-400"
+                    />
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Resumen */}
-          <div className="rounded-lg border border-[#004a99]/10 bg-[#004a99]/5 p-4">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">
+          <div className="rounded-lg border border-[#004a99]/10 bg-[#004a99]/5 p-4 dark:border-sky-500/20 dark:bg-sky-500/10">
+            <p className="text-xs font-black uppercase tracking-widest text-[#004a99] dark:text-sky-400">
               Resumen del grupo
             </p>
             <div className="mt-2 flex items-center gap-4">
               <div>
-                <p className="text-2xl font-black text-[#004a99]">
+                <p className="text-2xl font-black text-[#004a99] dark:text-sky-400">
                   {equiposEnGrupo.length}
                 </p>
-                <p className="text-[9px] font-bold uppercase text-slate-400">
+                <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                   Equipos
                 </p>
               </div>
-              <div className="h-8 w-px bg-[#004a99]/20" />
+              <div className="h-8 w-px bg-[#004a99]/20 dark:bg-sky-500/30" />
               <div>
-                <p className="text-2xl font-black text-[#004a99]">
+                <p className="text-2xl font-black text-[#004a99] dark:text-sky-400">
                   {totalMiembros}
                 </p>
-                <p className="text-[9px] font-bold uppercase text-slate-400">
+                <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                   Integrantes
                 </p>
               </div>
@@ -280,24 +263,23 @@ export function EditarGrupoFusionadoModal({
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
           <Button
             variant="destructive"
-            className="mr-auto rounded-lg font-bold text-xs"
+            className="mr-auto rounded-lg text-sm font-bold"
             onClick={handleEliminarGrupoConfirm}
           >
             <Trash2 size={14} className="mr-2" /> Deshacer Fusión
           </Button>
           <Button
             variant="outline"
-            className="rounded-lg font-bold text-xs"
+            className="rounded-lg text-sm font-bold dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
             onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
-            className="rounded-lg bg-[#004a99] font-black uppercase text-white hover:bg-[#003a7a] text-xs"
+            className="rounded-lg bg-[#004a99] text-sm font-black uppercase text-white hover:bg-[#003a7a] dark:bg-sky-600 dark:hover:bg-sky-700"
             onClick={handleSubmit}
             disabled={!isValid}
           >

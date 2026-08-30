@@ -1,6 +1,5 @@
 // src/features/banos/components/BanosModal.tsx
 "use client";
-
 import { useState } from "react";
 import {
   Dialog,
@@ -34,8 +33,6 @@ export function BanosModal({
   const [selectedBanoId, setSelectedBanoId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // ✅ Los baños se actualizan en tiempo real vía WebSocket desde useBanos en el padre
-
   const selectedBano = banos.find((b) => b.id === selectedBanoId) ?? null;
 
   const handleSelect = (bano: Bano) => {
@@ -46,7 +43,6 @@ export function BanosModal({
 
   const handleConfirm = async () => {
     if (!selectedBano || !onBanoSelected) return;
-
     setIsProcessing(true);
     try {
       await onBanoSelected(selectedBano.id);

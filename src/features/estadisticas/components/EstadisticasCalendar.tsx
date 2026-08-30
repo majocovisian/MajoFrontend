@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Pencil,
   Clock,
@@ -39,7 +39,122 @@ import { estadisticasService } from "@/features/estadisticas/services/estadistic
 import { io, Socket } from "socket.io-client";
 import type { FeriadoInfo } from "@/types/estadisticas.types";
 
-// Estructura de cada dia devuelta por el backend (incluye tiempos del registro)
+// Paleta de estados: fondo suave (rgba de baja opacidad) + borde + texto de
+// la MISMA familia de color. Se define en HEX y se aplica vía estilo inline
+// (no como clase de Tailwind) para garantizar que el color se vea siempre,
+// sin depender de que el proyecto genere clases como "bg-green-200" en su
+// build de Tailwind (paletas custom / shadcn suelen no incluirlas).
+type EstiloEstado = {
+  hex: string; // color base de la familia (para fondo y borde)
+  bgOpacity: number; // opacidad leve del fondo (0 a 1)
+  borderOpacity: number; // opacidad del borde
+  text: string; // clases de Tailwind para el texto del estado (label pequeño)
+};
+
+const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
+  puntual: {
+    hex: "#16a34a", // green-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-green-900 dark:text-green-300",
+  },
+  tardanza: {
+    hex: "#d97706", // amber-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-amber-900 dark:text-amber-300",
+  },
+  falta: {
+    hex: "#dc2626", // red-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-red-900 dark:text-red-300",
+  },
+  justificado: {
+    hex: "#9333ea", // purple-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-purple-900 dark:text-purple-300",
+  },
+  pendiente: {
+    hex: "#92400e", // amber-800 (marrón)
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-amber-900 dark:text-amber-300",
+  },
+  feriado: {
+    hex: "#0284c7", // sky-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-sky-900 dark:text-sky-300",
+  },
+  jornada_parcial: {
+    hex: "#0891b2", // cyan-600
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-cyan-900 dark:text-cyan-300",
+  },
+};
+
+const ESTILO_LIBRE: EstiloEstado = {
+  hex: "#64748b", // slate-500
+  bgOpacity: 0.1,
+  borderOpacity: 0.3,
+  text: "text-slate-600 dark:text-slate-300",
+};
+
+const ESTILO_FUTURO: EstiloEstado = {
+  hex: "#94a3b8", // slate-400
+  bgOpacity: 0.03,
+  borderOpacity: 0.1,
+  text: "text-slate-300 dark:text-slate-600",
+};
+
+// Convierte "#rrggbb" + opacidad a "rgba(r, g, b, a)"
+const hexToRgba = (hex: string, opacity: number): string => {
+  const sanitized = hex.replace("#", "");
+  const r = parseInt(sanitized.substring(0, 2), 16);
+  const g = parseInt(sanitized.substring(2, 4), 16);
+  const b = parseInt(sanitized.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+};
+
+const ESTILO_NO_LABORABLE_OK: EstiloEstado = ESTILOS_ESTADO.puntual;
+const ESTILO_NO_LABORABLE_FALTA: EstiloEstado = ESTILOS_ESTADO.falta;
+
+// Días "no laborables" (fines de semana, etc.) se pintan en verde si nadie
+// faltó esa semana laboral, o en rojo si hubo alguna falta esa semana.
+const evaluarNoLaborable = (info: any, allData: any[]): EstiloEstado => {
+  if (!info?.semanaISO) return ESTILO_LIBRE;
+
+  const diasDeLaSemana = allData.filter(
+    (d: any) => d.semanaISO === info.semanaISO,
+  );
+
+  const huboFalta = diasDeLaSemana.some(
+    (d: any) =>
+      d.esLaborable &&
+      !d.esFuturo &&
+      (d.estado === "falta" || d.estado === "libre"),
+  );
+
+  return huboFalta ? ESTILO_NO_LABORABLE_FALTA : ESTILO_NO_LABORABLE_OK;
+};
+
+// Punto único de verdad para el estilo visual (fondo+borde+texto) de un día.
+// Devuelve el EstiloEstado (hex + opacidades + clases de texto); el
+// componente de la celda se encarga de convertirlo a estilo inline.
+const getEstiloDia = (
+  estado: string,
+  esFuturo: boolean | undefined,
+  info?: any,
+  allData?: any[],
+): EstiloEstado => {
+  if (esFuturo) return ESTILO_FUTURO;
+  if (estado === "no_laborable") return evaluarNoLaborable(info, allData ?? []);
+  return ESTILOS_ESTADO[estado] ?? ESTILO_LIBRE;
+};
+
 interface JustificacionDetalle {
   estado: "aprobado" | "pendiente" | "rechazado";
   tipo: string;
@@ -59,7 +174,8 @@ interface DiaCalendario {
     | "justificado"
     | "pendiente"
     | "feriado"
-    | "no_laborable";
+    | "no_laborable"
+    | "jornada_parcial";
   registroId: string | null;
   minutosTardanza: number;
   entrada: string | null;
@@ -69,10 +185,11 @@ interface DiaCalendario {
   finAlmuerzo: string | null;
   salida: string | null;
   justificacionDetalle?: JustificacionDetalle | null;
-  feriado?: FeriadoInfo | null; // info del feriado
-  exceso_bano?: number; // exceso de baño en minutos
-  esLaborable?: boolean; // si es día laborable según horario
-  esFuturo?: boolean; // ✅ CAMBIO: día aún no transcurrido (no es FALTA)
+  feriado?: FeriadoInfo | null;
+  exceso_bano?: number;
+  esLaborable?: boolean;
+  esFuturo?: boolean;
+  semanaISO?: number;
 }
 
 interface Props {
@@ -146,14 +263,13 @@ export function EstadisticasCalendar({
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [savingJustificacion, setSavingJustificacion] = useState(false);
-  // Estados para el modal de detalle de justificación (clic en la etiqueta)
   const [isJustificacionDetalleOpen, setIsJustificacionDetalleOpen] =
     useState(false);
   const [selectedJustificacionDetalle, setSelectedJustificacionDetalle] =
     useState<JustificacionDetalle | null>(null);
-  // Estado para confirmar borrado
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
   const [editEntrada, setEditEntrada] = useState("");
   const [editInicioBreak, setEditInicioBreak] = useState("");
   const [editFinBreak, setEditFinBreak] = useState("");
@@ -163,17 +279,14 @@ export function EstadisticasCalendar({
   const [justificacionData, setJustificacionData] =
     useState<JustificacionFormData | null>(null);
 
-  // ✅ Socket de JUSTIFICACIONES (el de estadísticas lo maneja el hook
-  //    useEstadisticas → antes había doble refresco por escucharlo aquí también)
+  // Socket de Justificaciones
   useEffect(() => {
     const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"}/justificaciones`;
     const socket: Socket = io(socketUrl, {
       transports: ["websocket"],
       withCredentials: true,
     });
-    const handleActualizacion = () => {
-      onRegistroActualizado();
-    };
+    const handleActualizacion = () => onRegistroActualizado();
     socket.on("justificacion:creada", handleActualizacion);
     socket.on("justificacion:actualizada", handleActualizacion);
     socket.on("justificacion:eliminada", handleActualizacion);
@@ -201,52 +314,25 @@ export function EstadisticasCalendar({
     1,
   ).getDay();
 
-  const getEstadoStyles = (estado: string) => {
-    switch (estado) {
-      case "puntual":
-        return "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800";
-      case "tardanza":
-        return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800";
-      case "falta":
-        return "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800";
-      case "justificado":
-        return "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800";
-      case "pendiente":
-        return "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800";
-      case "feriado":
-        return "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800";
-      case "no_laborable":
-        return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800";
-      default:
-        return "bg-transparent text-slate-400 border-transparent";
-    }
-  };
-
   const getEstadoLabel = (estado: string) => {
-    switch (estado) {
-      case "puntual":
-        return "PUNTUAL";
-      case "tardanza":
-        return "TARDANZA";
-      case "falta":
-        return "FALTA";
-      case "justificado":
-        return "JUSTIFICADO";
-      case "pendiente":
-        return "PENDIENTE";
-      case "feriado":
-        return "FERIADO";
-      case "no_laborable":
-        return "NO LABORABLE";
-      default:
-        return "Libre";
-    }
+    const labels: Record<string, string> = {
+      puntual: "PUNTUAL",
+      tardanza: "TARDANZA",
+      falta: "FALTA",
+      justificado: "JUSTIFICADO",
+      pendiente: "PENDIENTE",
+      feriado: "FERIADO",
+      no_laborable: "NO LABORABLE",
+      jornada_parcial: "½ JORNADA",
+    };
+    return labels[estado] || estado.toUpperCase();
   };
 
   const infoSelected = data.find((d) => d.dia === selectedDay) ?? null;
   const puedeJustificar =
     !!infoSelected &&
     (infoSelected.estado === "falta" || infoSelected.estado === "tardanza");
+
   const hayCambios =
     editEntrada !== toInputTime(infoSelected?.entrada ?? null) ||
     editInicioBreak !== toInputTime(infoSelected?.inicioBreak ?? null) ||
@@ -257,8 +343,7 @@ export function EstadisticasCalendar({
 
   const handleOpenDetails = (dayNumber: number) => {
     const info = data.find((d) => d.dia === dayNumber);
-    if (!info) return;
-    if (info.esFuturo) return; // ✅ día futuro: sin detalle
+    if (!info || info.esFuturo) return;
     if (!info.registroId && info.estado === "libre" && !info.feriado) return;
     setSelectedDay(dayNumber);
     setIsDetailModalOpen(true);
@@ -293,7 +378,6 @@ export function EstadisticasCalendar({
       await estadisticasService.eliminarRegistro(infoSelected.registroId);
       setIsDeleteConfirmOpen(false);
       setIsDetailModalOpen(false);
-      // el socket ya dispara el refresco, pero llamamos por si acaso
       onRegistroActualizado();
     } catch (error: any) {
       alert(error.response?.data?.message || "Error al eliminar registro");
@@ -327,23 +411,18 @@ export function EstadisticasCalendar({
 
   const handleEnviarJustificacion = async () => {
     if (!justificacionData || !selectedDay) return;
-    if (!justificacionData.tipo_justificacion) {
-      alert("Selecciona el tipo de justificación");
-      return;
-    }
-    if (!justificacionData.motivo.trim()) {
-      alert("Escribe el detalle de la justificación");
+    if (
+      !justificacionData.tipo_justificacion ||
+      !justificacionData.motivo.trim()
+    ) {
+      alert("Completa todos los campos obligatorios");
       return;
     }
     setSavingJustificacion(true);
     try {
       await justificacionesService.crearJustificacion({
         id_empleado: filtros.empleadoId,
-        tipo_justificacion: justificacionData.tipo_justificacion,
-        fecha_inicio: justificacionData.fecha_inicio,
-        fecha_fin: justificacionData.fecha_fin,
-        motivo: justificacionData.motivo,
-        archivo: justificacionData.archivo,
+        ...justificacionData,
       });
       setIsJustificarModalOpen(false);
       setIsDetailModalOpen(false);
@@ -383,10 +462,12 @@ export function EstadisticasCalendar({
     agregarSiCambio("inicio_almuerzo", editInicioAlmuerzo);
     agregarSiCambio("fin_almuerzo", editFinAlmuerzo);
     agregarSiCambio("salida", editSalida);
+
     if (Object.keys(payload).length === 0) {
       setIsEditModalOpen(false);
       return;
     }
+
     setSaving(true);
     try {
       await estadisticasService.actualizarRegistro(
@@ -394,7 +475,6 @@ export function EstadisticasCalendar({
         payload,
       );
       setIsEditModalOpen(false);
-      // el socket ya dispara el refresco
     } catch (error: any) {
       alert(error.response?.data?.message || "Error al guardar cambios");
     } finally {
@@ -409,6 +489,8 @@ export function EstadisticasCalendar({
           {monthLabel} {filtros.anio}
         </h2>
       </div>
+
+      {/* CABECERA DE DÍAS */}
       <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
         {DIAS_SEMANA.map((dia) => (
           <div
@@ -419,12 +501,15 @@ export function EstadisticasCalendar({
           </div>
         ))}
       </div>
+
+      {/* GRID DEL CALENDARIO */}
       <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-900 flex-1">
         {Array.from({ length: 42 }).map((_, index) => {
           const dayNumber = index - firstWeekday + 1;
           const esDiaValido = dayNumber > 0 && dayNumber <= daysInMonth;
           const info = data.find((d) => d.dia === dayNumber);
-          // ✅ CAMBIO: los días futuros no son clickeables
+
+          // Determinar si es clickeable
           const esClickeable =
             esDiaValido &&
             !info?.esFuturo &&
@@ -434,86 +519,93 @@ export function EstadisticasCalendar({
               info?.estado === "pendiente" ||
               info?.estado === "justificado" ||
               !!info?.feriado);
+
+          // Obtener estilo visual (fondo+borde+texto) siempre coherente.
+          // El fondo/borde se aplican como estilo inline (rgba) para que
+          // el color se vea siempre, sin depender de las clases bg-*-200
+          // de Tailwind (que en este proyecto no se estaban aplicando).
+          let cellStyle: React.CSSProperties = {};
+          let textColorClass = "";
+          if (!esDiaValido) {
+            cellStyle = {};
+            textColorClass = "text-slate-300 dark:text-slate-700";
+          } else {
+            const estilo = getEstiloDia(
+              info?.estado || "libre",
+              info?.esFuturo,
+              info,
+              data,
+            );
+            cellStyle = {
+              backgroundColor: hexToRgba(estilo.hex, estilo.bgOpacity),
+              boxShadow: `inset 0 0 0 1px ${hexToRgba(estilo.hex, estilo.borderOpacity)}`,
+            };
+            textColorClass = estilo.text;
+          }
+
+          // Texto del estado (grande y centrado)
+          const estadoTexto =
+            info && !info.esFuturo
+              ? getEstadoLabel(info.estado)
+              : info?.esFuturo
+                ? "—"
+                : "";
+
           return (
             <div
               key={index}
               onClick={() => esClickeable && handleOpenDetails(dayNumber)}
-              className={`p-2 md:p-3 relative flex flex-col group min-h-20 ${
-                esClickeable
-                  ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                  : ""
-              }`}
+              style={cellStyle}
+              className={`group relative flex flex-col items-center justify-center p-2 min-h-24 transition-all ${esClickeable ? "cursor-pointer hover:brightness-95" : ""} ${!esDiaValido ? "bg-slate-50/50 dark:bg-slate-950/50" : ""}`}
             >
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+              {/* NÚMERO DEL DÍA (Grande, siempre negro y del mismo tamaño) */}
+              <span
+                className={`text-xl md:text-2xl font-black mb-1 ${esDiaValido ? "text-black dark:text-white" : "text-slate-300 dark:text-slate-700"}`}
+              >
                 {esDiaValido ? dayNumber : ""}
               </span>
-              {esDiaValido && (
-                <div className="flex-1 flex flex-col justify-center gap-1">
-                  {/* Badge de feriado (si aplica) */}
-                  {info?.feriado && (
-                    <div
-                      className="text-[8px] md:text-[9px] font-black rounded-md text-center py-1 w-full border uppercase tracking-tight bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800"
-                      title={`${info.feriado.nombre} (${info.feriado.tipo})`}
+
+              {/* TEXTO DEL ESTADO */}
+              {esDiaValido && info && !info.esFuturo && (
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-wider opacity-90 ${textColorClass}`}
+                >
+                  {estadoTexto}
+                </span>
+              )}
+
+              {/* INDICADOR EXTRA PARA NO LABORABLE */}
+              {info?.estado === "no_laborable" && !info.registroId && (
+                <span className="text-[9px] font-bold mt-1 opacity-75">
+                  DESCANSO
+                </span>
+              )}
+
+              {/* BOTONES DE ACCIÓN (Editar/Borrar): ocultos por defecto, se
+                  muestran solo al pasar el mouse sobre la celda (group-hover).
+                  Se usa un chip blanco sólido + ícono oscuro para que tengan
+                  buen contraste sobre cualquier color de fondo de la celda. */}
+              {info?.registroId && (
+                <div
+                  style={{ position: "absolute", top: "6px", right: "6px" }}
+                  className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  {role === "admin" && (
+                    <button
+                      onClick={(e) => handleOpenDelete(e, dayNumber)}
+                      className="text-slate-600 hover:text-red-600 p-1.5 bg-white hover:bg-white border border-slate-200 rounded-full shadow-md"
+                      title="Eliminar Registro"
                     >
-                      {info.feriado.es_medio_dia ? "½ " : ""}
-                      {info.feriado.nombre.slice(0, 12)}
-                    </div>
+                      <Trash2 size={16} />
+                    </button>
                   )}
-                  {/* ✅ CAMBIO: días futuros en gris con "—" (antes heredaban FALTA/Libre) */}
-                  {info && !info.esFuturo ? (
-                    info.justificacionDetalle ? (
-                      <button
-                        onClick={(e) =>
-                          handleOpenJustificacionDetalle(
-                            e,
-                            info.justificacionDetalle!,
-                          )
-                        }
-                        className={`text-[8px] md:text-[9px] font-black rounded-md text-center py-1 w-full border uppercase tracking-tight hover:opacity-80 transition-opacity ${getEstadoStyles(info.estado)}`}
-                        title="Ver detalle de justificación"
-                      >
-                        {getEstadoLabel(info.estado)}
-                      </button>
-                    ) : (
-                      <div
-                        className={`text-[8px] md:text-[9px] font-black rounded-md text-center py-1 w-full border uppercase tracking-tight ${getEstadoStyles(info.estado)}`}
-                      >
-                        {getEstadoLabel(info.estado)}
-                      </div>
-                    )
-                  ) : info?.esFuturo ? (
-                    <div
-                      className="text-[8px] md:text-[9px] font-black rounded-md text-center py-1 w-full border uppercase tracking-tight bg-slate-50 text-slate-300 border-slate-100 dark:bg-slate-800/40 dark:text-slate-600 dark:border-slate-700"
-                      title="Día aún no transcurrido"
-                    >
-                      —
-                    </div>
-                  ) : (
-                    <span className="text-[10px] text-slate-300 dark:text-slate-600 italic pl-1">
-                      Libre
-                    </span>
-                  )}
-                  {/* Botones de acción (editar + borrar) */}
-                  {info?.registroId && (
-                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {role === "admin" && (
-                        <button
-                          onClick={(e) => handleOpenDelete(e, dayNumber)}
-                          className="text-red-400 hover:text-red-600 p-1 bg-white/80 dark:bg-slate-900/80 rounded-full shadow-sm"
-                          title="Eliminar Registro"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      )}
-                      <button
-                        onClick={(e) => handleOpenEdit(e, dayNumber)}
-                        className="text-slate-400 hover:text-[#0061bd] p-1 bg-white/80 dark:bg-slate-900/80 rounded-full shadow-sm"
-                        title="Editar Registro"
-                      >
-                        <Pencil size={12} />
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    onClick={(e) => handleOpenEdit(e, dayNumber)}
+                    className="text-slate-600 hover:text-[#0061bd] p-1.5 bg-white hover:bg-white border border-slate-200 rounded-full shadow-md"
+                    title="Editar Registro"
+                  >
+                    <Pencil size={16} />
+                  </button>
                 </div>
               )}
             </div>
@@ -521,13 +613,16 @@ export function EstadisticasCalendar({
         })}
       </div>
 
+      {/* MODALES (Edición, Detalle, Justificación, Eliminación) SE MANTIENEN IGUAL QUE ANTES */}
+      {/* ... (Aquí irían los mismos modales del código anterior sin cambios visuales internos) ... */}
+
       {/* MODAL DE EDICION */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="sm:max-w-125 rounded-2xl">
           <DialogHeader className="border-b pb-4">
             <DialogTitle className="text-xl flex items-center gap-2">
-              <Pencil size={20} className="text-[#0061bd]" />
-              Ajuste de Asistencia
+              <Pencil size={20} className="text-[#0061bd]" /> Ajuste de
+              Asistencia
             </DialogTitle>
             <DialogDescription>
               Modificando registro del día {selectedDay} de {monthLabel}
@@ -555,7 +650,7 @@ export function EstadisticasCalendar({
                   value={editInicioBreak}
                   onChange={(e) => setEditInicioBreak(e.target.value)}
                   disabled={role !== "admin"}
-                  className="h-10 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 font-bold disabled:opacity-50"
                 />
               </div>
               <div className="space-y-1.5">
@@ -567,7 +662,7 @@ export function EstadisticasCalendar({
                   value={editFinBreak}
                   onChange={(e) => setEditFinBreak(e.target.value)}
                   disabled={role !== "admin"}
-                  className="h-10 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 font-bold disabled:opacity-50"
                 />
               </div>
             </div>
@@ -581,7 +676,7 @@ export function EstadisticasCalendar({
                   value={editInicioAlmuerzo}
                   onChange={(e) => setEditInicioAlmuerzo(e.target.value)}
                   disabled={role !== "admin"}
-                  className="h-10 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 font-bold disabled:opacity-50"
                 />
               </div>
               <div className="space-y-1.5">
@@ -593,7 +688,7 @@ export function EstadisticasCalendar({
                   value={editFinAlmuerzo}
                   onChange={(e) => setEditFinAlmuerzo(e.target.value)}
                   disabled={role !== "admin"}
-                  className="h-10 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 font-bold disabled:opacity-50"
                 />
               </div>
             </div>
@@ -606,7 +701,7 @@ export function EstadisticasCalendar({
                 value={editSalida}
                 onChange={(e) => setEditSalida(e.target.value)}
                 disabled={role !== "admin"}
-                className="h-10 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 font-bold disabled:opacity-50"
               />
             </div>
             {role === "supervisor" && (
@@ -629,7 +724,7 @@ export function EstadisticasCalendar({
               disabled={saving || !hayCambios}
               className="bg-[#004a99] hover:bg-[#0061bd] text-white font-bold"
             >
-              {saving && <Loader2 size={14} className="mr-2 animate-spin" />}
+              {saving && <Loader2 size={14} className="mr-2 animate-spin" />}{" "}
               Guardar Cambios
             </Button>
           </DialogFooter>
@@ -641,8 +736,8 @@ export function EstadisticasCalendar({
         <DialogContent className="sm:max-w-95 rounded-2xl">
           <DialogHeader className="border-b pb-4">
             <DialogTitle className="text-xl flex items-center gap-2">
-              <Trash2 size={20} className="text-red-500" />
-              Confirmar Eliminación
+              <Trash2 size={20} className="text-red-500" /> Confirmar
+              Eliminación
             </DialogTitle>
             <DialogDescription>
               ¿Estás seguro de eliminar el registro del día {selectedDay} de{" "}
@@ -668,7 +763,7 @@ export function EstadisticasCalendar({
               disabled={deleting}
               className="bg-red-600 hover:bg-red-700 text-white font-bold"
             >
-              {deleting && <Loader2 size={14} className="mr-2 animate-spin" />}
+              {deleting && <Loader2 size={14} className="mr-2 animate-spin" />}{" "}
               Sí, Eliminar
             </Button>
           </DialogFooter>
@@ -700,20 +795,16 @@ export function EstadisticasCalendar({
               Registro Día {selectedDay} de{" "}
               {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
             </DialogTitle>
-            <DialogDescription className="sr-only">
-              Detalle del registro de asistencia del día {selectedDay}
-            </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-4">
             {!infoSelected ? (
               <div className="text-center text-slate-500 py-4">Sin datos</div>
             ) : (
               <>
-                {/* Badge de feriado (si aplica) */}
                 {infoSelected.feriado && (
                   <div className="flex items-center justify-between p-3 rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">
                     <span className="font-bold text-sm uppercase tracking-wide text-red-700 dark:text-red-400 flex items-center gap-2">
-                      <Snowflake size={16} />
+                      <Snowflake size={16} />{" "}
                       {infoSelected.feriado.es_medio_dia ? "½ " : ""}
                       {infoSelected.feriado.nombre}
                     </span>
@@ -727,9 +818,7 @@ export function EstadisticasCalendar({
                   </div>
                 )}
                 <div
-                  className={`flex items-center justify-between p-3 rounded-lg border ${getEstadoStyles(
-                    infoSelected.estado,
-                  )}`}
+                  className={`flex items-center justify-between p-3 rounded-lg border ${getEstiloDia(infoSelected.estado, infoSelected.esFuturo, infoSelected, data).bg} ${getEstiloDia(infoSelected.estado, infoSelected.esFuturo, infoSelected, data).text}`}
                 >
                   <span className="font-bold text-sm uppercase tracking-wide">
                     Estado
@@ -748,7 +837,6 @@ export function EstadisticasCalendar({
                     </span>
                   </div>
                 )}
-                {/* exceso de baño (si aplica) */}
                 {(infoSelected.exceso_bano ?? 0) > 0 && (
                   <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                     <span className="text-blue-700 dark:text-blue-400 text-sm font-bold flex items-center gap-2">
@@ -759,7 +847,6 @@ export function EstadisticasCalendar({
                     </span>
                   </div>
                 )}
-                {/* Tiempos del dia (solo si hay registro) */}
                 {infoSelected.registroId && (
                   <div className="space-y-2.5">
                     <FilaTiempo
@@ -794,9 +881,17 @@ export function EstadisticasCalendar({
                     />
                   </div>
                 )}
-                {/* BLOQUE DE JUSTIFICACIÓN */}
                 {infoSelected.justificacionDetalle && (
-                  <div className="mt-4 p-4 rounded-xl border border-purple-100 bg-purple-50/50 dark:bg-purple-900/10 dark:border-purple-800 space-y-3">
+                  <div
+                    onClick={(e) =>
+                      handleOpenJustificacionDetalle(
+                        e,
+                        infoSelected.justificacionDetalle!,
+                      )
+                    }
+                    className="mt-4 p-4 rounded-xl border border-purple-100 bg-purple-50/50 dark:bg-purple-900/10 dark:border-purple-800 space-y-3 cursor-pointer hover:bg-purple-100/60 dark:hover:bg-purple-900/20 transition-colors"
+                    title="Ver detalle completo"
+                  >
                     <div className="flex items-center justify-between border-b border-purple-100 dark:border-purple-800/50 pb-2">
                       <span className="text-xs font-black uppercase tracking-widest text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                         <FileCheck2 size={14} /> Detalle de Justificación
@@ -824,8 +919,7 @@ export function EstadisticasCalendar({
                         Motivo:
                       </span>
                       <span className="font-medium text-slate-700 dark:text-slate-300 italic leading-snug">
-                        &ldquo;{infoSelected.justificacionDetalle.motivo}
-                        &rdquo;
+                        &ldquo;{infoSelected.justificacionDetalle.motivo}&rdquo;
                       </span>
                     </div>
                     {infoSelected.justificacionDetalle.comentario_admin && (
@@ -845,8 +939,7 @@ export function EstadisticasCalendar({
                     onClick={handleOpenJustificar}
                     className="w-full mt-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs uppercase gap-2"
                   >
-                    <FileCheck2 size={16} />
-                    Justificar este día
+                    <FileCheck2 size={16} /> Justificar este día
                   </Button>
                 )}
                 {infoSelected.registroId &&
@@ -871,8 +964,8 @@ export function EstadisticasCalendar({
         <DialogContent className="sm:max-w-130 rounded-2xl">
           <DialogHeader className="border-b pb-4">
             <DialogTitle className="text-xl flex items-center gap-2">
-              <FileCheck2 size={20} className="text-purple-600" />
-              Justificar ausencia
+              <FileCheck2 size={20} className="text-purple-600" /> Justificar
+              ausencia
             </DialogTitle>
             <DialogDescription>
               Día {selectedDay} de {monthLabel} · La solicitud quedará pendiente
@@ -910,7 +1003,7 @@ export function EstadisticasCalendar({
             >
               {savingJustificacion && (
                 <Loader2 size={14} className="mr-2 animate-spin" />
-              )}
+              )}{" "}
               Enviar a aprobación
             </Button>
           </DialogFooter>
@@ -925,12 +1018,8 @@ export function EstadisticasCalendar({
         <DialogContent className="!w-[550px] !max-w-[550px] rounded-2xl p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 dark:border-slate-700">
             <DialogTitle className="text-xl flex items-center gap-2 text-purple-700 dark:text-purple-300">
-              <FileCheck2 size={24} />
-              Detalle de Justificación
+              <FileCheck2 size={24} /> Detalle de Justificación
             </DialogTitle>
-            <DialogDescription className="sr-only">
-              Información de la justificación del día seleccionado.
-            </DialogDescription>
           </DialogHeader>
           {selectedJustificacionDetalle && (
             <div className="p-6 space-y-5">
@@ -951,7 +1040,7 @@ export function EstadisticasCalendar({
                   Tipo de Solicitud
                 </p>
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <Briefcase size={14} className="text-blue-500" />
+                  <Briefcase size={14} className="text-blue-500" />{" "}
                   {selectedJustificacionDetalle.tipo}
                 </p>
               </div>
@@ -975,11 +1064,7 @@ export function EstadisticasCalendar({
               )}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                 <Badge
-                  className={`rounded-md border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
-                    selectedJustificacionDetalle.estado === "aprobado"
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300"
-                      : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300"
-                  }`}
+                  className={`rounded-md border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${selectedJustificacionDetalle.estado === "aprobado" ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300" : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300"}`}
                 >
                   {selectedJustificacionDetalle.estado === "aprobado"
                     ? "Aprobado"

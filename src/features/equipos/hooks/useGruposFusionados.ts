@@ -1,94 +1,80 @@
-import { useState, useEffect } from "react";
-import type { GrupoFusionado, FusionFormInput } from "@/types/equipo.types";
-import type { Equipo } from "@/types/equipo.types";
-
-const STORAGE_KEY = "grupos_fusionados";
+import { useState, useEffect, useCallback } from "react";
+import { equiposService } from "../services/equiposService";
+import { useEquiposSocket } from "./useEquiposSocket";
+import type {
+  GrupoFusionado,
+  FusionFormInput,
+  Equipo,
+} from "@/types/equipo.types";
 
 export function useGruposFusionados(equipos: Equipo[]) {
-  const [grupos, setGrupos] = useState<GrupoFusionado[]>(() => {
-    // Inicializar directamente desde localStorage (sincrónico, sin efecto)
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch {
-          return [];
-        }
-      }
+  const [grupos, setGrupos] = useState<GrupoFusionado[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const cargarGrupos = useCallback(async (silencioso = false) => {
+    try {
+      if (!silencioso) setIsLoading(true);
+      const data = await equiposService.getGruposFusionados();
+      setGrupos(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Error cargando grupos fusionados:", error);
+    } finally {
+      setIsLoading(false);
     }
-    return [];
+  }, []);
+
+  useEffect(() => {
+    cargarGrupos(false);
+  }, [cargarGrupos]);
+
+  useEquiposSocket(() => {
+    cargarGrupos(true);
   });
 
-  // Guardar grupos cada vez que cambian (esto sí necesita efecto)
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(grupos));
-  }, [grupos]);
+  const fusionarEquipos = useCallback(async (input: FusionFormInput) => {
+    try {
+      const nuevoGrupo = await equiposService.fusionarEquipos(input);
+      return nuevoGrupo;
+    } catch (error) {
+      console.error("Error fusionando equipos:", error);
+      throw error;
+    }
+  }, []);
 
-  // Fusionar equipos de varios supervisores
-  const fusionarEquipos = (input: FusionFormInput) => {
-    // Buscar los equipos de los supervisores seleccionados
-    const equiposSeleccionados = equipos.filter((equipo) =>
-      input.supervisoresIds.includes(equipo.supervisor.id)
-    );
+  const eliminarGrupo = useCallback(async (grupoId: string) => {
+    try {
+      await equiposService.eliminarGrupoFusionado(grupoId);
+      setGrupos((prev) => prev.filter((g) => g.id !== grupoId));
+    } catch (error) {
+      console.error("Error eliminando grupo:", error);
+      throw error;
+    }
+  }, []);
 
-    if (equiposSeleccionados.length === 0) return null;
-
-    // Recolectar todos los empleados de esos equipos
-    const todosEmpleadosIds: number[] = [];
-    const equiposOriginales = equiposSeleccionados.map((equipo) => ({
-      equipoId: equipo.id,
-      equipoNombre: equipo.nombre,
-      supervisorId: equipo.supervisor.id,
-      supervisorNombre: equipo.supervisor.nombre,
-      empleadosIds: equipo.miembros.map((m) => m.id),
-    }));
-
-    equiposSeleccionados.forEach((equipo) => {
-      todosEmpleadosIds.push(...equipo.miembros.map((m) => m.id));
-    });
-
-    const nuevoGrupo: GrupoFusionado = {
-      id: `FUS-${Date.now()}`,
-      nombre: input.nombre,
-      supervisoresIds: input.supervisoresIds,
-      equiposOriginales,
-      empleadosIds: [...new Set(todosEmpleadosIds)],
-      fechaFusion: new Date().toISOString(),
-    };
-
-    setGrupos((prev) => [...prev, nuevoGrupo]);
-    return nuevoGrupo;
-  };
-
-  // Eliminar un grupo fusionado
-  const eliminarGrupo = (grupoId: string) => {
-    setGrupos((prev) => prev.filter((g) => g.id !== grupoId));
-  };
-
-  // Obtener empleados de un grupo fusionado con su origen
-  const getEmpleadosConOrigen = (grupo: GrupoFusionado) => {
+  const getEmpleadosConOrigen = useCallback((grupo: GrupoFusionado) => {
     const mapaOrigen = new Map<number, string>();
-    
     grupo.equiposOriginales.forEach((equipo) => {
       equipo.empleadosIds.forEach((empleadoId) => {
         mapaOrigen.set(empleadoId, equipo.equipoNombre);
       });
     });
-
     return mapaOrigen;
-  };
+  }, []);
 
-  // Verificar si un empleado está en algún grupo fusionado
-  const getGrupoDeEmpleado = (empleadoId: number): GrupoFusionado | undefined => {
-    return grupos.find((grupo) => grupo.empleadosIds.includes(empleadoId));
-  };
+  const getGrupoDeEmpleado = useCallback(
+    (empleadoId: number): GrupoFusionado | undefined => {
+      return grupos.find((grupo) => grupo.empleadosIds.includes(empleadoId));
+    },
+    [grupos],
+  );
 
   return {
     grupos,
+    isLoading,
     fusionarEquipos,
     eliminarGrupo,
     getEmpleadosConOrigen,
     getGrupoDeEmpleado,
+    refetch: cargarGrupos,
   };
 }

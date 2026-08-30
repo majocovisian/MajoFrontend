@@ -1,4 +1,3 @@
-// src/features/equipos/services/equiposService.ts
 import api from "@/lib/api";
 import type {
   Equipo,
@@ -13,13 +12,10 @@ const safeExtract = <T>(response: any): T[] => {
   if (Array.isArray(response)) return response as T[];
   if (response?.data && Array.isArray(response.data))
     return response.data as T[];
-  console.warn("⚠️ Respuesta inesperada en servicio:", response);
   return [];
 };
 
 export const equiposService = {
-  // ─── EQUIPOS ──────────────────────────────────────────────
-
   getEquipos: async (): Promise<Equipo[]> => {
     try {
       const res = await api.get("/equipos");
@@ -51,8 +47,6 @@ export const equiposService = {
   deleteEquipo: async (id: string): Promise<void> => {
     await api.delete(`/equipos/${id}`);
   },
-
-  // ─── GRUPOS FUSIONADOS ──────────────────────────────────
 
   getGruposFusionados: async (): Promise<GrupoFusionado[]> => {
     try {
@@ -92,14 +86,12 @@ export const equiposService = {
     await api.delete(`/equipos/grupos/${id}`);
   },
 
-  // ─── DATOS AUXILIARES ───────────────────────────────────
-
   getSupervisores: async (): Promise<SupervisorEquipo[]> => {
     try {
       const res = await api.get("/equipos/supervisores");
       return safeExtract<SupervisorEquipo>(res);
     } catch (error) {
-      console.error("❌ Error fetching supervisores:", error);
+      console.error("Error fetching supervisores:", error);
       return [];
     }
   },
@@ -109,17 +101,7 @@ export const equiposService = {
       const res = await api.get("/equipos/empleados/disponibles");
       return safeExtract<MiembroEquipoDetalle>(res);
     } catch (error) {
-      console.error("❌ Error fetching empleados:", error);
-      return [];
-    }
-  },
-
-  getCampanias: async (): Promise<string[]> => {
-    try {
-      const res = await api.get("/equipos/campanias");
-      return safeExtract<string>(res);
-    } catch (error) {
-      console.error("❌ Error fetching campanias:", error);
+      console.error("Error fetching empleados:", error);
       return [];
     }
   },

@@ -2,6 +2,6 @@
 export { BanoCard, BanosContainer, CrearBanoModal } from "./components";
 
 // Hooks
-export { useBanosManager } from "./hooks";
+export { useBanos } from "src/features/banos/hooks/useBanos";
 
 // Types are exported from src/types/bano.types.ts

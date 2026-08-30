@@ -1,6 +1,4 @@
-// src/features/banos/components/CrearBanoModal.tsx
 "use client";
-
 import React, { useState, useRef } from "react";
 import {
   Dialog,
@@ -21,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Plus, Loader2, Upload, X } from "lucide-react";
-import type { CreateBanoDto } from "@/types/bano.types"; // ✅ ruta corregida
+import type { CreateBanoDto } from "@/types/bano.types";
 
 interface CrearBanoModalProps {
   onCrear: (data: CreateBanoDto, imagen?: File) => Promise<void>;
@@ -61,7 +59,6 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.nombre.trim()) return;
-
     setIsLoading(true);
     try {
       await onCrear(
@@ -92,23 +89,28 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+        <Button className="bg-blue-600 hover:bg-blue-700 gap-2 text-white">
           <Plus size={18} />
           Crear Nuevo Baño
         </Button>
       </DialogTrigger>
-
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
         <DialogHeader>
-          <DialogTitle>Crear Nuevo Baño</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-slate-900 dark:text-white">
+            Crear Nuevo Baño
+          </DialogTitle>
+          <DialogDescription className="text-slate-600 dark:text-slate-400">
             Ingresa los detalles del nuevo baño
           </DialogDescription>
         </DialogHeader>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="nombre">Nombre del Baño</Label>
+            <Label
+              htmlFor="nombre"
+              className="text-slate-700 dark:text-slate-300"
+            >
+              Nombre del Baño
+            </Label>
             <Input
               id="nombre"
               placeholder="Ej: Baño Planta 1 - Varones"
@@ -118,31 +120,56 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
               }
               required
               disabled={isLoading}
+              className="bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400"
             />
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="piso">Piso</Label>
+            <Label
+              htmlFor="piso"
+              className="text-slate-700 dark:text-slate-300"
+            >
+              Piso
+            </Label>
             <Select
               value={formData.piso}
               onValueChange={(val) => setFormData({ ...formData, piso: val })}
               disabled={isLoading}
             >
-              <SelectTrigger>
+              <SelectTrigger className="bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="0">Planta Baja</SelectItem>
-                <SelectItem value="1">Piso 1</SelectItem>
-                <SelectItem value="2">Piso 2</SelectItem>
-                <SelectItem value="3">Piso 3</SelectItem>
+              <SelectContent className="bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700">
+                <SelectItem
+                  value="0"
+                  className="text-slate-900 dark:text-white"
+                >
+                  Planta Baja
+                </SelectItem>
+                <SelectItem
+                  value="1"
+                  className="text-slate-900 dark:text-white"
+                >
+                  Piso 1
+                </SelectItem>
+                <SelectItem
+                  value="2"
+                  className="text-slate-900 dark:text-white"
+                >
+                  Piso 2
+                </SelectItem>
+                <SelectItem
+                  value="3"
+                  className="text-slate-900 dark:text-white"
+                >
+                  Piso 3
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
-
-          {/* ✅ UPLOAD DE IMAGEN REAL */}
           <div className="space-y-2">
-            <Label>Imagen del Baño</Label>
+            <Label className="text-slate-700 dark:text-slate-300">
+              Imagen del Baño
+            </Label>
             <div className="flex items-center gap-3">
               <input
                 ref={fileInputRef}
@@ -157,7 +184,7 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
                 type="button"
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 gap-2"
+                className="flex-1 gap-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 disabled={isLoading}
               >
                 <Upload size={16} />
@@ -170,15 +197,14 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
                   size="icon"
                   onClick={removeImage}
                   disabled={isLoading}
+                  className="text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   <X size={16} />
                 </Button>
               )}
             </div>
-
-            {/* Preview */}
             {previewUrl && (
-              <div className="relative h-32 w-full rounded-md overflow-hidden border">
+              <div className="relative h-32 w-full rounded-md overflow-hidden border border-slate-300 dark:border-slate-700">
                 <img
                   src={previewUrl}
                   alt="Preview"
@@ -187,20 +213,19 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
               </div>
             )}
           </div>
-
           <div className="flex gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="flex-1"
+              className="flex-1 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               disabled={isLoading}
             >
               Cancelar
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-green-600 hover:bg-green-700"
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
               disabled={isLoading || !formData.nombre.trim()}
             >
               {isLoading ? (

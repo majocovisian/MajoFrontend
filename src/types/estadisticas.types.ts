@@ -1,20 +1,15 @@
-// src/types/estadisticas.types.ts
-
-// Filtros reales usados por la API /api/estadisticas/:anio/:mes/:id
 export interface EstadisticaFiltros {
   empleadoId: string;
   mes: string;
   anio: string;
 }
 
-// Tarjeta de KPI (titulo + valor formateado)
 export interface MetricCardData {
   t: string;
   v: string;
   i?: string;
 }
 
-// Estructura de la justificación detallada por día
 export interface JustificacionDetalleCalendario {
   estado: "aprobado" | "pendiente" | "rechazado";
   tipo: string;
@@ -24,7 +19,14 @@ export interface JustificacionDetalleCalendario {
   fecha_fin: string;
 }
 
-// Estructura de un dia devuelta por la API real
+export interface FeriadoInfo {
+  id: string;
+  nombre: string;
+  tipo: "feriado" | "no_laborable" | "jornada_parcial";
+  es_medio_dia: boolean;
+  horas_extras_aplica: boolean;
+}
+
 export interface DiaDetalle {
   dia: number;
   estado:
@@ -55,9 +57,9 @@ export interface DiaDetalle {
   esFuturo?: boolean;
   feriado?: FeriadoInfo | null;
   justificacionDetalle?: JustificacionDetalleCalendario | null;
+  semanaISO?: number;
 }
 
-// KPIs mensuales devueltos por la API
 export interface KpisMensual {
   asistencias: number;
   puntual: number;
@@ -72,7 +74,6 @@ export interface KpisMensual {
   tiempoFaltantesMinutos?: number;
 }
 
-// Datos del empleado en la respuesta
 export interface UsuarioResumen {
   id_empleado: string;
   nombres: string;
@@ -81,14 +82,12 @@ export interface UsuarioResumen {
   tipo_empleado: { nombre: string } | null;
 }
 
-// Respuesta completa de GET /api/estadisticas/:anio/:mes/:id
 export interface ResumenPorRutaResponse {
   usuario: UsuarioResumen;
   dias: Record<string, DiaDetalle>;
   kpisMensual: KpisMensual;
 }
 
-// Formato plano que consumen calendario y modal del dia
 export interface CalendarDayData {
   dia: number;
   estado: DiaDetalle["estado"];
@@ -107,12 +106,5 @@ export interface CalendarDayData {
   exceso_almuerzo: number;
   esLaborable: boolean;
   esFuturo?: boolean;
-}
-
-export interface FeriadoInfo {
-  id: string;
-  nombre: string;
-  tipo: "feriado" | "no_laborable" | "jornada_parcial";
-  es_medio_dia: boolean;
-  horas_extras_aplica: boolean;
+  semanaISO?: number;
 }

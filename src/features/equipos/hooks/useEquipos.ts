@@ -1,13 +1,12 @@
-// src/features/equipos/hooks/useEquipos.ts
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { equiposService } from "../services/equiposService";
+import { useEquiposSocket } from "./useEquiposSocket";
 import type {
   Equipo,
   GrupoFusionado,
   SupervisorEquipo,
   MiembroEquipoDetalle,
   EquipoFormInput,
-  FusionFormInput,
 } from "@/types/equipo.types";
 
 export function useEquipos() {
@@ -19,29 +18,23 @@ export function useEquipos() {
   const [empleadosPool, setEmpleadosPool] = useState<MiembroEquipoDetalle[]>(
     [],
   );
-  const [campanias, setCampanias] = useState<string[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [campaniaFilter, setCampaniaFilter] = useState("todas");
   const [estadoFilter, setEstadoFilter] = useState("todos");
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (silencioso = false) => {
     try {
-      setIsLoading(true);
-      const [eqs, grps, sups, emps, camps] = await Promise.all([
+      if (!silencioso) setIsLoading(true);
+      const [eqs, grps, sups, emps] = await Promise.all([
         equiposService.getEquipos(),
         equiposService.getGruposFusionados(),
         equiposService.getSupervisores(),
         equiposService.getEmpleadosDisponibles(),
-        equiposService.getCampanias(),
       ]);
-
       setEquipos(Array.isArray(eqs) ? eqs : []);
       setGruposFusionados(Array.isArray(grps) ? grps : []);
       setSupervisores(Array.isArray(sups) ? sups : []);
       setEmpleadosPool(Array.isArray(emps) ? emps : []);
-      setCampanias(Array.isArray(camps) ? camps : []);
     } catch (error) {
       console.error("Error cargando datos de equipos:", error);
     } finally {
@@ -50,8 +43,12 @@ export function useEquipos() {
   }, []);
 
   useEffect(() => {
-    fetchData();
+    fetchData(false);
   }, [fetchData]);
+
+  useEquiposSocket(() => {
+    fetchData(true);
+  });
 
   const filteredEquipos = useMemo(() => {
     return equipos.filter((equipo) => {
@@ -60,20 +57,15 @@ export function useEquipos() {
         equipo.nombre.toLowerCase().includes(term) ||
         (equipo.codigo || "").toLowerCase().includes(term) ||
         (equipo.supervisor?.nombre || "").toLowerCase().includes(term);
-      const matchesCampania =
-        campaniaFilter === "todas" || equipo.campania === campaniaFilter;
       const matchesEstado =
         estadoFilter === "todos" || equipo.estado === estadoFilter;
-      return matchesSearch && matchesCampania && matchesEstado;
+      return matchesSearch && matchesEstado;
     });
-  }, [equipos, searchTerm, campaniaFilter, estadoFilter]);
-
-  // ─── ACCIONES CRUD ──────────────────────────────────────
+  }, [equipos, searchTerm, estadoFilter]);
 
   const createEquipo = useCallback(async (input: EquipoFormInput) => {
     const nuevo = await equiposService.createEquipo(input);
     setEquipos((prev) => [nuevo, ...prev]);
-    // Recargar empleados para que reflejen el equipoActual
     const emps = await equiposService.getEmpleadosDisponibles();
     setEmpleadosPool(Array.isArray(emps) ? emps : []);
     return nuevo;
@@ -83,7 +75,6 @@ export function useEquipos() {
     async (id: string, input: Partial<EquipoFormInput>) => {
       const updated = await equiposService.updateEquipo(id, input);
       setEquipos((prev) => prev.map((e) => (e.id === id ? updated : e)));
-      // Recargar empleados para que reflejen el equipoActual
       const emps = await equiposService.getEmpleadosDisponibles();
       setEmpleadosPool(Array.isArray(emps) ? emps : []);
       return updated;
@@ -97,8 +88,6 @@ export function useEquipos() {
     const emps = await equiposService.getEmpleadosDisponibles();
     setEmpleadosPool(Array.isArray(emps) ? emps : []);
   }, []);
-
-  // ─── FUSIÓN ─────────────────────────────────────────────
 
   const fusionarEquipos = useCallback(
     async (nombre: string, equipoIds: string[]) => {
@@ -124,7 +113,6 @@ export function useEquipos() {
       setGruposFusionados((prev) =>
         prev.map((g) => (g.id === id ? updated : g)),
       );
-      // Recargar equipos
       const eqs = await equiposService.getEquipos();
       setEquipos(Array.isArray(eqs) ? eqs : []);
       return updated;
@@ -135,7 +123,6 @@ export function useEquipos() {
   const eliminarEquipoDelGrupo = useCallback(
     async (grupoId: string, equipoId: string) => {
       await equiposService.eliminarEquipoDelGrupo(grupoId, equipoId);
-      // Recargar todo
       const [grps, eqs] = await Promise.all([
         equiposService.getGruposFusionados(),
         equiposService.getEquipos(),
@@ -149,12 +136,9 @@ export function useEquipos() {
   const eliminarGrupoFusionado = useCallback(async (id: string) => {
     await equiposService.eliminarGrupoFusionado(id);
     setGruposFusionados((prev) => prev.filter((g) => g.id !== id));
-    // Recargar equipos porque su estado se restaura
     const eqs = await equiposService.getEquipos();
     setEquipos(Array.isArray(eqs) ? eqs : []);
   }, []);
-
-  // ─── HELPERS ────────────────────────────────────────────
 
   const getOrigenEmpleado = useCallback(
     (empleadoId: number): string | null => {
@@ -175,12 +159,9 @@ export function useEquipos() {
     gruposFusionados,
     supervisores,
     empleadosPool,
-    campanias,
     isLoading,
     searchTerm,
     setSearchTerm,
-    campaniaFilter,
-    setCampaniaFilter,
     estadoFilter,
     setEstadoFilter,
     createEquipo,

@@ -1,5 +1,8 @@
-// src/types/bano.types.ts
-export type EstadoBano = "disponible" | "ocupado" | "mantenimiento";
+export type EstadoBano =
+  | "disponible"
+  | "ocupado"
+  | "mantenimiento"
+  | "inactivo";
 
 export interface BanoOcupadoPor {
   id: string;
@@ -44,9 +47,6 @@ export interface ExcesoDiarioResponse {
   exceso_hhmm: string;
   limite_min: number;
   restante_min: number;
-  // NUEVO: segundos del turno abierto, calculados en el servidor.
-  // null si no hay turno activo. Lo usa useBanoTimer para hidratar
-  // el contador sin depender del reloj ni de la zona del navegador.
   turno_activo_segundos: number | null;
 }
 
@@ -69,6 +69,7 @@ export interface WSBanoActualizado {
     | "estado_cambiado"
     | "bano_creado"
     | "bano_eliminado"
+    | "bano_reactivado"
     | "liberacion_automatica";
   bano?: Bano;
   diario?: BanoDiario;

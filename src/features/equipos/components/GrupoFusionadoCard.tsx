@@ -1,20 +1,13 @@
 // src/features/equipos/components/GrupoFusionadoCard.tsx
 "use client";
-
-import {
-  BarChart3,
-  Eye,
-  Layers,
-  Merge,
-  Pencil,
-  UsersRound,
-  X,
-} from "lucide-react";
+import { Eye, Layers, Merge, Pencil, UsersRound, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { GrupoFusionado } from "@/types/equipo.types";
-import type { MiembroEquipoDetalle } from "@/types/equipo.types";
+import type {
+  GrupoFusionado,
+  MiembroEquipoDetalle,
+} from "@/types/equipo.types";
 
 interface Props {
   grupo: GrupoFusionado;
@@ -35,14 +28,9 @@ export function GrupoFusionadoCard({
   onEditar,
   onEliminar,
 }: Props) {
-  // ✅ PROTECCIÓN CONTRA UNDEFINED EN ARRAYS DEL BACKEND
   const safeEmpleadosIds = grupo.empleadosIds || [];
   const safeEquiposOriginales = grupo.equiposOriginales || [];
   const safeSupervisoresIds = grupo.supervisoresIds || [];
-
-  const empleadosDelGrupo = (empleados || []).filter((emp) =>
-    safeEmpleadosIds.includes(emp.id),
-  );
 
   const fechaFormateada = grupo.fechaFusion
     ? new Date(grupo.fechaFusion).toLocaleDateString("es-ES", {
@@ -53,38 +41,36 @@ export function GrupoFusionadoCard({
     : "Fecha desconocida";
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+    <Card className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex h-full flex-1 flex-col p-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
-              <Merge size={12} className="mr-1 inline" />
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-sky-400">
+              <Merge size={14} className="mr-1 inline" />
               GRUPO FUSIONADO · {fechaFormateada}
             </p>
-            <h3 className="mt-1 text-lg font-black uppercase text-slate-900 dark:text-white">
+            <h3 className="mt-1 truncate text-lg font-black uppercase text-slate-900 dark:text-white">
               {grupo.nombre || "Sin nombre"}
             </h3>
           </div>
-          <Badge className="shrink-0 rounded-md border border-purple-200 bg-purple-50 px-2 py-1 text-[10px] font-black uppercase text-purple-700">
+          <span className="inline-flex shrink-0 items-center rounded-md border border-purple-600 bg-purple-600 px-2.5 py-1 text-xs font-black uppercase text-white dark:border-purple-500 dark:bg-purple-500 dark:text-white">
             {safeEquiposOriginales.length} equipos
-          </Badge>
+          </span>
         </div>
 
-        {/* Equipos originales */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {safeEquiposOriginales.map((eq) => (
             <span
               key={eq.equipoId}
-              className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold uppercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
               {eq.equipoNombre || "Equipo"} ({eq.supervisorNombre || "S/N"})
             </span>
           ))}
         </div>
 
-        {/* Info del grupo */}
-        <div className="mt-4 grid gap-3 rounded-md border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="mt-4 grid gap-3 rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
           <Info
             icon={UsersRound}
             label="Integrantes"
@@ -93,24 +79,23 @@ export function GrupoFusionadoCard({
           <Info
             icon={Layers}
             label="Equipos"
-            value={`${safeEquiposOriginales.length} equipos fusionados`}
+            value={`${safeEquiposOriginales.length} fusionados`}
           />
           <Info
-            icon={BarChart3}
+            icon={Merge}
             label="Supervisores"
             value={safeSupervisoresIds.length.toString()}
           />
         </div>
 
-        {/* Botones */}
         <div className="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 rounded-md text-[10px] font-black uppercase"
+            className="h-9 rounded-md text-sm font-black uppercase dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
             onClick={() => onVerDetalle(grupo)}
           >
-            <Eye size={14} />
+            <Eye size={15} className="mr-1.5" />
             Ver grupo
           </Button>
           {canManage && (
@@ -118,19 +103,19 @@ export function GrupoFusionadoCard({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-md text-[10px] font-black uppercase"
+                className="h-9 rounded-md text-sm font-black uppercase dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 onClick={() => onEditar(grupo)}
               >
-                <Pencil size={14} />
+                <Pencil size={15} className="mr-1.5" />
                 Editar grupo
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-md border-red-200 text-[10px] font-black uppercase text-red-600 hover:bg-red-50"
+                className="h-9 rounded-md border-red-200 text-sm font-black uppercase text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                 onClick={() => onEliminar(grupo.id)}
               >
-                <X size={14} />
+                <X size={15} className="mr-1.5" />
                 Deshacer fusión
               </Button>
             </>
@@ -151,12 +136,12 @@ function Info({
   value: string;
 }) {
   return (
-    <div className="grid grid-cols-[90px_1fr] items-center gap-3">
-      <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
-        <Icon size={13} />
+    <div className="flex items-center justify-between gap-3">
+      <span className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <Icon size={14} />
         {label}
       </span>
-      <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
+      <span className="truncate text-right text-sm font-bold text-slate-700 dark:text-slate-200">
         {value}
       </span>
     </div>

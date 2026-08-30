@@ -4,7 +4,6 @@ export interface EmpleadoEquipo {
   name: string;
   status: "asignar" | "otro_equipo" | "designar";
   puesto: string;
-  campania: string;
   supervisor: string;
   equipo?: string;
   highlight?: boolean;
@@ -19,7 +18,7 @@ export interface MergeHistoryEntry {
   empNames: string[];
 }
 
-export type EstadoEquipo = "Activo" | "En Pausa" | "Reestructuración";
+export type EstadoEquipo = "Activo" | "Inactivo";
 
 export interface SupervisorEquipo {
   id: string;
@@ -27,6 +26,7 @@ export interface SupervisorEquipo {
   email: string;
   telefono: string;
   avatar: string;
+  tipoEmpleado?: string;
 }
 
 export interface MiembroEquipoDetalle {
@@ -34,10 +34,11 @@ export interface MiembroEquipoDetalle {
   codigo: string;
   nombre: string;
   puesto: string;
-  campania: string;
+  tipoEmpleado?: string;
   estado: "Activo" | "Ausente" | "Capacitación";
   productividad: number;
   fechaRegistro: string;
+  avatar?: string;
   equipoActual?: string | null;
 }
 
@@ -45,7 +46,6 @@ export interface Equipo {
   id: string;
   nombre: string;
   codigo: string;
-  campania: string;
   estado: EstadoEquipo;
   supervisor: SupervisorEquipo;
   objetivo: string;
@@ -60,7 +60,6 @@ export interface Equipo {
 
 export interface EquipoFormInput {
   nombre: string;
-  campania: string;
   estado: EstadoEquipo;
   supervisorId: string;
   objetivo: string;
@@ -70,18 +69,20 @@ export interface EquipoFormInput {
   miembroIds: number[];
 }
 
-// Grupo fusionado (varios supervisores/equipos unidos)
+export interface EquipoFusionadoOriginal {
+  equipoId: string;
+  equipoNombre: string;
+  supervisorId: string;
+  supervisorAvatar?: string;
+  supervisorNombre: string;
+  empleadosIds: number[];
+}
+
 export interface GrupoFusionado {
   id: string;
   nombre: string;
   supervisoresIds: string[];
-  equiposOriginales: {
-    equipoId: string;
-    equipoNombre: string;
-    supervisorId: string;
-    supervisorNombre: string;
-    empleadosIds: number[];
-  }[];
+  equiposOriginales: EquipoFusionadoOriginal[];
   empleadosIds: number[];
   fechaFusion: string;
 }

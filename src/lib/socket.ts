@@ -13,6 +13,7 @@ let socketComisiones: Socket | null = null;
 let socketHonorarios: Socket | null = null;
 let socketPerfiles: Socket | null = null;
 let socketJustificaciones: Socket | null = null;
+let socketEquipos: Socket | null = null;
 
 const options = {
   transports: ["websocket", "polling"],
@@ -65,7 +66,7 @@ export const getSocketAsistencia = (): Socket | null => {
 export const getSocketBanos = (): Socket | null => {
   if (typeof window === "undefined") return null;
   if (!socketBanos) {
-    socketBanos = io(`${SOCKET_URL}/banos`, options);
+    socketBanos = io(SOCKET_URL, options);
     socketBanos.on("connect_error", (err) => {
       console.error("[socket:banos] error de conexión:", err.message);
     });
@@ -131,6 +132,17 @@ export const getSocketJustificaciones = (): Socket | null => {
   return socketJustificaciones;
 };
 
+export const getSocketEquipos = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketEquipos) {
+    socketEquipos = io(SOCKET_URL, options);
+    socketEquipos.on("connect_error", (err) => {
+      console.error("[socket:equipos] error de conexión:", err.message);
+    });
+  }
+  return socketEquipos;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -152,6 +164,8 @@ export const disconnectSockets = () => {
   socketPerfiles = null;
   socketJustificaciones?.disconnect();
   socketJustificaciones = null;
+  socketEquipos?.disconnect();
+  socketEquipos = null;
 };
 
 export const initSocket = getSocket;
@@ -188,6 +202,9 @@ if (typeof window !== "undefined") {
     },
     get justificaciones() {
       return socketJustificaciones;
+    },
+    get equipos() {
+      return socketEquipos;
     },
   };
 }

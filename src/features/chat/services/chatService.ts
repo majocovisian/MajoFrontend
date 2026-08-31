@@ -1,79 +1,90 @@
-import {
-  adminChatContact,
-  mockEmpleadosChat,
-  mockEquipoChannels,
-  mockSupervisoresChat,
-  supervisorGroupChannel,
-} from "@/mocks/chat.mock";
-import type { ChatContact, ChatMessage, TipoChat } from "@/types/chat.types";
+import api from "@/lib/api";
+import type { ChatContact, ChatMessage } from "@/types/chat.types";
 
-const CURRENT_SUPERVISOR_ID = "sup-keneth";
-const CURRENT_EMPLOYEE_ID = "emp-aaron";
+export const BASE_BACKEND =
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3000";
 
-function uniqueById(items: ChatContact[]) {
-  return Array.from(new Map(items.map((item) => [item.id, item])).values());
+export interface MensajeBackend {
+  id: number;
+  conversacionId: number;
+  remitenteId: number;
+  texto: string;
+  editado: boolean;
+  anulado: boolean;
+  fijado: boolean;
+  hora: string;
+  respuestaA?: number | null;
+  adjuntos: {
+    id: string;
+    name: string;
+    type: string;
+    url: string;
+    size: string;
+  }[];
+  reacciones?: Record<string, number>;
 }
 
+const extract = <T>(res: any): T =>
+  res?.data !== undefined ? (res.data as T) : (res as T);
+
 export const chatService = {
-  getContacts: (tipo: TipoChat): ChatContact[] => {
-    if (tipo === "admin") {
-      return uniqueById([
-        ...mockSupervisoresChat.map((item) => ({ ...item, canal: "supervision" as const })),
-      ]);
-    }
+  getContacts: async () =>
+    extract<{ miId: number; contactos: ChatContact[] }>(
+      await api.get("/chat/contactos"),
+    ),
 
-    if (tipo === "supervisor") {
-      const myTeam = mockEmpleadosChat.filter((employee) => employee.supervisorId === CURRENT_SUPERVISOR_ID);
-      const otherSupervisors = mockSupervisoresChat.filter((supervisor) => supervisor.id !== CURRENT_SUPERVISOR_ID);
-      const myTeamChannel = mockEquipoChannels.filter((channel) => channel.supervisorId === CURRENT_SUPERVISOR_ID);
-      return uniqueById([
-        adminChatContact,
-        supervisorGroupChannel,
-        ...myTeamChannel,
-        ...myTeam,
-        ...otherSupervisors.map((item) => ({ ...item, canal: "supervision" as const })),
-      ]);
-    }
+  getConversaciones: async () =>
+    extract<ChatContact[]>(await api.get("/chat/conversaciones")),
 
-    const currentEmployee = mockEmpleadosChat.find((employee) => employee.id === CURRENT_EMPLOYEE_ID) ?? mockEmpleadosChat[0];
-    const supervisor = mockSupervisoresChat.find((item) => item.id === currentEmployee.supervisorId);
-    const teamChannel = mockEquipoChannels.find((channel) => channel.equipoId === currentEmployee.equipoId);
-    const teammates = mockEmpleadosChat.filter((employee) => employee.equipoId === currentEmployee.equipoId && employee.id !== currentEmployee.id);
-    const adminAccess = currentEmployee.puedeHablarConAdmin
-      ? [{ ...adminChatContact, permisoAdminOtorgadoPor: currentEmployee.permisoAdminOtorgadoPor }]
-      : [];
+  startConversation: async (userId: number) =>
+    extract<{ id: string }>(
+      await api.post("/chat/conversaciones/start", { userId }),
+    ),
 
-    return uniqueById([
-      ...(supervisor ? [supervisor] : []),
-      ...(teamChannel ? [teamChannel] : []),
-      ...teammates,
-      ...adminAccess,
-    ]);
-  },
+  crearGrupo: async (nombre: string, miembroIds: number[]) =>
+    extract<{ id: string }>(
+      await api.post("/chat/grupos", { nombre, miembroIds }),
+    ),
 
-  getChatHistory: (contactId: string): ChatMessage[] => {
-    const saved = localStorage.getItem(`chat_storage_${contactId}`);
-    if (saved) return JSON.parse(saved) as ChatMessage[];
-    return [
-      {
-        id: 1,
-        texto: "Canal habilitado según permisos del sistema. Puedes enviar mensajes, archivos o imágenes.",
-        remitente: "majo",
-        hora: "08:00",
-      },
-    ];
-  },
+  getMessages: async (conversacionId: string) =>
+    extract<MensajeBackend[]>(
+      await api.get(`/chat/conversaciones/${conversacionId}/mensajes`),
+    ),
 
-  saveChatHistory: (contactId: string, history: ChatMessage[]): void => {
-    localStorage.setItem(`chat_storage_${contactId}`, JSON.stringify(history));
-  },
+  sendMessage: async (payload: {
+    conversacionId: string;
+    texto: string;
+    adjuntos?: any[];
+    id_respuesta_a?: number;
+  }) => extract<MensajeBackend>(await api.post("/chat/mensajes", payload)),
 
-  setAdminPermission: (employeeId: string, enabled: boolean): ChatContact | null => {
-    const employee = mockEmpleadosChat.find((item) => item.id === employeeId);
-    if (!employee) return null;
+  editarMensaje: async (id: number, texto: string) =>
+    extract<MensajeBackend>(await api.patch(`/chat/mensajes/${id}`, { texto })),
 
-    employee.puedeHablarConAdmin = enabled;
-    employee.permisoAdminOtorgadoPor = enabled ? "Keneth David" : undefined;
-    return { ...employee };
+  anularMensaje: async (id: number) =>
+    extract<MensajeBackend>(await api.patch(`/chat/mensajes/${id}/anular`)),
+
+  eliminarMensaje: async (id: number) =>
+    extract<{ ok: boolean }>(await api.delete(`/chat/mensajes/${id}`)),
+
+  fijarMensaje: async (id: number) =>
+    extract<MensajeBackend>(await api.patch(`/chat/mensajes/${id}/fijar`)),
+  
+  reaccionarMensaje: async (id: number, emoji: string) =>
+    extract<{ accion: string }>(
+      await api.post(`/chat/mensajes/${id}/reaccionar`, { emoji }),
+    ),
+
+  togglePermisoAdmin: async (empleadoId: string, activo: boolean) =>
+    extract<{ ok: boolean; activo: boolean }>(
+      await api.post(`/chat/permiso-admin/${empleadoId}`, { activo }),
+    ),
+
+  subirAdjuntos: async (files: File[]) => {
+    const fd = new FormData();
+    files.forEach((f) => fd.append("files", f));
+    return extract<{ name: string; url: string; size: string; type: string }[]>(
+      await api.post("/chat/adjuntos", fd),
+    );
   },
 };

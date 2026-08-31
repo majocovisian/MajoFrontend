@@ -14,6 +14,7 @@ let socketHonorarios: Socket | null = null;
 let socketPerfiles: Socket | null = null;
 let socketJustificaciones: Socket | null = null;
 let socketEquipos: Socket | null = null;
+let socketChat: Socket | null = null;
 
 const options = {
   transports: ["websocket", "polling"],
@@ -143,6 +144,17 @@ export const getSocketEquipos = (): Socket | null => {
   return socketEquipos;
 };
 
+export const getSocketChat = (): Socket | null => {
+  if (typeof window === "undefined") return null;
+  if (!socketChat) {
+    socketChat = io(SOCKET_URL, options);
+    socketChat.on("connect_error", (err) => {
+      console.error("[socket:chat] error:", err.message);
+    });
+  }
+  return socketChat;
+};
+
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -166,6 +178,8 @@ export const disconnectSockets = () => {
   socketJustificaciones = null;
   socketEquipos?.disconnect();
   socketEquipos = null;
+  socketChat?.disconnect();
+  socketChat = null;
 };
 
 export const initSocket = getSocket;
@@ -205,6 +219,9 @@ if (typeof window !== "undefined") {
     },
     get equipos() {
       return socketEquipos;
+    },
+    get chat() {
+      return socketChat;
     },
   };
 }

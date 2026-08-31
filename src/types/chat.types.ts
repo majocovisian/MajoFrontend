@@ -1,13 +1,14 @@
 export interface ChatContact {
   id: string;
+  userId?: number;
+  conversacionId?: string;
+  draft?: boolean;
   nombre: string;
   avatar: string;
-  tipo: "admin" | "supervisor" | "empleado" | "equipo";
+  tipo: "admin" | "supervisor" | "empleado" | "equipo" | "grupo";
   canal: "administracion" | "supervision" | "equipo" | "supervisores";
   cargo?: string;
-  equipoId?: string;
   equipo?: string;
-  supervisorId?: string;
   supervisor?: string;
   puedeHablarConAdmin?: boolean;
   permisoAdminOtorgadoPor?: string;
@@ -15,15 +16,20 @@ export interface ChatContact {
   lastMessage?: string;
   online?: boolean;
   email?: string;
-  phone?: string;
 }
 
 export interface ChatAttachment {
   id: string;
   name: string;
-  type: "imagen" | "archivo";
+  type: "imagen" | "archivo" | "audio";
   url: string;
   size: string;
+}
+
+export interface ChatReaction {
+  emoji: string;
+  count: number;
+  users?: number[];
 }
 
 export interface ChatMessage {
@@ -33,11 +39,10 @@ export interface ChatMessage {
   hora: string;
   editado?: boolean;
   anulado?: boolean;
+  fijado?: boolean;
+  respuestaA?: number | null;
   adjuntos?: ChatAttachment[];
+  reacciones?: Record<string, number>;
 }
 
 export type TipoChat = "admin" | "supervisor" | "empleado";
-
-// Exportamos explícitamente los nombres que los mocks y componentes antiguos necesitan
-export type SupervisorChat = ChatContact;
-export type MensajeChat = ChatMessage;

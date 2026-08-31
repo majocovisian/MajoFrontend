@@ -16,19 +16,20 @@ export interface Noticia {
   titulo: string;
   descripcion: string;
   imageUrl?: string;
+  prioridad: 'alta' | 'media' | 'baja';
+  fechaVencimiento?: string | null;
   tag?: string;
   color?: string;
-  tipo: TipoNoticia;
   categoria: CategoriaNoticia;
   importancia: ImportanciaNoticia;
   posicion: number;
-  requisitos?: string[];
   activa: boolean;
   autorId?: number;
+  requisitos?: string[];
   createdAt: string;
 }
 
-export type EstadoChiste = "Publicado" | "Pendiente" | "Rechazado";
+export type EstadoChiste = "aprobado" | "pendiente" | "rechazado";
 
 export interface Chiste {
   id: number;
@@ -40,9 +41,8 @@ export interface Chiste {
   dislikes: number;
   rolAutor: "admin" | "supervisor" | "empleado";
   estado: EstadoChiste;
-  motivoRevision?: string;
+  motivoRevision?: string | null;
 }
-
 export interface BannerPrincipal {
   title: string;
   description: string;

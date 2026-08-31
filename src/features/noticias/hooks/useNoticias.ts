@@ -2,40 +2,45 @@ import { useMemo, useState, useEffect } from "react";
 import { noticiasService } from "../services/noticiasService";
 import type { BannerPrincipal, Chiste, FeriadoPublico, Noticia } from "@/types/noticia.types";
 
-const bannedWords = ["groseria", "insulto", "ofensa"];
-
-function reviewJoke(text: string) {
-  const normalized = text.toLowerCase();
-  const found = bannedWords.find((word) => normalized.includes(word));
-  if (found) {
-    return {
-      estado: "Rechazado" as const,
-      motivoRevision: `Contiene palabra no permitida: ${found}.`,
-    };
-  }
-  return {
-    estado: "Pendiente" as const,
-    motivoRevision: "Pendiente de revisión por administración.",
-  };
-}
-
 export function useNoticias() {
   const [banner, setBanner] = useState<BannerPrincipal>(() => noticiasService.getBannerPrincipal());
-  const [noticias, setNoticias] = useState<Noticia[]>(() => noticiasService.getNoticias());
-  const [jokes, setJokes] = useState<Chiste[]>(() => noticiasService.getChistes());
+  const [noticias, setNoticias] = useState<Noticia[]>([]);
+  const [jokes, setJokes] = useState<Chiste[]>([]);
   const [feriados, setFeriados] = useState<FeriadoPublico[]>([]);
-  const [isLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const cargarDatos = async () => {
+    setIsLoading(true);
+    try {
+      const [noticiasData, chistesData] = await Promise.all([
+        noticiasService.getNoticias(),
+        noticiasService.getChistes(),
+      ]);
+      setNoticias(noticiasData);
+      setJokes(chistesData);
+    } catch (error) {
+      console.error("Error al cargar datos de noticias:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
+    cargarDatos();
     const year = new Date().getFullYear();
-    noticiasService
-      .getFeriadosEspana(year)
-      .then(setFeriados)
-      .catch(() => setFeriados([]));
+    noticiasService.getFeriadosEspana(year).then(setFeriados).catch(() => setFeriados([]));
   }, []);
 
-  const publishedJokes = useMemo(() => jokes.filter((joke) => joke.estado === "Publicado"), [jokes]);
-  const pendingJokes = useMemo(() => jokes.filter((joke) => joke.estado === "Pendiente"), [jokes]);
+  const publishedJokes = useMemo(
+    () => jokes.filter((joke) => joke.estado === "aprobado"),
+    [jokes]
+  );
+
+  const pendingJokes = useMemo(
+    () => jokes.filter((joke) => joke.estado === "pendiente"),
+    [jokes]
+  );
+
   const categorias = useMemo(() => noticiasService.getCategorias(), []);
   const eliteDia = useMemo(() => noticiasService.getEliteDia(), []);
 
@@ -55,67 +60,100 @@ export function useNoticias() {
     return { todayHoliday, nextHoliday, formatHolidayDate };
   }, [feriados]);
 
-  const handlePostJoke = (text: string, author: string, initials: string, rolAutor: Chiste["rolAutor"] = "empleado") => {
-    const review = rolAutor === "admin" ? { estado: "Publicado" as const } : reviewJoke(text);
-    const newJoke: Chiste = {
-      id: Date.now(),
-      author,
-      initials,
-      ago: review.estado === "Publicado" ? "Ahora" : "Pendiente",
-      text,
-      likes: 0,
-      dislikes: 0,
-      rolAutor,
-      ...review,
-    };
-    setJokes((prev) => [newJoke, ...prev]);
-    noticiasService.postChiste(newJoke);
+  const handlePostJoke = async (text: string) => {
+    try {
+      await noticiasService.postChiste(text);
+      await cargarDatos();
+    } catch (error) {
+      console.error("Error al publicar chiste:", error);
+    }
   };
 
-  const approveJoke = (id: number) => {
-    setJokes((prev) =>
-      prev.map((joke) =>
-        joke.id === id ? { ...joke, estado: "Publicado", ago: "Ahora", motivoRevision: undefined } : joke
-      )
-    );
+  const approveJoke = async (id: number) => {
+    try {
+      await noticiasService.cambiarEstadoChiste(id, "aprobado");
+      await cargarDatos();
+    } catch (error) {
+      console.error("Error al aprobar chiste:", error);
+    }
   };
 
-  const rejectJoke = (id: number) => {
-    setJokes((prev) =>
-      prev.map((joke) =>
-        joke.id === id ? { ...joke, estado: "Rechazado", motivoRevision: "Rechazado por administración." } : joke
-      )
-    );
+  const rejectJoke = async (id: number) => {
+    try {
+      await noticiasService.cambiarEstadoChiste(id, "rechazado");
+      await cargarDatos();
+    } catch (error) {
+      console.error("Error al rechazar chiste:", error);
+    }
   };
 
-  const sortNoticias = (items: Noticia[]) => {
-    const importanceWeight = { Alta: 0, Media: 1, Baja: 2 };
-    return [...items].sort((a, b) => a.posicion - b.posicion || importanceWeight[a.importancia] - importanceWeight[b.importancia]);
+  // --- NUEVO: Eliminar chiste individual de la BD ---
+  const handleDeleteJoke = async (id: number) => {
+    if (!confirm("¿Deseas eliminar este chiste de la base de datos?")) return;
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`http://localhost:3000/noticias/chistes/${id}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        setJokes((prev) => prev.filter((joke) => joke.id !== id));
+      }
+    } catch (error) {
+      console.error("Error al eliminar chiste:", error);
+    }
   };
 
-  const handleDeleteNoticia = (id: number) => {
-    setNoticias(prev => prev.filter(n => n.id !== id));
-    noticiasService.deleteNoticia(id);
+  // --- NUEVO: Eliminar todos los chistes (Reinicio mensual) ---
+  const handleDeleteAllJokes = async () => {
+    if (!confirm("¿Estás seguro de vaciar todos los chistes? Esto reiniciará la sección para el nuevo mes.")) return;
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`http://localhost:3000/noticias/chistes/todos/borrar`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        setJokes([]);
+      }
+    } catch (error) {
+      console.error("Error al vaciar los chistes:", error);
+    }
   };
 
-  const addNoticia = (noticia: Omit<Noticia, "id" | "tipo" | "activa" | "createdAt">) => {
-    setNoticias((prev) => sortNoticias([
-      {
-        id: Date.now(),
-        ...noticia,
-        tipo: "card",
-        activa: true,
-        tag: noticia.categoria,
-        color: categorias.find((item) => item.value === noticia.categoria)?.color ?? "#004a99",
-        createdAt: new Date().toISOString(),
-      },
-      ...prev,
-    ]));
+  const handleDeleteNoticia = async (id: number) => {
+    try {
+      await noticiasService.deleteNoticia(id);
+      setNoticias((prev) => prev.filter((n) => n.id !== id));
+    } catch (error) {
+      console.error("Error al eliminar noticia:", error);
+    }
   };
 
-  const updateNoticia = (noticia: Noticia) => {
-    setNoticias((prev) => sortNoticias(prev.map((item) => (item.id === noticia.id ? noticia : item))));
-    noticiasService.saveNoticia(noticia);
+  const addNoticia = async (noticia: Omit<Noticia, "id" | "tipo" | "activa" | "createdAt">) => {
+    try {
+      setIsLoading(true);
+      await noticiasService.saveNoticia(noticia);
+      await cargarDatos();
+    } catch (error) {
+      console.error("Error al crear la noticia:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updateNoticia = async (noticia: Noticia) => {
+    try {
+      setIsLoading(true);
+      await noticiasService.saveNoticia(noticia);
+      await cargarDatos();
+    } catch (error) {
+      console.error("Error al actualizar la noticia:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return {
@@ -130,10 +168,11 @@ export function useNoticias() {
     handlePostJoke,
     approveJoke,
     rejectJoke,
+    handleDeleteJoke,      
+    handleDeleteAllJokes,  
     handleDeleteNoticia,
     addNoticia,
     updateNoticia,
-    setNoticias,
     setBanner,
   };
 }

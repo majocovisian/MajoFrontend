@@ -104,88 +104,163 @@ export function BannerEditorModal({ onClose, banner, setBanner, categorias }: Ba
 
 interface AdminModalProps {
   onClose: () => void;
-  categorias: readonly { value: CategoriaNoticia; color: string }[];
+  categorias?: readonly { value: CategoriaNoticia; color: string }[];
   onSave: (noticia: Omit<Noticia, "id" | "tipo" | "activa" | "createdAt"> | Noticia) => void;
   noticia?: Noticia | null;
   fallbackImage: string;
 }
 
-export function AdminNoticiasModal({ onClose, categorias, onSave, noticia, fallbackImage }: AdminModalProps) {
+export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: AdminModalProps) {
   const [form, setForm] = React.useState({
-    categoria: noticia?.categoria ?? "Sorteo" as CategoriaNoticia,
     titulo: noticia?.titulo ?? "",
     descripcion: noticia?.descripcion ?? "",
     imageUrl: noticia?.imageUrl ?? "",
-    requisitos: (noticia?.requisitos ?? []).join("\n"),
-    importancia: noticia?.importancia ?? "Media" as ImportanciaNoticia,
-    posicion: noticia?.posicion ?? 2,
+    importancia: noticia?.importancia ?? ("Media" as ImportanciaNoticia),
+    posicion: noticia?.posicion ?? 1,
+    fechaVencimiento: noticia?.fechaVencimiento
+      ? new Date(noticia.fechaVencimiento).toISOString().split("T")[0]
+      : "",
   });
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
     const reader = new FileReader();
-    reader.onloadend = () => setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
+    reader.onloadend = () => {
+      const img = new Image();
+      img.src = reader.result as string;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 1000; // Ancho máximo conservando calidad alta
+        const scaleFactor = MAX_WIDTH / img.width;
+
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scaleFactor;
+
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Comprime la imagen a JPEG al 70% de calidad
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
+        setForm((prev) => ({ ...prev, imageUrl: compressedBase64 }));
+      };
+    };
     reader.readAsDataURL(file);
   };
 
   const saveNews = () => {
     if (!form.titulo.trim() || !form.descripcion.trim()) return;
-    const category = categorias.find((item) => item.value === form.categoria);
-    const payload = {
-      ...(noticia ?? {}),
+
+    // CONSTRUIMOS UN PAYLOAD LIMPIO SIN 'categoria' NI 'requisitos'
+    const cleanData = {
       titulo: form.titulo.trim(),
       descripcion: form.descripcion.trim(),
       imageUrl: form.imageUrl || fallbackImage,
-      categoria: form.categoria,
       importancia: form.importancia,
-      posicion: Number(form.posicion) || 2,
-      tag: form.categoria,
-      color: category?.color ?? "#004a99",
-      requisitos: form.requisitos.split("\n").map((item) => item.trim()).filter(Boolean),
+      posicion: Number(form.posicion) || 1,
+      fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
     };
-    onSave(noticia ? payload as Noticia : payload);
+
+    if (noticia) {
+      // Caso Edición: pasamos la Noticia con su id obligatorio
+      const updatedNoticia: Noticia = {
+        ...noticia,
+        titulo: form.titulo.trim(),
+        descripcion: form.descripcion.trim(),
+        imageUrl: form.imageUrl || fallbackImage,
+        importancia: form.importancia,
+        posicion: Number(form.posicion) || 1,
+        fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
+      };
+      onSave(updatedNoticia);
+    } else {
+      // Caso Creación: Omitimos por completo el id
+      const newNoticia = {
+        titulo: form.titulo.trim(),
+        descripcion: form.descripcion.trim(),
+        imageUrl: form.imageUrl || fallbackImage,
+        importancia: form.importancia,
+        posicion: Number(form.posicion) || 1,
+        fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
+      };
+      onSave(newNoticia as Omit<Noticia, "id" | "tipo" | "activa" | "createdAt">);
+    }
+
     onClose();
   };
-
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 backdrop-blur-md">
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-[#111827]">
-        <ModalHeader title={noticia ? "Editar noticia" : "Crear nueva noticia"} subtitle="Define tipo, prioridad, orden e imagen" onClose={onClose} />
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-[#111827]">
+        <ModalHeader
+          title={noticia ? "Editar Anuncio" : "Crear nuevo Anuncio"}
+          subtitle="Define prioridad, orden, fecha de vencimiento e imagen"
+          onClose={onClose}
+        />
         <div className="grid gap-5 overflow-y-auto bg-slate-50 p-7 text-left dark:bg-slate-950 md:grid-cols-2">
-          <Field label="Tipo de noticia">
-            <NativeSelect value={form.categoria} onChange={(value) => setForm((prev) => ({ ...prev, categoria: value as CategoriaNoticia }))}>
-              {categorias.map((cat) => <option key={cat.value} value={cat.value}>{cat.value}</option>)}
-            </NativeSelect>
+
+          <Field label="Título del Anuncio">
+            <Input
+              value={form.titulo}
+              onChange={(event) => setForm((prev) => ({ ...prev, titulo: event.target.value }))}
+              placeholder="Título del anuncio"
+            />
           </Field>
-          <Field label="Importancia">
-            <NativeSelect value={form.importancia} onChange={(value) => setForm((prev) => ({ ...prev, importancia: value as ImportanciaNoticia }))}>
+
+          <Field label="Importancia / Prioridad">
+            <NativeSelect
+              value={form.importancia}
+              onChange={(value) => setForm((prev) => ({ ...prev, importancia: value as ImportanciaNoticia }))}
+            >
               <option value="Alta">Alta - aparece primero</option>
               <option value="Media">Media</option>
               <option value="Baja">Baja</option>
             </NativeSelect>
           </Field>
-          <Field label="Título">
-            <Input value={form.titulo} onChange={(event) => setForm((prev) => ({ ...prev, titulo: event.target.value }))} placeholder="Título" />
-          </Field>
+
           <Field label="Posición">
-            <Input type="number" min={1} value={form.posicion} onChange={(event) => setForm((prev) => ({ ...prev, posicion: Number(event.target.value) }))} placeholder="1" />
+            <Input
+              type="number"
+              min={1}
+              value={form.posicion}
+              onChange={(event) => setForm((prev) => ({ ...prev, posicion: Number(event.target.value) }))}
+              placeholder="1"
+            />
           </Field>
-          <Field label="Breve descripción">
-            <Textarea value={form.descripcion} onChange={(event) => setForm((prev) => ({ ...prev, descripcion: event.target.value }))} placeholder="Resumen de la noticia" className="min-h-28" />
+
+          {/* SELECTOR DE FECHA CON CALENDARIO */}
+          <Field label="Fecha de Vencimiento">
+            <Input
+              type="date"
+              value={form.fechaVencimiento}
+              onChange={(event) => setForm((prev) => ({ ...prev, fechaVencimiento: event.target.value }))}
+              className="w-full text-slate-700 dark:text-white"
+            />
           </Field>
-          <Field label="Requisitos">
-            <Textarea value={form.requisitos} onChange={(event) => setForm((prev) => ({ ...prev, requisitos: event.target.value }))} placeholder="Uno por línea. Ej: estar activo, cumplir meta..." className="min-h-28" />
-          </Field>
+
+          <div className="md:col-span-2">
+            <Field label="Descripción del Anuncio">
+              <Textarea
+                value={form.descripcion}
+                onChange={(event) => setForm((prev) => ({ ...prev, descripcion: event.target.value }))}
+                placeholder="Escribe el contenido del anuncio..."
+                className="min-h-28"
+              />
+            </Field>
+          </div>
+
           <label className="md:col-span-2 flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-50 p-4 text-[11px] font-black uppercase text-[#004a99] hover:bg-blue-100 dark:bg-slate-900 dark:text-blue-200">
-            <ImageIcon size={16} /> {form.imageUrl ? "Imagen cargada" : "Subir imagen"}
+            <ImageIcon size={16} /> {form.imageUrl ? "Imagen cargada" : "Subir imagen promocional"}
             <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
           </label>
         </div>
+
         <div className="flex items-center justify-end gap-3 border-t bg-white p-5 dark:border-slate-700 dark:bg-[#111827]">
-          <Button onClick={onClose} variant="outline" className="h-11 rounded-2xl px-7 text-xs font-black uppercase">Cancelar</Button>
+          <Button onClick={onClose} variant="outline" className="h-11 rounded-2xl px-7 text-xs font-black uppercase">
+            Cancelar
+          </Button>
           <Button onClick={saveNews} className="h-11 rounded-2xl bg-[#004a99] px-8 text-xs font-black uppercase text-white hover:bg-[#0061bd]">
-            {noticia ? "Guardar cambios" : "Publicar noticia"}
+            {noticia ? "Guardar cambios" : "Publicar Anuncio"}
           </Button>
         </div>
       </div>

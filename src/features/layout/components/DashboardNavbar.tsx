@@ -65,13 +65,6 @@ export function DashboardNavbar() {
             </p>
           </div>
         </div>
-
-        <div className="hidden h-9 min-w-[280px] items-center gap-2 rounded-md border border-white/10 bg-white/10 px-3 text-blue-100 shadow-inner xl:flex">
-          <Search size={15} className="shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-blue-100/80">
-            Buscar modulo o empleado
-          </span>
-        </div>
       </div>
 
       <div className="flex items-center gap-2">

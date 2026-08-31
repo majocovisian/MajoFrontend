@@ -48,43 +48,43 @@ export function AdminDashboard() {
 
   const kpiData = kpisHoy
     ? [
-        {
-          label: "Empleados Activos",
-          value: kpisHoy.empleadosActivos,
-          icon: Users,
-          color: "text-blue-600",
-          bg: "bg-blue-50",
-          trend: "+2 este mes",
-          trendUp: true,
-        },
-        {
-          label: "Asistencia Hoy",
-          value: `${kpisHoy.asistenciaPorcentaje}%`,
-          icon: UserCheck,
-          color: "text-emerald-600",
-          bg: "bg-emerald-50",
-          trend: "+1.2% vs ayer",
-          trendUp: true,
-        },
-        {
-          label: "Tardanzas Hoy",
-          value: kpisHoy.tardanzas,
-          icon: Clock,
-          color: "text-amber-600",
-          bg: "bg-amber-50",
-          trend: "-3 vs ayer",
-          trendUp: false,
-        },
-        {
-          label: "Ausentes Hoy",
-          value: kpisHoy.ausentes,
-          icon: UserMinus,
-          color: "text-rose-600",
-          bg: "bg-rose-50",
-          trend: "Estable",
-          trendUp: false,
-        },
-      ]
+      {
+        label: "Empleados Activos",
+        value: kpisHoy.empleadosActivos,
+        icon: Users,
+        color: "text-blue-600",
+        bg: "bg-blue-50",
+        trend: "+2 este mes",
+        trendUp: true,
+      },
+      {
+        label: "Asistencia Hoy",
+        value: `${kpisHoy.asistenciaPorcentaje}%`,
+        icon: UserCheck,
+        color: "text-emerald-600",
+        bg: "bg-emerald-50",
+        trend: "+1.2% vs ayer",
+        trendUp: true,
+      },
+      {
+        label: "Tardanzas Hoy",
+        value: kpisHoy.tardanzas,
+        icon: Clock,
+        color: "text-amber-600",
+        bg: "bg-amber-50",
+        trend: "-3 vs ayer",
+        trendUp: false,
+      },
+      {
+        label: "Ausentes Hoy",
+        value: kpisHoy.ausentes,
+        icon: UserMinus,
+        color: "text-rose-600",
+        bg: "bg-rose-50",
+        trend: "Estable",
+        trendUp: false,
+      },
+    ]
     : [];
 
   return (
@@ -123,46 +123,46 @@ export function AdminDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="border-none shadow-lg rounded-md">
-                <CardContent className="p-5 space-y-3">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-10 w-16" />
-                  <Skeleton className="h-3 w-20" />
-                </CardContent>
-              </Card>
-            ))
+            <Card key={i} className="border-none shadow-lg rounded-md">
+              <CardContent className="p-5 space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-10 w-16" />
+                <Skeleton className="h-3 w-20" />
+              </CardContent>
+            </Card>
+          ))
           : kpiData.map((kpi, i) => (
-              <Card
-                key={i}
-                className="border-none shadow-lg rounded-md hover:shadow-xl transition-all hover:-translate-y-0.5 group"
-              >
-                <CardContent className="p-5">
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider leading-none">
-                      {kpi.label}
-                    </span>
-                    <div
-                      className={`p-2 rounded-xl ${kpi.bg} transition-transform group-hover:scale-110`}
-                    >
-                      <kpi.icon size={16} className={kpi.color} />
-                    </div>
-                  </div>
-                  <p className="text-4xl font-black text-slate-800 tracking-tighter leading-none mb-2">
-                    {kpi.value}
-                  </p>
+            <Card
+              key={i}
+              className="border-none shadow-lg rounded-md hover:shadow-xl transition-all hover:-translate-y-0.5 group"
+            >
+              <CardContent className="p-5">
+                <div className="flex justify-between items-start mb-3">
+                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider leading-none">
+                    {kpi.label}
+                  </span>
                   <div
-                    className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"}`}
+                    className={`p-2 rounded-xl ${kpi.bg} transition-transform group-hover:scale-110`}
                   >
-                    {kpi.trendUp ? (
-                      <ArrowUpRight size={12} />
-                    ) : (
-                      <ArrowDownRight size={12} />
-                    )}
-                    {kpi.trend}
+                    <kpi.icon size={16} className={kpi.color} />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+                <p className="text-4xl font-black text-slate-800 tracking-tighter leading-none mb-2">
+                  {kpi.value}
+                </p>
+                <div
+                  className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"}`}
+                >
+                  {kpi.trendUp ? (
+                    <ArrowUpRight size={12} />
+                  ) : (
+                    <ArrowDownRight size={12} />
+                  )}
+                  {kpi.trend}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
       </div>
 
       {/* GRÁFICO */}
@@ -207,67 +207,84 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {loading
-                  ? Array.from({ length: 4 }).map((_, i) => (
-                      <tr key={i}>
-                        <td className="px-6 py-3">
-                          <div className="flex items-center gap-3">
-                            <Skeleton className="h-8 w-8 rounded-full" />
-                            <Skeleton className="h-4 w-32" />
+                {loading ? (
+                  Array.from({ length: 4 }).map((_, i) => (
+                    <tr key={i}>
+                      <td className="px-6 py-3">
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="h-8 w-8 rounded-full" />
+                          <Skeleton className="h-4 w-32" />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Skeleton className="h-5 w-16 mx-auto rounded-full" />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Skeleton className="h-4 w-16 mx-auto" />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Skeleton className="h-4 w-16 ml-auto" />
+                      </td>
+                    </tr>
+                  ))
+                ) : registrosRecientes.length === 0 ? (
+                  /* 🕳️ ESTADO VACÍO */
+                  <tr>
+                    <td colSpan={4} className="px-6 py-14 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <Activity size={30} className="text-slate-300" />
+                        <p className="text-sm font-black uppercase tracking-widest text-slate-400">
+                          No hay registros por el momento
+                        </p>
+                        <p className="text-xs font-medium text-slate-400/80">
+                          Cuando los empleados marquen su ingreso, aparecerán aquí.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  registrosRecientes.map((r, i) => (
+                    <tr
+                      key={i}
+                      className="hover:bg-slate-50/80 transition-colors group"
+                    >
+                      <td className="px-6 py-3">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8 border border-slate-100 shadow-sm">
+                            <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-[#004a99]/10 to-[#0061bd]/10 text-[#004a99]">
+                              {r.nombre
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800">
+                              {r.nombre}
+                            </p>
+                            <p className="text-xs font-medium text-slate-500 uppercase">
+                              ID: {r.id}
+                            </p>
                           </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Skeleton className="h-5 w-16 mx-auto rounded-full" />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Skeleton className="h-4 w-16 mx-auto" />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Skeleton className="h-4 w-16 ml-auto" />
-                        </td>
-                      </tr>
-                    ))
-                  : registrosRecientes.map((r, i) => (
-                      <tr
-                        key={i}
-                        className="hover:bg-slate-50/80 transition-colors group"
-                      >
-                        <td className="px-6 py-3">
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-8 w-8 border border-slate-100 shadow-sm">
-                              <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-[#004a99]/10 to-[#0061bd]/10 text-[#004a99]">
-                                {r.nombre
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")
-                                  .slice(0, 2)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="text-sm font-semibold text-slate-800">
-                                {r.nombre}
-                              </p>
-                              <p className="text-xs font-medium text-slate-500 uppercase">
-                                ID: {r.id}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <Badge
-                            className={`text-[10px] font-bold border rounded-full px-3 py-0.5 uppercase tracking-wide ${estadoBadge(r.estado)}`}
-                          >
-                            {r.estado}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">
-                          {r.hora ?? "--:--"}
-                        </td>
-                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                          {r.area}
-                        </td>
-                      </tr>
-                    ))}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <Badge
+                          className={`text-[10px] font-bold border rounded-full px-3 py-0.5 uppercase tracking-wide ${estadoBadge(r.estado)}`}
+                        >
+                          {r.estado}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                        {r.hora ?? "--:--"}
+                      </td>
+                      <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
+                        {r.area}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </CardContent>
@@ -287,28 +304,28 @@ export function AdminDashboard() {
           <CardContent className="px-4 pb-5 pt-2 space-y-2">
             {loading
               ? Array.from({ length: 5 }).map((_, i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-2xl" />
-                ))
+                <Skeleton key={i} className="h-16 w-full rounded-2xl" />
+              ))
               : top5Mes.map((r) => (
+                <div
+                  key={r.pos}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}
+                >
                   <div
-                    key={r.pos}
-                    className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}
+                    className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500"}`}
                   >
-                    <div
-                      className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500"}`}
-                    >
-                      {r.pos}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 uppercase truncate">
-                        {r.nombre}
-                      </p>
-                      <p className="text-xs font-bold text-slate-500">
-                        {r.porcentaje}% puntualidad
-                      </p>
-                    </div>
+                    {r.pos}
                   </div>
-                ))}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 uppercase truncate">
+                      {r.nombre}
+                    </p>
+                    <p className="text-xs font-bold text-slate-500">
+                      {r.porcentaje}% puntualidad
+                    </p>
+                  </div>
+                </div>
+              ))}
           </CardContent>
         </Card>
       </div>

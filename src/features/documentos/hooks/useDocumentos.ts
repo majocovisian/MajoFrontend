@@ -1,15 +1,22 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { documentosService } from "../services/documentosService";
 import type { Documento } from "@/types/documento.types";
 
 export function useDocumentos() {
-  const [documentos, setDocumentos] = useState<Documento[]>(() => documentosService.getDocumentos());
-  const [isLoading] = useState(false);
+  const [documentos, setDocumentos] = useState<Documento[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
   const [filtroMes, setFiltroMes] = useState("todos");
   const [filtroSupervisor, setFiltroSupervisor] = useState("todos");
   const [filtroOrigen, setFiltroOrigen] = useState("todos");
   const equiposDestino = documentosService.getEquiposDestino();
+
+  useEffect(() => {
+    documentosService.getDocumentos()
+      .then(setDocumentos)
+      .catch((error) => console.error("Error al cargar documentos:", error))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const filtrados = useMemo(() => {
     return documentos.filter(doc => {

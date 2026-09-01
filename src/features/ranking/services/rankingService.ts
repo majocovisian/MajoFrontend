@@ -99,19 +99,25 @@ function buildEntry(
   detalle?: string,
 ): EntradaRanking {
   const textValue = formato === "porcentaje" ? `${valor}%` : `${valor} ventas`;
+  const pct = Math.min(100, Math.max(0, valor));
 
   return {
     pos: 0,
     empleadoId: id,
     nombre,
     valor: textValue,
+    cargo: cargo ?? "Empleado",
     area,
-    pct: Math.min(100, Math.max(0, valor)),
+    puntuales: 0,
+    tardanzas: 0,
+    faltas: 0,
+    porcentajeAsistencia: pct,
+    diasLaborables: 0,
+    pct,
     avatar: getInitials(nombre),
     tipoEmpleado,
     avatarUrl: getAvatarUrl(photo) ?? undefined,
-    cargo: cargo ?? area,
-    detalle,
+    detalle: detalle ?? "0 PUNTUALES • 0 TARDANZAS • 0 FALTAS",
   };
 }
 
@@ -175,81 +181,103 @@ async function getVentasRanking(scope?: RankingScope): Promise<EntradaRanking[]>
 }
 
 async function getAsistenciaRanking(scope?: RankingScope): Promise<EntradaRanking[]> {
-  const month = new Date();
-  const monthCode = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
-  const employeeDirectory = await getEmployeeDirectory();
-
-  let empleados: Array<{ id: number; nombres: string; apellidos: string; rol: string; tipo: string; }> = [];
-
   try {
-    const response = await api.get("/estadisticas/empleados", { params: { estado: "activo" } });
+    const response = await api.get("/estadisticas/ranking-asistencia");
     const rows = unwrapResponse<any[]>(response) ?? [];
 
-    empleados = rows.map((row: any) => ({
-      id: Number(row?.id_empleado ?? row?.id ?? 0),
-      nombres: row?.nombres ?? "",
-      apellidos: row?.apellidos ?? "",
-      rol: row?.rol?.nombre ?? row?.role ?? "Empleado",
-      tipo: row?.tipo_empleado?.nombre ?? row?.tipo ?? "Empleado",
-    }));
-  } catch {
-    empleados = [];
-  }
+    return rows
+      .map((row: any, index: number) => {
+        const attendanceStats = row?.attendance?.stats ?? row?.stats ?? {};
+        const puntuales = Number(
+          row?.totalPuntuales ??
+            attendanceStats?.totalPuntuales ??
+            row?.puntuales ??
+            attendanceStats?.puntuales ??
+            0,
+        );
+        const tardanzas = Number(
+          row?.totalTardanzas ??
+            attendanceStats?.totalTardanzas ??
+            row?.tardanzas ??
+            attendanceStats?.tardanzas ??
+            0,
+        );
+        const faltas = Number(
+          row?.totalFaltas ??
+            attendanceStats?.totalFaltas ??
+            row?.faltas ??
+            attendanceStats?.faltas ??
+            0,
+        );
 
-  const rows: EntradaRanking[] = [];
+        let porcentajeBase: number | undefined;
+        if (typeof row?.porcentajeAsistencia === "number") {
+          porcentajeBase = row.porcentajeAsistencia;
+        } else if (typeof attendanceStats?.porcentajeAsistencia === "number") {
+          porcentajeBase = attendanceStats.porcentajeAsistencia;
+        } else if (typeof row?.pct === "number") {
+          porcentajeBase = row.pct;
+        } else {
+          const diasLaborables = Number(
+            row?.diasLaborables ?? attendanceStats?.diasLaborables ?? 0,
+          );
+          porcentajeBase =
+            diasLaborables > 0 ? ((puntuales + tardanzas) / diasLaborables) * 100 : 0;
+        }
 
-  for (const employee of empleados) {
-    const id = Number(employee.id);
-    if (!id) continue;
+        const porcentaje = Number.isFinite(porcentajeBase)
+          ? Number(porcentajeBase)
+          : 0;
+        const detalle =
+          row?.detalle ??
+          `${puntuales} PUNTUALES • ${tardanzas} TARDANZAS • ${faltas} FALTAS`;
+        const photoValue =
+          row?.foto ??
+          row?.photo ??
+          row?.avatarUrl ??
+          row?.url_foto_perfil ??
+          row?.user?.photo ??
+          row?.user?.foto ??
+          null;
+        const avatarUrl = getAvatarUrl(photoValue) ?? undefined;
+        const cargo =
+          row?.cargo ??
+          row?.role ??
+          row?.user?.role ??
+          row?.rol?.nombre ??
+          "Empleado";
+        const area =
+          row?.area ??
+          row?.department ??
+          row?.user?.department ??
+          row?.user?.area ??
+          row?.tipo_empleado?.nombre ??
+          row?.campana?.nombre ??
+          "General";
 
-    try {
-      const response = await api.get(`/estadisticas/mensual/${id}`, { params: { mes: monthCode } });
-      const payload = unwrapResponse<any>(response) ?? {};
-      const total = Number(payload.asistencia_total ?? payload?.kpis?.asistencias ?? 0);
-      const puntuales = Number(payload.puntuales ?? payload?.kpis?.puntual ?? 0);
-      const tardanzas = Number(payload.tardanzas ?? payload?.kpis?.tardanza ?? 0);
-      const faltas = Number(payload.faltas ?? payload?.kpis?.falta ?? 0);
-      const nombre = `${employee.nombres ?? ""} ${employee.apellidos ?? ""}`.trim() || employee.rol || "Empleado";
-      const employeeMeta = employeeDirectory.get(String(id));
-
-      const porcentaje = total > 0 ? Math.max(0, Math.min(100, Math.round((puntuales / total) * 100))) : 0;
-
-      const detalle = `${puntuales} puntuales • ${tardanzas} tardanzas • ${faltas} faltas`;
-      rows.push(
-        buildEntry(
-          id,
-          nombre,
-          employeeMeta?.role || employee.rol || "General",
-          employeeMeta?.type || employee.tipo || "Empleado",
-          porcentaje,
-          "porcentaje",
-          employeeMeta?.photo,
-          employeeMeta?.role,
+        return {
+          pos: index + 1,
+          empleadoId: Number(row?.idEmpleado ?? row?.id_empleado ?? row?.empleadoId ?? 0),
+          nombre: row?.nombre ?? "Empleado",
+          cargo,
+          area,
+          puntuales,
+          tardanzas,
+          faltas,
+          porcentajeAsistencia: porcentaje,
+          diasLaborables: Number(row?.diasLaborables ?? attendanceStats?.diasLaborables ?? 0),
+          valor: `${Math.round(porcentaje)}%`,
+          pct: Math.max(0, Math.min(100, Math.round(porcentaje))),
+          avatar: getInitials(row?.nombre ?? "Empleado"),
+          tipoEmpleado: area,
           detalle,
-        ),
-      );
-    } catch {
-      const nombre = `${employee.nombres ?? ""} ${employee.apellidos ?? ""}`.trim() || employee.rol || "Empleado";
-      const employeeMeta = employeeDirectory.get(String(id));
-      rows.push(
-        buildEntry(
-          id,
-          nombre,
-          employeeMeta?.role || employee.rol || "General",
-          employeeMeta?.type || employee.tipo || "Empleado",
-          0,
-          "porcentaje",
-          employeeMeta?.photo,
-          employeeMeta?.role,
-          `0 puntuales • 0 tardanzas • 0 faltas`,
-        ),
-      );
-    }
+          avatarUrl,
+        };
+      })
+      .sort((a, b) => Number(b.pct) - Number(a.pct));
+  } catch {
+    return [];
   }
-
-  return rows
-    .sort((a, b) => Number(b.valor.replace(/\D/g, "")) - Number(a.valor.replace(/\D/g, "")))
-    .map((entry, index) => ({ ...entry, pos: index + 1 }));
 }
 
 export const rankingService = {

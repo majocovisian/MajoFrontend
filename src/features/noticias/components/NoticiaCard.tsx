@@ -16,6 +16,8 @@ interface Props {
 
 export function NoticiaCard({ news, isAdmin = false, onViewDetails, onEdit, onDelete }: Props) {
   const rawDate = news?.createdAt ? news.createdAt.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const tag = news.tag ?? "ANUNCIO";
+  const color = news.color ?? "#004a99";
 
   const formattedDate = new Intl.DateTimeFormat("es-ES", {
     weekday: "long",
@@ -38,8 +40,8 @@ export function NoticiaCard({ news, isAdmin = false, onViewDetails, onEdit, onDe
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
-          <Badge className="absolute top-4 left-4 text-white border-none uppercase font-black text-[9px]" style={{ backgroundColor: news.color }}>
-            {news.tag}
+          <Badge className="absolute top-4 left-4 text-white border-none uppercase font-black text-[9px]" style={{ backgroundColor: color }}>
+            {tag}
           </Badge>
           <Badge className="absolute right-4 top-4 border-white/20 bg-white/90 text-[9px] font-black uppercase text-slate-900">
             {news.importancia}
@@ -95,7 +97,7 @@ export function NoticiaCard({ news, isAdmin = false, onViewDetails, onEdit, onDe
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase" style={{ color: news.color }}>
+        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase" style={{ color }}>
           <Users size={13} /> Publicado
         </div>
       </div>

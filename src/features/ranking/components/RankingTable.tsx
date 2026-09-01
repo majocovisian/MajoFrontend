@@ -104,27 +104,35 @@ export function RankingTable({ data, tipo }: Props) {
                   <div className="flex flex-col">
                     <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{item.cargo || "Empleado"}</span>
                     {tipo === "asistencia" && item.detalle ? (
-                      <span className="text-[10px] font-semibold uppercase tracking-tight text-slate-400">{item.detalle}</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-tight text-slate-400">
+                        {item.detalle}
+                      </span>
                     ) : null}
                   </div>
                 </td>
                 <td className="px-3 py-3 text-center">
                   <div className="flex flex-col items-center justify-center gap-0.5">
                     <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>
-                      {item.valor}
+                      {item.valor || "0%"}
                     </span>
                     {tipo === "asistencia" && item.detalle ? (
-                      <span className="text-[10px] font-bold uppercase tracking-tight text-slate-400">{item.detalle}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-tight text-slate-400">
+                        {item.detalle}
+                      </span>
                     ) : null}
                   </div>
                 </td>
                 <td className="px-3 py-3 text-center hidden md:table-cell">
-                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">{item.area}</Badge>
+                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">
+                    {item.area || "General"}
+                  </Badge>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
                   <div className="flex items-center gap-2 justify-end">
-                    <Progress value={item.pct} className="h-2 w-24 bg-slate-100" />
-                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">{item.pct}%</span>
+                    <Progress value={Number.isFinite(item.pct) ? item.pct : 0} className="h-2 w-24 bg-slate-100" />
+                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">
+                      {Math.round(Number.isFinite(item.pct) ? item.pct : 0)}%
+                    </span>
                   </div>
                 </td>
               </tr>

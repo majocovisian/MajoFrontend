@@ -5,6 +5,7 @@ import type { Equipo } from "@/types/equipo.types";
 
 interface Props {
   equipos: Equipo[];
+  supervisores?: { id: string; nombre: string }[];
   filtroMes: string;
   setFiltroMes: (val: string) => void;
   filtroSupervisor: string;
@@ -15,6 +16,7 @@ interface Props {
 
 export function DocumentosFilters({
   equipos,
+  supervisores = [],
   filtroMes,
   setFiltroMes,
   filtroSupervisor,
@@ -33,9 +35,9 @@ export function DocumentosFilters({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos los supervisores</SelectItem>
-              {equipos.map((equipo) => (
-                <SelectItem key={equipo.supervisor.id} value={equipo.supervisor.id}>
-                  {equipo.supervisor.nombre} · {equipo.nombre}
+              {(supervisores.length > 0 ? supervisores : equipos.map((equipo) => ({ id: equipo.supervisor.id, nombre: `${equipo.supervisor.nombre} · ${equipo.nombre}` }))).map((supervisor) => (
+                <SelectItem key={supervisor.id} value={supervisor.id}>
+                  {supervisor.nombre}
                 </SelectItem>
               ))}
             </SelectContent>

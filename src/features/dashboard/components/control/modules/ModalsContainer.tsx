@@ -1,7 +1,7 @@
 // src/features/dashboard/components/control/modules/ModalsContainer.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,6 @@ import {
 import {
   FileText,
   Receipt,
-  Trash2,
   Download,
   Plus,
   UploadCloud,
@@ -41,6 +40,7 @@ import type { MiEstadoHonorarios } from "@/features/honorarios/services/honorari
 import type { DiaCalendario } from "@/types/asistencia.types";
 import type { CalendarDayData } from "@/types/estadisticas.types"; // ✅ NUEVO
 import { FacturaEmpleadoModal } from "@/features/facturas/components/FacturaEmpleadoModal";
+import { documentosService } from "@/features/documentos/services/documentosService";
 
 interface ModalsContainerProps {
   showDocs: boolean;
@@ -107,12 +107,41 @@ export function ModalsContainer({
   logic,
 }: ModalsContainerProps) {
   const [documentsList, setDocumentsList] = useState<any[]>([]);
-  const [newDocName, setNewDocName] = useState("");
-  const [newDocCategory, setNewDocCategory] = useState("Otros");
+  const [newDocFile, setNewDocFile] = useState<File | null>(null);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
+  const documentInputRef = useRef<HTMLInputElement>(null);
 
   // ✅ FIX: incluir calendarioMes y reporteHoy en la desestructuracion
   const { registroActual, calendarioSemanal, calendarioMes, reporteHoy } =
     logic;
+
+  useEffect(() => {
+    const empleadoId = logic.user?.id_empleado ?? logic.user?.id;
+    if (!showDocs || !empleadoId) return;
+    documentosService.getDocumentosPorEmpleado(empleadoId)
+      .then(setDocumentsList)
+      .catch((error) => console.error("Error al cargar documentos del empleado:", error));
+  }, [showDocs, logic.user?.id, logic.user?.id_empleado]);
+
+  const handleDocumentUpload = async () => {
+    if (!newDocFile || logic.userRole !== "supervisor") return;
+    setUploadingDocument(true);
+    try {
+      const document = await documentosService.uploadDocumento({
+        file: newDocFile,
+        equipoId: "",
+        area: "General",
+        mes: "",
+        descripcion: "",
+        subidoPor: logic.selectedEmployee,
+        subidoPorRol: "supervisor",
+      });
+      setDocumentsList((current) => [document, ...current]);
+      setNewDocFile(null);
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
 
   return (
     <>
@@ -144,10 +173,10 @@ export function ModalsContainer({
                     </div>
                     <div>
                       <p className="text-xs font-bold text-slate-800 dark:text-white truncate max-w-[250px]">
-                        {doc.name}
+                        {doc.nombre ?? doc.name ?? doc.nombre_archivo}
                       </p>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
-                        {doc.category} · {doc.size} · Subido el {doc.date}
+                        {doc.categoria ?? doc.category ?? "Documento"} · {doc.tamano ?? doc.size ?? ""} · Subido el {doc.fecha ?? doc.date ?? ""}
                       </p>
                     </div>
                   </div>
@@ -155,31 +184,14 @@ export function ModalsContainer({
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() =>
-                        alert(`Simulando descarga de: ${doc.name}`)
-                      }
+                      onClick={() => {
+                        const url = doc.url ?? doc.ruta_archivo;
+                        if (url) window.open(url, "_blank", "noopener,noreferrer");
+                      }}
                       className="text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-[#00e5ff] hover:bg-slate-100 dark:hover:bg-[#1a2336] h-8 w-8 rounded-lg cursor-pointer"
                       title="Descargar documento"
                     >
                       <Download size={16} />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        const filtered = documentsList.filter(
-                          (d) => d.id !== doc.id,
-                        );
-                        setDocumentsList(filtered);
-                        localStorage.setItem(
-                          "majo_documents",
-                          JSON.stringify(filtered),
-                        );
-                      }}
-                      className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-[#1a2336] h-8 w-8 rounded-lg cursor-pointer"
-                      title="Eliminar documento"
-                    >
-                      <Trash2 size={16} />
                     </Button>
                   </div>
                 </div>
@@ -194,87 +206,15 @@ export function ModalsContainer({
             </div>
           </div>
           <Separator className="bg-slate-200 dark:bg-[#243049] my-2" />
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!newDocName.trim()) return;
-              const newDoc = {
-                id: Date.now().toString(),
-                name: newDocName.endsWith(".pdf")
-                  ? newDocName
-                  : `${newDocName}.pdf`,
-                category: newDocCategory,
-                date: new Date().toISOString().split("T")[0],
-                size: `${(Math.random() * 2 + 0.5).toFixed(1)} MB`,
-              };
-              const updated = [...documentsList, newDoc];
-              setDocumentsList(updated);
-              localStorage.setItem("majo_documents", JSON.stringify(updated));
-              setNewDocName("");
-              setNewDocCategory("Otros");
-            }}
-            className="space-y-4"
-          >
+          {logic.userRole === "supervisor" && <div className="space-y-4">
             <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-              Cargar Nuevo Documento (Simulado)
+              Cargar nuevo documento
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
-                  Nombre del Documento
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Constancia_Estudios"
-                  value={newDocName}
-                  onChange={(e) => setNewDocName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] text-xs font-bold text-slate-800 dark:text-white rounded-lg h-9 px-3 outline-none focus:ring-1 focus:ring-sky-500 dark:focus:ring-[#00e5ff]"
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
-                  Categoria
-                </label>
-                <Select
-                  onValueChange={setNewDocCategory}
-                  value={newDocCategory}
-                >
-                  <SelectTrigger className="w-full bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] text-xs font-semibold text-slate-800 dark:text-white h-9 rounded-lg">
-                    <SelectValue placeholder="Seleccione..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-800 dark:text-white">
-                    {[
-                      "Contrato",
-                      "CV",
-                      "Identificacion",
-                      "Certificado",
-                      "Otros",
-                    ].map((cat) => (
-                      <SelectItem
-                        key={cat}
-                        value={cat}
-                        className="font-bold text-[11px] hover:bg-slate-100 dark:hover:bg-[#24334a]"
-                      >
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="border border-dashed border-slate-200 dark:border-[#243049] rounded-lg p-3 text-center bg-slate-50 dark:bg-[#0b0f19]/30 flex flex-col justify-center items-center gap-1 hover:bg-slate-100/50 dark:hover:bg-[#0b0f19]/50 transition-colors">
-              <UploadCloud
-                size={24}
-                className="text-slate-400 dark:text-slate-500"
-              />
-              <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">
-                Seleccion de Archivo Simulada
-              </p>
-              <p className="text-[9px] text-slate-400">
-                El sistema procesara el archivo cargado de forma local.
-              </p>
-            </div>
+            <input ref={documentInputRef} type="file" className="hidden" onChange={(event) => setNewDocFile(event.target.files?.[0] ?? null)} />
+            <button type="button" onClick={() => documentInputRef.current?.click()} className="w-full rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs font-bold text-slate-500 hover:border-sky-500">
+              <UploadCloud size={24} className="mx-auto mb-1 text-slate-400" />
+              {newDocFile?.name ?? "Seleccionar archivo"}
+            </button>
             <div className="flex justify-end gap-2 pt-2">
               <DialogClose asChild>
                 <Button
@@ -286,13 +226,15 @@ export function ModalsContainer({
                 </Button>
               </DialogClose>
               <Button
-                type="submit"
+                type="button"
+                onClick={handleDocumentUpload}
+                disabled={!newDocFile || uploadingDocument}
                 className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white rounded-lg h-9 px-5 flex items-center gap-1.5 shadow-md shadow-sky-950/20 hover:scale-[1.02] transition-transform cursor-pointer"
               >
-                <Plus size={14} /> Agregar Documento
+                <Plus size={14} /> {uploadingDocument ? "Subiendo..." : "Subir documento"}
               </Button>
             </div>
-          </form>
+          </div>}
         </DialogContent>
       </Dialog>
 

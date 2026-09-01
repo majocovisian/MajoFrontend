@@ -129,6 +129,10 @@ export function AdminEmpleados() {
     handleOpenAddEdit(e);
   };
 
+  function reactivateEmpleado(id: number): void {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter md:p-6 xl:p-8">
       {/* ── HEADER ── */}
@@ -273,6 +277,7 @@ export function AdminEmpleados() {
             onView={handleOpenView}
             onBook={handleOpenBook}
             onDelete={deleteEmpleado}
+            onReactivate={reactivateEmpleado} 
           />
         </div>
       </section>

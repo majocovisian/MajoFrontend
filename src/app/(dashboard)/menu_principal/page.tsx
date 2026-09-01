@@ -51,11 +51,14 @@ async function getUserRole(): Promise<string | null> {
 export default async function DashboardPage() {
   const role = await getUserRole();
 
-  // Protección estricta: Sin rol válido → Login
   if (!role) {
     redirect("/login");
   }
 
-  // Renderizado seguro basado en rol real del servidor
-  return role === "Admin" ? <AdminDashboard /> : <ControlAsistencia />;
+  const normalizedRole = role.trim().toLowerCase();
+  if (normalizedRole === "admin") {
+    return <AdminDashboard />;
+  }
+
+  return <ControlAsistencia />;
 }

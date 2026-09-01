@@ -24,6 +24,12 @@ export function DashboardSidebar() {
   const { pathname, sections, openSection, toggleSection } =
     useLayoutNavigation(role, user?.cargo);
 
+  const hasVisibleItems = sections.some((section) => section.items.length > 0);
+
+  if (!hasVisibleItems && pathname !== "/login") {
+    return null;
+  }
+
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     const timeoutId = setTimeout(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+
 import { ComisionContainer } from "@/features/comision/components/ComisionContainer";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { puedeVerComisiones } from "@/features/layout/hooks/useLayoutNavigation";

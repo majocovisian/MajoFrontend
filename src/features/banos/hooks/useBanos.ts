@@ -41,20 +41,25 @@ export function useBanos(empleadoId: string | undefined) {
     }
   }, [empleadoId]);
 
-  // ✅ Lista de baños EN VIVO: ocupado/disponible cambia al instante para todos
+  // ✅ Lista de baños EN VIVO: ocupado/disponible/cambiado cambia al instante
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket) return;
+
     const handleActualizado = (data: any) => {
       const { tipo, bano, id } = data ?? {};
+
+      // ⚠️ Se eliminaron los espacios en blanco dentro de los strings
       if (tipo === "bano_eliminado") {
         setBanos((prev) => prev.filter((b) => b.id !== String(id)));
         return;
       }
+
       if (tipo === "bano_creado" && bano) {
         setBanos((prev) => [...prev, bano]);
         return;
       }
+
       if (bano) {
         setBanos((prev) => {
           const existe = prev.some((b) => b.id === bano.id);
@@ -64,7 +69,10 @@ export function useBanos(empleadoId: string | undefined) {
         });
       }
     };
+
+    // ⚠️ Se eliminó el espacio en blanco en el nombre del evento
     socket.on("bano:actualizado", handleActualizado);
+
     return () => {
       socket.off("bano:actualizado", handleActualizado);
     };
@@ -74,17 +82,20 @@ export function useBanos(empleadoId: string | undefined) {
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket || !empleadoId) return;
+
     const handleMio = (data: any) => {
       const idEv = String(data?.id_empleado ?? "");
       if (idEv && idEv === String(empleadoId)) refrescarExceso();
     };
+
     socket.on("bano:actualizado", handleMio);
+
     return () => {
       socket.off("bano:actualizado", handleMio);
     };
   }, [empleadoId, refrescarExceso]);
 
-  // ✅ OCUPAR: socket con ACK + timeout → fallback REST (nunca se cuelga)
+  // ✅ OCUPAR: socket con ACK + timeout → fallback REST
   const ocupar = async (idBano: string) => {
     const socket = getSocketBanos();
     if (socket?.connected) {
@@ -99,6 +110,7 @@ export function useBanos(empleadoId: string | undefined) {
             resolve(r);
           });
         });
+
         if (res?.ok) {
           await refrescarExceso();
           return res;
@@ -128,6 +140,7 @@ export function useBanos(empleadoId: string | undefined) {
             resolve(r);
           });
         });
+
         if (res?.ok) {
           await refrescarExceso();
           return res;

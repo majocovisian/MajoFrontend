@@ -25,7 +25,11 @@ api.interceptors.response.use(
     return response.data; // Desempaquetar solo peticiones reales (POST/GET)
   },
   (error) => {
-    if (typeof window !== "undefined" && !window.location.pathname.includes("/login")) {
+    if (
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/login") &&
+      !window.location.pathname.startsWith("/register")
+    ) {
       window.location.href = "/login";
     }
     return Promise.reject(error);

@@ -46,8 +46,11 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
     const socket = io(BASE_BACKEND, { transports: ["websocket"] });
     socket.on("factura_actualizada", (p: any) => {
       if (String(p?.idEmpleado) !== String(user?.id)) return;
-      if (p?.action === "ELIMINADA") return cargar();
-      toast.success(`📄 Tu factura de ${p?.periodo} ya está disponible`);
+      if (p?.action === "ELIMINADA") {
+        toast.info("📄 Se eliminó tu factura del sistema.");
+        return cargar();
+      }
+      toast.success(`📄 ${p?.message || `Tu factura de ${p?.periodo} ya está disponible`}`);
       cargar();
     });
     return () => {

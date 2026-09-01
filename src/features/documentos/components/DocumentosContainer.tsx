@@ -9,6 +9,7 @@ import { DocumentosUploadModal } from "./DocumentosUploadModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { useClock } from "@/hooks/use-clock";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
 
 export function DocumentosContainer() {
   const {
@@ -22,11 +23,17 @@ export function DocumentosContainer() {
     filtroOrigen,
     setFiltroOrigen,
     isLoading,
+    allDocumentos,
     removeDocumento,
     addDocumento,
   } = useDocumentos();
 
   const { formattedTime, formattedDate } = useClock();
+  const role = useClientRole();
+  const canUpload = role === "supervisor";
+  const supervisores = Array.from(
+    new Map(allDocumentos.map((doc) => [doc.supervisorId, { id: doc.supervisorId, nombre: doc.supervisor }])).values(),
+  ).filter((supervisor) => supervisor.id);
 
   if (isLoading) {
     return (
@@ -94,7 +101,7 @@ export function DocumentosContainer() {
         </div>
 
         {/* ACCION SUBIR */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        {canUpload && <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
               Distribución por equipo
@@ -111,11 +118,12 @@ export function DocumentosContainer() {
             equipos={equiposDestino}
             onSuccess={addDocumento}
           />
-        </div>
+        </div>}
 
         {/* FILTROS */}
         <DocumentosFilters
           equipos={equiposDestino}
+          supervisores={supervisores}
           filtroMes={filtroMes}
           setFiltroMes={setFiltroMes}
           filtroSupervisor={filtroSupervisor}
@@ -126,7 +134,7 @@ export function DocumentosContainer() {
 
         {/* LISTA */}
         <div className="w-full mt-4">
-          <DocumentosList documentos={documentos} onDelete={removeDocumento} />
+          <DocumentosList documentos={documentos} onDelete={removeDocumento} canDelete={role === "admin" || role === "supervisor"} />
         </div>
       </div>
     </div>

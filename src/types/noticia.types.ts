@@ -18,14 +18,16 @@ export interface Noticia {
   imageUrl?: string;
   tag?: string;
   color?: string;
-  tipo: TipoNoticia;
-  categoria: CategoriaNoticia;
+  tipo?: TipoNoticia;
+  categoria?: CategoriaNoticia;
   importancia: ImportanciaNoticia;
   posicion: number;
   requisitos?: string[];
-  activa: boolean;
+  activa?: boolean;
   autorId?: number;
-  createdAt: string;
+  createdAt?: string;
+  fechaVencimiento?: string | null;
+  updatedAt?: string;
 }
 
 export type EstadoChiste = "Publicado" | "Pendiente" | "Rechazado";

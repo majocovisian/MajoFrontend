@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Eye, Edit, BookOpen, Trash2, RotateCcw } from "lucide-react";
+import { getAvatarUrl, getInitials } from "@/lib/media";
 import type { Empleado } from "@/types/empleado.types";
 
 interface EmpleadosTableProps {
@@ -74,12 +75,18 @@ function EmployeeRow({
 }) {
   const isInactive = employee.status === "Inactivo";
   const creadoPor = (employee as any).creadoPor ?? null;
+  const avatarSrc = getAvatarUrl(employee.photo) ?? undefined;
+  const initials = getInitials(employee.name || employee.apellidos || "Empleado");
   return (
     <TableRow className="hover:bg-slate-50 transition-colors border-b border-slate-100">
       <TableCell className="pl-6 py-3">
         <Avatar className="h-10 w-10 shadow-sm border border-slate-100">
-          <AvatarImage src={employee.photo} alt={employee.name} />
-          <AvatarFallback>{employee.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+          {avatarSrc ? (
+            <AvatarImage src={avatarSrc} alt={employee.name} className="object-cover" />
+          ) : null}
+          <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
+            {initials}
+          </AvatarFallback>
         </Avatar>
       </TableCell>
       <TableCell className="text-slate-700 text-sm font-medium">{employee.type}</TableCell>

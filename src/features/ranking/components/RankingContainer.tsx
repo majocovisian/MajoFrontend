@@ -24,31 +24,31 @@ export function RankingContainer() {
   } = useRanking(role, user.id);
 
   return (
-    <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-slate-50 dark:bg-[#0b0f19]">
+    <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-slate-50 dark:bg-[#05070d]">
       {/* ── HEADER ── */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-700 dark:bg-[#0f172a] dark:shadow-[0_0_0_1px_rgba(148,163,184,0.1),0_18px_40px_rgba(15,23,42,0.8)]">
         <div className="flex min-w-0 items-center gap-4 text-left">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex dark:bg-[#2563eb] dark:shadow-[0_0_20px_rgba(37,99,235,0.35)]">
             <Trophy size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Desempeño
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Ranking de Empleados
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               {role === "supervisor"
                 ? "Ranking filtrado solo para mi equipo"
                 : activeTab === "asistencia"
                   ? "Asistencia de empleados y supervisores"
-                  : "Ventas solo de empleados"}
+                  : "Ventas de todos los asesores"}
             </p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
             {currentTime.toLocaleTimeString("es-PE", {
               hour: "2-digit",
               minute: "2-digit",
@@ -78,8 +78,8 @@ export function RankingContainer() {
             className={`flex items-center gap-2 px-6 h-10 rounded-xl font-black text-[11px] uppercase tracking-tight transition-all duration-300
               ${
                 activeTab === key
-                  ? "bg-white text-black shadow-sm border border-slate-200 scale-105 dark:bg-white/60 dark:backdrop-blur-md dark:border-white/40 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-                  : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-[#004a99] dark:bg-black/20 dark:backdrop-blur-sm dark:border-transparent dark:text-white/50 dark:hover:bg-black/30 dark:hover:text-white"
+                  ? "bg-white text-black shadow-sm border border-slate-200 scale-105 dark:bg-[#111827] dark:text-white dark:border-slate-600 dark:shadow-[0_8px_30px_rgba(59,130,246,0.25)]"
+                  : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-[#004a99] dark:bg-[#0b1220] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-[#111827] dark:hover:text-white"
               }`}
           >
             <Icon size={14} />
@@ -104,7 +104,7 @@ export function RankingContainer() {
       )}
 
       {/* BANNER DE STATS */}
-      <RankingKpis metrics={metrics} />
+      <RankingKpis metrics={metrics} tipo={activeTab} />
 
       {/* TABLA CON FILTROS */}
       <div className="pb-8">

@@ -1,18 +1,58 @@
 export type TipoRanking = "asistencia" | "ventas";
 export type PeriodoRanking = "semana" | "mes" | "trimestre";
 
+export interface RankingUserDto {
+  id?: number;
+  name?: string;
+  role?: string;
+  department?: string;
+  photo?: string | null;
+}
+
+export interface RankingAttendanceStatsDto {
+  puntuales?: number;
+  tardanzas?: number;
+  faltas?: number;
+  diasLaborables?: number;
+  porcentajeAsistencia?: number;
+}
+
+export interface RankingAsistenciaDto {
+  idEmpleado?: number;
+  nombre?: string;
+  cargo?: string;
+  area?: string;
+  foto?: string | null;
+  user?: RankingUserDto;
+  attendance?: {
+    stats?: RankingAttendanceStatsDto;
+  };
+  totalPuntuales?: number;
+  totalTardanzas?: number;
+  totalFaltas?: number;
+  diasLaborables?: number;
+  porcentajeAsistencia?: number;
+  detalle?: string;
+}
+
 export interface EntradaRanking {
   pos: number;
   empleadoId: number;
   nombre: string;
-  valor: string; // "100%" o "$12,450"
+  cargo: string;
   area: string;
-  pct: number; // 0-100 para la barra de progreso
-  avatar: string; // initials 2 letras
+  puntuales: number;
+  tardanzas: number;
+  faltas: number;
+  porcentajeAsistencia: number;
+  diasLaborables: number;
+  valor: string;
+  pct: number;
+  avatar: string;
   tipoEmpleado: string;
   equipoId?: string;
   supervisorId?: number;
-  cargo?: string;      
+  detalle?: string;
   avatarUrl?: string;
 }
 

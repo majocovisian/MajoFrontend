@@ -2,6 +2,7 @@ export interface Factura {
   id: number;
   trabajadorId: number;
   empleado: string;
+  photo?: string | null;
   rol: "Empleado" | "Practicante" | "Supervisor";
   area: string;
   ruc: string;

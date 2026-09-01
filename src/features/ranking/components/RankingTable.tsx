@@ -3,10 +3,11 @@ import { Search, Filter } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { EntradaRanking, TipoRanking } from "@/types/ranking.types";
+import { getInitials } from "@/lib/media";
 
 interface Props {
   data: EntradaRanking[];
@@ -63,7 +64,7 @@ export function RankingTable({ data, tipo }: Props) {
               <th className="px-4 py-3 text-center w-12">#</th>
               <th className="px-3 py-3 text-left">Nombre</th>
               <th className="px-3 py-3 text-left hidden lg:table-cell">Cargo</th>
-              <th className="px-3 py-3 text-center">Ventas</th>
+              <th className="px-3 py-3 text-center">{tipo === "ventas" ? "Ventas" : "Asistencia"}</th>
               <th className="px-3 py-3 text-center hidden md:table-cell">Área</th>
               <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
             </tr>
@@ -86,7 +87,12 @@ export function RankingTable({ data, tipo }: Props) {
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-2.5">
                     <Avatar className="h-8 w-8 border border-slate-100">
-                      <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500">{item.avatar}</AvatarFallback>
+                      {item.avatarUrl ? (
+                        <AvatarImage src={item.avatarUrl} alt={item.nombre} className="object-cover" />
+                      ) : null}
+                      <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500">
+                        {item.avatar || getInitials(item.nombre)}
+                      </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
                       <span className="block truncate text-[13px] font-black text-slate-900 tracking-tight dark:text-white">{item.nombre}</span>
@@ -95,20 +101,38 @@ export function RankingTable({ data, tipo }: Props) {
                   </div>
                 </td>
                 <td className="hidden px-3 py-3 text-left lg:table-cell">
-                  <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{item.cargo}</span>
+                  <div className="flex flex-col">
+                    <span className="text-[12px] font-bold text-slate-600 dark:text-slate-300">{item.cargo || "Empleado"}</span>
+                    {tipo === "asistencia" && item.detalle ? (
+                      <span className="text-[10px] font-semibold uppercase tracking-tight text-slate-400">
+                        {item.detalle}
+                      </span>
+                    ) : null}
+                  </div>
                 </td>
                 <td className="px-3 py-3 text-center">
-                  <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>
-                    {item.valor}
-                  </span>
+                  <div className="flex flex-col items-center justify-center gap-0.5">
+                    <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>
+                      {item.valor || "0%"}
+                    </span>
+                    {tipo === "asistencia" && item.detalle ? (
+                      <span className="text-[10px] font-bold uppercase tracking-tight text-slate-400">
+                        {item.detalle}
+                      </span>
+                    ) : null}
+                  </div>
                 </td>
                 <td className="px-3 py-3 text-center hidden md:table-cell">
-                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">{item.area}</Badge>
+                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">
+                    {item.area || "General"}
+                  </Badge>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
                   <div className="flex items-center gap-2 justify-end">
-                    <Progress value={item.pct} className="h-2 w-24 bg-slate-100" />
-                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">{item.pct}%</span>
+                    <Progress value={Number.isFinite(item.pct) ? item.pct : 0} className="h-2 w-24 bg-slate-100" />
+                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">
+                      {Math.round(Number.isFinite(item.pct) ? item.pct : 0)}%
+                    </span>
                   </div>
                 </td>
               </tr>

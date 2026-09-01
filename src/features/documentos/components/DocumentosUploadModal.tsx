@@ -52,8 +52,8 @@ export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
         area: selectedArea,
         mes: selectedMes,
         descripcion,
-        subidoPor: "Keneth David",
-        subidoPorRol: "admin",
+        subidoPor: "Supervisor",
+        subidoPorRol: "supervisor",
       });
 
       onSuccess(newDoc);

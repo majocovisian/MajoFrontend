@@ -3,7 +3,7 @@
 // El backend sirve los archivos estáticos en el puerto 3000
 // (independiente del puerto del frontend, que corre en 3001).
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL)?.replace(/\/api\/?$/, "") ||
   "http://localhost:3000";
 
 /**

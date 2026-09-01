@@ -4,15 +4,23 @@ import { MetricasRanking } from "@/types/ranking.types";
 
 interface Props {
   metrics: MetricasRanking;
+  tipo?: "ventas" | "asistencia";
 }
 
-export function RankingKpis({ metrics }: Props) {
+export function RankingKpis({ metrics, tipo = "asistencia" }: Props) {
+  const isVentas = tipo === "ventas";
   const progress = Math.min(100, Math.round((metrics.ventasTotales / Math.max(metrics.metaMensual, 1)) * 100));
-  const stats = [
-    { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
-    { label: "Ventas Realizadas", value: `${metrics.ventasTotales} ventas`, icon: ShoppingCart, color: "from-emerald-600 to-emerald-800" },
-    { label: "Meta Mensual", value: `${metrics.metaMensual} ventas`, icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
-  ];
+  const stats = isVentas
+    ? [
+        { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
+        { label: "Ventas Realizadas", value: `${metrics.ventasTotales} ventas`, icon: ShoppingCart, color: "from-emerald-600 to-emerald-800" },
+        { label: "Meta Mensual", value: `${metrics.metaMensual} ventas`, icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
+      ]
+    : [
+        { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
+        { label: "Asistencia del Mes", value: metrics.promedioAsistencia, icon: TrendingUp, color: "from-emerald-600 to-emerald-800" },
+        { label: "Meta Mensual", value: "100%", icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
+      ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

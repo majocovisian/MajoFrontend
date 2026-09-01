@@ -15,9 +15,10 @@ import type { Documento } from "@/types/documento.types";
 interface Props {
   documentos: Documento[];
   onDelete: (id: string) => void;
+  canDelete?: boolean;
 }
 
-export function DocumentosList({ documentos, onDelete }: Props) {
+export function DocumentosList({ documentos, onDelete, canDelete = false }: Props) {
   const handleView = (doc: Documento) => {
     if (doc.url) {
       window.open(doc.url, "_blank");
@@ -131,9 +132,11 @@ export function DocumentosList({ documentos, onDelete }: Props) {
                       <Button variant="outline" size="icon" onClick={() => handleDownload(doc)} className="h-9 w-9 rounded-xl border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white">
                         <Download className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="icon" onClick={() => onDelete(doc.id)} className="h-9 w-9 rounded-xl border-red-100 text-red-500 hover:bg-red-500 hover:text-white">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {canDelete && (
+                        <Button variant="outline" size="icon" onClick={() => onDelete(doc.id)} className="h-9 w-9 rounded-xl border-red-100 text-red-500 hover:bg-red-500 hover:text-white">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

@@ -57,7 +57,12 @@ function PodioCard({
 
         <Card
           className={`w-48 ${cardHeight} flex flex-col items-center justify-start pt-5 pb-4 px-3 gap-2 relative shadow-lg`}
-          style={{ background: cardBg, borderColor: borderColor, borderWidth: "1.5px" }}
+          style={{
+            background: cardBg,
+            borderColor: borderColor,
+            borderWidth: "1.5px",
+            boxShadow: "0 18px 38px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255,255,255,0.2)",
+          }}
         >
           <CardContent className="flex flex-col items-center gap-2 p-0 w-full">
             <div className="relative">
@@ -102,7 +107,7 @@ function PodioCard({
         className={`w-48 ${baseHeight} rounded-t-none rounded-b-none flex items-center justify-center`}
         style={{ background: "transparent", borderRadius: "0 0 0 0" }}
       >
-        <span className="text-white font-black text-lg">#{pos}</span>
+        <span className="text-slate-200 font-black text-lg drop-shadow-[0_0_10px_rgba(148,163,184,0.6)]">#{pos}</span>
       </div>
     </div>
   );
@@ -118,50 +123,114 @@ interface RankingPodioProps {
 }
 
 export function RankingPodio({ top3 }: RankingPodioProps) {
+  const [isDarkMode, setIsDarkMode] = React.useState(false);
+
+  React.useEffect(() => {
+    const syncTheme = () => {
+      const root = document.documentElement;
+      setIsDarkMode(root.classList.contains("dark"));
+    };
+
+    syncTheme();
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  if (top3.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-10 text-center text-sm font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
+        Aún no hay ventas registradas este mes.
+      </div>
+    );
+  }
+
   if (top3.length < 3) return null;
 
-  const configs = [
-    {
-      // 2do lugar
-      pos: 2,
-      data: top3[1],
-      cardHeight: "h-55",
-      baseHeight: "h-10",
-      delay: "0.3s",
-      borderColor: "#94a3b8",
-      cardBg: "linear-gradient(160deg, #f1f5f9 0%, #e2e8f0 60%, #94a3b8 100%)",
-      badgeBg: "#64748b",
-      textColor: "#334155",
-      baseColor: "linear-gradient(to bottom, #94a3b8, #64748b)",
-    },
-    {
-      // 1er lugar
-      pos: 1,
-      data: top3[0],
-      cardHeight: "h-70",
-      baseHeight: "h-10",
-      delay: "0s",
-      borderColor: "#fbbf24",
-      cardBg: "linear-gradient(160deg, #fef9c3 0%, #fde68a 60%, #fbbf24 100%)",
-      badgeBg: "#f59e0b",
-      textColor: "#78350f",
-      baseColor: "linear-gradient(to bottom, #fbbf24, #f59e0b)",
-      crown: true,
-    },
-    {
-      // 3er lugar
-      pos: 3,
-      data: top3[2],
-      cardHeight: "h-45",
-      baseHeight: "h-10",
-      delay: "0.6s",
-      borderColor: "#b45309",
-      cardBg: "linear-gradient(160deg, #fef3c7 0%, #fcd34d 40%, #b45309 100%)",
-      badgeBg: "#b45309",
-      textColor: "#451a03",
-      baseColor: "linear-gradient(to bottom, #d97706, #b45309)",
-    },
-  ];
+  const configs = isDarkMode
+    ? [
+        {
+          pos: 2,
+          data: top3[1],
+          cardHeight: "h-55",
+          baseHeight: "h-10",
+          delay: "0.3s",
+          borderColor: "rgba(148, 163, 184, 0.9)",
+          cardBg: "linear-gradient(180deg, #0f172a 0%, #111827 42%, #1e293b 100%)",
+          badgeBg: "#94a3b8",
+          textColor: "#e2e8f0",
+          baseColor: "linear-gradient(to bottom, #94a3b8, #64748b)",
+        },
+        {
+          pos: 1,
+          data: top3[0],
+          cardHeight: "h-70",
+          baseHeight: "h-10",
+          delay: "0s",
+          borderColor: "rgba(251, 191, 36, 0.95)",
+          cardBg: "linear-gradient(180deg, #1f2937 0%, #111827 42%, #0f172a 100%)",
+          badgeBg: "#fbbf24",
+          textColor: "#fef3c7",
+          baseColor: "linear-gradient(to bottom, #fbbf24, #f59e0b)",
+          crown: true,
+        },
+        {
+          pos: 3,
+          data: top3[2],
+          cardHeight: "h-45",
+          baseHeight: "h-10",
+          delay: "0.6s",
+          borderColor: "rgba(251, 146, 60, 0.9)",
+          cardBg: "linear-gradient(180deg, #111827 0%, #1f2937 38%, #0f172a 100%)",
+          badgeBg: "#fb923c",
+          textColor: "#ffedd5",
+          baseColor: "linear-gradient(to bottom, #d97706, #b45309)",
+        },
+      ]
+    : [
+        {
+          pos: 2,
+          data: top3[1],
+          cardHeight: "h-55",
+          baseHeight: "h-10",
+          delay: "0.3s",
+          borderColor: "#cbd5e1",
+          cardBg: "linear-gradient(180deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%)",
+          badgeBg: "#94a3b8",
+          textColor: "#0f172a",
+          baseColor: "linear-gradient(to bottom, #c0c7d1, #8a99b5)",
+        },
+        {
+          pos: 1,
+          data: top3[0],
+          cardHeight: "h-70",
+          baseHeight: "h-10",
+          delay: "0s",
+          borderColor: "#fbbf24",
+          cardBg: "linear-gradient(180deg, #fff7d6 0%, #fde68a 42%, #fbbf24 100%)",
+          badgeBg: "#d97706",
+          textColor: "#3f2d00",
+          baseColor: "linear-gradient(to bottom, #fbbf24, #d97706)",
+          crown: true,
+        },
+        {
+          pos: 3,
+          data: top3[2],
+          cardHeight: "h-45",
+          baseHeight: "h-10",
+          delay: "0.6s",
+          borderColor: "#d97706",
+          cardBg: "linear-gradient(180deg, #fff7ed 0%, #fdba74 45%, #c084fc 100%)",
+          badgeBg: "#a16207",
+          textColor: "#3f2d00",
+          baseColor: "linear-gradient(to bottom, #d97706, #a16207)",
+        },
+      ];
 
   return (
     <div className="relative">

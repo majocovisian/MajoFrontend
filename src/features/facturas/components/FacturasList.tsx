@@ -1,6 +1,7 @@
-import { Download, Eye, FileText, Replace, Trash2, Upload, User } from "lucide-react";
+import { Download, Eye, FileText, Replace, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Table,
   TableBody,
@@ -9,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getAvatarUrl, getInitials } from "@/lib/media";
 import type { Factura } from "@/types/factura.types";
 
 interface Props {
@@ -88,9 +90,14 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
               >
                 <TableCell className="px-6 py-4">
                   <div className="flex min-w-[260px] items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#004a99]/10 text-[#004a99]">
-                      <User size={18} />
-                    </div>
+                    <Avatar className="h-10 w-10 shrink-0 border border-slate-200 bg-slate-100 shadow-sm">
+                      {item.photo ? (
+                        <AvatarImage src={getAvatarUrl(item.photo) ?? undefined} alt={item.empleado} className="object-cover" />
+                      ) : null}
+                      <AvatarFallback className="bg-[#004a99] text-[10px] font-black text-white">
+                        {getInitials(item.empleado)}
+                      </AvatarFallback>
+                    </Avatar>
                     <div>
                       <p className="text-sm font-black uppercase text-slate-900">
                         {item.empleado}

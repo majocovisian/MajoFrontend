@@ -12,7 +12,8 @@ export interface EntradaRanking {
   tipoEmpleado: string;
   equipoId?: string;
   supervisorId?: number;
-  cargo?: string;      
+  cargo?: string;
+  detalle?: string;
   avatarUrl?: string;
 }
 

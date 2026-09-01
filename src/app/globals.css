@@ -212,6 +212,35 @@ html.dark [class*="text-zinc-700"], .dark [class*="text-zinc-700"] {
   color: #e2e8f0 !important;
 }
 
+html.dark button,
+html.dark [role="button"],
+html.dark [data-slot="button"],
+html.dark .bg-primary,
+html.dark .bg-sky-500,
+html.dark .bg-sky-600,
+html.dark .bg-indigo-600,
+html.dark .bg-indigo-500,
+html.dark .bg-blue-600,
+html.dark .bg-blue-500,
+html.dark [class*="bg-[#004a99]"],
+html.dark [class*="bg-emerald"],
+html.dark [class*="bg-red"],
+html.dark [class*="bg-amber"],
+html.dark [class*="bg-violet"],
+html.dark [class*="bg-slate-100"],
+html.dark [class*="bg-slate-200"] {
+  background-color: #0b0f19 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+html.dark button:hover,
+html.dark [role="button"]:hover,
+html.dark [data-slot="button"]:hover {
+  background-color: #111827 !important;
+  color: #ffffff !important;
+}
+
 /* Titles and strong texts can be pure white for optimal contrast */
 html.dark h1, .dark h1,
 html.dark h2, .dark h2,
@@ -241,8 +270,6 @@ html.dark aside[class*="bg-white"], .dark aside[class*="bg-white"],
 html.dark header[class*="bg-white"], .dark header[class*="bg-white"],
 html.dark footer[class*="bg-white"], .dark footer[class*="bg-white"],
 html.dark nav[class*="bg-white"], .dark nav[class*="bg-white"],
-html.dark [class*="bg-[#fff]"], .dark [class*="bg-[#fff]"],
-html.dark [class*="bg-[#ffffff]"], .dark [class*="bg-[#ffffff]"],
 html.dark [class*="bg-slate-50"], .dark [class*="bg-slate-50"],
 html.dark [class*="bg-slate-100"], .dark [class*="bg-slate-100"],
 html.dark [class*="bg-slate-200"], .dark [class*="bg-slate-200"],
@@ -360,10 +387,4 @@ html.dark .tarjeta-horario.flash,
 .dark .tarjeta-horario.flash {
   border-color: #60a5fa !important;
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
-}
-
-@keyframes coin-spin {
-  0%   { transform: rotateY(0deg); }
-  18%  { transform: rotateY(360deg); }
-  100% { transform: rotateY(360deg); }
 }

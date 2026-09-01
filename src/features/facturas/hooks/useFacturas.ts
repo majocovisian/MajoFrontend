@@ -32,9 +32,13 @@ export function useFacturas() {
   useEffect(() => {
     cargar();
     const socket = io(BASE_BACKEND, { transports: ["websocket"] });
-    socket.on("factura_actualizada", () => cargar());
+    socket.on("factura_actualizada", (payload: any) => {
+      const mensaje = payload?.message || "Actualización de factura";
+      toast.info(mensaje);
+      cargar();
+    });
     return () => {
-      socket.disconnect();   // 👈 con llaves: ya no retorna el Socket
+      socket.disconnect();
     };
   }, [cargar]);
 

@@ -16,12 +16,7 @@ import { useFormComision } from "../hooks/useFormComision";
 import { useSocket } from "@/hooks/useSocket";
 
 export function EmpleadoComisionView() {
-  const socket = useSocket();
-  const { ventas, metrics, loading, refresh } = useComisiones(
-    "empleado",
-    undefined,
-    socket,
-  );
+  const { ventas, metrics, loading, refresh } = useComisiones("empleado");
 
   const {
     isModalOpen,

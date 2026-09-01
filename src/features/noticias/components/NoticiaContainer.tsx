@@ -593,4 +593,4 @@ export function NoticiaContainer() {
       )}
     </div>
   );
-}   
+}

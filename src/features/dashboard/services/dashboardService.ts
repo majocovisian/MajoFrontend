@@ -1,6 +1,6 @@
 import { kpiDataMock, chartDataByPeriodMock, recentActivityMock, topRankingMock, defaultEmployeeDataMock, initialDocumentsMock, initialReceiptsMock } from "@/mocks/dashboard.mock"
 import { mockEmployeesDashboard} from "@/mocks/asistencia.mock"
-import { KpiData, ChartDataByPeriod, RecentActivity, TopRanking, EmployeeData, DocumentInfo, ReceiptInfo } from "@/types/dashboard.types"
+import { KpiData, ChartDataByPeriod, RecentActivity, TopRanking, EmployeeUIData, DocumentInfo, ReceiptInfo } from "@/types/dashboard.types"
 
 // Export service with proper typings that don't depend on typeof mock
 export const dashboardService = {
@@ -25,7 +25,7 @@ export const dashboardService = {
 
 
   getMockEmployees: () => mockEmployeesDashboard,
-  getInitialEmployeeDb: (): Record<string, EmployeeData> => defaultEmployeeDataMock,
+  getInitialEmployeeDb: (): Record<string, EmployeeUIData> => defaultEmployeeDataMock,
   getInitialDocuments: (): DocumentInfo[] => initialDocumentsMock,
   getInitialReceipts: (): ReceiptInfo[] => initialReceiptsMock,
   getKpis: async (): Promise<KpiData[]> => {

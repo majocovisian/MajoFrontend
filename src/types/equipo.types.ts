@@ -46,6 +46,7 @@ export interface Equipo {
   id: string;
   nombre: string;
   codigo: string;
+  campania?: string;
   estado: EstadoEquipo;
   supervisor: SupervisorEquipo;
   objetivo: string;

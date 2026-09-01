@@ -113,7 +113,7 @@ function PodioCard({
   );
 }
 
-interface EntradaRankingExtended extends EntradaRanking {
+interface EntradaRankingExtended extends Omit<EntradaRanking, "cargo"> {
   avatarUrl?: string;
   cargo?: string;
 }

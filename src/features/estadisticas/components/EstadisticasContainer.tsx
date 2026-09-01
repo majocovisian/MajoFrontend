@@ -1,8 +1,9 @@
 "use client";
-
 import * as React from "react";
 import { BarChart3, Search } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { useSession } from "@/features/auth/hooks/useSession";
+import { useEquipos } from "@/features/equipos/hooks/useEquipos";
 import { useEstadisticas } from "../hooks/useEstadisticas";
 import { EstadisticasFilters } from "./EstadisticasFilters";
 import { EstadisticasKpis } from "./EstadisticasKpis";
@@ -10,6 +11,12 @@ import { EstadisticasCalendar } from "./EstadisticasCalendar";
 
 export function EstadisticasContainer() {
   const { role } = useLayoutSession();
+  const { getUser } = useSession();
+
+  const currentUser = getUser();
+  const supervisorId = currentUser?.id ? String(currentUser.id) : null;
+
+  const { empleadosPool, gruposFusionados, equipos } = useEquipos();
 
   const {
     filtros,
@@ -28,6 +35,49 @@ export function EstadisticasContainer() {
     setFiltroEstado,
     filtrosAplicados,
   } = useEstadisticas(role);
+
+  const empleadosVisibles = React.useMemo(() => {
+    if (role === "admin") return empleados;
+
+    if (role === "supervisor" && supervisorId) {
+      let idsVisibles: number[] = [];
+
+      const miGrupo = gruposFusionados.find((g) =>
+        g.supervisoresIds?.includes(supervisorId),
+      );
+
+      if (miGrupo) {
+        idsVisibles = miGrupo.empleadosIds || [];
+      } else {
+        const miEquipo = equipos.find(
+          (eq) =>
+            String(eq.supervisor?.id) === supervisorId &&
+            eq.estado === "Activo",
+        );
+
+        if (miEquipo) {
+          idsVisibles = miEquipo.miembros?.map((m) => m.id) || [];
+        }
+      }
+
+      return empleadosPool
+        .filter((emp) => idsVisibles.includes(emp.id))
+        .map((emp) => {
+          const partesNombre = emp.nombre.split(" ");
+          const nombres = partesNombre[0] || "";
+          const apellidos = partesNombre.slice(1).join(" ") || "";
+
+          return {
+            id_empleado: String(emp.id),
+            nombres: nombres,
+            apellidos: apellidos,
+            usuario: { estado: emp.estado?.toLowerCase() || "activo" },
+          };
+        });
+    }
+
+    return empleados;
+  }, [role, supervisorId, gruposFusionados, equipos, empleadosPool, empleados]);
 
   return (
     <div className="w-full min-h-[calc(100vh-1rem)] p-5 md:p-8 flex flex-col gap-5 font-inter text-slate-900 dark:text-white">
@@ -72,7 +122,7 @@ export function EstadisticasContainer() {
         onApply={applyFilters}
         onClear={clearFilters}
         loading={loading}
-        empleados={empleados}
+        empleados={empleadosVisibles}
         filtroEstado={filtroEstado}
         onEstadoChange={setFiltroEstado}
         role={role}

@@ -20,6 +20,7 @@ export interface ReciboHonorarios {
   empleadoId: number;
   empleado: string;
   rol: string;
+  area?: string;
   estado: "Subido" | "No subido" | "Reemplazado";
   mes: string;
   periodo: string;
@@ -30,6 +31,7 @@ export interface ReciboHonorarios {
   hora?: string;
   reciboId: string | null;
   fotoPerfil?: string | null;
+  subidoPor?: string | null;
 }
 
 export interface MiEstadoHonorarios {
@@ -114,6 +116,18 @@ export const honorariosService = {
     if (anio) params.append("anio", anio.toString());
     const query = params.toString() ? `?${params.toString()}` : "";
     return fetchAPI<ReciboHonorarios[]>(`/honorarios/lista${query}`);
+  },
+
+  getReciboById: async (id: number | string): Promise<ReciboHonorarios | null> => {
+    const recibos = await honorariosService.getLista();
+    if (!recibos?.length) return null;
+
+    return (
+      recibos.find(
+        (recibo) =>
+          String(recibo.id) === String(id) || String(recibo.reciboId ?? "") === String(id),
+      ) ?? null
+    );
   },
 
   getMiEstado: async (): Promise<MiEstadoHonorarios> => {

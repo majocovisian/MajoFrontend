@@ -20,19 +20,11 @@ export const CarruselEmpleados = ({
   onViewDetails,
 }: CarruselProps) => {
   const [paginaActual, setPaginaActual] = useState(0);
+  const hoy = new Date().toISOString().split('T')[0];
 
-  const anunciosVigentes = noticias.filter((n) => {
-    if (!n || n.activa === false) return false;
-
-    if (!n.fechaVencimiento) return true;
-
-    const fechaVencimiento = new Date(n.fechaVencimiento);
-    if (Number.isNaN(fechaVencimiento.getTime())) return true;
-
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    return fechaVencimiento >= hoy;
-  });
+  const anunciosVigentes = noticias.filter(
+    (n) => n && n.activa && n.fechaVencimiento && n.fechaVencimiento >= hoy
+  );
 
   const ITEMS_POR_PAGINA = 3;
   const totalPaginas = Math.ceil(anunciosVigentes.length / ITEMS_POR_PAGINA);

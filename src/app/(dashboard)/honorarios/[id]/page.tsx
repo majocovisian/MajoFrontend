@@ -7,7 +7,7 @@ import { honorariosService } from "@/features/honorarios/services/honorariosServ
 
 export default async function HonorarioPreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const recibo = honorariosService.getReciboById(Number(id));
+  const recibo = await honorariosService.getReciboById(Number(id));
 
   if (!recibo) notFound();
 
@@ -41,7 +41,7 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
             </p>
 
             <div className="mt-6 space-y-3">
-              <Info label="Área" value={recibo.area} />
+              <Info label="Área" value={recibo.area ?? "Sin área"} />
               <Info label="Estado" value={recibo.estado} />
               <Info label="Fecha de carga" value={recibo.fecha} />
               <Info label="Subido por" value={recibo.subidoPor ?? "Sin carga"} />

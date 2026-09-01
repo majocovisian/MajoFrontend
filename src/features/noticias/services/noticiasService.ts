@@ -3,7 +3,7 @@ import type { BannerPrincipal, Chiste, FeriadoPublico, Noticia } from "@/types/n
 import { getAvatarUrl } from "@/lib/media";
 
 // Leemos la URL base del backend desde .env.local (http://localhost:3000/api)
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
 const NAGER_DATE_API_URL = process.env.NEXT_PUBLIC_NAGER_DATE_API_URL ?? "https://date.nager.at";
 const NAGER_DATE_COUNTRY = process.env.NEXT_PUBLIC_NAGER_DATE_COUNTRY ?? "ES";
 
@@ -54,17 +54,7 @@ export const noticiasService = {
       throw new Error(`Error al obtener noticias (${res.status})`);
     }
 
-    const noticias = await res.json();
-    return (Array.isArray(noticias) ? noticias : []).map((item: Partial<Noticia>) => ({
-      ...item,
-      imageUrl: getAvatarUrl(item.imageUrl) ?? undefined,
-      tag: item.tag ?? item.categoria ?? "ANUNCIO",
-      color: item.color ?? "#004a99",
-      tipo: item.tipo ?? "card",
-      activa: item.activa ?? true,
-      importancia: item.importancia ?? "Media",
-      posicion: Number(item.posicion ?? 1),
-    }));
+    return res.json();
   },
 
   getChistes: async (): Promise<Chiste[]> => {

@@ -100,14 +100,14 @@ export function DashboardNavbar() {
         </button>
 
         <div className="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 p-1 shadow-inner">
-          <Link
+          {/* <Link
             href="/noticias"
             className="relative flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 hover:text-blue-100"
             title="Noticias"
             aria-label="Noticias"
           >
             <Newspaper size={18} />
-          </Link>
+          </Link> */}
 
           <DashboardNotificationsPopover />
         </div>

@@ -204,7 +204,7 @@ export function SupervisorEquipos() {
               Mi Equipo: {nombreMostrar}
             </h1>
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-              Supervisor {currentUser?.nombres || "Sin Asignar"} ·{" "}
+              Supervisor {currentUser?.nombre || "Sin Asignar"} ·{" "}
               {totalIntegrantes} integrantes
             </p>
           </div>

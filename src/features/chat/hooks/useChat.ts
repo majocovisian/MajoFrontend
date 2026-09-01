@@ -26,12 +26,13 @@ export function useChat(tipo: TipoChat) {
     if (saved !== null) setMutedState(saved === "true");
   }, []);
 
-  const setMuted = useCallback((value: boolean) => {
-    setMutedState(value);
+  const setMuted = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
+    const nextValue = typeof value === "function" ? value(muted) : value;
+    setMutedState(nextValue);
     try {
-      localStorage.setItem("chat:muted", String(value));
+      localStorage.setItem("chat:muted", String(nextValue));
     } catch {}
-  }, []);
+  }, [muted]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const myId = useRef<number | null>(null);

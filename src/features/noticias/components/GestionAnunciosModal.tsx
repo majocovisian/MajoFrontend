@@ -1,41 +1,54 @@
-import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { X, Eye, Calendar, User, Tag } from 'lucide-react';
+import React, { useState } from "react";
+import Image from "next/image";
+import { Edit3, Trash2, Eye, X, Search, Calendar as CalendarIcon } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import type { Noticia } from "@/types/noticia.types";
 
-// Tipado de la noticia
-export interface Noticia {
-  id: string | number;
-  titulo: string;
-  resumen?: string;
-  contenido: string;
-  autor?: string;
-  fecha: string;
-  categoria?: string;
-  imagenUrl?: string;
-}
-
-interface GestionAnunciosModalProps {
-  isOpen: boolean;
+interface Props {
+  open: boolean;
   onClose: () => void;
   noticias: Noticia[];
+  onEdit: (noticia: Noticia) => void;
+  onDelete: (id: number) => void;
+  onViewDetails?: (noticia: Noticia) => void;
 }
 
-export const GestionAnunciosModal: React.FC<GestionAnunciosModalProps> = ({
-  isOpen,
+export const GestionAnunciosModal = ({
+  open,
   onClose,
   noticias,
-}) => {
+  onEdit,
+  onDelete,
+  onViewDetails,
+}: Props) => {
+  const [filtro, setFiltro] = useState("");
+  // Estado local para abrir el flyer SIN cerrar ni desenfocar la tabla
   const [selectedFlyer, setSelectedFlyer] = useState<Noticia | null>(null);
 
-  // Manejador seguro para abrir el flyer
-  const handleOpenFlyer = (e: React.MouseEvent, item: Noticia) => {
+  const noticiasFiltradas = React.useMemo(() => {
+    if (!Array.isArray(noticias)) return [];
+
+    return noticias.filter((n) => {
+      const titulo = n?.titulo?.toLowerCase() || "";
+      const tag = n?.tag?.toLowerCase() || "";
+      const busqueda = filtro.toLowerCase();
+
+      return titulo.includes(busqueda) || tag.includes(busqueda);
+    });
+  }, [noticias, filtro]);
+
+  const handleOpenDetail = (e: React.MouseEvent, item: Noticia) => {
     e.stopPropagation();
     e.preventDefault();
-    setSelectedFlyer(item);
+    if (onViewDetails) {
+      onViewDetails(item);
+    } else {
+      setSelectedFlyer(item);
+    }
   };
 
-  // Manejador seguro para cerrar el flyer
   const handleCloseFlyer = (e?: React.MouseEvent) => {
     if (e) {
       e.stopPropagation();
@@ -45,139 +58,235 @@ export const GestionAnunciosModal: React.FC<GestionAnunciosModalProps> = ({
   };
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent
-          className="max-w-4xl max-h-[90vh] overflow-y-auto"
-          // Previene que Radix UI cierre el modal principal si interactúas dentro del flyer
-          onPointerDownOutside={(e) => {
-            if (selectedFlyer) e.preventDefault();
-          }}
-          onEscapeKeyDown={(e) => {
-            if (selectedFlyer) {
-              e.preventDefault();
-              handleCloseFlyer();
-            }
-          }}
-        >
-          <DialogTitle className="text-xl font-bold">
-            Gestión de Anuncios y Noticias
-          </DialogTitle>
-
-          {/* Lista / Grid de noticias */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            {noticias.map((item) => (
-              <div
-                key={item.id}
-                className="border rounded-lg p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow bg-white"
-              >
-                <div>
-                  {item.imagenUrl && (
-                    <img
-                      src={item.imagenUrl}
-                      alt={item.titulo}
-                      className="w-full h-32 object-cover rounded-md mb-2"
-                    />
-                  )}
-                  <h3 className="font-semibold text-lg line-clamp-2">
-                    {item.titulo}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1 line-clamp-2">
-                    {item.resumen || item.contenido}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-2 border-t flex justify-end">
-                  <button
-                    type="button"
-                    onClick={(e) => handleOpenFlyer(e, item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-                  >
-                    <Eye size={16} />
-                    Ver Detalle
-                  </button>
-                </div>
-              </div>
-            ))}
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        // Si la librería intenta cerrar pero el flyer está abierto, no hacemos nada
+        if (selectedFlyer) return;
+        if (!isOpen) onClose();
+      }}
+    >
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          // Si el flyer está abierto, cancelamos la detección de clics externos de Radix
+          if (selectedFlyer) e.preventDefault();
+        }}
+        onEscapeKeyDown={(e) => {
+          // Si presiona ESC con el flyer abierto, solo cerramos el flyer
+          if (selectedFlyer) {
+            e.preventDefault();
+            setSelectedFlyer(null);
+          }
+        }}
+        className="!max-w-[92vw] w-full lg:!max-w-6xl bg-white dark:bg-slate-900 rounded-3xl p-6 max-h-[88vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl z-[100]"
+      >
+        <DialogHeader className="flex flex-col border-b pb-4 border-slate-100 dark:border-slate-800">
+          <div>
+            <DialogTitle className="text-xl font-black uppercase text-slate-900 dark:text-white">
+              Gestión General de Anuncios
+            </DialogTitle>
+            <p className="text-xs text-slate-500 font-medium mt-1">
+              Administra, edita, elimina o revisa el detalle de todas las publicaciones registradas.
+            </p>
           </div>
-        </DialogContent>
-      </Dialog>
+        </DialogHeader>
 
-      {/* Renderizado mediante Portal para evitar conflictos de z-index y sintaxis DOM */}
-      {selectedFlyer &&
-        typeof window !== 'undefined' &&
-        createPortal(
+        {/* Barra de Búsqueda */}
+        <div className="relative my-4">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Buscar por título o etiqueta..."
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Tabla de Anuncios */}
+        <div className="flex-1 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0 border-b border-slate-200 dark:border-slate-700 text-[11px] font-black uppercase text-slate-500">
+              <tr>
+                <th className="p-3">Imagen / Título</th>
+                <th className="p-3">Etiqueta</th>
+                <th className="p-3">Prioridad</th>
+                <th className="p-3">Vencimiento</th>
+                <th className="p-3">Estado</th>
+                <th className="p-3 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              {noticiasFiltradas.length > 0 ? (
+                noticiasFiltradas.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="p-3 flex items-center gap-3">
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.titulo}
+                          width={48}
+                          height={48}
+                          className="w-12 h-12 rounded-xl object-cover"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-[10px] text-slate-400 font-bold">
+                          Sin img
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-bold text-slate-900 dark:text-white line-clamp-1">{item.titulo}</p>
+                        <p className="text-[10px] text-slate-400 line-clamp-1">{item.descripcion}</p>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <Badge className="text-white text-[9px] uppercase font-black" style={{ backgroundColor: item.color }}>
+                        {item.tag}
+                      </Badge>
+                    </td>
+                    <td className="p-3">
+                      <span className="font-bold text-[10px] uppercase px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                        {item.importancia}
+                      </span>
+                    </td>
+                    <td className="p-3 font-semibold text-slate-600 dark:text-slate-300 text-[11px]">
+                      {item.fechaVencimiento || "Sin límite"}
+                    </td>
+                    <td className="p-3">
+                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${item.activa ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                        {item.activa ? "Activo" : "Inactivo"}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex items-center justify-center gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Ver Detalle"
+                          onClick={(e) => handleOpenDetail(e, item)}
+                          className="h-8 w-8 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+                        >
+                          <Eye size={15} />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Editar Anuncio"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEdit(item);
+                            onClose();
+                          }}
+                          className="h-8 w-8 text-blue-600 hover:bg-blue-50 rounded-lg"
+                        >
+                          <Edit3 size={15} />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Eliminar Anuncio"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(item.id);
+                          }}
+                          className="h-8 w-8 text-red-600 hover:bg-red-50 rounded-lg"
+                        >
+                          <Trash2 size={15} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="text-center py-8 text-slate-400 font-bold">
+                    No se encontraron anuncios registradas.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* FLYER / ANUNCIO DENTRO DEL COMPONENTE */}
+        {selectedFlyer && (
           <div
-            className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
-            onClick={handleCloseFlyer} // Clic fuera cierra el flyer
+            onClick={handleCloseFlyer}
+            className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-md animate-in fade-in duration-200 pointer-events-auto"
           >
             <div
-              className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative p-6 border border-gray-100"
-              onClick={(e) => e.stopPropagation()} // Detiene el cierre al hacer clic dentro
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl lg:max-w-3xl overflow-hidden rounded-[36px] bg-white dark:bg-[#111827] shadow-2xl border border-slate-200 dark:border-slate-800 text-left my-auto"
             >
-              {/* Botón Cerrar */}
+              {/* Botón X del Flyer */}
               <button
                 type="button"
-                onClick={handleCloseFlyer}
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-                aria-label="Cerrar modal"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.nativeEvent.stopImmediatePropagation();
+                  setSelectedFlyer(null);
+                }}
+                className="absolute top-4 right-4 z-[310] flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md hover:bg-black transition-all cursor-pointer"
               >
                 <X size={20} />
               </button>
 
-              {/* Contenido del Flyer */}
-              {selectedFlyer.imagenUrl && (
-                <div className="mb-4 overflow-hidden rounded-lg">
+              <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-slate-900">
+                {selectedFlyer.imageUrl ? (
                   <img
-                    src={selectedFlyer.imagenUrl}
+                    src={selectedFlyer.imageUrl}
                     alt={selectedFlyer.titulo}
-                    className="w-full max-h-72 object-cover"
+                    className="h-full w-full object-cover"
                   />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#004a99] to-indigo-950 text-white font-black text-2xl">
+                    COVISIAN ANUNCIO
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+                <div className="absolute bottom-6 left-8 right-8 space-y-3">
+                  <div className="flex gap-2.5">
+                    <span
+                      className="px-3 py-1 rounded-md text-white uppercase font-black text-[10px] tracking-wider shadow-md"
+                      style={{ backgroundColor: selectedFlyer.color || '#004a99' }}
+                    >
+                      {selectedFlyer.tag || selectedFlyer.categoria || "Comunicado"}
+                    </span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl font-[1000] uppercase text-white leading-tight">
+                    {selectedFlyer.titulo}
+                  </h2>
                 </div>
-              )}
-
-              <div className="flex flex-wrap gap-4 text-xs text-gray-500 mb-3">
-                {selectedFlyer.fecha && (
-                  <span className="flex items-center gap-1">
-                    <Calendar size={14} />
-                    {selectedFlyer.fecha}
-                  </span>
-                )}
-                {selectedFlyer.autor && (
-                  <span className="flex items-center gap-1">
-                    <User size={14} />
-                    {selectedFlyer.autor}
-                  </span>
-                )}
-                {selectedFlyer.categoria && (
-                  <span className="flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-medium">
-                    <Tag size={12} />
-                    {selectedFlyer.categoria}
-                  </span>
-                )}
               </div>
 
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">
-                {selectedFlyer.titulo}
-              </h2>
+              <div className="p-8 space-y-6 max-h-[50vh] overflow-y-auto">
+                <div className="space-y-2">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-[#0061bd]">
+                    Información Detallada
+                  </h3>
+                  <p className="text-base font-medium leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">
+                    {selectedFlyer.descripcion}
+                  </p>
+                </div>
 
-              <div className="text-gray-700 space-y-3 leading-relaxed whitespace-pre-line text-sm md:text-base">
-                {selectedFlyer.contenido}
-              </div>
-
-              <div className="mt-6 pt-4 border-t flex justify-end">
-                <button
+                {/* Botón Entendido / Cerrar */}
+                <Button
                   type="button"
-                  onClick={handleCloseFlyer}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 text-sm font-medium transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.nativeEvent.stopImmediatePropagation();
+                    setSelectedFlyer(null);
+                  }}
+                  className="w-full h-14 rounded-2xl font-black uppercase text-xs tracking-wider bg-[#004a99] hover:bg-[#003875] text-white shadow-xl transition-all cursor-pointer"
                 >
-                  Cerrar
-                </button>
+                  Entendido / Cerrar
+                </Button>
               </div>
             </div>
-          </div>,
-          document.body
+          </div>
         )}
-    </>
+    </DialogContent>
+    </Dialog >
   );
 };

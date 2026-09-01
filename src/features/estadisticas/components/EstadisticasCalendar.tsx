@@ -48,6 +48,7 @@ type EstiloEstado = {
   hex: string; // color base de la familia (para fondo y borde)
   bgOpacity: number; // opacidad leve del fondo (0 a 1)
   borderOpacity: number; // opacidad del borde
+  bg: string; // clases de Tailwind para el fondo del estado
   text: string; // clases de Tailwind para el texto del estado (label pequeño)
 };
 
@@ -56,42 +57,49 @@ const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
     hex: "#16a34a", // green-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800",
     text: "text-green-900 dark:text-green-300",
   },
   tardanza: {
     hex: "#d97706", // amber-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800",
     text: "text-amber-900 dark:text-amber-300",
   },
   falta: {
     hex: "#dc2626", // red-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800",
     text: "text-red-900 dark:text-red-300",
   },
   justificado: {
     hex: "#9333ea", // purple-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-purple-50 border-purple-200 dark:bg-purple-900/20 dark:border-purple-800",
     text: "text-purple-900 dark:text-purple-300",
   },
   pendiente: {
     hex: "#92400e", // amber-800 (marrón)
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-amber-100 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800",
     text: "text-amber-900 dark:text-amber-300",
   },
   feriado: {
     hex: "#0284c7", // sky-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-sky-50 border-sky-200 dark:bg-sky-900/20 dark:border-sky-800",
     text: "text-sky-900 dark:text-sky-300",
   },
   jornada_parcial: {
     hex: "#0891b2", // cyan-600
     bgOpacity: 0.22,
     borderOpacity: 0.5,
+    bg: "bg-cyan-50 border-cyan-200 dark:bg-cyan-900/20 dark:border-cyan-800",
     text: "text-cyan-900 dark:text-cyan-300",
   },
 };
@@ -100,6 +108,7 @@ const ESTILO_LIBRE: EstiloEstado = {
   hex: "#64748b", // slate-500
   bgOpacity: 0.1,
   borderOpacity: 0.3,
+  bg: "bg-slate-50 border-slate-200 dark:bg-slate-900/20 dark:border-slate-800",
   text: "text-slate-600 dark:text-slate-300",
 };
 
@@ -107,6 +116,7 @@ const ESTILO_FUTURO: EstiloEstado = {
   hex: "#94a3b8", // slate-400
   bgOpacity: 0.03,
   borderOpacity: 0.1,
+  bg: "bg-slate-50 border-slate-200 dark:bg-slate-900/10 dark:border-slate-700",
   text: "text-slate-300 dark:text-slate-600",
 };
 

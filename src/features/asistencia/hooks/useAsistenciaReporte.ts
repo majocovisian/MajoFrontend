@@ -69,15 +69,28 @@ export function useAsistenciaReporte(
     async (silent = false) => {
       if (!silent) setLoading(true);
       try {
-        const data = await estadisticasService.getReporteDia(modo, searchTerm);
-        setRegistros((data.registros as RegistroAsistencia[]) ?? []);
-        setEmpleados((data.empleados as EmpleadoOption[]) ?? []);
+        const rawData = await estadisticasService.getReporteDia(modo, searchTerm);
+        const data = rawData as {
+          registros?: RegistroAsistencia[];
+          empleados?: EmpleadoOption[];
+          kpis?: {
+            total: number;
+            asistieron: number;
+            puntuales: number;
+            tardanzas: number;
+            ausentes: number;
+          };
+          fecha?: string;
+        };
+
+        setRegistros(data.registros ?? []);
+        setEmpleados(data.empleados ?? []);
         setKpis({
-          totalEmpleados: data.kpis.total,
-          asistieron: data.kpis.asistieron,
-          puntuales: data.kpis.puntuales,
-          tardanzas: data.kpis.tardanzas,
-          ausentes: data.kpis.ausentes,
+          totalEmpleados: data.kpis?.total ?? 0,
+          asistieron: data.kpis?.asistieron ?? 0,
+          puntuales: data.kpis?.puntuales ?? 0,
+          tardanzas: data.kpis?.tardanzas ?? 0,
+          ausentes: data.kpis?.ausentes ?? 0,
         });
         setFechaReporte(data.fecha ?? "");
         setTick(0);

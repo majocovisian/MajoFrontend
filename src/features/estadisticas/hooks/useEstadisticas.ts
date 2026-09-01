@@ -45,8 +45,13 @@ export function useEstadisticas(role: UserRole) {
     let activo = true;
     estadisticasService
       .getEmpleados(filtroEstado)
-      .then((data) => {
-        if (activo) setEmpleados(data);
+      .then((data: unknown) => {
+        if (!activo) return;
+        if (Array.isArray(data)) {
+          setEmpleados(data as EmpleadoOption[]);
+          return;
+        }
+        setEmpleados([]);
       })
       .catch((err) => console.error("Error cargando empleados", err));
     return () => {

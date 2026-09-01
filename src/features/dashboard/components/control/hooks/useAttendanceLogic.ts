@@ -1,6 +1,7 @@
 // src/features/dashboard/components/control/hooks/useAttendanceLogic.ts
 "use client";
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import { useAsistencia } from "@/features/asistencia/hooks/useAsistencia";
 import { asistenciaService } from "@/features/asistencia/services/asistenciaService";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
@@ -31,6 +32,9 @@ export interface UseAttendanceLogicReturn {
   loading: TipoMarca | null;
   handleAction: (tipo: TipoMarca) => Promise<void>;
   puedeMarcarEntrada: boolean;
+  horarioHoy: { es_laborable: boolean; hora_entrada: string | null } | null;
+  ventanaEntradaOk: boolean;
+  horaHabilitada: string | null;
   puedeMarcarSalida: boolean;
   puedeIniciarBreak: boolean;
   puedeFinalizarBreak: boolean;
@@ -101,11 +105,19 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
   );
   const [dia, setDia] = useState<string | null>(null);
 
+  // ✅ Tick de 30s: reevalúa la ventana de 5 min sin recargar la página
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const iv = setInterval(() => setTick((t) => t + 1), 30000);
+    return () => clearInterval(iv);
+  }, []);
+
   const {
     registro: registroActual,
     reporte: reporteHoy,
     turnoBanoActivo,
     banoDiario,
+    horarioHoy,
     marcarTiempo,
   } = useAsistencia(userId ?? undefined);
 
@@ -172,13 +184,21 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     }
 
     if (!stats) {
-      try {
-        stats = await estadisticasService.getResumenMensualEmpleado(
-          userId,
-          mesStr,
-        );
-      } catch (err) {
-        console.error("Error cargando metricas:", err);
+      if (cal && cal.length) {
+        const puntuales = cal.filter((d) => d.estado === "puntual").length;
+        const tardanzas = cal.filter((d) => d.estado === "tardanza").length;
+        const faltas = cal.filter((d) => d.estado === "falta").length;
+        stats = {
+          mes: mesStr,
+          asistencia_total: puntuales + tardanzas,
+          puntuales,
+          tardanzas,
+          faltas,
+          horas_laborales_minutos: 0,
+          horas_extras_minutos: 0,
+          exceso_bano_minutos: 0,
+          tardanza_minutos: 0,
+        };
       }
     }
 
@@ -240,6 +260,8 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
         await marcarTiempo(tipo);
       } catch (error: any) {
         console.error("Error al marcar tiempo:", error.message);
+        // ✅ Mensaje visible (ej. "Aún no puedes marcar entrada...")
+        toast.error(error?.message || "Error al marcar tiempo");
       } finally {
         setLoading(null);
       }
@@ -247,7 +269,28 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     [marcarTiempo],
   );
 
-  const puedeMarcarEntrada = !registroActual?.entrada;
+  // ✅✅ VENTANA DE 5 MINUTOS: ENTRADA habilitada solo desde 5 min antes
+  //    de la hora programada. Una vez marcada, queda deshabilitada hasta
+  //    el día siguiente (el registro es por fecha). El backend también valida.
+  const { ventanaEntradaOk, horaHabilitada } = useMemo(() => {
+    if (!horarioHoy?.hora_entrada)
+      return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
+    const m = String(horarioHoy.hora_entrada).match(/T(\d{2}):(\d{2})/);
+    if (!m)
+      return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
+    const minsEntrada = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    const ventana = 5;
+    const desde = Math.max(0, minsEntrada - ventana);
+    const ahora = new Date();
+    const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
+    const p2 = (n: number) => String(n).padStart(2, "0");
+    return {
+      ventanaEntradaOk: minsAhora >= desde,
+      horaHabilitada: `${p2(Math.floor(desde / 60))}:${p2(desde % 60)}`,
+    };
+  }, [horarioHoy, tick]);
+
+  const puedeMarcarEntrada = !registroActual?.entrada && ventanaEntradaOk;
   const puedeMarcarSalida =
     !!registroActual?.entrada && !registroActual?.salida;
   const puedeIniciarBreak =
@@ -295,6 +338,9 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     loading,
     handleAction,
     puedeMarcarEntrada,
+    horarioHoy: horarioHoy ?? null,
+    ventanaEntradaOk,
+    horaHabilitada,
     puedeMarcarSalida,
     puedeIniciarBreak,
     puedeFinalizarBreak,

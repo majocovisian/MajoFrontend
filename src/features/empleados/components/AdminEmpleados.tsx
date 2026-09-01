@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   ClipboardCheck,
@@ -29,7 +28,6 @@ import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import type { Empleado } from "@/types/empleado.types";
 import { CalendarDayStatus } from "@/types/asistencia.types";
-
 import {
   EMPLEADO_TIPOS,
   EMPLEADO_CARGOS,
@@ -37,11 +35,11 @@ import {
 } from "../constants/empleados.constants";
 import { useEmpleados } from "../hooks/useEmpleados";
 import { empleadosService } from "../services/empleadosService";
-
 import { EmpleadosKpis } from "./EmpleadosKpis";
 import { EmpleadosTable } from "./EmpleadosTable";
 import { EmpleadoViewModal } from "./EmpleadoViewModal";
-import EmpleadoFormModal from "./EmpleadoFormModal";
+// ✅ El modal nuevo (register del login) reemplaza al EmpleadoFormModal viejo
+import { EmpleadoSignupModal } from "./EmpleadoSignupModal";
 import { EmpleadoLibretaModal } from "./EmpleadoLibretaModal";
 import { RegistrationRequestsModal } from "./RegistrationRequestsModal";
 import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
@@ -79,7 +77,6 @@ export function AdminEmpleados() {
   const [isViewModalOpen, setIsViewModalOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] =
     React.useState<Empleado | null>(null);
-
   const [isAddEditModalOpen, setIsAddEditModalOpen] = React.useState(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const [editingEmployee, setEditingEmployee] = React.useState<Empleado | null>(
@@ -89,7 +86,6 @@ export function AdminEmpleados() {
     React.useState<EmpleadoFormType>("normal");
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] =
     React.useState(false);
-
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false);
   const [selectedBookEmployee, setSelectedBookEmployee] =
     React.useState<Empleado | null>(null);
@@ -195,16 +191,15 @@ export function AdminEmpleados() {
               {registrationRequests.filter(
                 (request) => request.estado === "Pendiente",
               ).length > 0 && (
-                <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
-                  {
-                    registrationRequests.filter(
-                      (request) => request.estado === "Pendiente",
-                    ).length
-                  }
-                </span>
-              )}
+                  <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
+                    {
+                      registrationRequests.filter(
+                        (request) => request.estado === "Pendiente",
+                      ).length
+                    }
+                  </span>
+                )}
             </Button>
-
             <Button
               onClick={() => handleOpenAddEdit(undefined, "normal")}
               className="rounded-full bg-[#004a99] px-5 py-3 text-sm font-black uppercase text-white shadow-md transition hover:bg-[#0056b3]"
@@ -255,7 +250,6 @@ export function AdminEmpleados() {
               </Button>
             </div>
           </div>
-
           <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-400">
               Buscar empleado
@@ -283,12 +277,12 @@ export function AdminEmpleados() {
         </div>
       </section>
 
-      <EmpleadoFormModal
+      {/* ✅ MODAL ÚNICO: crea (sin código, activo) y edita (pre-llenado, sin bloqueo) */}
+      <EmpleadoSignupModal
         key={`${editingEmployee?.id ?? "nuevo"}-${defaultEmployeeType}-${isAddEditModalOpen ? "open" : "closed"}`}
         isOpen={isAddEditModalOpen}
         onClose={() => setIsAddEditModalOpen(false)}
         empleadoAEditar={editingEmployee}
-        defaultEmployeeType={defaultEmployeeType}
         onSaved={(emp: Empleado) => {
           if (isEditing) updateEmpleado(emp);
           else addEmpleado(emp);

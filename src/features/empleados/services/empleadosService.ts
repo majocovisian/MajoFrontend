@@ -39,4 +39,14 @@ export const empleadosService = {
     extract(await api.delete(`/auth/solicitudes/${id}`)),
   checkEmail: async (email: string): Promise<{ disponible: boolean }> =>
     extract(await api.get("/auth/check-email", { params: { email } })),
+  subirDocumentoHijo: async (formData: FormData) => {
+    const res = await api.post("/empleados/hijos/documento", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res?.data ?? res;
+  },
+  marcarCreadoPor: async (email: string) =>
+    extract(await api.post("/empleados/marcar-creador", { email })),
+  reactivar: async (id: number): Promise<Empleado> =>
+    extract(await api.post(`/empleados/${id}/reactivar`)),
 };

@@ -15,6 +15,7 @@ export interface EstadoDiaResponse {
   reporte: ReporteDiario | null;
   turnoBanoActivo: BanoTurno | null;
   banoDiario: BanoDiario | null;
+  horarioHoy?: { es_laborable: boolean; hora_entrada: string | null } | null;
 }
 
 // ✅ SIN obtenerEstadisticasMensuales: eso vive en estadisticasService

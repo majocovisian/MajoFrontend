@@ -2,7 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Eye, Edit, BookOpen, Trash2 } from "lucide-react";
+import { Eye, Edit, BookOpen, Trash2, RotateCcw } from "lucide-react";
 import type { Empleado } from "@/types/empleado.types";
 
 interface EmpleadosTableProps {
@@ -11,9 +11,10 @@ interface EmpleadosTableProps {
   onView: (e: Empleado) => void;
   onBook: (e: Empleado) => void;
   onDelete: (id: number) => void;
+  onReactivate?: (id: number) => void;
 }
 
-export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDelete }: EmpleadosTableProps) {
+export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDelete, onReactivate }: EmpleadosTableProps) {
   return (
     <div className="border border-slate-200 overflow-x-auto bg-white shadow-sm mt-4 rounded-xl overflow-hidden">
       <Table>
@@ -24,6 +25,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
             <TableHead className="font-bold text-slate-800 text-xs">CARGO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">NOMBRE</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">ORIGEN</TableHead>
+            <TableHead className="font-bold text-slate-800 text-xs">CREADO POR</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs">HORARIO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs text-center">ESTADO</TableHead>
             <TableHead className="font-bold text-slate-800 text-xs text-right pr-6">ACCIONES</TableHead>
@@ -39,11 +41,12 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
                 onView={() => onView(employee)}
                 onBook={() => onBook(employee)}
                 onDelete={() => onDelete(employee.id)}
+                onReactivate={() => onReactivate?.(employee.id)}
               />
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={8} className="text-center py-8 text-slate-500 font-medium text-sm">
+              <TableCell colSpan={9} className="text-center py-8 text-slate-500 font-medium text-sm">
                 No se encontraron empleados con los filtros actuales.
               </TableCell>
             </TableRow>
@@ -54,20 +57,23 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
   );
 }
 
-function EmployeeRow({ 
-  employee, 
-  onEdit, 
-  onView, 
-  onBook, 
-  onDelete 
-}: { 
-  employee: Empleado, 
-  onEdit: () => void, 
-  onView: () => void, 
-  onBook: () => void, 
-  onDelete: () => void 
+function EmployeeRow({
+  employee,
+  onEdit,
+  onView,
+  onBook,
+  onDelete,
+  onReactivate,
+}: {
+  employee: Empleado;
+  onEdit: () => void;
+  onView: () => void;
+  onBook: () => void;
+  onDelete: () => void;
+  onReactivate: () => void;
 }) {
   const isInactive = employee.status === "Inactivo";
+  const creadoPor = (employee as any).creadoPor ?? null;
   return (
     <TableRow className="hover:bg-slate-50 transition-colors border-b border-slate-100">
       <TableCell className="pl-6 py-3">
@@ -80,13 +86,19 @@ function EmployeeRow({
       <TableCell className="text-slate-600 text-sm">{employee.role}</TableCell>
       <TableCell className="text-slate-900 text-sm font-semibold">{employee.name}</TableCell>
       <TableCell>
-        <Badge className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase shadow-none hover:bg-inherit ${
-          employee.origenRegistro === "auto_registro"
-            ? "border-blue-200 bg-blue-50 text-blue-700"
-            : "border-slate-200 bg-slate-50 text-slate-600"
-        }`}>
+        <Badge className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase shadow-none hover:bg-inherit ${employee.origenRegistro === "auto_registro" ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
           {employee.origenRegistro === "auto_registro" ? "Auto-registro" : "Admin"}
         </Badge>
+      </TableCell>
+      <TableCell className="text-slate-600 text-sm font-medium">
+        {creadoPor ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#004a99]"></span>
+            {creadoPor}
+          </span>
+        ) : (
+          <span className="text-slate-400">—</span>
+        )}
       </TableCell>
       <TableCell className="text-slate-600 text-sm font-medium">
         <div className="flex items-center gap-1">
@@ -95,10 +107,7 @@ function EmployeeRow({
         </div>
       </TableCell>
       <TableCell className="text-center">
-        <Badge className={`border px-3 py-0.5 text-xs font-semibold rounded-full shadow-none hover:opacity-100 cursor-default ${isInactive
-          ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100"
-          : "bg-green-50 text-green-600 border-green-200 hover:bg-green-50"
-          }`}>
+        <Badge className={`border px-3 py-0.5 text-xs font-semibold rounded-full shadow-none hover:opacity-100 cursor-default ${isInactive ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100" : "bg-green-50 text-green-600 border-green-200 hover:bg-green-50"}`}>
           {employee.status}
           {!isInactive && <span className="ml-1 text-[10px]">▼</span>}
         </Badge>
@@ -108,7 +117,12 @@ function EmployeeRow({
           <ActionButton ariaLabel="Ver detalle" icon={<Eye className="w-3.5 h-3.5" />} color="bg-[#3b82f6]" onClick={onView} />
           <ActionButton ariaLabel="Editar empleado" icon={<Edit className="w-3.5 h-3.5" />} color="bg-[#f59e0b]" onClick={onEdit} />
           <ActionButton ariaLabel="Ver asistencia" icon={<BookOpen className="w-3.5 h-3.5" />} color="bg-[#a855f7]" onClick={onBook} />
-          <ActionButton ariaLabel="Eliminar empleado" icon={<Trash2 className="w-3.5 h-3.5" />} color="bg-[#ef4444]" onClick={onDelete} />
+          {/* ✅ INACTIVO → Reactivar (verde) | ACTIVO → Eliminar (rojo) */}
+          {isInactive ? (
+            <ActionButton ariaLabel="Reactivar empleado" icon={<RotateCcw className="w-3.5 h-3.5" />} color="bg-[#22c55e]" onClick={onReactivate} />
+          ) : (
+            <ActionButton ariaLabel="Eliminar empleado" icon={<Trash2 className="w-3.5 h-3.5" />} color="bg-[#ef4444]" onClick={onDelete} />
+          )}
         </div>
       </TableCell>
     </TableRow>
@@ -116,8 +130,7 @@ function EmployeeRow({
 }
 
 import type { ReactNode } from "react";
-
-function ActionButton({ icon, color, onClick, ariaLabel }: { icon: ReactNode, color: string, onClick?: () => void, ariaLabel?: string }) {
+function ActionButton({ icon, color, onClick, ariaLabel }: { icon: ReactNode; color: string; onClick?: () => void; ariaLabel?: string }) {
   return (
     <Button aria-label={ariaLabel || "Acción"} title={ariaLabel || "Acción"} size="icon" onClick={onClick} className={`h-7 w-7 text-white ${color} border-none rounded-md shadow-sm hover:opacity-90 transition-opacity`}>
       {icon}

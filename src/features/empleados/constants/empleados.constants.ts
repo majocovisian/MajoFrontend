@@ -13,13 +13,16 @@ export const EMPLEADO_CARGOS_COLABORADOR = [
   "Backoffice",
   "Cerrador",
   "Fidelizacion",
-  "Soporte_Tecnico",
 ];
 export const EMPLEADO_CARGOS_PRACTICANTE = [
-  "Desarrollador",
   "Marketing",
+  "Desarrollador",
+  "Soporte_Tecnico",
   "Diseño",
-  "Soporte TI",
+  "Recursos_Humanos",
+  "Contabilidad",
+  "Ventas",
+  "Data y Reportes",
 ];
 export const EMPLEADO_CARGOS_SUPERVISOR = ["Supervisor", "Supervisor_Campaña"];
 export const EMPLEADO_CARGOS = [

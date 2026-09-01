@@ -1,116 +1,101 @@
 // src/features/asistencia/hooks/useAsistencia.ts
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import {
-  asistenciaService,
-  type EstadoDiaResponse,
-} from "../services/asistenciaService";
-import {
-  getSocketAsistencia,
-  getSocketBanos,
-  getSocketEstadisticas,
-} from "@/lib/socket";
+import { asistenciaService, type EstadoDiaResponse } from "../services/asistenciaService";
+import { getSocketAsistencia, getSocketBanos, getSocketEstadisticas } from "@/lib/socket";
 import type { TipoMarca } from "@/types/asistencia.types";
+
+export interface HorarioHoy {
+  es_laborable: boolean;
+  hora_entrada: string | null;
+}
 
 export function useAsistencia(empleadoId: string | undefined) {
   const [estado, setEstado] = useState<EstadoDiaResponse | null>(null);
+  const [horarioHoy, setHorarioHoy] = useState<HorarioHoy | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // ✅ silencioso = true → refresco sin spinner ni parpadeo (tiempo real)
-  const cargarEstado = useCallback(
-    async (silencioso = false) => {
-      if (!empleadoId) return;
-      try {
-        if (!silencioso) setLoading(true);
-        const data = await asistenciaService.obtenerEstadoDelDia(empleadoId);
-        setEstado(data);
-        setError(null);
-      } catch (err: any) {
-        if (!silencioso)
-          setError(err.response?.data?.message || "Error cargando estado");
-      } finally {
-        if (!silencioso) setLoading(false);
-      }
-    },
-    [empleadoId],
-  );
+  const cargarEstado = useCallback(async (silencioso = false) => {
+    if (!empleadoId) return;
+    try {
+      if (!silencioso) setLoading(true);
+      const data = await asistenciaService.obtenerEstadoDelDia(empleadoId);
+      setEstado(data);
+      setHorarioHoy((data as any)?.horarioHoy ?? null);
+      setError(null);
+    } catch (err: any) {
+      if (!silencioso) setError(err.response?.data?.message || "Error cargando estado");
+    } finally {
+      if (!silencioso) setLoading(false);
+    }
+  }, [empleadoId]);
 
-  // Carga inicial del estado del día (F5-friendly)
-  useEffect(() => {
-    cargarEstado();
-  }, [cargarEstado]);
+  useEffect(() => { cargarEstado(); }, [cargarEstado]);
 
-  // ✅ Socket /asistencia: refresco COMPLETO (registro + reporte recalculado)
-  //    Antes solo parcheaba `registro` y el reporte quedaba viejo hasta F5.
+  // ✅ Refresco en vivo (registro + reporte + baño + ediciones del admin)
   useEffect(() => {
-    const socket = getSocketAsistencia();
-    if (!socket) return;
+    const sAsis = getSocketAsistencia();
+    const sBanos = getSocketBanos();
+    const sEst = getSocketEstadisticas();
     const handleChange = (data: any) => {
-      const idEv = String(
-        data?.id_empleado ?? data?.registro?.id_empleado ?? "",
-      );
+      const idEv = String(data?.id_empleado ?? data?.registro?.id_empleado ?? "");
       if (idEv && idEv !== String(empleadoId)) return;
       cargarEstado(true);
     };
-    // El gateway emite ambos eventos; escuchar los dos garantiza cobertura
-    socket.on("asistencia:registro_actualizado", handleChange);
-    socket.on("asistencia:cambio", handleChange);
-    return () => {
-      socket.off("asistencia:registro_actualizado", handleChange);
-      socket.off("asistencia:cambio", handleChange);
-    };
-  }, [empleadoId, cargarEstado]);
-
-  // ✅ NUEVO Socket /banos: el temporizador y el estado del baño en vivo
-  //    (ocupar/liberar/liberación automática refrescan el panel sin F5)
-  useEffect(() => {
-    const socket = getSocketBanos();
-    if (!socket) return;
     const handleBano = (data: any) => {
       const idEv = String(data?.id_empleado ?? "");
       if (idEv && idEv !== String(empleadoId)) return;
       cargarEstado(true);
     };
-    socket.on("bano:actualizado", handleBano);
-    return () => {
-      socket.off("bano:actualizado", handleBano);
-    };
-  }, [empleadoId, cargarEstado]);
-
-  // ✅ NUEVO Socket /estadisticas: si el admin edita/borra mi día con el
-  //    lápiz, mi panel se refresca al instante
-  useEffect(() => {
-    const socket = getSocketEstadisticas();
-    if (!socket) return;
     const handleEdit = ({ payload }: any) => {
       const idEv = String(payload?.id_empleado ?? "");
       if (idEv && idEv !== String(empleadoId)) return;
       cargarEstado(true);
     };
-    socket.on("estadisticas:registro", handleEdit);
+    sAsis?.on("asistencia:registro_actualizado", handleChange);
+    sAsis?.on("asistencia:cambio", handleChange);
+    sBanos?.on("bano:actualizado", handleBano);
+    sEst?.on("estadisticas:registro", handleEdit);
     return () => {
-      socket.off("estadisticas:registro", handleEdit);
+      sAsis?.off("asistencia:registro_actualizado", handleChange);
+      sAsis?.off("asistencia:cambio", handleChange);
+      sBanos?.off("bano:actualizado", handleBano);
+      sEst?.off("estadisticas:registro", handleEdit);
     };
   }, [empleadoId, cargarEstado]);
 
-  // Marcar tiempo vía socket (respuesta síncrona)
-  const marcarTiempo = async (tipo: TipoMarca) => {
+  // ✅ Marcar: socket con ACK → si falla, REST (nunca se pierde el clic)
+  const marcarTiempo = useCallback(async (tipo: TipoMarca) => {
     const socket = getSocketAsistencia();
-    if (!socket) throw new Error("Socket de asistencia no conectado");
-    return new Promise((resolve, reject) => {
-      socket.emit("asistencia:registrar", { tipo }, (res: any) => {
-        if (res?.ok) resolve(res);
-        else reject(new Error(res?.error || "Error al marcar tiempo"));
-      });
-    });
-  };
+    if (socket?.connected) {
+      try {
+        const res: any = await new Promise((resolve, reject) => {
+          const t = setTimeout(() => reject(new Error("timeout socket")), 2500);
+          socket.emit("asistencia:registrar", { tipo }, (r: any) => {
+            clearTimeout(t);
+            resolve(r);
+          });
+        });
+        if (res?.ok) {
+          await cargarEstado(true); // ✅ refresca cards al instante
+          return res;
+        }
+        throw new Error(res?.error || "Error al marcar");
+      } catch (e) {
+        console.warn("[useAsistencia] socket falló → uso REST", e);
+      }
+    }
+    await asistenciaService.registrarTiempo(tipo); // fallback REST
+    await cargarEstado(true);
+  }, [cargarEstado]);
 
   return {
     registro: estado?.registro ?? null,
     reporte: estado?.reporte ?? null,
     turnoBanoActivo: estado?.turnoBanoActivo ?? null,
     banoDiario: estado?.banoDiario ?? null,
+    horarioHoy,
     loading,
     error,
     marcarTiempo,

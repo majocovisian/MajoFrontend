@@ -25,8 +25,8 @@ api.interceptors.response.use(
     return response.data; // Desempaquetar solo peticiones reales (POST/GET)
   },
   (error) => {
-    if (error.response?.status === 401) {
-      console.warn("Sesión expirada o inválida");
+    if (typeof window !== "undefined" && !window.location.pathname.includes("/login")) {
+      window.location.href = "/login";
     }
     return Promise.reject(error);
   },

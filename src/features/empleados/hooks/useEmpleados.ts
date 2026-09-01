@@ -27,7 +27,6 @@ export function useEmpleados() {
     SolicitudRegistroEmpleado[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [filterTipo, setFilterTipo] = useState("all");
   const [filterCargo, setFilterCargo] = useState("all");
@@ -82,14 +81,16 @@ export function useEmpleados() {
     };
   }, [cargarEmpleados, cargarSolicitudes, cargarCodigo]);
 
+  // ✅ Filtros + ORDEN: activos primero (A→Z) e inactivos al final (A→Z)
   const filteredEmployees = useMemo(() => {
-    return empleados.filter((employee) => {
+    const list = empleados.filter((employee) => {
       const search = searchTerm.toLowerCase();
       const matchesSearch = [employee.name, employee.email ?? "", employee.role]
         .join(" ")
         .toLowerCase()
         .includes(search);
       if (searchTerm.trim() !== "") return matchesSearch;
+
       const matchesTipo =
         filterTipo === "all" ||
         employee.type.toLowerCase() === filterTipo.toLowerCase();
@@ -99,6 +100,7 @@ export function useEmpleados() {
       const matchesEstado =
         filterEstado === "all" ||
         employee.status.toLowerCase() === filterEstado.toLowerCase();
+
       const employeeDate = employee.fechaIngreso
         ? new Date(employee.fechaIngreso)
         : null;
@@ -106,6 +108,7 @@ export function useEmpleados() {
         !dateDesde || !employeeDate || employeeDate >= dateDesde;
       const matchesHasta =
         !dateHasta || !employeeDate || employeeDate <= dateHasta;
+
       return (
         matchesTipo &&
         matchesCargo &&
@@ -113,6 +116,11 @@ export function useEmpleados() {
         matchesDesde &&
         matchesHasta
       );
+    });
+
+    return list.sort((a, b) => {
+      if (a.status === b.status) return a.name.localeCompare(b.name);
+      return a.status === "Activo" ? -1 : 1;
     });
   }, [
     empleados,
@@ -142,8 +150,19 @@ export function useEmpleados() {
     }
   };
 
+  // ✅ REACTIVAR un empleado desactivado
+  const reactivateEmpleado = async (id: number) => {
+    try {
+      const emp = await empleadosService.reactivar(id);
+      setEmpleados((prev) => prev.map((e) => (e.id === emp.id ? emp : e)));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const addEmpleado = (empleado: Empleado) =>
     setEmpleados((prev) => [empleado, ...prev]);
+
   const updateEmpleado = (empleado: Empleado) =>
     setEmpleados((prev) =>
       prev.map((e) => (e.id === empleado.id ? empleado : e)),
@@ -157,9 +176,14 @@ export function useEmpleados() {
     }
   };
 
+  // ✅ Al aprobar, registra QUIÉN aprobó (admin o supervisor)
   const approveRegistrationRequest = async (requestId: number) => {
     try {
+      const solicitud = registrationRequests.find((r) => r.id === requestId);
       await empleadosService.aprobarSolicitud(requestId);
+      if (solicitud?.email) {
+        await empleadosService.marcarCreadoPor(solicitud.email).catch(() => { });
+      }
       await Promise.all([
         cargarSolicitudes(),
         cargarEmpleados(),
@@ -211,6 +235,7 @@ export function useEmpleados() {
     setDateHasta,
     resetFilters,
     deleteEmpleado,
+    reactivateEmpleado,
     addEmpleado,
     updateEmpleado,
     generateRegistrationCode,

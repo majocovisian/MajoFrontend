@@ -1,7 +1,6 @@
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL =
-  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
 
 let socketHorarios: Socket | null = null;
 let socketFeriados: Socket | null = null;
@@ -16,12 +15,29 @@ let socketJustificaciones: Socket | null = null;
 let socketEquipos: Socket | null = null;
 let socketChat: Socket | null = null;
 
+function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return (
+      localStorage.getItem("token") ||
+      localStorage.getItem("accessToken") ||
+      localStorage.getItem("access_token") ||
+      JSON.parse(localStorage.getItem("authUser") || "null")?.token ||
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
 const options = {
   transports: ["websocket", "polling"],
   withCredentials: false,
   reconnection: true,
   reconnectionDelay: 1000,
   reconnectionAttempts: 5,
+  auth: { token: getToken() },
+  query: { token: getToken() },
 };
 
 export const getSocket = (): Socket | null => {

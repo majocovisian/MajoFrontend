@@ -23,6 +23,7 @@ import {
   getDocRule,
   limpiarDocumento,
   limpiarTelefono,
+  EMPLEADO_CARGOS_PRACTICANTE,
 } from "@/features/empleados/constants/empleados.constants";
 import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
@@ -102,14 +103,23 @@ export function SignupForm({
     setField(f, v);
     clearFieldError(f as string);
   };
+
+  // ✅ Ahora acepta fechaNacimiento y urlDocumento (nuevos campos del hijo)
   const setH = (
     id: number,
-    f: "nombre" | "apellidos" | "tipoDocumento" | "edad" | "dni",
-    v: string,
+    f:
+      | "nombre"
+      | "apellidos"
+      | "tipoDocumento"
+      | "fechaNacimiento"
+      | "dni"
+      | "urlDocumento",
+    v: string | null,
   ) => {
-    updateChild(id, f, v);
+    updateChild(id, f as any, v as any);
     clearFieldError(`h-${id}-${f}`);
   };
+
   const errCls = (f: string) =>
     fieldErrors[f] ? "border-red-500 dark:border-red-400" : "";
 
@@ -122,15 +132,15 @@ export function SignupForm({
 
   // ═══════════ CATÁLOGOS DESDE LA API (nada de constants) ═══════════
 
-  // Cargos: 100% desde /catalogos/tipo-empleado. Si el catálogo aún no
-  // cargó o no hay cargos activos, el select simplemente sale vacío
-  // (antes caía a un array fijo en empleados.constants).
   const cargos = useMemo(() => {
     if (!formularios?.["tipo-empleado"]?.length) return [];
     return formularios["tipo-empleado"]
       .filter((c) => c.activo !== false)
       .map((c) => c.name);
   }, [formularios]);
+
+  const opcionesCargo =
+    employeeType === "practicante" ? EMPLEADO_CARGOS_PRACTICANTE : cargos;
 
   const nacionalidades = useMemo(() => {
     if (!formularios?.nacionalidad?.length) return [];
@@ -146,8 +156,6 @@ export function SignupForm({
       .map((b) => b.name);
   }, [formularios]);
 
-  // Distrito: ahora sale de /catalogos/distrito (formularios.distrito),
-  // ya no del array EMPLEADO_DISTRITOS en empleados.constants.
   const distritos = useMemo(() => {
     if (!formularios?.distrito?.length) return [];
     return formularios.distrito
@@ -155,9 +163,6 @@ export function SignupForm({
       .map((d) => d.name);
   }, [formularios]);
 
-  // Roles: catálogo real desde /catalogos/roles. Se usa solo para resolver
-  // el nombre exacto que espera el backend a partir de la tarjeta elegida
-  // en el paso 0 (Empleado / Practicante / Supervisor).
   const rolesCatalogo = useMemo(() => {
     if (!formularios?.roles?.length) return [];
     return formularios.roles.filter((r) => r.activo !== false);
@@ -171,7 +176,7 @@ export function SignupForm({
     if (!enCatalogo) {
       console.warn(
         `No se encontró el rol "${etiqueta}" en el catálogo de roles. ` +
-          `Se enviará el nombre tal cual; verifica que exista en la tabla "rol".`,
+        `Se enviará el nombre tal cual; verifica que exista en la tabla "rol".`,
       );
     }
     return enCatalogo?.name ?? etiqueta;
@@ -293,7 +298,10 @@ export function SignupForm({
           errors[`h-${h.id}-nombre`] = "Falta llenar nombres";
         if (!h.apellidos.trim())
           errors[`h-${h.id}-apellidos`] = "Falta llenar apellidos";
-        if (!h.edad.trim()) errors[`h-${h.id}-edad`] = "Falta llenar edad";
+        // ✅ Ahora valida fecha de nacimiento (ya no edad)
+        if (!(h as any).fechaNacimiento)
+          errors[`h-${h.id}-fechaNacimiento`] =
+            "Falta llenar fecha de nacimiento";
         if (!h.dni.trim()) errors[`h-${h.id}-dni`] = "Falta llenar documento";
         else if (h.tipoDocumento === "DNI" && h.dni.length !== 8)
           errors[`h-${h.id}-dni`] = "El DNI debe tener 8 dígitos";
@@ -342,6 +350,7 @@ export function SignupForm({
   };
   const goBack = () => setCurrentStep((c) => Math.max(c - 1, 0));
 
+  // ✅ Inicialización del hijo con fechaNacimiento y urlDocumento (sin edad)
   const handleHijosToggle = (activo: boolean) => {
     setIsPadreMadre(activo);
     if (!activo)
@@ -351,10 +360,26 @@ export function SignupForm({
           nombre: "",
           apellidos: "",
           tipoDocumento: "DNI",
-          edad: "",
+          fechaNacimiento: "",
           dni: "",
+          urlDocumento: null,
         },
-      ]);
+      ] as any);
+  };
+
+  // ✅ Sube la foto/PDF del hijo y guarda la URL en su estado
+  const handleHijoFile = async (id: number, file?: File) => {
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await empleadosService.subirDocumentoHijo(fd);
+      const url = res?.data?.url ?? res?.url ?? null;
+      updateChild(id, "urlDocumento" as any, url);
+      clearFieldError(`h-${id}-urlDocumento`);
+    } catch {
+      setNotification("No se pudo subir el archivo del hijo");
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -399,7 +424,7 @@ export function SignupForm({
     } catch (e: any) {
       setNotification(
         e?.response?.data?.message ||
-          "No se pudo completar el registro. Verifica el código y tus datos.",
+        "No se pudo completar el registro. Verifica el código y tus datos.",
       );
     } finally {
       setIsLoading(false);
@@ -677,24 +702,19 @@ export function SignupForm({
                 </Select>
                 <Err f="horario" />
               </div>
-              <div>
-                <Label className={lbl}>Cargo</Label>
-                <Select
+              <div className="w-full">
+                <SelectConOtro
+                  label="Cargo"
                   value={formValues.cargo}
-                  onValueChange={(v) => setF("cargo", v)}
-                >
-                  <SelectTrigger className={cn(selCls, errCls("cargo"))}>
-                    <SelectValue placeholder="Selecciona cargo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cargos.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Err f="cargo" />
+                  onChange={(v) => setField("cargo", v)}
+                  options={opcionesCargo}
+                  placeholder={
+                    employeeType === "practicante"
+                      ? "Selecciona puesto de práctica"
+                      : "Selecciona cargo"
+                  }
+                  otroPlaceholder="Escribe el cargo"
+                />
               </div>
             </div>
           </div>
@@ -978,21 +998,22 @@ export function SignupForm({
                       />
                       <Err f={`h-${hijo.id}-apellidos`} />
                     </div>
+                    {/* ✅ FECHA DE NACIMIENTO (input calendario, reemplaza a EDAD) */}
                     <div>
-                      <Label className={lbl}>Edad</Label>
+                      <Label className={lbl}>Fecha de nacimiento</Label>
                       <Input
-                        value={hijo.edad}
+                        type="date"
+                        value={(hijo as any).fechaNacimiento ?? ""}
+                        max={new Date().toISOString().slice(0, 10)}
                         onChange={(e) =>
-                          setH(
-                            hijo.id,
-                            "edad",
-                            e.target.value.replace(/\D/g, "").slice(0, 2),
-                          )
+                          setH(hijo.id, "fechaNacimiento", e.target.value)
                         }
-                        placeholder="7"
-                        className={cn("mt-2", errCls(`h-${hijo.id}-edad`))}
+                        className={cn(
+                          "mt-2",
+                          errCls(`h-${hijo.id}-fechaNacimiento`),
+                        )}
                       />
-                      <Err f={`h-${hijo.id}-edad`} />
+                      <Err f={`h-${hijo.id}-fechaNacimiento`} />
                     </div>
                     <div>
                       <Label className={lbl}>Tipo de documento</Label>
@@ -1030,6 +1051,47 @@ export function SignupForm({
                         className={cn("mt-2", errCls(`h-${hijo.id}-dni`))}
                       />
                       <Err f={`h-${hijo.id}-dni`} />
+                    </div>
+                    {/* ✅ FOTO / PDF DEL HIJO (imagen o PDF) */}
+                    <div className="md:col-span-2">
+                      <Label className={lbl}>
+                        Foto / documento del hijo (imagen o PDF)
+                      </Label>
+                      <Input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,application/pdf"
+                        onChange={(e) =>
+                          handleHijoFile(hijo.id, e.target.files?.[0])
+                        }
+                        className="mt-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                      />
+                      {(hijo as any).urlDocumento && (
+                        <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-800">
+                          {String((hijo as any).urlDocumento)
+                            .toLowerCase()
+                            .endsWith(".pdf") ? (
+                            <span className="text-xs font-bold text-[#0056b3] dark:text-blue-400">
+                              📄 PDF cargado
+                            </span>
+                          ) : (
+                            <img
+                              src={(hijo as any).urlDocumento}
+                              alt="hijo"
+                              className="h-10 w-10 rounded-lg object-cover"
+                            />
+                          )}
+                          <span className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                            {(hijo as any).urlDocumento}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setH(hijo.id, "urlDocumento", null)}
+                            className="ml-auto text-[10px] font-black uppercase text-red-600 hover:text-red-500 dark:text-red-400"
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1087,7 +1149,7 @@ export function SignupForm({
                     ? "border-[#0056b3] bg-[#0056b3]/10 text-[#0056b3] dark:border-[#3b82f6] dark:bg-[#3b82f6]/15 dark:text-blue-300"
                     : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
                   index < currentStep &&
-                    "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-500 dark:hover:bg-slate-800",
+                  "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-500 dark:hover:bg-slate-800",
                   index > currentStep && "cursor-not-allowed opacity-50",
                 )}
               >

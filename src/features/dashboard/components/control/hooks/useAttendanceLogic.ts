@@ -275,7 +275,8 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
   const { ventanaEntradaOk, horaHabilitada } = useMemo(() => {
     if (!horarioHoy?.hora_entrada)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
-    const m = String(horarioHoy.hora_entrada).match(/T(\d{2}):(\d{2})/);
+    const raw = String(horarioHoy.hora_entrada);
+    const m = raw.match(/T(\d{2}):(\d{2})/) || raw.match(/^(\d{1,2}):(\d{2})/);
     if (!m)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
     const minsEntrada = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);

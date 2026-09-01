@@ -93,6 +93,7 @@ function buildLayoutUser(
     role,
     roleLabel: LAYOUT_ROLE_LABELS[role],
     avatarUrl: buildAvatarUrl(authUser?.photoUrl, photoVersion),
+    cargo: (authUser as any)?.cargo ?? null,
   };
 }
 
@@ -117,7 +118,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       };
       window.localStorage.setItem(USER_KEY, JSON.stringify(merged));
       setAuthUser(merged);
-      setPhotoVersion(Date.now()); // 👈 CAMBIADO
+      setPhotoVersion(Date.now());
     } catch {
       setAuthUser(readStoredAuthUser());
     }
@@ -137,7 +138,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (data.apellidos) updated.apellidos = data.apellidos;
       window.localStorage.setItem(USER_KEY, JSON.stringify(updated));
       setAuthUser(updated);
-      setPhotoVersion(Date.now()); // 👈 CAMBIADO
+      setPhotoVersion(Date.now());
     },
     [],
   );

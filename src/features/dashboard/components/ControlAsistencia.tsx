@@ -37,12 +37,17 @@ export function ControlAsistencia() {
     }
   };
 
-  const handleBanoSelected = async (bano: any) => {
+  const handleBanoSelected = async (banoOrId: any) => {
+    const id =
+      typeof banoOrId === "object" && banoOrId !== null
+        ? String(banoOrId.id)
+        : String(banoOrId);
     try {
-      await ocupar(String(bano.id));
+      await ocupar(id);
       await banoTimer.iniciarTimer();
     } catch (error) {
       console.error("Error al iniciar baño:", error);
+      throw error;
     }
   };
 
@@ -94,6 +99,8 @@ export function ControlAsistencia() {
         nowMs={currentTime.getTime()}
         isInBano={banoTimer.activo}
         banoCountdown={banoTimer.activo ? banoTimer.formatoTiempo(banoTimer.restante) : "--:--"}
+        banoUsadoHoy={banoTimer.formatoTiempo(banoTimer.tiempoTranscurrido)}
+        banoEnExceso={banoTimer.exceso > 0}
         onBanoClick={() => setBanosModalOpen(true)}
         onReturnBano={handleReturnBano}
         onDocsClick={() => setShowDocsModal(true)}

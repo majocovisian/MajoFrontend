@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import {
   Sidebar,
@@ -21,13 +20,11 @@ export function DashboardSidebar() {
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
   const { role, user, logout, goToProfile } = useLayoutSession();
+
   const { pathname, sections, openSection, toggleSection } =
-    useLayoutNavigation(role);
+    useLayoutNavigation(role, user?.cargo);
 
-  // 1. Estado para controlar que ya estamos en el navegador
   const [isMounted, setIsMounted] = useState(false);
-
-  // 2. Evitamos el error estricto del linter usando un setTimeout de 0ms
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setIsMounted(true);
@@ -35,7 +32,6 @@ export function DashboardSidebar() {
     return () => clearTimeout(timeoutId);
   }, []);
 
-  // 3. Si no ha montado, pasamos null. Si ya montó, pasamos el usuario real.
   const safeUser = isMounted ? user : null;
 
   return (
@@ -46,12 +42,8 @@ export function DashboardSidebar() {
       <SidebarHeader className="p-0">
         <DashboardSidebarBrand isCollapsed={isCollapsed} />
       </SidebarHeader>
-
       <SidebarSeparator className="mx-3 opacity-60 dark:opacity-30" />
-
       <SidebarContent className="px-3">
-        
-        {/* 4. Validación de TypeScript + Esqueleto de Carga (Skeleton) */}
         {safeUser ? (
           <DashboardSidebarProfile isCollapsed={isCollapsed} user={safeUser} />
         ) : (
@@ -65,9 +57,7 @@ export function DashboardSidebar() {
             )}
           </div>
         )}
-
         <SidebarSeparator className="mx-1 opacity-60 dark:opacity-30" />
-
         <div className="mt-3 flex flex-col gap-1.5">
           {sections.map((section) => (
             <DashboardSidebarNavSection
@@ -78,13 +68,14 @@ export function DashboardSidebar() {
               pathname={pathname}
               isCollapsed={isCollapsed}
               isOpen={openSection === section.label}
-              isSectionActive={section.items.some((item) => item.href === pathname)}
+              isSectionActive={section.items.some(
+                (item) => item.href === pathname,
+              )}
               onOpenChange={() => toggleSection(section.label)}
             />
           ))}
         </div>
       </SidebarContent>
-
       <SidebarFooter className="mt-auto p-4">
         <DashboardSidebarAccount
           isCollapsed={isCollapsed}

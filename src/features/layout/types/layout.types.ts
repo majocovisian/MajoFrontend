@@ -11,6 +11,7 @@ export interface LayoutUser {
   role: LayoutRole;
   roleLabel: string;
   avatarUrl: string;
+  cargo?: string | null; // ✅ NUEVO
 }
 
 export interface LayoutNavItem {
@@ -26,4 +27,3 @@ export interface LayoutNavSection {
   roles: LayoutRole[];
   items: LayoutNavItem[];
 }
-

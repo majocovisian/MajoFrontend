@@ -80,7 +80,6 @@ export function EmpleadoSignupModal({
     const { data: formularios } = useFormularios();
     const { horarios } = useHorarios();
 
-    // ✅ El hook ya pre-llena los campos cuando hay empleadoAEditar
     const {
         employeeType,
         setEmployeeType,
@@ -93,48 +92,14 @@ export function EmpleadoSignupModal({
         updateChild,
     } = useEmpleadoForm(empleadoAEditar ?? null, "normal");
 
-    // 🔒 Usuario de red auto-generado
+    // 🔒 Usuario de red auto-generado (SOLO al crear; al editar conserva el real)
     useEffect(() => {
+        if (isEditing) return;
         setField(
             "usuarioRed",
             generarUsuarioRed(formValues.nombres, formValues.apellidos),
         );
-    }, [formValues.nombres, formValues.apellidos]);
-
-    // ✅ Al abrir: resetea paso/errores y, si edita, carga los HIJOS al formato del form
-    useEffect(() => {
-        if (!isOpen) return;
-        setCurrentStep(0);
-        setNotification(null);
-        setFieldErrors({});
-        if (empleadoAEditar) {
-            const hs = (empleadoAEditar as any)?.hijos ?? [];
-            if (hs.length) {
-                setIsPadreMadre(true);
-                setField(
-                    "hijos",
-                    hs.map((h: any) => ({
-                        id: h.id,
-                        nombre: h.nombres ?? "",
-                        apellidos: h.apellidos ?? "",
-                        tipoDocumento: h.tipoDocumento ?? "DNI",
-                        fechaNacimiento: h.fechaNacimiento ?? "",
-                        dni: h.numeroDocumento ?? "",
-                        urlDocumento: h.urlDocumento ?? null,
-                    })),
-                );
-            }
-            const pr = (empleadoAEditar as any)?.practica;
-            if (pr) {
-                setField("institucion", pr.institucion ?? "");
-                setField("carrera", pr.carrera ?? "");
-                setField("ciclo", pr.ciclo ?? "");
-                setField("practicaInicio", pr.inicio ?? "");
-                setField("practicaFin", pr.fin ?? "");
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, empleadoAEditar]);
+    }, [formValues.nombres, formValues.apellidos, isEditing]);
 
     const clearFieldError = (f: string) =>
         setFieldErrors((prev) => {
@@ -330,6 +295,71 @@ export function EmpleadoSignupModal({
         return true;
     };
 
+    useEffect(() => {
+        if (!isOpen) return;
+        setCurrentStep(0);
+        setNotification(null);
+        setFieldErrors({});
+        if (empleadoAEditar) {
+            const e = empleadoAEditar as any;
+
+            // ✅ FIX 1: sincronizar el tipo (radio buttons + paso Prácticas)
+            const tipoBackend = (e.type || "").toLowerCase();
+            if (tipoBackend.includes("practicante")) setEmployeeType("practicante");
+            else if (tipoBackend.includes("supervisor")) setEmployeeType("supervisor");
+            else setEmployeeType("normal");
+
+            // ✅ FIX 3: campos básicos (incluye email y teléfono)
+            setField("fechaNacimiento", e.fechaNacimiento ?? "");
+            setField("nacionalidad", e.nacionalidad ?? "");
+            setField("documentoTipo", e.tipoDocumento || "DNI");
+            setField("numeroDocumento", e.dni ?? "");
+            setField("direccion", e.direccion ?? "");
+            setField("distrito", e.distrito ?? "");
+            setField("banco", e.banco ?? "");
+            setField("cci", e.cci ?? "");
+            setField("horario", e.horario && e.horario !== "—" ? e.horario : "");
+            setField("cargo", e.role && e.role !== "—" ? e.role : "");
+            setField("email", e.email ?? "");
+            setField("telefono", e.telefono ?? "");
+            if (e.usuarioRed) setField("usuarioRed", e.usuarioRed);
+
+            // ✅ Hijos (con DNI y documento)
+            const hs = e.hijos ?? [];
+            if (hs.length) {
+                setIsPadreMadre(true);
+                setField(
+                    "hijos",
+                    hs.map((h: any) => ({
+                        id: h.id,
+                        nombre: h.nombres ?? "",
+                        apellidos: h.apellidos ?? "",
+                        tipoDocumento: h.tipoDocumento ?? "DNI",
+                        fechaNacimiento: h.fechaNacimiento ?? "",
+                        dni: h.numeroDocumento ?? "",
+                        urlDocumento: h.urlDocumento ?? null,
+                    })),
+                );
+            }
+
+            // ✅ FIX 2: prácticas + institutoId para habilitar el select de Carrera
+            const pr = e.practica;
+            if (pr) {
+                const instEncontrado = institutos.find(
+                    (i) => i.name === (pr.instituto || pr.institucion),
+                );
+                if (instEncontrado) setInstitutoId(String(instEncontrado.id));
+
+                setField("institucion", pr.institucion ?? pr.instituto ?? "");
+                setField("carrera", pr.carrera ?? "");
+                setField("ciclo", pr.ciclo ?? "");
+                setField("practicaInicio", pr.inicio ?? "");
+                setField("practicaFin", pr.fin ?? "");
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, empleadoAEditar, institutos]);
+
     const validarEmailUnico = async (): Promise<boolean> => {
         if (!formValues.email || !EMAIL_RE.test(formValues.email)) {
             setFieldErrors((p) => ({
@@ -395,7 +425,6 @@ export function EmpleadoSignupModal({
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        // ✅ Crear: valida todo. Editar: solo validaciones "suaves"
         if (!isEditing) {
             if (!validateStep(currentStep)) return;
         } else {
@@ -413,7 +442,7 @@ export function EmpleadoSignupModal({
                 apellidos: formValues.apellidos,
                 fechaNacimiento: formValues.fechaNacimiento,
                 usuarioRed: formValues.usuarioRed,
-                password: formValues.password || undefined, // ✅ editar: vacío = no cambia
+                password: formValues.password || undefined,
                 email: formValues.email,
                 telefono: formValues.telefono,
                 tipoDocumento: formValues.documentoTipo,
@@ -1011,7 +1040,10 @@ export function EmpleadoSignupModal({
                                                     setH(
                                                         hijo.id,
                                                         "dni",
-                                                        limpiarDocumento(e.target.value, getDocRule(hijo.tipoDocumento)),
+                                                        limpiarDocumento(
+                                                            e.target.value,
+                                                            getDocRule(hijo.tipoDocumento),
+                                                        ),
                                                     )
                                                 }
                                                 placeholder={getDocRule(hijo.tipoDocumento).placeholder}

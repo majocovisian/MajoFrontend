@@ -33,7 +33,6 @@ export function useAsistencia(empleadoId: string | undefined) {
 
   useEffect(() => { cargarEstado(); }, [cargarEstado]);
 
-  // ✅ Refresco en vivo (registro + reporte + baño + ediciones del admin)
   useEffect(() => {
     const sAsis = getSocketAsistencia();
     const sBanos = getSocketBanos();
@@ -65,7 +64,11 @@ export function useAsistencia(empleadoId: string | undefined) {
     };
   }, [empleadoId, cargarEstado]);
 
-  // ✅ Marcar: socket con ACK → si falla, REST (nunca se pierde el clic)
+  useEffect(() => {
+    const iv = setInterval(() => cargarEstado(true), 60_000);
+    return () => clearInterval(iv);
+  }, [cargarEstado]);
+
   const marcarTiempo = useCallback(async (tipo: TipoMarca) => {
     const socket = getSocketAsistencia();
     if (socket?.connected) {
@@ -78,7 +81,7 @@ export function useAsistencia(empleadoId: string | undefined) {
           });
         });
         if (res?.ok) {
-          await cargarEstado(true); // ✅ refresca cards al instante
+          await cargarEstado(true);
           return res;
         }
         throw new Error(res?.error || "Error al marcar");
@@ -86,7 +89,7 @@ export function useAsistencia(empleadoId: string | undefined) {
         console.warn("[useAsistencia] socket falló → uso REST", e);
       }
     }
-    await asistenciaService.registrarTiempo(tipo); // fallback REST
+    await asistenciaService.registrarTiempo(tipo);
     await cargarEstado(true);
   }, [cargarEstado]);
 

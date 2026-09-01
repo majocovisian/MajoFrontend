@@ -41,7 +41,7 @@ export function useBanos(empleadoId: string | undefined) {
     }
   }, [empleadoId]);
 
-  // Lista de baños en vivo (ocupado/disponible/mantenimiento)
+  // ✅ Lista de baños EN VIVO: ocupado/disponible cambia al instante para todos
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket) return;
@@ -70,7 +70,7 @@ export function useBanos(empleadoId: string | undefined) {
     };
   }, []);
 
-  // Si el evento es mio, refresca mi exceso sin F5
+  // Si el evento es mío, refresca mi exceso sin F5
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket || !empleadoId) return;
@@ -84,29 +84,62 @@ export function useBanos(empleadoId: string | undefined) {
     };
   }, [empleadoId, refrescarExceso]);
 
+  // ✅ OCUPAR: socket con ACK + timeout → fallback REST (nunca se cuelga)
   const ocupar = async (idBano: string) => {
     const socket = getSocketBanos();
-    if (!socket) throw new Error("Socket de baños no conectado");
-    return new Promise((resolve, reject) => {
-      socket.emit("bano:ocupar", { id_bano: idBano }, (res: any) => {
-        if (res?.ok) resolve(res);
-        else reject(new Error(res?.error || "Error al ocupar baño"));
-      });
-    });
+    if (socket?.connected) {
+      try {
+        const res: any = await new Promise((resolve, reject) => {
+          const t = setTimeout(
+            () => reject(new Error("timeout socket baños")),
+            2500,
+          );
+          socket.emit("bano:ocupar", { id_bano: idBano }, (r: any) => {
+            clearTimeout(t);
+            resolve(r);
+          });
+        });
+        if (res?.ok) {
+          await refrescarExceso();
+          return res;
+        }
+        throw new Error(res?.error || "Error al ocupar baño");
+      } catch (e) {
+        console.warn("[useBanos] socket falló → uso REST", e);
+      }
+    }
+    const out = await banosService.ocupar(idBano);
+    await refrescarExceso();
+    return out;
   };
 
+  // ✅ LIBERAR: mismo patrón
   const liberar = async () => {
     const socket = getSocketBanos();
-    if (!socket) throw new Error("Socket de baños no conectado");
-    return new Promise<void>((resolve, reject) => {
-      socket.emit("bano:liberar", {}, (res: any) => {
+    if (socket?.connected) {
+      try {
+        const res: any = await new Promise((resolve, reject) => {
+          const t = setTimeout(
+            () => reject(new Error("timeout socket baños")),
+            2500,
+          );
+          socket.emit("bano:liberar", {}, (r: any) => {
+            clearTimeout(t);
+            resolve(r);
+          });
+        });
         if (res?.ok) {
-          refrescarExceso().finally(() => resolve());
-        } else {
-          reject(new Error(res?.error || "Error al liberar baño"));
+          await refrescarExceso();
+          return res;
         }
-      });
-    });
+        throw new Error(res?.error || "Error al liberar baño");
+      } catch (e) {
+        console.warn("[useBanos] socket falló → uso REST", e);
+      }
+    }
+    const out = await banosService.liberar();
+    await refrescarExceso();
+    return out;
   };
 
   return {

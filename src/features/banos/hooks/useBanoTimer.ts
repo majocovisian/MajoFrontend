@@ -2,14 +2,15 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { banosService } from "../services/banosService";
+import { getSocketBanos } from "@/lib/socket";
 
 const LIMITE_FALLBACK_SEG = 20 * 60;
 
 export function useBanoTimer(idEmpleado: string | null) {
   const [limiteSeg, setLimiteSeg] = useState(LIMITE_FALLBACK_SEG);
-  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0);
+  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0); // ✅ usado HOY (cerrados + actual)
   const [exceso, setExceso] = useState(0);
-  const [restante, setRestante] = useState(LIMITE_FALLBACK_SEG);
+  const [restante, setRestante] = useState(LIMITE_FALLBACK_SEG); // ✅ remanente HOY
   const [activo, setActivo] = useState(false);
   const [loading, setLoading] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -28,63 +29,74 @@ export function useBanoTimer(idEmpleado: string | null) {
     }, 1000);
   }, []);
 
-  // exceso y restante siempre derivados del total y del limite real
+  // exceso y restante siempre derivados del total diario
   useEffect(() => {
     setExceso(Math.max(0, tiempoTranscurrido - limiteSeg));
     setRestante(Math.max(0, limiteSeg - tiempoTranscurrido));
   }, [tiempoTranscurrido, limiteSeg]);
 
-  // Sincronizacion con el servidor: el servidor dice cuantos segundos
-  // lleva el turno abierto. El navegador solo suma +1 por segundo.
+  // ✅ El servidor es la fuente de verdad: usado = cerrados + turno actual (en segundos)
   const sincronizarConBackend = useCallback(async () => {
     if (!idEmpleado) return;
     try {
       const data = await banosService.obtenerExcesoDiario(idEmpleado);
       const limite = (data.limite_min ?? 20) * 60;
       setLimiteSeg(limite);
-      const baseSeg = (data.tiempo_total_min ?? 0) * 60;
-      const turnoSeg = data.turno_activo_segundos ?? null;
-      setActivo(turnoSeg !== null);
-      setTiempoTranscurrido(baseSeg + (turnoSeg ?? 0));
-      if (turnoSeg !== null) arrancarIntervalo();
+
+      const activoSeg = data.turno_activo_segundos ?? null;
+      const usadoSeg =
+        (data as any).usado_total_segundos ??
+        (data.tiempo_total_min ?? 0) * 60 + (activoSeg ?? 0);
+
+      setActivo(activoSeg !== null);
+      setTiempoTranscurrido(usadoSeg); // ✅ nunca parte de 0 si ya usaste baño hoy
+
+      if (activoSeg !== null) arrancarIntervalo();
       else detenerIntervalo();
     } catch (err) {
       console.error("Error sincronizando exceso diario:", err);
     }
   }, [idEmpleado, arrancarIntervalo, detenerIntervalo]);
 
-  // Hidratacion al montar / F5
+  // Hidratación al montar / F5
   useEffect(() => {
     sincronizarConBackend();
     return detenerIntervalo;
   }, [sincronizarConBackend, detenerIntervalo]);
 
-  // Despues de ocupar el baño: el servidor ya creo el turno,
-  // solo sincroniza y deja que el intervalo corra.
+  // ✅ Resincroniza cada 10 s (liberación automática u otro dispositivo)
+  useEffect(() => {
+    const iv = setInterval(() => sincronizarConBackend(), 10_000);
+    return () => clearInterval(iv);
+  }, [sincronizarConBackend]);
+
+  // ✅ Resincroniza AL INSTANTE cuando ocurre un evento MIO de baño (ocupar/liberar)
+  useEffect(() => {
+    const socket = getSocketBanos();
+    if (!socket || !idEmpleado) return;
+    const handleMio = (data: any) => {
+      const idEv = String(data?.id_empleado ?? "");
+      if (idEv && idEv === String(idEmpleado)) sincronizarConBackend();
+    };
+    socket.on("bano:actualizado", handleMio);
+    return () => {
+      socket.off("bano:actualizado", handleMio);
+    };
+  }, [idEmpleado, sincronizarConBackend]);
+
   const iniciarTimer = useCallback(async () => {
     setLoading(true);
     await sincronizarConBackend();
     setLoading(false);
   }, [sincronizarConBackend]);
 
-  // Despues de liberar: detiene el tick y resincroniza totales.
   const detenerTimer = useCallback(async () => {
     detenerIntervalo();
     setActivo(false);
+    // ✅ Pequeña pausa para que al backend le dé tiempo a guardar hora_fin
+    await new Promise((resolve) => setTimeout(resolve, 250));
     await sincronizarConBackend();
   }, [sincronizarConBackend, detenerIntervalo]);
-
-  // Compatibilidad con el componente: ahora solo resincroniza.
-  const hidratarEstado = useCallback(
-    (
-      _turnoActivo?: { hora_inicio: string } | null,
-      _tiempoTotalMin?: number,
-      _excesoMin?: number,
-    ) => {
-      sincronizarConBackend();
-    },
-    [sincronizarConBackend],
-  );
 
   return {
     tiempoTranscurrido,
@@ -95,7 +107,6 @@ export function useBanoTimer(idEmpleado: string | null) {
     limiteSeg,
     iniciarTimer,
     detenerTimer,
-    hidratarEstado,
     sincronizarConBackend,
     formatoTiempo: (segundos: number) => {
       const m = Math.floor(segundos / 60)

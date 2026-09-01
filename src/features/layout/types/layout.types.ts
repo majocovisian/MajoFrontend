@@ -26,4 +26,4 @@ export interface LayoutNavSection {
   icon: LucideIcon;
   roles: LayoutRole[];
   items: LayoutNavItem[];
-}
+} 

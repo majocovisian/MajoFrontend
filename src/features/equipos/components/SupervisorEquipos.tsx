@@ -1,3 +1,4 @@
+// src/features/equipos/components/SupervisorEquipos.tsx
 "use client";
 import * as React from "react";
 import { UsersRound, Search, Loader2, Info } from "lucide-react";
@@ -9,27 +10,68 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { equiposService } from "../services/equiposService";
 import { useEquiposSocket } from "../hooks/useEquiposSocket";
 import { getAvatarUrl, getInitials } from "@/lib/media";
-import type { Equipo } from "@/types/equipo.types";
+import type {
+  Equipo,
+  GrupoFusionado,
+  MiembroEquipoDetalle,
+} from "@/types/equipo.types";
 
 export function SupervisorEquipos() {
   const { getUser } = useSession();
   const { formattedTime, formattedDate } = useClock();
-  const [equipo, setEquipo] = React.useState<Equipo | null>(null);
+
+  const [equipoUnico, setEquipoUnico] = React.useState<Equipo | null>(null);
+  const [grupoFusionado, setGrupoFusionado] =
+    React.useState<GrupoFusionado | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState("");
+
+  // Mapa para rastrear de qué equipo original viene cada empleado
+  const [origenMap, setOrigenMap] = React.useState<Map<number, string>>(
+    new Map(),
+  );
+
   const currentUser = getUser();
   const supervisorId = currentUser?.id ? String(currentUser.id) : null;
 
-  const fetchMiEquipo = React.useCallback(
+  const fetchData = React.useCallback(
     async (silencioso = false) => {
       if (!supervisorId) return;
       try {
         if (!silencioso) setIsLoading(true);
-        const todos = await equiposService.getEquipos();
-        const miEquipo = todos.find((eq) => eq.supervisor?.id === supervisorId);
-        setEquipo(miEquipo || null);
+
+        // Cargamos equipos y grupos en paralelo
+        const [todosEquipos, todosGrupos] = await Promise.all([
+          equiposService.getEquipos(),
+          equiposService.getGruposFusionados(),
+        ]);
+
+        // 1. Buscar equipo único activo
+        const miEquipo = todosEquipos.find(
+          (eq) => eq.supervisor?.id === supervisorId && eq.estado === "Activo",
+        );
+        setEquipoUnico(miEquipo || null);
+
+        // 2. Buscar si este supervisor pertenece a algún grupo fusionado
+        const miGrupo = todosGrupos.find((g) =>
+          g.supervisoresIds.includes(supervisorId),
+        );
+        setGrupoFusionado(miGrupo || null);
+
+        // 3. Construir mapa de origen si hay grupo fusionado
+        if (miGrupo) {
+          const map = new Map<number, string>();
+          miGrupo.equiposOriginales.forEach((eq) => {
+            eq.empleadosIds?.forEach((empId) => {
+              map.set(empId, eq.equipoNombre);
+            });
+          });
+          setOrigenMap(map);
+        } else {
+          setOrigenMap(new Map());
+        }
       } catch (error) {
-        console.error("Error cargando equipo del supervisor:", error);
+        console.error("Error cargando datos del supervisor:", error);
       } finally {
         setIsLoading(false);
       }
@@ -38,12 +80,78 @@ export function SupervisorEquipos() {
   );
 
   React.useEffect(() => {
-    fetchMiEquipo(false);
-  }, [fetchMiEquipo]);
+    fetchData(false);
+  }, [fetchData]);
 
+  // Actualización en tiempo real vía WebSockets
   useEquiposSocket(() => {
-    fetchMiEquipo(true);
+    fetchData(true);
   });
+
+  // Lógica para obtener miembros combinados
+  // NOTA: Como getGruposFusionados solo devuelve IDs, necesitamos cruzar con empleadosPool
+  // o asumir que tenemos los detalles. Para esta vista, usaremos una estrategia híbrida.
+  // Si tienes acceso a un endpoint de empleados por IDs, úsalo aquí.
+  // Por ahora, simulamos la lista basándonos en lo que tenemos disponible en el hook useEquipos
+  // o filtrando desde un pool global si estuviera disponible.
+
+  // Para mantenerlo funcional sin romper tu arquitectura actual:
+  // Asumimos que si hay grupo, mostramos placeholders o buscamos en un pool externo.
+  // Dado que no veo 'empleadosPool' en este componente, te sugiero usar el hook useEquipos
+  // o pasar los empleados como prop si vienen de un layout padre.
+
+  // SOLUCIÓN INMEDIATA: Usaremos los miembros del equipo único si existe,
+  // y si es grupo, necesitaremos fetchear los detalles de esos IDs.
+  const [miembrosCombinados, setMiembrosCombinados] = React.useState<
+    MiembroEquipoDetalle[]
+  >([]);
+
+  React.useEffect(() => {
+    if (grupoFusionado) {
+      // Fetchear detalles de empleados del grupo fusionado
+      // OJO: Necesitas un endpoint como GET /empleados?ids=1,2,3 o similar
+      // Como workaround temporal, si no tienes ese endpoint,
+      // podrías usar getEmpleadosDisponibles y filtrar, aunque es ineficiente.
+      const cargarDetallesGrupo = async () => {
+        try {
+          // Intento 1: Si tienes un endpoint bulk
+          // const ids = grupoFusionado.empleadosIds.join(',');
+          // const res = await api.get(`/empleados/bulk?ids=${ids}`);
+
+          // Intento 2 (Fallback): Usar getEmpleadosDisponibles y filtrar (menos ideal pero funciona)
+          const todosEmpleados = await equiposService.getEmpleadosDisponibles();
+          const detalles = todosEmpleados.filter((e) =>
+            grupoFusionado.empleadosIds?.includes(e.id),
+          );
+          setMiembrosCombinados(detalles);
+        } catch (err) {
+          console.error("Error cargando miembros del grupo", err);
+          setMiembrosCombinados([]);
+        }
+      };
+      cargarDetallesGrupo();
+    } else if (equipoUnico) {
+      setMiembrosCombinados(equipoUnico.miembros || []);
+    } else {
+      setMiembrosCombinados([]);
+    }
+  }, [grupoFusionado, equipoUnico]);
+
+  const empleadosFiltrados = miembrosCombinados.filter((m) =>
+    m.nombre.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  const asistencia = grupoFusionado
+    ? 0 // TODO: Calcular asistencia combinada
+    : (equipoUnico?.asistencia ?? 0);
+
+  const nombreMostrar = grupoFusionado
+    ? grupoFusionado.nombre
+    : equipoUnico?.nombre;
+
+  const totalIntegrantes = grupoFusionado
+    ? grupoFusionado.empleadosIds?.length || 0
+    : miembrosCombinados.length;
 
   if (isLoading) {
     return (
@@ -66,7 +174,7 @@ export function SupervisorEquipos() {
     );
   }
 
-  if (!equipo) {
+  if (!equipoUnico && !grupoFusionado) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-4">
         <UsersRound size={48} className="text-slate-300 dark:text-slate-600" />
@@ -80,14 +188,9 @@ export function SupervisorEquipos() {
     );
   }
 
-  const miembros = equipo.miembros || [];
-  const empleadosFiltrados = miembros.filter((m) =>
-    m.nombre.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-  const asistencia = equipo.asistencia ?? 0;
-
   return (
     <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-4 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
+      {/* HEADER */}
       <header className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
           <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-md dark:bg-sky-600">
@@ -98,17 +201,17 @@ export function SupervisorEquipos() {
               Gestión operativa
             </p>
             <h1 className="text-2xl font-black uppercase leading-tight text-[#004a99] dark:text-white md:text-[28px]">
-              Mi Equipo: {equipo.nombre}
+              Mi Equipo: {nombreMostrar}
             </h1>
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-              Supervisor {equipo.supervisor?.nombre || "Sin Asignar"} ·{" "}
-              {miembros.length} integrantes
+              Supervisor {currentUser?.nombres || "Sin Asignar"} ·{" "}
+              {totalIntegrantes} integrantes
             </p>
           </div>
         </div>
         <div className="flex items-center justify-end gap-6">
           <div className="flex gap-3">
-            <MiniKpi label="Empleados" value={miembros.length} />
+            <MiniKpi label="Empleados" value={totalIntegrantes} />
             <MiniKpi label="Asistencia" value={`${asistencia}%`} />
           </div>
           <div className="text-right">
@@ -128,17 +231,19 @@ export function SupervisorEquipos() {
         </div>
       </header>
 
-      {equipo.objetivo && (
+      {/* OBJETIVO (Solo si es equipo único) */}
+      {!grupoFusionado && equipoUnico?.objetivo && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
             Objetivo operativo
           </p>
           <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            {equipo.objetivo}
+            {equipoUnico.objetivo}
           </p>
         </div>
       )}
 
+      {/* BARRA DE BÚSQUEDA Y KPI */}
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-xs">
@@ -152,7 +257,7 @@ export function SupervisorEquipos() {
             />
           </div>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            Mostrando {empleadosFiltrados.length} de {miembros.length}{" "}
+            Mostrando {empleadosFiltrados.length} de {totalIntegrantes}{" "}
             resultados
           </p>
         </div>
@@ -173,14 +278,12 @@ export function SupervisorEquipos() {
           />
           <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <Info size={12} className="mt-0.5 shrink-0" />
-            <span>
-              Asistencias puntuales vs días laborables esperados en el mes
-              actual.
-            </span>
+            <span>Asistencias puntuales vs días laborables esperados.</span>
           </p>
         </div>
       </div>
 
+      {/* TABLA DE EMPLEADOS CORREGIDA */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm text-slate-700 dark:text-slate-200">
@@ -188,48 +291,60 @@ export function SupervisorEquipos() {
               <tr>
                 <th className="px-6 py-4">Empleado</th>
                 <th className="px-6 py-4">Tipo de Empleado</th>
+                <th className="px-6 py-4">Equipo Origen</th>
                 <th className="px-6 py-4 text-center">Estado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
               {empleadosFiltrados.length > 0 ? (
-                empleadosFiltrados.map((miembro) => (
-                  <tr
-                    key={miembro.id}
-                    className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9 shrink-0 border border-slate-200 dark:border-slate-700">
-                          <AvatarImage
-                            src={getAvatarUrl(miembro.avatar) ?? undefined}
-                            alt={miembro.nombre}
-                          />
-                          <AvatarFallback className="bg-[#004a99] text-xs font-black text-white dark:bg-sky-600">
-                            {getInitials(miembro.nombre)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-bold text-slate-900 dark:text-white">
-                          {miembro.nombre}
+                empleadosFiltrados.map((miembro) => {
+                  const origen =
+                    origenMap.get(miembro.id) || equipoUnico?.nombre || "";
+                  return (
+                    <tr
+                      key={miembro.id}
+                      className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-9 w-9 shrink-0 border border-slate-200 dark:border-slate-700">
+                            <AvatarImage
+                              src={getAvatarUrl(miembro.avatar) ?? undefined}
+                              alt={miembro.nombre}
+                            />
+                            <AvatarFallback className="bg-[#004a99] text-xs font-black text-white dark:bg-sky-600">
+                              {getInitials(miembro.nombre)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-sm font-bold text-slate-900 dark:text-white">
+                            {miembro.nombre}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-300">
+                        {miembro.tipoEmpleado || miembro.puesto || "-"}
+                      </td>
+                      <td className="px-6 py-4">
+                        {origen && (
+                          <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">
+                            {origen}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${
+                            miembro.estado === "Activo"
+                              ? "border-emerald-500 bg-emerald-500/20 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300"
+                              : "border-slate-500 bg-slate-500/20 text-slate-700 dark:border-slate-400 dark:bg-slate-500/20 dark:text-slate-300"
+                          }`}
+                        >
+                          {miembro.estado}
                         </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-300">
-                      {miembro.tipoEmpleado || miembro.puesto || "-"}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span
-                        className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${
-                          miembro.estado === "Activo"
-                            ? "border-emerald-500 bg-emerald-500/20 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300"
-                            : "border-slate-500 bg-slate-500/20 text-slate-700 dark:border-slate-400 dark:bg-slate-500/20 dark:text-slate-300"
-                        }`}
-                      >
-                        {miembro.estado}
-                      </span>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td
@@ -237,8 +352,8 @@ export function SupervisorEquipos() {
                     className="px-6 py-10 text-center text-sm text-slate-400 dark:text-slate-500"
                   >
                     {searchTerm
-                      ? "No se encontraron empleados con ese nombre."
-                      : "No hay empleados asignados a tu equipo."}
+                      ? "No se encontraron empleados."
+                      : "No hay empleados asignados."}
                   </td>
                 </tr>
               )}

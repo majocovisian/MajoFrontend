@@ -522,7 +522,7 @@ export function ActionPanelModule({
           setConfirmBreak(false);
           await handleAction("inicio_break");
         }}
-      />
+      /> 
 
       {/* ✅ Modal ALMUERZO (mismo componente, tone="almuerzo") */}
       <ConfirmSalidaModal

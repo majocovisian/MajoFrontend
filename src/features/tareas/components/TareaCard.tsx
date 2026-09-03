@@ -70,7 +70,8 @@ export function TareaCard({
     tarea.estado === "En Revisión";
   const puedeCancelar =
     tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
-  const puedeEliminar = tarea.estado !== "Completada";
+  const puedeEliminar =
+    tarea.estado === "Completada" || tarea.estado === "Cancelada";
 
   const accentColor = ESTADO_STYLES[tarea.estado].accent;
 
@@ -161,7 +162,7 @@ export function TareaCard({
                 <CheckCircle2 size={14} />
               </Button>
             )}
-            {(role === "admin" || role === "supervisor") && (
+            {(role === "admin" || role === "supervisor" || isOwner) && (
               <>
                 {puedeCancelar && (
                   <Button

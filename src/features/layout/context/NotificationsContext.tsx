@@ -6,6 +6,7 @@ import type { LayoutNotification } from "@/types/notificacion.types";
 interface NotificationsContextValue {
   notifications: LayoutNotification[];
   push: (notification: LayoutNotification) => void;
+  markRead: (id: number) => void;
   markAllRead: () => void;
 }
 
@@ -19,13 +20,17 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     setNotifications((prev) => [notification, ...prev]);
   }, []);
 
+  const markRead = React.useCallback((id: number) => {
+    setNotifications((prev) => prev.filter((notification) => notification.id !== id));
+  }, []);
+
   const markAllRead = React.useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setNotifications([]);
   }, []);
 
   const value = React.useMemo(
-    () => ({ notifications, push, markAllRead }),
-    [notifications, push, markAllRead],
+    () => ({ notifications, push, markRead, markAllRead }),
+    [notifications, push, markRead, markAllRead],
   );
 
   return (

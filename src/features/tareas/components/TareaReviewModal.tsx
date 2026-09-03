@@ -163,7 +163,7 @@ export function TareaReviewModal({
             disabled={!comentario}
           >
             <RotateCcw size={15} />
-            Devolver
+            Devolver tarea
           </Button>
           <Button
             className="rounded-md bg-emerald-600 font-black uppercase text-white hover:bg-emerald-700"

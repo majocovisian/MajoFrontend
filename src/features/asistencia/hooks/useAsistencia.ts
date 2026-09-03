@@ -99,6 +99,7 @@ export function useAsistencia(empleadoId: string | undefined) {
     turnoBanoActivo: estado?.turnoBanoActivo ?? null,
     banoDiario: estado?.banoDiario ?? null,
     horarioHoy,
+    limites: estado?.limites ?? null,
     loading,
     error,
     marcarTiempo,

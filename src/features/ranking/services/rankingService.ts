@@ -13,6 +13,8 @@ interface EmpleadoCatalogo {
   name: string;
   type?: string;
   role?: string;
+  area?: string;
+  campana?: { nombre?: string };
   photo?: string;
   apellidos?: string;
 }
@@ -23,6 +25,7 @@ interface AsesorVentaResumen {
   nombre?: string;
   ventas_count?: number | string;
   total?: number | string;
+  area?: string;
 }
 
 const toNumber = (value: unknown): number => {
@@ -42,7 +45,7 @@ const unwrapResponse = <T>(response: unknown): T => {
 const toId = (value: unknown): string => String(value ?? "");
 
 const isAsesor = (employee?: EmpleadoCatalogo): boolean => {
-  const candidates = [employee?.role, employee?.type, employee?.name];
+  const candidates = [employee?.role, employee?.type];
   return candidates.some((value) => {
     const normalized = String(value ?? "").trim().toLowerCase();
     return (
@@ -68,6 +71,15 @@ async function getEmployeeDirectory(): Promise<Map<string, EmpleadoCatalogo>> {
 
       const nombre = `${item?.name ?? item?.nombres ?? ""} ${item?.apellidos ?? ""}`.trim();
       const roleName = item?.role ?? item?.rol?.nombre ?? item?.cargo ?? "Ventas";
+      const areaName =
+        item?.area ??
+        item?.campana?.nombre ??
+        item?.department ??
+        item?.departamento?.nombre ??
+        item?.usuario?.area ??
+        item?.usuario?.department ??
+        item?.usuario_detalle?.area ??
+        "General";
       const typeName = item?.type ?? item?.tipo_empleado?.nombre ?? item?.tipo ?? "Asesor";
       const photoUrl = item?.photo ?? item?.url_foto_perfil ?? item?.foto_perfil ?? item?.usuario_detalle?.url_foto_perfil ?? "";
 
@@ -76,6 +88,7 @@ async function getEmployeeDirectory(): Promise<Map<string, EmpleadoCatalogo>> {
         name: nombre || item?.usuarioRed || item?.usuario || "Empleado",
         type: typeName,
         role: roleName,
+        area: areaName,
         photo: photoUrl,
         apellidos: item?.apellidos ?? "",
       });
@@ -141,11 +154,13 @@ async function getVentasRanking(scope?: RankingScope): Promise<EntradaRanking[]>
   }
 
   const salesByEmployee = new Map<string, number>();
+  const areaByEmployee = new Map<string, string>();
   for (const item of asesorData) {
     const rawId = toId(item?.id_empleado ?? item?.id);
     if (!rawId) continue;
     const ventas = toNumber(item?.ventas_count ?? item?.total ?? 0);
     salesByEmployee.set(rawId, Math.max(salesByEmployee.get(rawId) ?? 0, ventas));
+    if (item.area) areaByEmployee.set(rawId, item.area);
   }
 
   const visibleEmployees = advisorEmployees;
@@ -156,7 +171,7 @@ async function getVentasRanking(scope?: RankingScope): Promise<EntradaRanking[]>
     return buildEntry(
       employee.id,
       employee.name || "Empleado",
-      employee.role || "Ventas",
+      areaByEmployee.get(id) || employee.area || "General",
       employee.type || "Empleado",
       ventas,
       "ventas",

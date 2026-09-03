@@ -1,4 +1,5 @@
-import { Clock, Download, Eye, FileText, Send, Trash2, UserCircle, UsersRound } from "lucide-react";
+import { useState } from "react";
+import { Clock, Download, Eye, FileText, Loader2, Send, Trash2, UserCircle, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,8 @@ interface Props {
 }
 
 export function DocumentosList({ documentos, onDelete, canDelete = false }: Props) {
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
   const handleView = (doc: Documento) => {
     if (doc.url) {
       window.open(doc.url, "_blank");
@@ -27,18 +30,34 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
     alert("Este documento mock no tiene archivo físico asociado.");
   };
 
-  const handleDownload = (doc: Documento) => {
+  const handleDownload = async (doc: Documento) => {
     if (!doc.url) {
       alert("No se puede descargar un documento de prueba.");
       return;
     }
 
-    const link = document.createElement("a");
-    link.href = doc.url;
-    link.download = doc.nombre;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    setDownloadingId(doc.id);
+    try {
+      const response = await fetch(doc.url, { credentials: "include" });
+      if (!response.ok) {
+        throw new Error(`No se pudo descargar el documento (${response.status})`);
+      }
+
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = doc.nombre || "documento";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) {
+      console.error("Error al descargar el documento:", error);
+      alert("No se pudo descargar el documento. Inténtalo nuevamente.");
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   return (
@@ -129,8 +148,8 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                       <Button variant="outline" size="icon" onClick={() => handleView(doc)} className="h-9 w-9 rounded-xl border-blue-100 text-[#004a99] hover:bg-[#004a99] hover:text-white">
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="icon" onClick={() => handleDownload(doc)} className="h-9 w-9 rounded-xl border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white">
-                        <Download className="h-4 w-4" />
+                      <Button variant="outline" size="icon" onClick={() => void handleDownload(doc)} disabled={downloadingId === doc.id} className="h-9 w-9 rounded-xl border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white" title="Descargar documento">
+                        {downloadingId === doc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                       </Button>
                       {canDelete && (
                         <Button variant="outline" size="icon" onClick={() => onDelete(doc.id)} className="h-9 w-9 rounded-xl border-red-100 text-red-500 hover:bg-red-500 hover:text-white">

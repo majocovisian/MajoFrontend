@@ -48,7 +48,15 @@ export function useBanos(empleadoId: string | undefined) {
     const handleActualizado = (data: any) => {
       const { tipo, bano, id } = data ?? {};
       if (tipo === "bano_eliminado") {
-        setBanos((prev) => prev.filter((b) => b.id !== String(id)));
+        if (bano) {
+          setBanos((prev) =>
+            prev.some((item) => item.id === bano.id)
+              ? prev.map((item) => (item.id === bano.id ? bano : item))
+              : prev,
+          );
+        } else {
+          setBanos((prev) => prev.filter((item) => item.id !== String(id)));
+        }
         return;
       }
       if (tipo === "bano_creado" && bano) {

@@ -7,9 +7,8 @@ import { Button } from '@/components/ui/button'
 import { LogIn, LogOut, Bath, Coffee, Utensils, FileText, Receipt, Clock } from "lucide-react"
 import { BanosModal } from "@/features/banos/components/BanosModal"
 import { useBanoTimer } from "@/features/banos/hooks/useBanoTimer"
-import { banosMock } from "@/mocks/banos.mock"
+import { useBanos } from "@/features/banos/hooks/useBanos"
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession"
-import type { Bano } from "@/types/bano.types"
 
 // 🟢 BUENA PRÁCTICA: Centralizar las reglas de negocio del negocio.
 // Controla qué botón se habilita según el estado actual del flujo.
@@ -26,7 +25,8 @@ function getButtonAuthorization(shiftState: string) {
 export function EmpleadoDashboard() {
   const { currentTime } = useClock()
   const { user } = useLayoutSession()
-  const { isInBano, activeBano, tiempoTranscurrido, formatDuracion, startBanoUsage, endBanoUsage, getAllRecords } = useBanoTimer()
+  const { isInBano, tiempoTranscurrido, formatDuracion, startBanoUsage, endBanoUsage, getAllRecords } = useBanoTimer()
+  const { banos, ocupar, liberar } = useBanos(user?.id?.toString())
   
   // Estado inicial limpio
   const [shiftState, setShiftState] = useState<'NOT_STARTED' | 'WORKING' | 'BREAK' | 'LUNCH' | 'BATH' | 'ENDED'>('NOT_STARTED')
@@ -34,7 +34,6 @@ export function EmpleadoDashboard() {
   const [timers, setTimers] = useState({ entrada: 0, break: 0, lunch: 0, bath: 1200 })
   const [banosModalOpen, setBanosModalOpen] = useState(false)
   const [banoRecords, setBanoRecords] = useState<any[]>([])
-  const [banos, setBanos] = useState<Bano[]>(banosMock)
 
   // 🟢 LA SOLUCIÓN CORRECTA AL RECARGAR: 
   // Cuando la página se monta por primera vez, limpiamos los residuos del localStorage/sessionStorage
@@ -85,44 +84,21 @@ export function EmpleadoDashboard() {
     const bano = banos.find((item) => item.id === banoId)
     if (!bano) return
 
+    await ocupar(bano.id)
     await startBanoUsage(bano.id, bano.nombre, user?.name || "Empleado")
-    setBanos((prev) =>
-      prev.map((item) =>
-        item.id === bano.id
-          ? {
-              ...item,
-              estado: "ocupado",
-              ocupado_por: {
-                id: String(user?.id ?? "empleado"),
-                nombres: user?.name || "Empleado",
-                apellidos: "",
-                hora_inicio: new Date().toISOString(),
-              },
-            }
-          : item
-      )
-    )
     setShiftState('BATH')
     const horaActual = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
     setHistory(prev => [...prev, { type: `Baño: ${bano.nombre}`, time: horaActual, border: 'border-l-teal-500' }])
   }
 
-  const handleRetornarBano = () => {
+  const handleRetornarBano = async () => {
     if (isInBano) {
+      await liberar()
       const record = endBanoUsage()
       if (record) {
         setBanoRecords(prev => [...prev, record])
       }
       setShiftState('WORKING')
-      if (activeBano) {
-        setBanos((prev) =>
-          prev.map((item) =>
-            item.id === activeBano.banoId
-              ? { ...item, estado: "disponible", ocupado_por: null }
-              : item
-          )
-        )
-      }
       const horaActual = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
       setHistory(prev => [...prev, { type: 'Retorno Baño', time: horaActual, border: 'border-l-teal-500' }])
     }

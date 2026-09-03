@@ -83,7 +83,7 @@ export const getSocketAsistencia = (): Socket | null => {
 export const getSocketBanos = (): Socket | null => {
   if (typeof window === "undefined") return null;
   if (!socketBanos) {
-    socketBanos = io(SOCKET_URL, options);
+    socketBanos = io(`${SOCKET_URL}/banos`, options);
     socketBanos.on("connect_error", (err) => {
       console.error("[socket:banos] error de conexión:", err.message);
     });

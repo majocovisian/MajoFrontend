@@ -51,7 +51,15 @@ export function useBanos(empleadoId: string | undefined) {
 
       // ⚠️ Se eliminaron los espacios en blanco dentro de los strings
       if (tipo === "bano_eliminado") {
-        setBanos((prev) => prev.filter((b) => b.id !== String(id)));
+        if (bano) {
+          setBanos((prev) =>
+            prev.some((item) => item.id === bano.id)
+              ? prev.map((item) => (item.id === bano.id ? bano : item))
+              : prev,
+          );
+        } else {
+          setBanos((prev) => prev.filter((item) => item.id !== String(id)));
+        }
         return;
       }
 

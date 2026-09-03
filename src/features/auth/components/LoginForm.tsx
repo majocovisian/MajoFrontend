@@ -1,5 +1,4 @@
 "use client";
-
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -22,7 +21,6 @@ export function LoginForm({ className }: { className?: string }) {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null); // Limpiar errores previos
-
     const form = e.target as HTMLFormElement;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const password = (form.elements.namedItem("password") as HTMLInputElement)
@@ -30,12 +28,12 @@ export function LoginForm({ className }: { className?: string }) {
 
     //await espera a que el backend responda
     const success = await login(email, password);
-
     if (!success) {
       // Mostrar error en UI en lugar de alert()
       setFormError(error || "Credenciales inválidas");
     }
   };
+
   return (
     <form
       onSubmit={handleLogin}
@@ -52,7 +50,6 @@ export function LoginForm({ className }: { className?: string }) {
               className="object-contain"
             />
           </div>
-
           <h1 className="text-3xl font-bold tracking-tight">
             INICIO DE SESIÓN
           </h1>
@@ -96,14 +93,13 @@ export function LoginForm({ className }: { className?: string }) {
             />
           </Field>
         </div>
-
         <Field>
           {/* CRÍTICO: Deshabilitar botón mientras carga para evitar doble envío */}
           <Button
             type="submit"
             disabled={isLoading}
             className={cn(
-              "relative overflow-hidden w-full h-12 bg-[#0056b3] text-white font-semibold rounded-md transition-colors duration-500 group cursor-pointer",
+              "relative overflow-hidden w-full h-12 bg-[#0056b3] dark:to-blue-600 text-white font-semibold rounded-md transition-colors duration-500 group cursor-pointer",
               isLoading && "opacity-70 cursor-not-allowed",
             )}
           >
@@ -113,13 +109,11 @@ export function LoginForm({ className }: { className?: string }) {
               {isLoading ? "Verificando..." : "Iniciar sesión"}
             </span>
           </Button>
-
           {/* Mostrar mensaje de error si falla */}
           {formError && (
             <p className="text-red-500 text-sm text-center mt-2">{formError}</p>
           )}
         </Field>
-
         <Field>
           <FieldDescription className="text-center mt-2">
             ¿No tienes cuenta?{" "}
@@ -132,14 +126,13 @@ export function LoginForm({ className }: { className?: string }) {
             </a>
           </FieldDescription>
         </Field>
-
         <div className="flex flex-col items-center gap-6 mt-6">
           <div className="flex items-center gap-6">
             <a
               href="https://www.facebook.com/Majocovisiangroup/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-[#1877F2] transition-colors"
+              className="text-slate-400 transition-colors hover:text-sky-400 dark:text-white dark:hover:text-sky-400"
               title="Facebook"
             >
               <svg
@@ -160,7 +153,7 @@ export function LoginForm({ className }: { className?: string }) {
               href="https://www.instagram.com/majocovisian/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-[#E4405F] transition-colors"
+              className="text-slate-400 transition-colors hover:text-sky-400 dark:text-white dark:hover:text-sky-400"
               title="Instagram"
             >
               <svg
@@ -183,7 +176,7 @@ export function LoginForm({ className }: { className?: string }) {
               href="https://www.tiktok.com/@majocovisiangroup"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-black dark:hover:text-white transition-colors"
+              className="text-slate-400 transition-colors hover:text-sky-400 dark:text-white dark:hover:text-sky-400"
               title="TikTok"
             >
               <svg
@@ -201,7 +194,6 @@ export function LoginForm({ className }: { className?: string }) {
               </svg>
             </a>
           </div>
-
           <div className="text-center mt-[-10px]">
             <p className="text-[10px] text-muted-foreground/60 leading-tight">
               © 2021. - 2026 MajoCovisians <br />

@@ -114,20 +114,24 @@ export function useAsistenciaReporte(
     const iv = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(iv);
   }, []);
-
-  // Refresco silencioso: alguien marca, el admin edita, o hay evento de baño
+  
   useEffect(() => {
     const sAsis = getSocketAsistencia();
     const sEst = getSocketEstadisticas();
-    const sBanos = getSocketBanos();
-    const on = () => cargar(true);
-    sAsis?.on("asistencia:cambio", on);
-    sEst?.on("estadisticas:registro", on);
-    sBanos?.on("bano:actualizado", on);
+    const sBanos = getSocketBanos(); 
+
+    const onCambio = () => cargar(true);
+
+    sAsis?.on("asistencia:cambio", onCambio);
+    sEst?.on("estadistica:actualizada", onCambio); 
+    sEst?.on("estadistica:eliminada", onCambio);
+    sBanos?.on("bano:actualizado", onCambio);      
+
     return () => {
-      sAsis?.off("asistencia:cambio", on);
-      sEst?.off("estadisticas:registro", on);
-      sBanos?.off("bano:actualizado", on);
+      sAsis?.off("asistencia:cambio", onCambio);
+      sEst?.off("estadistica:actualizada", onCambio);
+      sEst?.off("estadistica:eliminada", onCambio);
+      sBanos?.off("bano:actualizado", onCambio);
     };
   }, [cargar]);
 

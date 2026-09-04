@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useNotificacionTareas } from "@/features/tareas/hooks/useNotificacionTareas";
+import { useNotificacionJustificaciones } from "@/features/justificaciones/hooks/useNotificacionJustificaciones";
 import {
   DASHBOARD_SIDEBAR_ICON_WIDTH,
   DASHBOARD_SIDEBAR_WIDTH,
@@ -25,6 +26,7 @@ export function DashboardLayoutShell({ children }: { children: ReactNode }) {
 function ShellContent({ children }: { children: ReactNode }) {
   const { user } = useLayoutSession();
   useNotificacionTareas(user?.id);
+  useNotificacionJustificaciones(user?.id);
 
   return (
     <SidebarProvider

@@ -32,6 +32,22 @@ function mapDocumento(raw: any): Documento {
 }
 
 export const documentosService = {
+  async descargarZip(empleadoId?: string): Promise<void> {
+    const query = empleadoId && empleadoId !== "todos" ? `?empleadoId=${encodeURIComponent(empleadoId)}` : "";
+    const response = await fetch(`${API_URL}/documentos/descargar-zip${query}`, {
+      headers: authHeaders(),
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error(`No se pudo descargar el ZIP (${response.status})`);
+    const blobUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = empleadoId && empleadoId !== "todos" ? `DOCUMENTOS_${empleadoId}.zip` : "DOCUMENTOS_MAJO.zip";
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(blobUrl);
+  },
+
   async getDocumentos(): Promise<Documento[]> {
     let currentUser: any = null;
     if (typeof window !== "undefined") {

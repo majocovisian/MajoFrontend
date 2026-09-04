@@ -39,7 +39,7 @@ const notificationStyles: Record<NotificationKind, NotificationStyle> = {
 };
 
 export function DashboardNotificationsPopover() {
-  const { notifications, markAllRead } = useNotifications(); 
+  const { notifications, markRead, markAllRead } = useNotifications();
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
@@ -81,7 +81,11 @@ export function DashboardNotificationsPopover() {
         </div>
         <div className="max-h-[320px] overflow-y-auto p-2">
           {notifications.map((notification) => (
-            <NotificationItem key={notification.id} notification={notification} />
+            <NotificationItem
+              key={notification.id}
+              notification={notification}
+              onRead={() => markRead(notification.id)}
+            />
           ))}
         </div>
         <div className="border-t border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-900">
@@ -101,14 +105,17 @@ export function DashboardNotificationsPopover() {
 
 function NotificationItem({
   notification,
+  onRead,
 }: {
   notification: LayoutNotification;
+  onRead: () => void;
 }) {
   const style = notificationStyles[notification.kind];
   const Icon = style.icon;
 
   const content = (
     <div
+      onClick={onRead}
       className={cn(
         "group flex gap-3 rounded-md border p-3 transition-colors",
         notification.read

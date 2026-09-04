@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FileText, FolderOpen, Send, UserCircle, UsersRound } from "lucide-react";
+import { ChevronDown, DownloadCloud, FileText, FolderOpen, Loader2, Send, UserCircle, UsersRound } from "lucide-react";
 import { useDocumentos } from "../hooks/useDocumentos";
 import { DocumentosFilters } from "./DocumentosFilters";
 import { DocumentosList } from "./DocumentosList";
@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { useClock } from "@/hooks/use-clock";
 import { useClientRole } from "@/features/layout/hooks/useClientRole";
+import { documentosService } from "../services/documentosService";
 
 export function DocumentosContainer() {
   const {
@@ -30,10 +31,24 @@ export function DocumentosContainer() {
 
   const { formattedTime, formattedDate } = useClock();
   const role = useClientRole();
+  const [downloadMenuOpen, setDownloadMenuOpen] = React.useState(false);
+  const [downloading, setDownloading] = React.useState(false);
   const canUpload = role === "supervisor";
   const supervisores = Array.from(
     new Map(allDocumentos.map((doc) => [doc.supervisorId, { id: doc.supervisorId, nombre: doc.supervisor }])).values(),
   ).filter((supervisor) => supervisor.id);
+
+  const descargarDocumentos = async (empleadoId?: string) => {
+    setDownloading(true);
+    try {
+      await documentosService.descargarZip(empleadoId);
+      setDownloadMenuOpen(false);
+    } catch (error) {
+      console.error("Error descargando documentos:", error);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -131,6 +146,58 @@ export function DocumentosContainer() {
           filtroOrigen={filtroOrigen}
           setFiltroOrigen={setFiltroOrigen}
         />
+
+        {(role === "admin" || role === "supervisor") && (
+          <div className="relative flex flex-wrap items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setDownloadMenuOpen((open) => !open)}
+              disabled={downloading || allDocumentos.length === 0}
+              className="inline-flex h-12 items-center gap-3 rounded-full bg-[#0058a8] px-6 text-sm font-black uppercase tracking-wide text-white shadow-md transition hover:bg-[#004a99] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {downloading ? <Loader2 className="h-5 w-5 animate-spin" /> : <DownloadCloud className="h-5 w-5" />}
+              Descargar
+              <ChevronDown className={`h-4 w-4 transition-transform ${downloadMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {downloadMenuOpen && !downloading && (
+              <div className="absolute right-0 top-14 z-20 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <button
+                  type="button"
+                  onClick={() => void descargarDocumentos()}
+                  className="flex w-full items-center gap-4 border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#0058a8] dark:bg-blue-500/20 dark:text-blue-300">
+                    <DownloadCloud className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-black uppercase text-slate-800 dark:text-white">Descarga masiva</span>
+                    <span className="mt-1 block text-xs font-medium text-slate-400">Todos los documentos en un ZIP</span>
+                  </span>
+                </button>
+
+                <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Seleccionar empleado</p>
+                  <div className="mt-2 max-h-48 overflow-y-auto">
+                    {supervisores.length > 0 ? supervisores.map((empleado) => (
+                      <button
+                        key={empleado.id}
+                        type="button"
+                        onClick={() => void descargarDocumentos(empleado.id)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-emerald-500/10"
+                      >
+                        <span className="truncate">{empleado.nombre}</span>
+                        <span className="ml-3 shrink-0 text-[10px] font-black uppercase text-slate-400">Descargar</span>
+                      </button>
+                    )) : (
+                      <p className="py-2 text-xs font-medium text-slate-400">No hay empleados con documentos.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* LISTA */}
         <div className="w-full mt-4">

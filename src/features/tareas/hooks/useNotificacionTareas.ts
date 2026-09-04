@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
-import { useTareasSocket } from "./useTareasSocket";
+import { useTareasSocket, type PayloadNotificacion } from "./useTareasSocket";
 
 const notificacionesVistas = new Set<string>();
 
@@ -14,7 +14,7 @@ function notificarNavegador(titulo: string, cuerpo: string) {
   }
 }
 
-export function useNotificacionTareas(userId?: string | number, role?: string) {
+export function useNotificacionTareas(userId?: string | number) {
   const { push } = useNotifications();
   const userIdRef = useRef(userId);
 
@@ -34,9 +34,14 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
 
   const manejar = useCallback(
     ({ action, tarea }: { action: string; tarea: any }) => {
+      if (action) return;
       const uid = userIdRef.current;
       if (!uid) return;
       const yo = String(uid);
+      const estado = String(tarea?.estado ?? "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
 
       const idTarea = String(tarea?.id ?? "");
       const idEmpleado = String(
@@ -48,9 +53,6 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
       const nombreEmpleado = tarea?.asignadoA?.nombre ?? "Un colaborador";
       const nombreCreador = tarea?.asignadoPor?.nombre ?? "Un supervisor";
 
-      const esAdmin = role === "admin";
-      const esSupervisor = role === "supervisor";
-
       const claveUnica = `${action}-${idTarea}-${yo}`;
       if (notificacionesVistas.has(claveUnica)) return;
       notificacionesVistas.add(claveUnica);
@@ -58,28 +60,25 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
       setTimeout(() => notificacionesVistas.delete(claveUnica), 30000);
 
       if (action === "INSERT") {
-        if (idEmpleado !== yo && !esAdmin) return;
-        if (esSupervisor && idCreador !== yo && idEmpleado !== yo) return;
+        if (idEmpleado !== yo && idCreador !== yo) return;
 
         const soyAsignado = idEmpleado === yo;
         const titulo = soyAsignado
-          ? "📋 Nueva tarea asignada"
+          ? "📋 Te asignaron una tarea"
           : "📋 Tarea creada";
-        const descripcionToast = soyAsignado
-          ? `"${tarea.titulo}" · vence ${tarea.fechaVencimiento ?? "sin fecha"}`
+        const descripcion = soyAsignado
+          ? `Recibiste "${tarea.titulo}" · vence ${tarea.fechaVencimiento ?? "sin fecha"}`
           : `${nombreEmpleado} recibió "${tarea.titulo}"`;
 
         toast.success(titulo, {
-          description: descripcionToast,
+          description,
           duration: 5000,
         });
         push({
           id: Date.now(),
           kind: "tarea",
           title: soyAsignado ? "TAREA ASIGNADA" : "TAREA CREADA",
-          description: soyAsignado
-            ? `Se te asignó una nueva tarea operativa: "${tarea.titulo}".`
-            : `Se registró una nueva tarea para ${nombreEmpleado}: "${tarea.titulo}".`,
+          description,
           read: false,
           createdAt: "AHORA",
           href: "/tareas",
@@ -88,8 +87,27 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
         return;
       }
 
-      if (action === "UPDATE" && tarea?.estado === "En Revisión") {
-        if (idCreador !== yo && !esAdmin) return;
+      if (action === "UPDATE" && estado === "en progreso") {
+        if (idCreador !== yo) return;
+
+        const titulo = "▶️ Tarea iniciada";
+        const descripcion = `${nombreEmpleado} inició "${tarea.titulo}".`;
+        toast.info(titulo, { description, duration: 5000 });
+        push({
+          id: Date.now(),
+          kind: "tarea",
+          title: "TAREA INICIADA",
+          description,
+          read: false,
+          createdAt: "AHORA",
+          href: "/tareas",
+        } as any);
+        notificarNavegador(titulo, descripcion);
+        return;
+      }
+
+      if (action === "UPDATE" && estado === "en revision") {
+        if (idCreador !== yo) return;
 
         const clave = `review-${idTarea}-${yo}`;
         if (notificacionesVistas.has(clave)) return;
@@ -98,7 +116,6 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
 
         toast.info("📨 Entrega por revisar", {
           description: `${nombreEmpleado} entregó "${tarea.titulo}" para revisión.`,
-          duration: 5000,
         });
         push({
           id: Date.now(),
@@ -118,7 +135,7 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
 
       if (
         action === "UPDATE" &&
-        (tarea?.estado === "Completada" || tarea?.estado === "Devuelta")
+        (estado === "completada" || estado === "devuelta" || estado === "rechazada")
       ) {
         if (idEmpleado !== yo) return;
 
@@ -127,8 +144,8 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
         notificacionesVistas.add(clave);
         setTimeout(() => notificacionesVistas.delete(clave), 30000);
 
-        const aprobada = tarea.estado === "Completada";
-        const titulo = aprobada ? "✅ Tarea aprobada" : "️ Tarea devuelta";
+        const aprobada = estado === "completada";
+        const titulo = aprobada ? "✅ Tarea aprobada" : "Tarea rechazada";
         const descripcionToast = aprobada
           ? `"${tarea.titulo}" fue aprobada exitosamente.`
           : `"${tarea.titulo}" tiene observaciones de ${nombreCreador}.`;
@@ -147,7 +164,7 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
         push({
           id: Date.now(),
           kind: "tarea",
-          title: aprobada ? "TAREA APROBADA" : "TAREA DEVUELTA",
+          title: aprobada ? "TAREA APROBADA" : "TAREA RECHAZADA",
           description: aprobada
             ? `"${tarea.titulo}" fue aprobada por ${nombreCreador}.`
             : `${nombreCreador} devolvió "${tarea.titulo}" con observaciones.`,
@@ -158,8 +175,77 @@ export function useNotificacionTareas(userId?: string | number, role?: string) {
         notificarNavegador(titulo, tarea.titulo);
       }
     },
-    [role, push],
+    [push],
   );
 
-  useTareasSocket(manejar);
+  const manejarNotificacion = useCallback(
+    ({ tipo, destinatarioId, tarea }: PayloadNotificacion) => {
+      const uid = userIdRef.current;
+      if (!uid || String(destinatarioId) !== String(uid)) return;
+
+      const configuracion = {
+        asignada: {
+          titulo: "Te asignaron una tarea",
+          descripcion: `Recibiste "${tarea.titulo}".`,
+          kind: "success" as const,
+          panel: "TAREA ASIGNADA",
+        },
+        iniciada: {
+          titulo: "Tarea iniciada",
+          descripcion: `El empleado inició "${tarea.titulo}".`,
+          kind: "info" as const,
+          panel: "TAREA INICIADA",
+        },
+        entregada: {
+          titulo: "Te están entregando una tarea",
+          descripcion: `El empleado entregó "${tarea.titulo}" para revisión.`,
+          kind: "info" as const,
+          panel: "TAREA ENTREGADA",
+        },
+        aprobada: {
+          titulo: "Tarea aprobada",
+          descripcion: `Aprobaron "${tarea.titulo}".`,
+          kind: "success" as const,
+          panel: "TAREA APROBADA",
+        },
+        rechazada: {
+          titulo: "Tarea rechazada",
+          descripcion: `Rechazaron "${tarea.titulo}" y dejaron observaciones.`,
+          kind: "warning" as const,
+          panel: "TAREA RECHAZADA",
+        },
+      }[tipo];
+
+      if (configuracion.kind === "success") {
+        toast.success(configuracion.titulo, {
+          description: configuracion.descripcion,
+          duration: 6000,
+        });
+      } else if (configuracion.kind === "warning") {
+        toast.warning(configuracion.titulo, {
+          description: configuracion.descripcion,
+          duration: 6000,
+        });
+      } else {
+        toast.info(configuracion.titulo, {
+          description: configuracion.descripcion,
+          duration: 6000,
+        });
+      }
+
+      push({
+        id: Date.now(),
+        kind: "tarea",
+        title: configuracion.panel,
+        description: configuracion.descripcion,
+        read: false,
+        createdAt: "AHORA",
+        href: "/tareas",
+      } as any);
+      notificarNavegador(configuracion.titulo, configuracion.descripcion);
+    },
+    [push],
+  );
+
+  useTareasSocket(manejar, manejarNotificacion);
 }

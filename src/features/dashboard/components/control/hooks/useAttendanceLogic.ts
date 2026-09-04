@@ -31,7 +31,7 @@ export interface UseAttendanceLogicReturn {
   loading: TipoMarca | null;
   handleAction: (tipo: TipoMarca) => Promise<void>;
   puedeMarcarEntrada: boolean;
-  horarioHoy: { es_laborable: boolean; hora_entrada: string | null } | null;
+  horarioHoy: { es_laborable: boolean; hora_entrada: string | null; hora_salida: string | null } | null;
   ventanaEntradaOk: boolean;
   horaHabilitada: string | null;
   limitesBreakAlmuerzo: {
@@ -331,7 +331,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     loading,
     handleAction,
     puedeMarcarEntrada,
-    horarioHoy: horarioHoy ?? null,
+    horarioHoy,
     ventanaEntradaOk,
     horaHabilitada,
     limitesBreakAlmuerzo: limites ?? null,

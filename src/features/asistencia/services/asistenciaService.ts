@@ -15,12 +15,8 @@ export interface EstadoDiaResponse {
   reporte: ReporteDiario | null;
   turnoBanoActivo: BanoTurno | null;
   banoDiario: BanoDiario | null;
-  horarioHoy?: { es_laborable: boolean; hora_entrada: string | null } | null;
-  limites?: {
-    break_min: number;
-    almuerzo_min: number;
-    ventana_entrada_min: number;
-  } | null;
+  horarioHoy?: { es_laborable: boolean; hora_entrada: string | null; hora_salida: string | null } | null;
+  limites?: { break_min: number; almuerzo_min: number; ventana_entrada_min: number } | null;
 }
 
 // ✅ SIN obtenerEstadisticasMensuales: eso vive en estadisticasService

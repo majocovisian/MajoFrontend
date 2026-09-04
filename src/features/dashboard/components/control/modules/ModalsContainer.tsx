@@ -38,7 +38,7 @@ import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
 import { honorariosService } from "@/features/honorarios/services/honorariosService";
 import type { MiEstadoHonorarios } from "@/features/honorarios/services/honorariosService";
 import type { DiaCalendario } from "@/types/asistencia.types";
-import type { CalendarDayData } from "@/types/estadisticas.types"; // ✅ NUEVO
+import type { CalendarDayData } from "@/types/estadisticas.types";
 import { FacturaEmpleadoModal } from "@/features/facturas/components/FacturaEmpleadoModal";
 import { documentosService } from "@/features/documentos/services/documentosService";
 
@@ -49,29 +49,24 @@ interface ModalsContainerProps {
   setShowReceipts: (v: boolean) => void;
   selectedDayInfo: any;
   setSelectedDayInfo: (v: any) => void;
-  showFactura: boolean; // 👈 NUEVO
-  setShowFactura: (v: boolean) => void; // 👈 NUEVO
+  showFactura: boolean;
+  setShowFactura: (v: boolean) => void;
   logic: UseAttendanceLogicReturn;
 }
 
-// Mapeo de colores para el badge de estado en el modal
+// ─────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────
+
 const estadoBadgeClasses: Record<string, string> = {
-  puntual:
-    "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30",
-  tardanza:
-    "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-600/30",
-  falta:
-    "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-600/30",
-  justificado:
-    "bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-600/30",
-  justificado_pendiente:
-    "bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-600/30",
-  feriado:
-    "bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-600/30",
-  no_laborable:
-    "bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600/30",
-  semana_completa:
-    "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30",
+  puntual: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30",
+  tardanza: "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-600/30",
+  falta: "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-600/30",
+  justificado: "bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-600/30",
+  justificado_pendiente: "bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-600/30",
+  feriado: "bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-600/30",
+  no_laborable: "bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600/30",
+  semana_completa: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30",
 };
 
 const estadoLabels: Record<string, string> = {
@@ -90,7 +85,6 @@ const getEstadoLabel = (estado: string): string => {
   return estadoLabels[limpio] || limpio;
 };
 
-// ✅ Minutos entre dos ISO (para pintar el regreso de break/almuerzo)
 const minutosEntreISO = (a?: string | null, b?: string | null): number | null => {
   if (!a || !b) return null;
   const ta = new Date(a).getTime();
@@ -99,10 +93,26 @@ const minutosEntreISO = (a?: string | null, b?: string | null): number | null =>
   return Math.floor((tb - ta) / 60000);
 };
 
+// ✅ "Ahora" en hora Perú (misma base que ActionPanelModule)
+const ahoraPeruMs = (): number => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Lima",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+  const h = get("hour") === "24" ? "0" : get("hour");
+  return Date.UTC(+get("year"), +get("month") - 1, +get("day"), +h, +get("minute"), +get("second"));
+};
+
 const getEstadoBadgeClass = (estado: string): string => {
   const limpio = estado?.trim() ?? "";
   return estadoBadgeClasses[limpio] || estadoBadgeClasses.falta;
 };
+
+// ─────────────────────────────────────────────────────────────
+// COMPONENTE PRINCIPAL
+// ─────────────────────────────────────────────────────────────
 
 export function ModalsContainer({
   showDocs,
@@ -111,8 +121,8 @@ export function ModalsContainer({
   setShowReceipts,
   selectedDayInfo,
   setSelectedDayInfo,
-  showFactura, // 👈 NUEVO
-  setShowFactura, // 👈 NUEVO
+  showFactura,
+  setShowFactura,
   logic,
 }: ModalsContainerProps) {
   const [documentsList, setDocumentsList] = useState<any[]>([]);
@@ -120,9 +130,7 @@ export function ModalsContainer({
   const [uploadingDocument, setUploadingDocument] = useState(false);
   const documentInputRef = useRef<HTMLInputElement>(null);
 
-  // ✅ FIX: incluir calendarioMes y reporteHoy en la desestructuracion
-  const { registroActual, calendarioSemanal, calendarioMes, reporteHoy } =
-    logic;
+  const { registroActual, calendarioSemanal, calendarioMes, reporteHoy } = logic;
 
   useEffect(() => {
     const empleadoId = logic.user?.id_empleado ?? logic.user?.id;
@@ -215,35 +223,46 @@ export function ModalsContainer({
             </div>
           </div>
           <Separator className="bg-slate-200 dark:bg-[#243049] my-2" />
-          {logic.userRole === "supervisor" && <div className="space-y-4">
-            <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-              Cargar nuevo documento
-            </h4>
-            <input ref={documentInputRef} type="file" className="hidden" onChange={(event) => setNewDocFile(event.target.files?.[0] ?? null)} />
-            <button type="button" onClick={() => documentInputRef.current?.click()} className="w-full rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs font-bold text-slate-500 hover:border-sky-500">
-              <UploadCloud size={24} className="mx-auto mb-1 text-slate-400" />
-              {newDocFile?.name ?? "Seleccionar archivo"}
-            </button>
-            <div className="flex justify-end gap-2 pt-2">
-              <DialogClose asChild>
+          {logic.userRole === "supervisor" && (
+            <div className="space-y-4">
+              <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                Cargar nuevo documento
+              </h4>
+              <input
+                ref={documentInputRef}
+                type="file"
+                className="hidden"
+                onChange={(event) => setNewDocFile(event.target.files?.[0] ?? null)}
+              />
+              <button
+                type="button"
+                onClick={() => documentInputRef.current?.click()}
+                className="w-full rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs font-bold text-slate-500 hover:border-sky-500"
+              >
+                <UploadCloud size={24} className="mx-auto mb-1 text-slate-400" />
+                {newDocFile?.name ?? "Seleccionar archivo"}
+              </button>
+              <div className="flex justify-end gap-2 pt-2">
+                <DialogClose asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-4 border-slate-200 dark:border-[#243049] bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-[#1e293b] cursor-pointer"
+                  >
+                    Cerrar
+                  </Button>
+                </DialogClose>
                 <Button
                   type="button"
-                  variant="outline"
-                  className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-4 border-slate-200 dark:border-[#243049] bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-[#1e293b] cursor-pointer"
+                  onClick={handleDocumentUpload}
+                  disabled={!newDocFile || uploadingDocument}
+                  className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white rounded-lg h-9 px-5 flex items-center gap-1.5 shadow-md shadow-sky-950/20 hover:scale-[1.02] transition-transform cursor-pointer"
                 >
-                  Cerrar
+                  <Plus size={14} /> {uploadingDocument ? "Subiendo..." : "Subir documento"}
                 </Button>
-              </DialogClose>
-              <Button
-                type="button"
-                onClick={handleDocumentUpload}
-                disabled={!newDocFile || uploadingDocument}
-                className="text-xs font-black uppercase tracking-wider bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white rounded-lg h-9 px-5 flex items-center gap-1.5 shadow-md shadow-sky-950/20 hover:scale-[1.02] transition-transform cursor-pointer"
-              >
-                <Plus size={14} /> {uploadingDocument ? "Subiendo..." : "Subir documento"}
-              </Button>
+              </div>
             </div>
-          </div>}
+          )}
         </DialogContent>
       </Dialog>
 
@@ -280,9 +299,7 @@ export function ModalsContainer({
             <DialogTitle className="text-xl font-black text-sky-600 dark:text-[#00e5ff] flex items-center gap-2 uppercase tracking-wider">
               <Clock size={22} />
               Registro {selectedDayInfo?.day} de{" "}
-              {MESES.find(
-                (m) => m.value === String(Number(selectedDayInfo?.mes)),
-              )?.label ?? ""}
+              {MESES.find((m) => m.value === String(Number(selectedDayInfo?.mes)))?.label ?? ""}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-bold">
               {selectedDayInfo?.anio}
@@ -292,21 +309,18 @@ export function ModalsContainer({
             {(() => {
               if (!selectedDayInfo) return null;
 
-              // Preferir calendarioMes (tiene timestamps + tardanza + excesos por dia)
               const diaMes: CalendarDayData | undefined = calendarioMes?.find(
                 (d) => d.dia === Number(selectedDayInfo.day),
               );
 
-              // Fallback: calendarioSemanal (solo estado/color)
-              const diaData: DiaCalendario | undefined =
-                calendarioSemanal?.find((item) => {
-                  const fecha = new Date(item.fecha);
-                  return (
-                    fecha.getUTCDate() === selectedDayInfo.day &&
-                    fecha.getUTCMonth() + 1 === Number(selectedDayInfo.mes) &&
-                    fecha.getUTCFullYear() === Number(selectedDayInfo.anio)
-                  );
-                });
+              const diaData: DiaCalendario | undefined = calendarioSemanal?.find((item) => {
+                const fecha = new Date(item.fecha);
+                return (
+                  fecha.getUTCDate() === selectedDayInfo.day &&
+                  fecha.getUTCMonth() + 1 === Number(selectedDayInfo.mes) &&
+                  fecha.getUTCFullYear() === Number(selectedDayInfo.anio)
+                );
+              });
 
               const reg = registroActual;
               const today = new Date();
@@ -326,28 +340,24 @@ export function ModalsContainer({
                 return `${hours.toString().padStart(2, "0")}:${minutes} ${ampm}`;
               };
 
-              // Resolver cada campo: dia actual = registro en vivo; otros dias = calendarioMes
-              const entrada = isCurrentActiveDay
-                ? (reg?.entrada ?? null)
-                : (diaMes?.entrada ?? null);
-              const inicioBreak = isCurrentActiveDay
-                ? (reg?.inicio_break ?? null)
-                : (diaMes?.inicioBreak ?? null);
-              const finBreak = isCurrentActiveDay
-                ? (reg?.fin_break ?? null)
-                : (diaMes?.finBreak ?? null);
-              const inicioAlmuerzo = isCurrentActiveDay
-                ? (reg?.inicio_almuerzo ?? null)
-                : (diaMes?.inicioAlmuerzo ?? null);
-              const finAlmuerzo = isCurrentActiveDay
-                ? (reg?.fin_almuerzo ?? null)
-                : (diaMes?.finAlmuerzo ?? null);
-              const salida = isCurrentActiveDay
-                ? (reg?.salida ?? null)
-                : (diaMes?.salida ?? null);
+              const entrada = isCurrentActiveDay ? (reg?.entrada ?? null) : (diaMes?.entrada ?? null);
+              const inicioBreak = isCurrentActiveDay ? (reg?.inicio_break ?? null) : (diaMes?.inicioBreak ?? null);
+              const finBreak = isCurrentActiveDay ? (reg?.fin_break ?? null) : (diaMes?.finBreak ?? null);
+              const inicioAlmuerzo = isCurrentActiveDay ? (reg?.inicio_almuerzo ?? null) : (diaMes?.inicioAlmuerzo ?? null);
+              const finAlmuerzo = isCurrentActiveDay ? (reg?.fin_almuerzo ?? null) : (diaMes?.finAlmuerzo ?? null);
+              const salida = isCurrentActiveDay ? (reg?.salida ?? null) : (diaMes?.salida ?? null);
 
+              const jornadaConEntrada = !!entrada;
+              const breakSinUso = jornadaConEntrada && !inicioBreak;
+              const almuerzoSinUso = jornadaConEntrada && !inicioAlmuerzo;
+              const banoSinUso =
+                jornadaConEntrada &&
+                (isCurrentActiveDay
+                  ? (reporteHoy as any)?.bano_usado === false
+                  : (diaMes as any)?.bano_usado === false);
+              const jornadaIncompleta =
+                !!entrada && !!salida && (breakSinUso || almuerzoSinUso || banoSinUso);
 
-              // ✅ Límites reales del backend (config en BD) con fallback
               const breakLimite = logic.limitesBreakAlmuerzo?.break_min ?? 15;
               const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 45;
               const breakDur = minutosEntreISO(inicioBreak, finBreak);
@@ -355,33 +365,55 @@ export function ModalsContainer({
               const almuerzoDur = minutosEntreISO(inicioAlmuerzo, finAlmuerzo);
               const almuerzoATiempo = almuerzoDur !== null && almuerzoDur <= almuerzoLimite;
 
-              // Tardanza: del dia del mes si existe; si es hoy, del reporteHoy
               const minutosTardanza = diaMes
                 ? (diaMes.minutosTardanza ?? 0)
                 : isCurrentActiveDay
                   ? (reporteHoy?.tardanza_minutos ?? 0)
                   : 0;
 
-              // Exceso de bano: idem
               const excesoBano = diaMes
                 ? (diaMes.exceso_bano ?? 0)
                 : isCurrentActiveDay
                   ? (reporteHoy?.exceso_bano ?? 0)
                   : 0;
 
-              // Excesos de break y almuerzo (solo si hay diaMes o reporteHoy hoy)
               const excesoBreak = diaMes
                 ? (diaMes.exceso_break ?? 0)
                 : isCurrentActiveDay
                   ? (reporteHoy?.exceso_break ?? 0)
                   : 0;
+
               const excesoAlmuerzo = diaMes
                 ? (diaMes.exceso_almuerzo ?? 0)
                 : isCurrentActiveDay
                   ? (reporteHoy?.exceso_almuerzo ?? 0)
                   : 0;
 
-              // Estado para el badge (diaMes tiene estado real del backend)
+              const fmtHM = (min: number) =>
+                `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+              // ✅✅ HORAS EXTRAS: SOLO con entrada propia y decisión propia (por empleado)
+              const empIdModal = String(
+                (logic as any).user?.id ?? (logic as any).user?.id_empleado ?? "0",
+              );
+              const fechaKeyModal = new Date(ahoraPeruMs()).toISOString().slice(0, 10);
+
+              let horasExtrasMin = isCurrentActiveDay
+                ? ((reporteHoy as any)?.horas_extras_minutos ?? 0)
+                : ((diaMes as any)?.horas_extras_minutos ?? (diaMes as any)?.horasExtras ?? 0);
+
+              // ✅✅ En vivo: HOY, CON ENTRADA, sin salida y decisión PROPIA "si"
+              if (isCurrentActiveDay && !!entrada && !salida && horasExtrasMin <= 0) {
+                const decision = localStorage.getItem(`extras_${fechaKeyModal}_${empIdModal}`);
+                const inicioRaw = localStorage.getItem(`inicioextras_${fechaKeyModal}_${empIdModal}`);
+                if (decision === "si" && inicioRaw) {
+                  horasExtrasMin = Math.max(
+                    0,
+                    Math.floor((ahoraPeruMs() - Number(inicioRaw)) / 60000),
+                  );
+                }
+              }
+
               const estadoParaBadge = diaMes?.estado ?? diaData?.estado;
 
               const tieneAlgunaMarca =
@@ -400,10 +432,7 @@ export function ModalsContainer({
               ) {
                 return (
                   <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
-                    <XCircle
-                      size={36}
-                      className="text-slate-300 dark:text-slate-600"
-                    />
+                    <XCircle size={36} className="text-slate-300 dark:text-slate-600" />
                     <p className="text-sm font-bold text-slate-400 dark:text-slate-500">
                       Sin registros para este dia
                     </p>
@@ -414,48 +443,21 @@ export function ModalsContainer({
                 );
               }
 
-              // Filas BASE: siempre aparecen (con --:-- si no hay marca)
               const filasBase: {
                 label: string;
                 icon: React.ReactNode;
                 iso: string | null;
                 tone?: "ok" | "late";
+                sinUso?: boolean;
               }[] = [
-                  {
-                    label: "Entrada",
-                    icon: <LogIn size={15} className="text-emerald-500" />,
-                    iso: entrada,
-                  },
-                  {
-                    label: "Inicio Break",
-                    icon: <Coffee size={15} className="text-amber-500" />,
-                    iso: inicioBreak,
-                  },
-                  {
-                    label: "Fin Break",
-                    icon: <Coffee size={15} className="text-amber-400" />,
-                    iso: finBreak,
-                    tone: finBreak ? (breakATiempo ? "ok" : "late") : undefined,
-                  },
-                  {
-                    label: "Inicio Almuerzo",
-                    icon: <Utensils size={15} className="text-orange-500" />,
-                    iso: inicioAlmuerzo,
-                  },
-                  {
-                    label: "Fin Almuerzo",
-                    icon: <Utensils size={15} className="text-orange-400" />,
-                    iso: finAlmuerzo,
-                    tone: finAlmuerzo ? (almuerzoATiempo ? "ok" : "late") : undefined,
-                  },
-                  {
-                    label: "Salida",
-                    icon: <LogOut size={15} className="text-rose-500" />,
-                    iso: salida,
-                  },
+                  { label: "Entrada", icon: <LogIn size={15} className="text-emerald-500" />, iso: entrada },
+                  { label: "Inicio Break", icon: <Coffee size={15} className="text-amber-500" />, iso: inicioBreak, sinUso: breakSinUso },
+                  { label: "Fin Break", icon: <Coffee size={15} className="text-amber-400" />, iso: finBreak, tone: finBreak ? (breakATiempo ? "ok" : "late") : undefined, sinUso: breakSinUso },
+                  { label: "Inicio Almuerzo", icon: <Utensils size={15} className="text-orange-500" />, iso: inicioAlmuerzo, sinUso: almuerzoSinUso },
+                  { label: "Fin Almuerzo", icon: <Utensils size={15} className="text-orange-400" />, iso: finAlmuerzo, tone: finAlmuerzo ? (almuerzoATiempo ? "ok" : "late") : undefined, sinUso: almuerzoSinUso },
+                  { label: "Salida", icon: <LogOut size={15} className="text-rose-500" />, iso: salida },
                 ];
 
-              // Filas condicionales: SOLO si tuvieron minutos
               const filasExtra: {
                 label: string;
                 icon: React.ReactNode;
@@ -487,6 +489,14 @@ export function ModalsContainer({
                   color: "text-amber-600 dark:text-amber-400",
                 });
               }
+              if (horasExtrasMin > 0) {
+                filasExtra.push({
+                  label: "Horas Extras",
+                  icon: <Clock size={15} />,
+                  value: fmtHM(horasExtrasMin),
+                  color: "text-indigo-600 dark:text-indigo-400",
+                });
+              }
               if (excesoBano > 0) {
                 filasExtra.push({
                   label: "Exceso Baño",
@@ -503,6 +513,11 @@ export function ModalsContainer({
                       className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border w-fit mb-1 ${getEstadoBadgeClass(estadoParaBadge)}`}
                     >
                       Estado: {getEstadoLabel(estadoParaBadge)}
+                    </div>
+                  )}
+                  {jornadaIncompleta && (
+                    <div className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border w-fit mb-1 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-700/40">
+                      ⚠️ Jornada cerrada sin pausas usadas
                     </div>
                   )}
                   {filasBase.map((r, i) => (
@@ -526,7 +541,13 @@ export function ModalsContainer({
                                 : "text-slate-400 dark:text-slate-500"
                           }`}
                       >
-                        {formatTimestamp(r.iso)}
+                        {!r.iso && r.sinUso ? (
+                          <span className="text-[9px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600/40 px-2 py-0.5 rounded-full">
+                            Sin uso
+                          </span>
+                        ) : (
+                          formatTimestamp(r.iso)
+                        )}
                       </span>
                     </div>
                   ))}
@@ -539,9 +560,7 @@ export function ModalsContainer({
                         {r.icon}
                         <span className="text-xs font-bold">{r.label}</span>
                       </div>
-                      <span
-                        className={`text-xs font-black font-mono tabular-nums ${r.color}`}
-                      >
+                      <span className={`text-xs font-black font-mono tabular-nums ${r.color}`}>
                         {r.value}
                       </span>
                     </div>
@@ -564,13 +583,16 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
 
-      {/* 🆕 MODAL VER FACTURA (empleado) */}
+      {/* MODAL VER FACTURA (empleado) */}
       <FacturaEmpleadoModal open={showFactura} onOpenChange={setShowFactura} />
     </>
   );
 }
 
-// Componente interno: Recibos Honorarios Empleado
+// ─────────────────────────────────────────────────────────────
+// COMPONENTE INTERNO: RECIBOS HONORARIOS
+// ─────────────────────────────────────────────────────────────
+
 function RecibosHonorariosEmpleadoContent() {
   const [estado, setEstado] = React.useState<MiEstadoHonorarios | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -593,9 +615,7 @@ function RecibosHonorariosEmpleadoContent() {
     load();
   }, []);
 
-  const handleFileSelect = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0 || !estado) return;
 
@@ -618,10 +638,7 @@ function RecibosHonorariosEmpleadoContent() {
         estado.anioActual,
       );
 
-      // 👇 FIX: acceso seguro a mensaje (evita error de TS)
-      setUploadMessage(
-        (resultado as any)?.mensaje || "Recibo subido correctamente",
-      );
+      setUploadMessage((resultado as any)?.mensaje || "Recibo subido correctamente");
 
       const nuevoEstado = await honorariosService.getMiEstado();
       setEstado(nuevoEstado);
@@ -646,9 +663,7 @@ function RecibosHonorariosEmpleadoContent() {
   if (!estado) {
     return (
       <div className="py-8 text-center">
-        <p className="text-sm font-bold text-red-500">
-          Error al cargar la informacion
-        </p>
+        <p className="text-sm font-bold text-red-500">Error al cargar la informacion</p>
       </div>
     );
   }
@@ -666,8 +681,8 @@ function RecibosHonorariosEmpleadoContent() {
 
       <div
         className={`rounded-xl border p-4 ${estado.yaEnvio
-          ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
-          : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
+            ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
+            : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
           }`}
       >
         <div className="flex items-center justify-between">
@@ -681,8 +696,8 @@ function RecibosHonorariosEmpleadoContent() {
           </div>
           <div
             className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${estado.yaEnvio
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
-              : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
+                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
+                : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
               }`}
           >
             {estado.yaEnvio ? "Enviado" : "Pendiente"}
@@ -705,9 +720,7 @@ function RecibosHonorariosEmpleadoContent() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() =>
-                honorariosService.descargarRecibo(estado.recibo!.id)
-              }
+              onClick={() => honorariosService.descargarRecibo(estado.recibo!.id)}
               className="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-violet-600"
               title="Descargar mi recibo"
             >
@@ -728,22 +741,16 @@ function RecibosHonorariosEmpleadoContent() {
             {isUploading ? (
               <div className="flex flex-col items-center gap-2">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-violet-500 border-t-transparent" />
-                <p className="text-xs font-black text-violet-600 uppercase">
-                  Subiendo...
-                </p>
+                <p className="text-xs font-black text-violet-600 uppercase">Subiendo...</p>
               </div>
             ) : (
               <>
-                <UploadCloud
-                  size={28}
-                  className="mx-auto text-violet-400 mb-2"
-                />
+                <UploadCloud size={28} className="mx-auto text-violet-400 mb-2" />
                 <p className="text-xs font-black text-violet-600 dark:text-violet-400 uppercase">
                   Suba su recibo de honorarios
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Recuerde que tiene una oportunidad por mes para subir su
-                  recibo.
+                  Recuerde que tiene una oportunidad por mes para subir su recibo.
                 </p>
               </>
             )}
@@ -751,10 +758,9 @@ function RecibosHonorariosEmpleadoContent() {
 
           {uploadMessage && (
             <p
-              className={`text-xs font-bold text-center ${uploadMessage.startsWith("✅") ||
-                uploadMessage === "Recibo subido correctamente"
-                ? "text-emerald-600"
-                : "text-red-500"
+              className={`text-xs font-bold text-center ${uploadMessage.startsWith("✅") || uploadMessage === "Recibo subido correctamente"
+                  ? "text-emerald-600"
+                  : "text-red-500"
                 }`}
             >
               {uploadMessage}

@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Coffee, LogOut, Utensils } from "lucide-react";
+import { AlarmClock, Coffee, LogOut, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -15,8 +15,10 @@ interface ConfirmSalidaModalProps {
     onOpenChange: (open: boolean) => void;
     loading?: boolean;
     onConfirm: () => void;
-    tone?: "salida" | "break" | "almuerzo"; // ✅ default: salida
-    limiteMin?: number; // ✅ límite a mostrar en break/almuerzo
+    tone?: "salida" | "break" | "almuerzo" | "extras"; // ✅ extras nuevo
+    limiteMin?: number;
+    textoCancelar?: string; // ✅ texto del botón izquierdo (default: "Cancelar")
+    onCancelar?: () => void; // ✅ acción del botón izquierdo (default: cerrar)
 }
 
 export function ConfirmSalidaModal({
@@ -26,6 +28,8 @@ export function ConfirmSalidaModal({
     onConfirm,
     tone = "salida",
     limiteMin,
+    textoCancelar,
+    onCancelar,
 }: ConfirmSalidaModalProps) {
     const cfg = {
         salida: {
@@ -52,6 +56,14 @@ export function ConfirmSalidaModal({
             colorBoton:
                 "bg-gradient-to-br from-cyan-500 to-sky-700 hover:from-cyan-400 hover:to-sky-600 text-white",
         },
+        extras: {
+            Icon: AlarmClock,
+            titulo: "¿Harás horas extras?",
+            confirmar: "Sí, haré horas extras",
+            colorTitulo: "text-indigo-600 dark:text-indigo-400",
+            colorBoton:
+                "bg-gradient-to-br from-indigo-500 to-violet-700 hover:from-indigo-400 hover:to-violet-600 text-white",
+        },
     }[tone];
 
     const { Icon } = cfg;
@@ -64,18 +76,26 @@ export function ConfirmSalidaModal({
                         <Icon size={18} /> {cfg.titulo}
                     </DialogTitle>
                     <DialogDescription className="text-slate-600 dark:text-slate-300">
-                        {tone === "salida" ? (
+                        {tone === "salida" && (
                             <>
-                                Estás por registrar tu <strong>salida de hoy</strong>. Esta acción
-                                no se puede deshacer. ¿Deseas continuar?
+                                Estás por registrar tu <strong>salida de hoy</strong>. Esta
+                                acción no se puede deshacer. ¿Deseas continuar?
                             </>
-                        ) : (
+                        )}
+                        {(tone === "break" || tone === "almuerzo") && (
                             <>
                                 Estás por iniciar tu{" "}
                                 <strong>{tone === "break" ? "break" : "almuerzo"}</strong> de{" "}
-                                <strong>{limiteMin ?? (tone === "break" ? 15 : 45)} minutos</strong>. Es
-                                de <strong>uso único en el día</strong>: si lo inicias por error,
-                                quedará consumido. ¿Deseas continuar?
+                                <strong>{limiteMin ?? (tone === "break" ? 15 : 45)} minutos</strong>.
+                                Es de <strong>uso único en el día</strong>: si lo inicias por
+                                error, quedará consumido. ¿Deseas continuar?
+                            </>
+                        )}
+                        {tone === "extras" && (
+                            <>
+                                Llegó tu hora de salida programada. Si te quedas, tus{" "}
+                                <strong>horas laborales se congelan</strong> y empiezan a contar{" "}
+                                <strong>horas extras</strong>. ¿Qué deseas hacer?
                             </>
                         )}
                     </DialogDescription>
@@ -84,10 +104,13 @@ export function ConfirmSalidaModal({
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        className="rounded-full border-slate-300 dark:border-white/10"
+                        onClick={() => (onCancelar ? onCancelar() : onOpenChange(false))}
+                        className={`rounded-full border-slate-300 dark:border-white/10 ${tone === "extras"
+                                ? "border-rose-300 dark:border-rose-700/50 text-rose-600 dark:text-rose-400"
+                                : ""
+                            }`}
                     >
-                        Cancelar
+                        {textoCancelar ?? "Cancelar"}
                     </Button>
                     <Button
                         type="button"

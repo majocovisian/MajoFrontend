@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
-import type { DiaCalendario, ColorCalendario } from "@/types/asistencia.types";
+import type { DiaCalendario } from "@/types/asistencia.types";
 
 interface MetricsCalendarModuleProps {
   logic: UseAttendanceLogicReturn;
@@ -22,38 +22,114 @@ interface MetricsCalendarModuleProps {
   ) => void;
 }
 
-const colorClasses: Record<ColorCalendario, string> = {
-  verde:
-    "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30",
-  amarillo:
-    "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30",
-  rojo: "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30",
-  morado:
-    "bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-500/30",
-  azul_claro:
-    "bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-500/30",
-  celeste:
-    "bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-500/30",
-  naranja:
-    "bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-500/30",
-  gris: "bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600/30",
+// ✅✅ MISMA paleta que EstadisticasCalendar: fondo/borde vía rgba inline
+type EstiloEstado = {
+  hex: string;
+  bgOpacity: number;
+  borderOpacity: number;
+  text: string;
+};
+
+const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
+  puntual: {
+    hex: "#16a34a",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-green-900 dark:text-green-300",
+  },
+  semana_completa: {
+    hex: "#16a34a",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-green-900 dark:text-green-300",
+  },
+  tardanza: {
+    hex: "#d97706",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-amber-900 dark:text-amber-300",
+  },
+  falta: {
+    hex: "#dc2626",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-red-900 dark:text-red-300",
+  },
+  justificado: {
+    hex: "#9333ea",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-purple-900 dark:text-purple-300",
+  },
+  justificado_pendiente: {
+    hex: "#92400e",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-amber-900 dark:text-amber-300",
+  },
+  feriado: {
+    hex: "#0284c7",
+    bgOpacity: 0.22,
+    borderOpacity: 0.5,
+    text: "text-sky-900 dark:text-sky-300",
+  },
+  libre: {
+    hex: "#64748b",
+    bgOpacity: 0.1,
+    borderOpacity: 0.3,
+    text: "text-slate-600 dark:text-slate-300",
+  },
+};
+
+const ESTILO_FUTURO: EstiloEstado = {
+  hex: "#94a3b8",
+  bgOpacity: 0.03,
+  borderOpacity: 0.1,
+  text: "text-slate-300 dark:text-slate-600",
+};
+
+const hexToRgba = (hex: string, opacity: number): string => {
+  const s = hex.replace("#", "");
+  const r = parseInt(s.substring(0, 2), 16);
+  const g = parseInt(s.substring(2, 4), 16);
+  const b = parseInt(s.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+};
+
+const DIAS_SEMANA = [
+  "DOMINGO",
+  "LUNES",
+  "MARTES",
+  "MIERCOLES",
+  "JUEVES",
+  "VIERNES",
+  "SABADO",
+];
+
+// Semana ISO local (para pintar "no laborable" verde/rojo según la semana)
+const semanaISODe = (y: number, m: number, d: number): number => {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 };
 
 const estadoLabels: Record<string, string> = {
-  puntual: "Puntual",
-  tardanza: "Tardanza",
-  falta: "Falta",
-  justificado: "Justificado",
-  justificado_pendiente: "Pendiente",
-  feriado: "Feriado",
-  no_laborable: "Libre",
-  libre: "Libre",
-  semana_completa: "Completo",
+  puntual: "PUNTUAL",
+  tardanza: "TARDANZA",
+  falta: "FALTA",
+  justificado: "JUSTIFICADO",
+  justificado_pendiente: "PENDIENTE",
+  feriado: "FERIADO",
+  no_laborable: "NO LABORABLE",
+  libre: "LIBRE",
+  semana_completa: "COMPLETO",
 };
 
 const getEstadoLabel = (estado: string): string => {
   const limpio = estado?.trim() ?? "";
-  return estadoLabels[limpio] || limpio;
+  return estadoLabels[limpio] || limpio.toUpperCase();
 };
 
 export function MetricsCalendarModule({
@@ -76,9 +152,7 @@ export function MetricsCalendarModule({
 
   const formatMinutos = (min: number | undefined | null): string => {
     const total = min ?? 0;
-    const h = Math.floor(total / 60)
-      .toString()
-      .padStart(2, "0");
+    const h = Math.floor(total / 60).toString().padStart(2, "0");
     const m = (total % 60).toString().padStart(2, "0");
     return `${h}:${m}`;
   };
@@ -107,7 +181,6 @@ export function MetricsCalendarModule({
     }
   };
 
-  // Lookup por UTC (evita desfase de zona local)
   const getDiaCalendario = (dayNumber: number): DiaCalendario | undefined => {
     if (!calendarioSemanal) return undefined;
     return calendarioSemanal.find((item) => {
@@ -120,6 +193,35 @@ export function MetricsCalendarModule({
     });
   };
 
+  // ✅ "No laborable" verde si la semana está limpia, rojo si hubo falta (igual que Estadísticas)
+  const evaluarNoLaborable = (dayNumber: number): EstiloEstado => {
+    const week = semanaISODe(Number(displayedAnio), Number(displayedMes), dayNumber);
+    const huboFalta = (calendarioSemanal ?? []).some((item) => {
+      const f = new Date(item.fecha);
+      const y = f.getUTCFullYear();
+      const m = f.getUTCMonth() + 1;
+      const d = f.getUTCDate();
+      return (
+        y === Number(displayedAnio) &&
+        m === Number(displayedMes) &&
+        semanaISODe(y, m, d) === week &&
+        item.estado === "falta"
+      );
+    });
+    return huboFalta ? ESTILOS_ESTADO.falta : ESTILOS_ESTADO.puntual;
+  };
+
+  const getEstiloDia = (
+    diaData: DiaCalendario | undefined,
+    esFuturo: boolean,
+    dayNumber: number,
+  ): EstiloEstado => {
+    if (esFuturo) return ESTILO_FUTURO;
+    const estado = diaData?.estado ?? "libre";
+    if (estado === "no_laborable") return evaluarNoLaborable(dayNumber);
+    return ESTILOS_ESTADO[estado] ?? ESTILOS_ESTADO.libre;
+  };
+
   const metricas = [
     {
       t: "Asistencias",
@@ -128,9 +230,7 @@ export function MetricsCalendarModule({
     },
     {
       t: "Puntualidad",
-      i: (
-        <CheckCircle2 size={20} className="text-cyan-600 dark:text-cyan-400" />
-      ),
+      i: <CheckCircle2 size={20} className="text-cyan-600 dark:text-cyan-400" />,
       bg: "bg-cyan-50 dark:bg-cyan-500/10 border-cyan-200 dark:border-cyan-500/20",
     },
     {
@@ -160,18 +260,17 @@ export function MetricsCalendarModule({
     },
     {
       t: "Exceso de Bano",
-      i: (
-        <HelpCircle
-          size={20}
-          className="text-purple-600 dark:text-purple-400"
-        />
-      ),
+      i: <HelpCircle size={20} className="text-purple-600 dark:text-purple-400" />,
       bg: "bg-purple-50 dark:bg-purple-500/10 border-purple-200 dark:border-purple-500/20",
     },
   ];
 
+  const hoy = new Date();
+  const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch text-slate-900 dark:text-white">
+      {/* ✅ MÉTRICAS: sin cambios */}
       <aside className="lg:col-span-5 flex flex-col gap-3">
         <div className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-4 flex items-center justify-between shadow-md">
           <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
@@ -194,9 +293,7 @@ export function MetricsCalendarModule({
                 <span className="text-2xl xl:text-3xl font-black leading-none tracking-tighter tabular-nums text-sky-600 dark:text-[#00e5ff]">
                   {getMetricsValue(s.t)}
                 </span>
-                <div
-                  className={`p-2.5 rounded-full border ${s.bg} flex-shrink-0 shadow-inner`}
-                >
+                <div className={`p-2.5 rounded-full border ${s.bg} flex-shrink-0 shadow-inner`}>
                   {s.i}
                 </div>
               </div>
@@ -205,9 +302,11 @@ export function MetricsCalendarModule({
         </div>
       </aside>
 
-      <main className="lg:col-span-7 bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl shadow-xl overflow-hidden flex flex-col min-h-[450px]">
-        <div className="p-4 border-b border-slate-200 dark:border-[#243049] flex flex-col gap-4 sm:flex-row justify-between items-start sm:items-center bg-white dark:bg-[#151c2c]">
-          <div className="space-y-1">
+      {/* ✅✅ CALENDARIO: diseño de Estadísticas, celdas bajas y números delgados */}
+      <main className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-[450px]">
+        {/* HEADER */}
+        <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-sky-600 dark:text-[#00e5ff]">
               Registro Mensual
             </p>
@@ -220,95 +319,120 @@ export function MetricsCalendarModule({
               )}
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setViewingPrevMonth((v) => !v)}
-              className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-3 h-9 rounded-lg border transition-all cursor-pointer ${
-                viewingPrevMonth
-                  ? "bg-amber-500 dark:bg-amber-600 text-white border-amber-600 dark:border-amber-500 shadow-md"
-                  : "bg-white dark:bg-[#0b0f19] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#243049] hover:bg-slate-100 dark:hover:bg-[#1a2336]"
+          <button
+            onClick={() => setViewingPrevMonth((v) => !v)}
+            className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-3 h-9 rounded-lg border transition-all cursor-pointer ${viewingPrevMonth
+                ? "bg-amber-500 dark:bg-amber-600 text-white border-amber-600 dark:border-amber-500 shadow-md"
+                : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
               }`}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-              {viewingPrevMonth ? "Volver al mes actual" : "Mes anterior"}
-            </button>
-          </div>
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            {viewingPrevMonth ? "Volver al mes actual" : "Mes anterior"}
+          </button>
         </div>
-        <div className="grid grid-cols-7 bg-slate-50 dark:bg-[#0b0f19]/70 border-b border-slate-200 dark:border-[#243049] uppercase shrink-0">
-          {["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"].map((d) => (
+
+        {/* CABECERA DE DÍAS */}
+        <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
+          {DIAS_SEMANA.map((d) => (
             <div
               key={d}
-              className="text-center py-2 text-[9px] font-black text-slate-500 dark:text-slate-400 tracking-widest"
+              className="py-2 text-center text-[10px] md:text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide"
             >
               {d}
             </div>
           ))}
         </div>
-        {/* FIX: 42 celdas (6 filas) para no cortar días 30/31 */}
-        <div className="grid grid-cols-7 grid-rows-6 divide-x divide-y divide-slate-200 dark:divide-[#243049]/50 bg-white dark:bg-[#151c2c] flex-1">
+
+        {/* GRID: celdas BAJAS (auto-rows-[85px]) */}
+        <div className="grid grid-cols-7 auto-rows-[85px] divide-x divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-900 flex-1">
           {Array.from({ length: 42 }).map((_, index) => {
             const dayNumber = index - firstWeekday + 1;
             const esDiaValido = dayNumber > 0 && dayNumber <= daysInMonth;
-            const diaData = getDiaCalendario(dayNumber);
-            const isSelectedDay = dia && String(dayNumber) === dia;
+            const diaData = esDiaValido ? getDiaCalendario(dayNumber) : undefined;
+            const isSelectedDay = esDiaValido && dia && String(dayNumber) === dia;
+            const esFuturo =
+              esDiaValido &&
+              !viewingPrevMonth &&
+              new Date(Number(displayedAnio), Number(displayedMes) - 1, dayNumber) >
+              hoyInicio;
+
+            let cellStyle: React.CSSProperties = {};
+            let textColorClass = "text-slate-300 dark:text-slate-700";
+            if (esDiaValido) {
+              const estilo = getEstiloDia(diaData, esFuturo, dayNumber);
+              cellStyle = {
+                backgroundColor: hexToRgba(estilo.hex, estilo.bgOpacity),
+                boxShadow: `inset 0 0 0 1px ${hexToRgba(estilo.hex, estilo.borderOpacity)}`,
+              };
+              textColorClass = estilo.text;
+            }
+
+            const estadoTexto =
+              diaData && !esFuturo ? getEstadoLabel(diaData.estado) : "";
+
             return (
               <div
                 key={index}
-                onClick={() => {
-                  if (esDiaValido)
-                    onDaySelect({
-                      day: dayNumber,
-                      mes: displayedMes,
-                      anio: displayedAnio,
-                    });
-                }}
-                className={`p-3 md:p-4 transition-all relative flex flex-col justify-between ${
-                  esDiaValido
-                    ? "hover:bg-slate-50 dark:hover:bg-[#1a2336] cursor-pointer"
-                    : "bg-transparent opacity-20"
-                } ${
-                  isSelectedDay
-                    ? "ring-2 ring-sky-500 dark:ring-[#00e5ff] rounded-lg shadow-lg z-10 bg-slate-50 dark:bg-[#1a2336]"
-                    : ""
-                }`}
+                onClick={() =>
+                  esDiaValido &&
+                  onDaySelect({
+                    day: dayNumber,
+                    mes: displayedMes,
+                    anio: displayedAnio,
+                  })
+                }
+                style={cellStyle}
                 title={
                   diaData
                     ? `${dayNumber} ${monthLabel} — ${getEstadoLabel(diaData.estado)}`
                     : ""
                 }
+                className={`flex flex-col items-center justify-center p-1.5 min-h-16 transition-all ${esDiaValido
+                    ? "cursor-pointer hover:brightness-95"
+                    : "bg-slate-50/50 dark:bg-slate-950/50"
+                  } ${isSelectedDay
+                    ? "ring-2 ring-sky-500 dark:ring-[#00e5ff] z-10"
+                    : ""
+                  }`}
               >
-                <div className="flex justify-between items-start w-full leading-none">
-                  <span className="text-[10px] font-black text-slate-400">
-                    {esDiaValido ? dayNumber : ""}
+                {/* NÚMERO DELGADO Y COMPACTO */}
+                <span
+                  className={`text-base md:text-lg font-bold mb-0.5 ${esDiaValido
+                      ? "text-black dark:text-white"
+                      : "text-slate-300 dark:text-slate-700"
+                    }`}
+                >
+                  {esDiaValido ? dayNumber : ""}
+                </span>
+                {/* TEXTO DEL ESTADO */}
+                {esDiaValido && diaData && !esFuturo && (
+                  <span
+                    className={`text-[9px] font-bold uppercase tracking-wider opacity-90 text-center ${textColorClass}`}
+                  >
+                    {estadoTexto}
                   </span>
-                </div>
-                <div className="w-full flex flex-col justify-center mt-3 flex-1">
-                  {diaData ? (
-                    <div
-                      className={`text-[8px] sm:text-[9px] font-black rounded-lg text-center py-1.5 mx-auto w-[95%] max-w-[120px] uppercase tracking-widest shadow-md border ${
-                        colorClasses[diaData.color]
-                      }`}
-                    >
-                      {getEstadoLabel(diaData.estado)}
-                    </div>
-                  ) : esDiaValido ? (
-                    <span className="text-[8px] font-black text-slate-300 dark:text-slate-500 uppercase tracking-wider text-center block">
-                      --
-                    </span>
-                  ) : null}
-                </div>
+                )}
+                {esDiaValido && esFuturo && (
+                  <span className={`text-[9px] font-bold ${textColorClass}`}>—</span>
+                )}
+                {/* DESCANSO para no laborables */}
+                {diaData?.estado === "no_laborable" && !esFuturo && (
+                  <span className="text-[8px] font-bold mt-0.5 opacity-75">
+                    DESCANSO
+                  </span>
+                )}
               </div>
             );
           })}

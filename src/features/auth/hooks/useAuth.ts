@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "./useSession";
 import { authService } from "../services/authService";
+import { disconnectSockets } from "@/lib/socket";
 
 export function useAuth() {
   const router = useRouter();
@@ -48,6 +49,7 @@ export function useAuth() {
     try {
       await authService.logout();
     } finally {
+      disconnectSockets();
       clearSession();
       router.push("/login");
     }

@@ -8,6 +8,7 @@ import type { TipoMarca } from "@/types/asistencia.types";
 export interface HorarioHoy {
   es_laborable: boolean;
   hora_entrada: string | null;
+  hora_salida: string | null;
 }
 
 export function useAsistencia(empleadoId: string | undefined) {
@@ -98,7 +99,7 @@ export function useAsistencia(empleadoId: string | undefined) {
     reporte: estado?.reporte ?? null,
     turnoBanoActivo: estado?.turnoBanoActivo ?? null,
     banoDiario: estado?.banoDiario ?? null,
-    horarioHoy,
+    horarioHoy: estado?.horarioHoy ?? null,
     limites: estado?.limites ?? null,
     loading,
     error,

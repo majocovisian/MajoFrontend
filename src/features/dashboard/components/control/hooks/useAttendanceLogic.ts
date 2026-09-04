@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/hooks/useAttendanceLogic.ts
 "use client";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
@@ -35,6 +34,11 @@ export interface UseAttendanceLogicReturn {
   horarioHoy: { es_laborable: boolean; hora_entrada: string | null } | null;
   ventanaEntradaOk: boolean;
   horaHabilitada: string | null;
+  limitesBreakAlmuerzo: {
+    break_min: number;
+    almuerzo_min: number;
+    ventana_entrada_min: number;
+  } | null;
   puedeMarcarSalida: boolean;
   puedeIniciarBreak: boolean;
   puedeFinalizarBreak: boolean;
@@ -56,23 +60,12 @@ export interface UseAttendanceLogicReturn {
   dia: string | null;
   estadisticasMensuales: EstadisticasMensuales | null;
   calendarioSemanal: DiaCalendario[] | null;
-  // Datos crudos del mes (timestamps + tardanza + excesos por dia)
   calendarioMes: CalendarDayData[] | null;
 }
 
 const MESES_LABELS = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ];
 
 const colorPorEstado: Record<string, DiaCalendario["color"]> = {
@@ -91,21 +84,13 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
   const userId = user?.id != null ? String(user.id) : null;
 
   const [loading, setLoading] = useState<TipoMarca | null>(null);
-  const [socketStatus, setSocketStatus] = useState<
-    "conectado" | "desconectado"
-  >("desconectado");
+  const [socketStatus, setSocketStatus] = useState<"conectado" | "desconectado">("desconectado");
   const [viewingPrevMonth, setViewingPrevMonth] = useState(false);
-  const [estadisticasMensuales, setEstadisticasMensuales] =
-    useState<EstadisticasMensuales | null>(null);
-  const [calendarioSemanal, setCalendarioSemanal] = useState<
-    DiaCalendario[] | null
-  >(null);
-  const [calendarioMes, setCalendarioMes] = useState<CalendarDayData[] | null>(
-    null,
-  );
+  const [estadisticasMensuales, setEstadisticasMensuales] = useState<EstadisticasMensuales | null>(null);
+  const [calendarioSemanal, setCalendarioSemanal] = useState<DiaCalendario[] | null>(null);
+  const [calendarioMes, setCalendarioMes] = useState<CalendarDayData[] | null>(null);
   const [dia, setDia] = useState<string | null>(null);
 
-  // ✅ Tick de 30s: reevalúa la ventana de 5 min sin recargar la página
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const iv = setInterval(() => setTick((t) => t + 1), 30000);
@@ -118,6 +103,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     turnoBanoActivo,
     banoDiario,
     horarioHoy,
+    limites,
     marcarTiempo,
   } = useAsistencia(userId ?? undefined);
 
@@ -150,7 +136,6 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     let cal: DiaCalendario[] | null = null;
     let mesCompleto: CalendarDayData[] | null = null;
 
-    // Intento principal: mes completo desde estadisticas (trae tardanza + excesos)
     try {
       const res = await estadisticasService.getResumen({
         empleadoId: userId,
@@ -180,7 +165,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
         }));
       }
     } catch {
-      // sin acceso propio-empleado: fallback
+
     }
 
     if (!stats) {
@@ -226,13 +211,20 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     const sAsis = getSocketAsistencia();
     const sEst = getSocketEstadisticas();
     const mio = (idEv: any) => String(idEv ?? "") === String(userId);
+
     const onAsis = (data: any) => {
-      if (mio(data?.id_empleado ?? data?.registro?.id_empleado))
+      if (mio(data?.id_empleado ?? data?.registro?.id_empleado)) {
         cargarMensual();
+        setTick((t) => t + 1);
+      }
     };
     const onEst = ({ payload }: any) => {
-      if (mio(payload?.id_empleado)) cargarMensual();
+      if (mio(payload?.id_empleado)) {
+        cargarMensual();
+        setTick((t) => t + 1);
+      }
     };
+
     sAsis?.on("asistencia:registro_actualizado", onAsis);
     sAsis?.on("asistencia:cambio", onAsis);
     sEst?.on("estadisticas:registro", onEst);
@@ -246,10 +238,8 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
   const shiftState: ShiftState = useMemo(() => {
     if (!registroActual?.entrada) return "NOT_STARTED";
     if (registroActual.salida) return "ENDED";
-    if (registroActual.inicio_almuerzo && !registroActual.fin_almuerzo)
-      return "LUNCH";
-    if (registroActual.inicio_break && !registroActual.fin_break)
-      return "BREAK";
+    if (registroActual.inicio_almuerzo && !registroActual.fin_almuerzo) return "LUNCH";
+    if (registroActual.inicio_break && !registroActual.fin_break) return "BREAK";
     return "WORKING";
   }, [registroActual]);
 
@@ -258,29 +248,26 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
       setLoading(tipo);
       try {
         await marcarTiempo(tipo);
+        await cargarMensual();
       } catch (error: any) {
         console.error("Error al marcar tiempo:", error.message);
-        // ✅ Mensaje visible (ej. "Aún no puedes marcar entrada...")
         toast.error(error?.message || "Error al marcar tiempo");
       } finally {
         setLoading(null);
       }
     },
-    [marcarTiempo],
+    [marcarTiempo, cargarMensual],
   );
 
-  // ✅✅ VENTANA DE 5 MINUTOS: ENTRADA habilitada solo desde 5 min antes
-  //    de la hora programada. Una vez marcada, queda deshabilitada hasta
-  //    el día siguiente (el registro es por fecha). El backend también valida.
+  // Ventana de 5 minutos (se reevalúa con cada tick)
   const { ventanaEntradaOk, horaHabilitada } = useMemo(() => {
     if (!horarioHoy?.hora_entrada)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
-    const raw = String(horarioHoy.hora_entrada);
-    const m = raw.match(/T(\d{2}):(\d{2})/) || raw.match(/^(\d{1,2}):(\d{2})/);
+    const m = String(horarioHoy.hora_entrada).match(/T(\d{2}):(\d{2})/);
     if (!m)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
     const minsEntrada = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-    const ventana = 5;
+    const ventana = limites?.ventana_entrada_min ?? 5;
     const desde = Math.max(0, minsEntrada - ventana);
     const ahora = new Date();
     const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
@@ -289,27 +276,32 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
       ventanaEntradaOk: minsAhora >= desde,
       horaHabilitada: `${p2(Math.floor(desde / 60))}:${p2(desde % 60)}`,
     };
-  }, [horarioHoy, tick]);
+  }, [horarioHoy, tick, limites]);
+
+  useEffect(() => {
+    if (ventanaEntradaOk || !horaHabilitada || registroActual?.entrada) return;
+    const [h, m] = horaHabilitada.split(":").map((n) => parseInt(n, 10));
+    const target = new Date();
+    target.setHours(h, m, 0, 0);
+    const delay = target.getTime() - Date.now();
+    if (delay <= 0) {
+      setTick((t) => t + 1);
+      return;
+    }
+    const to = setTimeout(() => setTick((t) => t + 1), delay + 250);
+    return () => clearTimeout(to);
+  }, [ventanaEntradaOk, horaHabilitada, registroActual?.entrada]);
 
   const puedeMarcarEntrada = !registroActual?.entrada && ventanaEntradaOk;
-  const puedeMarcarSalida =
-    !!registroActual?.entrada && !registroActual?.salida;
+  const puedeMarcarSalida = !!registroActual?.entrada && !registroActual?.salida;
   const puedeIniciarBreak =
-    !!registroActual?.entrada &&
-    !registroActual?.salida &&
-    !registroActual.inicio_break;
+    !!registroActual?.entrada && !registroActual?.salida && !registroActual.inicio_break;
   const puedeFinalizarBreak =
-    !!registroActual?.inicio_break &&
-    !registroActual?.fin_break &&
-    !registroActual?.salida;
+    !!registroActual?.inicio_break && !registroActual?.fin_break && !registroActual?.salida;
   const puedeIniciarAlmuerzo =
-    !!registroActual?.entrada &&
-    !registroActual?.salida &&
-    !registroActual.inicio_almuerzo;
+    !!registroActual?.entrada && !registroActual?.salida && !registroActual.inicio_almuerzo;
   const puedeFinalizarAlmuerzo =
-    !!registroActual?.inicio_almuerzo &&
-    !registroActual?.fin_almuerzo &&
-    !registroActual?.salida;
+    !!registroActual?.inicio_almuerzo && !registroActual?.fin_almuerzo && !registroActual?.salida;
 
   const daysInMonth = useMemo(() => {
     const mes = parseInt(displayedMes, 10);
@@ -342,6 +334,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     horarioHoy: horarioHoy ?? null,
     ventanaEntradaOk,
     horaHabilitada,
+    limitesBreakAlmuerzo: limites ?? null,
     puedeMarcarSalida,
     puedeIniciarBreak,
     puedeFinalizarBreak,

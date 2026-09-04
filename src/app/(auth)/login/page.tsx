@@ -1,24 +1,27 @@
-"use client"
-
-import Image from "next/image"
-import { Suspense } from "react"
-import { useSearchParams } from "next/navigation"
-import { LoginForm } from "@/features/auth/components/LoginForm"
-import Script from 'next/script'
+"use client";
+import Image from "next/image";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { ThemeToggle } from "@/features/auth/components/ThemeToggle";
 
 function AvisoSesionExpirada() {
-  const params = useSearchParams()
-  if (params.get("sesion") !== "expirada") return null
+  const params = useSearchParams();
+  if (params.get("sesion") !== "expirada") return null;
   return (
     <div className="mb-5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
       Tu sesión expiró por inactividad. Inicia sesión nuevamente.
     </div>
-  )
+  );
 }
 
 export default function LoginPage() {
   return (
-    <div className="relative min-h-screen bg-white dark:bg-slate-950 md:bg-gray-50 dark:md:bg-slate-900 flex transition-colors duration-300">
+    <div className="relative min-h-screen w-full overflow-hidden bg-white transition-colors duration-300 dark:bg-slate-950">
+      <div className="absolute right-4 top-4 z-30">
+        <ThemeToggle />
+      </div>
+      {/* La S original (clipPath) — solo se usa desde lg */}
       <svg width="0" height="0" className="absolute">
         <defs>
           <clipPath id="s-curve" clipPathUnits="objectBoundingBox">
@@ -27,20 +30,34 @@ export default function LoginPage() {
         </defs>
       </svg>
 
-      <div className="absolute inset-y-0 left-0 w-[55%] lg:w-[65%] hidden md:block overflow-hidden">
+      {/* 1️⃣ Imagen: izquierda desde md, oculta en móvil */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[55%] select-none overflow-hidden md:block lg:w-[65%]">
         <Image
           src="/images/fondoLogin.webp"
           alt="Fondo de Login"
           fill
-          className="object-cover object-center dark:brightness-50"
           priority
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          className="object-cover object-center dark:brightness-50"
         />
       </div>
 
-      <div className="absolute top-0 right-0 bottom-0 w-full md:w-[55%] lg:w-[48%] bg-white dark:bg-slate-950 hidden md:block curva-contenedor" />
+      {/* 2️⃣ PANEL CON CURVA S — visible solo en lg+ */}
+      <div
+        className="absolute inset-y-0 right-0 hidden w-[58%] bg-white dark:bg-slate-950 lg:block lg:w-[48%]"
+        style={{ clipPath: "url(#s-curve)" }}
+      />
 
-      <div className="relative z-10 w-full md:w-[50%] lg:w-[40%] ml-auto bg-white dark:bg-slate-950 md:bg-transparent dark:md:bg-transparent flex items-center justify-center p-8">
-        <div className="w-full max-w-100">
+      {/* 3️⃣ PANEL RECTO — visible SOLO entre md y lg (la "curva aplastada") */}
+      <div className="absolute inset-y-0 right-0 hidden w-[58%] bg-white dark:bg-slate-950 md:block lg:hidden" />
+
+      {/* 4️⃣ Overlay de legibilidad (solo móvil) */}
+      <div className="absolute inset-0 bg-white/75 backdrop-blur-sm dark:bg-slate-950/80 md:hidden" />
+
+      {/* 5️⃣ Contenido fluido: se adapta al tamaño disponible */}
+      <div className="relative z-10 flex min-h-screen w-full items-center justify-center px-6 py-12 md:ml-auto md:w-[52%] md:px-10 md:py-0 lg:w-[42%] lg:px-8 xl:w-[40%]">
+        <div className="w-full max-w-md">
           <Suspense>
             <AvisoSesionExpirada />
           </Suspense>
@@ -48,5 +65,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

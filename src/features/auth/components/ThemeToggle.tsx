@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
@@ -7,47 +6,33 @@ import { cn } from "@/lib/utils";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-
-  // 🔒 Evita el hydration mismatch: en el servidor no existe `theme`
-  // (viene de localStorage), así que el primer render del cliente debe
-  // verse EXACTAMENTE igual al del servidor. Solo una vez montado en el
-  // navegador confiamos en el tema real y activamos el resaltado.
   const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  React.useEffect(() => setMounted(true), []);
   const isLight = mounted ? theme !== "dark" : true;
 
   return (
-    <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 p-1 shadow-inner dark:border-slate-700 dark:bg-slate-800">
-      <button
-        type="button"
-        onClick={() => setTheme("light")}
-        title="Cambiar a tema claro"
+    <button
+      type="button"
+      onClick={() => setTheme(isLight ? "dark" : "light")}
+      className={cn(
+        "relative flex h-8 w-14 items-center rounded-full border p-1 shadow-inner transition-colors",
+        "border-slate-200 bg-slate-200/70 dark:border-white/10 dark:bg-slate-800",
+      )}
+      aria-label="Cambiar tema"
+      title="Cambiar tema"
+    >
+      <div className="flex w-full justify-between px-1.5 text-slate-500 dark:text-slate-400">
+        <Sun size={12} />
+        <Moon size={12} />
+      </div>
+      <div
         className={cn(
-          "rounded-full p-2 transition-all duration-300",
-          isLight
-            ? "scale-110 bg-[#0056b3] text-white shadow-md"
-            : "text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-400",
+          "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600 shadow-md transition-transform duration-300",
+          isLight ? "translate-x-0" : "translate-x-7",
         )}
       >
-        <Sun className="h-4 w-4" />
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setTheme("dark")}
-        title="Cambiar a tema oscuro"
-        className={cn(
-          "rounded-full p-2 transition-all duration-300",
-          !isLight
-            ? "scale-110 bg-slate-600 text-white shadow-md"
-            : "text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-400",
-        )}
-      >
-        <Moon className="h-4 w-4" />
-      </button>
-    </div>
+        {isLight ? <Sun size={12} /> : <Moon size={12} />}
+      </div>
+    </button>
   );
 }

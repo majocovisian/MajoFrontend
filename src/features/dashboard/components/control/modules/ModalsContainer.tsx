@@ -90,6 +90,15 @@ const getEstadoLabel = (estado: string): string => {
   return estadoLabels[limpio] || limpio;
 };
 
+// ✅ Minutos entre dos ISO (para pintar el regreso de break/almuerzo)
+const minutosEntreISO = (a?: string | null, b?: string | null): number | null => {
+  if (!a || !b) return null;
+  const ta = new Date(a).getTime();
+  const tb = new Date(b).getTime();
+  if (Number.isNaN(ta) || Number.isNaN(tb)) return null;
+  return Math.floor((tb - ta) / 60000);
+};
+
 const getEstadoBadgeClass = (estado: string): string => {
   const limpio = estado?.trim() ?? "";
   return estadoBadgeClasses[limpio] || estadoBadgeClasses.falta;
@@ -337,6 +346,15 @@ export function ModalsContainer({
                 ? (reg?.salida ?? null)
                 : (diaMes?.salida ?? null);
 
+
+              // ✅ Límites reales del backend (config en BD) con fallback
+              const breakLimite = logic.limitesBreakAlmuerzo?.break_min ?? 15;
+              const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 45;
+              const breakDur = minutosEntreISO(inicioBreak, finBreak);
+              const breakATiempo = breakDur !== null && breakDur <= breakLimite;
+              const almuerzoDur = minutosEntreISO(inicioAlmuerzo, finAlmuerzo);
+              const almuerzoATiempo = almuerzoDur !== null && almuerzoDur <= almuerzoLimite;
+
               // Tardanza: del dia del mes si existe; si es hoy, del reporteHoy
               const minutosTardanza = diaMes
                 ? (diaMes.minutosTardanza ?? 0)
@@ -401,38 +419,41 @@ export function ModalsContainer({
                 label: string;
                 icon: React.ReactNode;
                 iso: string | null;
+                tone?: "ok" | "late";
               }[] = [
-                {
-                  label: "Entrada",
-                  icon: <LogIn size={15} className="text-emerald-500" />,
-                  iso: entrada,
-                },
-                {
-                  label: "Inicio Break",
-                  icon: <Coffee size={15} className="text-amber-500" />,
-                  iso: inicioBreak,
-                },
-                {
-                  label: "Fin Break",
-                  icon: <Coffee size={15} className="text-amber-400" />,
-                  iso: finBreak,
-                },
-                {
-                  label: "Inicio Almuerzo",
-                  icon: <Utensils size={15} className="text-orange-500" />,
-                  iso: inicioAlmuerzo,
-                },
-                {
-                  label: "Fin Almuerzo",
-                  icon: <Utensils size={15} className="text-orange-400" />,
-                  iso: finAlmuerzo,
-                },
-                {
-                  label: "Salida",
-                  icon: <LogOut size={15} className="text-rose-500" />,
-                  iso: salida,
-                },
-              ];
+                  {
+                    label: "Entrada",
+                    icon: <LogIn size={15} className="text-emerald-500" />,
+                    iso: entrada,
+                  },
+                  {
+                    label: "Inicio Break",
+                    icon: <Coffee size={15} className="text-amber-500" />,
+                    iso: inicioBreak,
+                  },
+                  {
+                    label: "Fin Break",
+                    icon: <Coffee size={15} className="text-amber-400" />,
+                    iso: finBreak,
+                    tone: finBreak ? (breakATiempo ? "ok" : "late") : undefined,
+                  },
+                  {
+                    label: "Inicio Almuerzo",
+                    icon: <Utensils size={15} className="text-orange-500" />,
+                    iso: inicioAlmuerzo,
+                  },
+                  {
+                    label: "Fin Almuerzo",
+                    icon: <Utensils size={15} className="text-orange-400" />,
+                    iso: finAlmuerzo,
+                    tone: finAlmuerzo ? (almuerzoATiempo ? "ok" : "late") : undefined,
+                  },
+                  {
+                    label: "Salida",
+                    icon: <LogOut size={15} className="text-rose-500" />,
+                    iso: salida,
+                  },
+                ];
 
               // Filas condicionales: SOLO si tuvieron minutos
               const filasExtra: {
@@ -496,11 +517,14 @@ export function ModalsContainer({
                         </span>
                       </div>
                       <span
-                        className={`text-xs font-black font-mono tabular-nums ${
-                          r.iso
-                            ? "text-slate-800 dark:text-white"
-                            : "text-slate-400 dark:text-slate-500"
-                        }`}
+                        className={`text-xs font-black font-mono tabular-nums ${r.tone === "ok"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : r.tone === "late"
+                              ? "text-red-600 dark:text-red-400"
+                              : r.iso
+                                ? "text-slate-800 dark:text-white"
+                                : "text-slate-400 dark:text-slate-500"
+                          }`}
                       >
                         {formatTimestamp(r.iso)}
                       </span>
@@ -641,11 +665,10 @@ function RecibosHonorariosEmpleadoContent() {
       />
 
       <div
-        className={`rounded-xl border p-4 ${
-          estado.yaEnvio
-            ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
-            : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
-        }`}
+        className={`rounded-xl border p-4 ${estado.yaEnvio
+          ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
+          : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
+          }`}
       >
         <div className="flex items-center justify-between">
           <div>
@@ -657,11 +680,10 @@ function RecibosHonorariosEmpleadoContent() {
             </p>
           </div>
           <div
-            className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${
-              estado.yaEnvio
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
-                : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
-            }`}
+            className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${estado.yaEnvio
+              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
+              : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
+              }`}
           >
             {estado.yaEnvio ? "Enviado" : "Pendiente"}
           </div>
@@ -729,12 +751,11 @@ function RecibosHonorariosEmpleadoContent() {
 
           {uploadMessage && (
             <p
-              className={`text-xs font-bold text-center ${
-                uploadMessage.startsWith("✅") ||
+              className={`text-xs font-bold text-center ${uploadMessage.startsWith("✅") ||
                 uploadMessage === "Recibo subido correctamente"
-                  ? "text-emerald-600"
-                  : "text-red-500"
-              }`}
+                ? "text-emerald-600"
+                : "text-red-500"
+                }`}
             >
               {uploadMessage}
             </p>

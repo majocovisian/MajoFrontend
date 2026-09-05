@@ -73,12 +73,17 @@ export function EquipoFormModal({
 
   const [showAddPanel, setShowAddPanel] = React.useState(false);
   const [addSearch, setAddSearch] = React.useState("");
+  const supervisoresDisponibles = React.useMemo(() => {
+    return (supervisores || []).filter(
+      (s) => !s.tieneEquipo || s.id === equipo?.supervisor?.id,
+    );
+  }, [supervisores, equipo]);
 
   React.useEffect(() => {
     if (!isOpen) return;
     const supId = equipo?.supervisor?.id ?? "";
-    const supExists = supervisores.some((s) => s.id === supId);
-    const resolvedSupId = supExists ? supId : (supervisores[0]?.id ?? "");
+    const supExists = supervisoresDisponibles.some((s) => s.id === supId);
+    const resolvedSupId = supExists ? supId : (supervisoresDisponibles[0]?.id ?? "");
 
     setForm({
       nombre: equipo?.nombre ?? "",
@@ -163,7 +168,7 @@ export function EquipoFormModal({
   }, [empleados, form.miembroIds, addSearch]);
 
   const selectedSupervisor = React.useMemo(() => {
-    return (supervisores || []).find((s) => s.id === form.supervisorId) ?? null;
+    return supervisoresDisponibles.find((s) => s.id === form.supervisorId) ?? null;
   }, [supervisores, form.supervisorId]);
 
   const allEmployeesForCreate = React.useMemo(() => {
@@ -212,31 +217,52 @@ export function EquipoFormModal({
                     alt={selectedSupervisor?.nombre || "Supervisor"}
                   />
                   <AvatarFallback className="bg-[#004a99] text-xs font-black text-white dark:bg-sky-600">
-                    {selectedSupervisor
-                      ? getInitials(selectedSupervisor.nombre)
-                      : "SS"}
+                    {selectedSupervisor ? getInitials(selectedSupervisor.nombre) : "SS"}
                   </AvatarFallback>
                 </Avatar>
                 <Select
                   value={form.supervisorId}
                   onValueChange={(v) => update("supervisorId", v)}
+                  disabled={supervisoresDisponibles.length === 0}
                 >
                   <SelectTrigger className="flex-1 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-                    <SelectValue placeholder="Seleccionar supervisor" />
+                    <SelectValue
+                      placeholder={
+                        supervisoresDisponibles.length === 0
+                          ? (supervisores || []).length === 0
+                            ? "No hay supervisores activos"
+                            : "Todos los supervisores en uso"
+                          : "Seleccionar supervisor"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent className="dark:border-slate-700 dark:bg-slate-950">
-                    {(supervisores || []).map((s) => (
-                      <SelectItem
-                        key={s.id}
-                        value={s.id}
-                        className="text-sm dark:text-white dark:focus:bg-slate-800"
-                      >
-                        {s.nombre}
-                      </SelectItem>
-                    ))}
+                    {supervisoresDisponibles.length === 0 ? (
+                      <div className="px-3 py-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                        {(supervisores || []).length === 0
+                          ? "No hay supervisores activos"
+                          : "Todos los supervisores están en uso"}
+                      </div>
+                    ) : (
+                      supervisoresDisponibles.map((s) => (
+                        <SelectItem
+                          key={s.id}
+                          value={s.id}
+                          className="text-sm dark:text-white dark:focus:bg-slate-800"
+                        >
+                          {s.nombre}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
+              {/* ✅ Ayuda visual cuando no queda nadie libre */}
+              {supervisoresDisponibles.length === 0 && (
+                <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                  Crea un supervisor nuevo o libera un equipo para continuar.
+                </p>
+              )}
             </Field>
             {!isEditing && (
               <Field label="Estado">
@@ -283,6 +309,12 @@ export function EquipoFormModal({
                     ? "Miembros actuales del equipo."
                     : "Selecciona los miembros del equipo."}
                 </p>
+                {/* ✅✅ Aviso cuando intentas crear sin empleados */}
+                {!isEditing && form.miembroIds.length === 0 && (
+                  <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                    ⚠️ Debes seleccionar al menos 1 empleado para crear el equipo.
+                  </p>
+                )}
               </div>
               <span className="rounded-md bg-[#004a99]/10 px-2 py-1 text-xs font-black text-[#004a99] dark:bg-sky-600/20 dark:text-sky-400">
                 {form.miembroIds.length}
@@ -457,13 +489,12 @@ export function EquipoFormModal({
                           key={emp.id}
                           type="button"
                           onClick={() => handleToggleCreate(emp)}
-                          className={`flex w-full items-center gap-3 rounded-md border p-3 text-left transition-colors ${
-                            checked
-                              ? "border-[#004a99]/30 bg-[#004a99]/10 dark:border-sky-600/30 dark:bg-sky-600/10"
-                              : emp.equipoActual
-                                ? "border-amber-200 bg-amber-50/50 hover:border-[#004a99]/20 dark:border-amber-800/30 dark:bg-amber-950/20"
-                                : "border-slate-200 bg-white hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-sky-600/30"
-                          }`}
+                          className={`flex w-full items-center gap-3 rounded-md border p-3 text-left transition-colors ${checked
+                            ? "border-[#004a99]/30 bg-[#004a99]/10 dark:border-sky-600/30 dark:bg-sky-600/10"
+                            : emp.equipoActual
+                              ? "border-amber-200 bg-amber-50/50 hover:border-[#004a99]/20 dark:border-amber-800/30 dark:bg-amber-950/20"
+                              : "border-slate-200 bg-white hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-sky-600/30"
+                            }`}
                         >
                           <Avatar className="h-10 w-10 shrink-0 border border-slate-200 dark:border-slate-700">
                             <AvatarImage
@@ -471,11 +502,10 @@ export function EquipoFormModal({
                               alt={emp.nombre}
                             />
                             <AvatarFallback
-                              className={`text-xs font-black ${
-                                checked
-                                  ? "bg-[#004a99] text-white dark:bg-sky-600"
-                                  : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                              }`}
+                              className={`text-xs font-black ${checked
+                                ? "bg-[#004a99] text-white dark:bg-sky-600"
+                                : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                                }`}
                             >
                               {getInitials(emp.nombre)}
                             </AvatarFallback>
@@ -525,7 +555,11 @@ export function EquipoFormModal({
           <Button
             className="bg-[#004a99] font-black uppercase text-white hover:bg-[#003a7a] rounded-lg text-sm dark:bg-sky-600 dark:hover:bg-sky-700"
             onClick={() => onSave(form)}
-            disabled={!form.nombre.trim()}
+            disabled={
+              !form.nombre.trim() ||
+              !form.supervisorId ||
+              (!isEditing && form.miembroIds.length === 0)
+            }
           >
             {isEditing ? "Guardar Cambios" : "Crear Equipo"}
           </Button>

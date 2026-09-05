@@ -101,8 +101,10 @@ export function AdminEquipos({ canManage = true }: Props) {
       await createEquipo(input);
       setSuccessMsg("Equipo creado correctamente");
       setIsCreateOpen(false);
-    } catch {
-      setErrorMsg("Error al crear el equipo");
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.message || "Error al crear el equipo",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -114,8 +116,10 @@ export function AdminEquipos({ canManage = true }: Props) {
       await updateEquipo(id, input);
       setSuccessMsg("Equipo actualizado correctamente");
       setEditEquipo(null);
-    } catch {
-      setErrorMsg("Error al actualizar el equipo");
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.message || "Error al actualizar el equipo",
+      );
     } finally {
       setActionLoading(false);
     }

@@ -164,8 +164,15 @@ export function ModalsContainer({
     <>
       {/* MODAL DOCUMENTOS */}
       <Dialog open={showDocs} onOpenChange={setShowDocs}>
-        <DialogContent className="max-w-2xl bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-xl shadow-2xl p-6">
-          <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
+        <DialogContent
+          className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-y-auto overflow-x-hidden"
+          style={{
+            width: "min(640px, calc(100vw - 2rem))",
+            maxWidth: "min(640px, calc(100vw - 2rem))",
+            maxHeight: "85vh",
+          }}
+        >
+          <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4 pr-8">
             <DialogTitle className="text-xl font-black text-sky-600 dark:text-[#00e5ff] flex items-center gap-2">
               <FileText size={24} /> Gestion de Documentos Personales
             </DialogTitle>
@@ -174,7 +181,8 @@ export function ModalsContainer({
               de trabajo oficiales.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 my-4 max-h-[250px] overflow-y-auto pr-1">
+
+          <div className="space-y-4 my-4">
             <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
               Mis Documentos Registrados ({documentsList.length})
             </h4>
@@ -182,35 +190,31 @@ export function ModalsContainer({
               {documentsList.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex justify-between items-center bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg p-3 hover:shadow-sm transition-shadow"
+                  className="flex items-center gap-3 bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-[#243049] rounded-lg p-3 hover:shadow-sm transition-shadow"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-sky-100 dark:bg-sky-950/40 rounded-lg text-sky-600 dark:text-sky-400">
-                      <FileText size={18} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-white truncate max-w-[250px]">
-                        {doc.nombre ?? doc.name ?? doc.nombre_archivo}
-                      </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
-                        {doc.categoria ?? doc.category ?? "Documento"} · {doc.tamano ?? doc.size ?? ""} · Subido el {doc.fecha ?? doc.date ?? ""}
-                      </p>
-                    </div>
+                  <div className="p-2 bg-sky-100 dark:bg-sky-950/40 rounded-lg text-sky-600 dark:text-sky-400 shrink-0">
+                    <FileText size={18} />
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        const url = doc.url ?? doc.ruta_archivo;
-                        if (url) window.open(url, "_blank", "noopener,noreferrer");
-                      }}
-                      className="text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-[#00e5ff] hover:bg-slate-100 dark:hover:bg-[#1a2336] h-8 w-8 rounded-lg cursor-pointer"
-                      title="Descargar documento"
-                    >
-                      <Download size={16} />
-                    </Button>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                      {doc.nombre ?? doc.name ?? doc.nombre_archivo}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold break-words">
+                      {doc.categoria ?? doc.category ?? "Documento"} · {doc.tamano ?? doc.size ?? ""} · Subido el {doc.fecha ?? doc.date ?? ""}
+                    </p>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      const url = doc.url ?? doc.ruta_archivo;
+                      if (url) window.open(url, "_blank", "noopener,noreferrer");
+                    }}
+                    className="shrink-0 text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-[#00e5ff] hover:bg-slate-100 dark:hover:bg-[#1a2336] h-8 w-8 rounded-lg cursor-pointer"
+                    title="Descargar documento"
+                  >
+                    <Download size={16} />
+                  </Button>
                 </div>
               ))}
               {documentsList.length === 0 && (
@@ -222,7 +226,9 @@ export function ModalsContainer({
               )}
             </div>
           </div>
+
           <Separator className="bg-slate-200 dark:bg-[#243049] my-2" />
+
           {logic.userRole === "supervisor" && (
             <div className="space-y-4">
               <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
@@ -533,12 +539,12 @@ export function ModalsContainer({
                       </div>
                       <span
                         className={`text-xs font-black font-mono tabular-nums ${r.tone === "ok"
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : r.tone === "late"
-                              ? "text-red-600 dark:text-red-400"
-                              : r.iso
-                                ? "text-slate-800 dark:text-white"
-                                : "text-slate-400 dark:text-slate-500"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : r.tone === "late"
+                            ? "text-red-600 dark:text-red-400"
+                            : r.iso
+                              ? "text-slate-800 dark:text-white"
+                              : "text-slate-400 dark:text-slate-500"
                           }`}
                       >
                         {!r.iso && r.sinUso ? (
@@ -681,8 +687,8 @@ function RecibosHonorariosEmpleadoContent() {
 
       <div
         className={`rounded-xl border p-4 ${estado.yaEnvio
-            ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
-            : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
+          ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30"
+          : "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
           }`}
       >
         <div className="flex items-center justify-between">
@@ -696,8 +702,8 @@ function RecibosHonorariosEmpleadoContent() {
           </div>
           <div
             className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${estado.yaEnvio
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
-                : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
+              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400"
+              : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
               }`}
           >
             {estado.yaEnvio ? "Enviado" : "Pendiente"}
@@ -759,8 +765,8 @@ function RecibosHonorariosEmpleadoContent() {
           {uploadMessage && (
             <p
               className={`text-xs font-bold text-center ${uploadMessage.startsWith("✅") || uploadMessage === "Recibo subido correctamente"
-                  ? "text-emerald-600"
-                  : "text-red-500"
+                ? "text-emerald-600"
+                : "text-red-500"
                 }`}
             >
               {uploadMessage}

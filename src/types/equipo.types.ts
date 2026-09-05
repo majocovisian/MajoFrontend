@@ -27,6 +27,7 @@ export interface SupervisorEquipo {
   telefono: string;
   avatar: string;
   tipoEmpleado?: string;
+  tieneEquipo?: boolean;
 }
 
 export interface MiembroEquipoDetalle {

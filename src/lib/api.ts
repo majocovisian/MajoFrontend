@@ -16,6 +16,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Response Interceptor
+// Response Interceptor
 api.interceptors.response.use(
   (response) => {
     // CRÍTICO: No desempaquetar respuestas OPTIONS (preflight CORS)
@@ -25,13 +26,22 @@ api.interceptors.response.use(
     return response.data; // Desempaquetar solo peticiones reales (POST/GET)
   },
   (error) => {
-    if (
-      typeof window !== "undefined" &&
-      !window.location.pathname.startsWith("/login") &&
-      !window.location.pathname.startsWith("/register")
-    ) {
-      window.location.href = "/login";
+    const status = error.response?.status;
+
+    // ✅ SOLUCIÓN: Solo redirigir al login si es un error REAL de sesión (401 o 403)
+    if (status === 401 || status === 403) {
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.startsWith("/login") &&
+        !window.location.pathname.startsWith("/register")
+      ) {
+        window.location.href = "/login";
+      }
     }
+
+    // ✅ Para errores 400, 409 (nombre duplicado), 500, etc., 
+    // simplemente rechazamos la promesa. Así, tu componente AdminEquipos.tsx 
+    // puede capturarlo en el `catch` y mostrar la alerta roja.
     return Promise.reject(error);
   },
 );

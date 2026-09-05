@@ -269,7 +269,7 @@ export function ModalsContainer({
               </div>
             </div>
           )}
-        </DialogContent>
+        </DialogContent> 
       </Dialog> 
 
       {/* MODAL RECIBOS POR HONORARIOS */}

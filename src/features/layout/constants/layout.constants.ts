@@ -58,12 +58,12 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         href: "/menu_principal",
         roles: ["admin", "supervisor", "empleado", "practicante"],
       },
-      /* {
+      {
         icon: FileText,
-        label: "Comunicaciones",
+        label: "Anuncios",
         href: "/noticias",
-        roles: ["empleado", "practicante"],
-      }, */
+        roles:  ["admin", "supervisor", "empleado", "practicante"],
+      },
       {
         icon: Calendar,
         label: "Reporte Diario",

@@ -145,4 +145,21 @@ export const noticiasService = {
     if (!res.ok) throw new Error("Error al registrar reacción");
     return res.json();
   },
+
+
+  deleteChiste: async (id: number | string): Promise<void> => {
+    const res = await fetch(`${API_URL}/noticias/chistes/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al eliminar el chiste");
+  },
+
+  deleteAllChistes: async (): Promise<void> => {
+    const res = await fetch(`${API_URL}/noticias/chistes/todos/borrar`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al eliminar todos los chistes");
+  },
 };

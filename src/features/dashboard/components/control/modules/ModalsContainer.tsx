@@ -270,7 +270,7 @@ export function ModalsContainer({
             </div>
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog> 
 
       {/* MODAL RECIBOS POR HONORARIOS */}
       <Dialog open={showReceipts} onOpenChange={setShowReceipts}>

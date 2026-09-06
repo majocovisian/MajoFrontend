@@ -114,3 +114,16 @@ export type ShiftState =
   | "BREAK"
   | "LUNCH"
   | "ENDED";
+
+export interface EmployeeAttendanceState {
+  shiftState: ShiftState;
+  entradaStamp: string | null;
+  salidaStamp: string | null;
+  entradaTime?: number;
+  salidaTime?: number;
+  breakTime: number;
+  lunchTime: number;
+  bathTime: number;
+  overtimeSeconds?: number;
+  history: unknown[];
+}

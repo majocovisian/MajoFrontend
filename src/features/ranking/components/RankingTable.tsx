@@ -14,21 +14,27 @@ interface Props {
   tipo: TipoRanking;
 }
 
-export function RankingTable({ data, tipo }: Props) {
+export const RankingTable = React.memo(function RankingTable({ data, tipo }: Props) {
   const [search, setSearch] = React.useState("");
   const [areaFilter, setAreaFilter] = React.useState("todas");
 
-  const areas = ["todas", ...Array.from(new Set(data.map(d => d.area)))];
+  // ✅ Memoizados: no se recalculan en cada render
+  const areas = React.useMemo(
+    () => ["todas", ...Array.from(new Set(data.map((d) => d.area)))],
+    [data],
+  );
 
-  const filtered = data.filter(item => {
+  const filtered = React.useMemo(() => {
     const term = search.toLowerCase();
-    const matchSearch = [item.nombre, item.cargo, item.area, item.tipoEmpleado]
-      .join(" ")
-      .toLowerCase()
-      .includes(term);
-    const matchArea = areaFilter === "todas" || item.area === areaFilter;
-    return matchSearch && matchArea;
-  });
+    return data.filter((item) => {
+      const matchSearch = [item.nombre, item.cargo, item.area, item.tipoEmpleado]
+        .join(" ")
+        .toLowerCase()
+        .includes(term);
+      const matchArea = areaFilter === "todas" || item.area === areaFilter;
+      return matchSearch && matchArea;
+    });
+  }, [data, search, areaFilter]);
 
   return (
     <div className="space-y-3">
@@ -142,4 +148,4 @@ export function RankingTable({ data, tipo }: Props) {
       </Card>
     </div>
   );
-}
+});

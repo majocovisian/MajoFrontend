@@ -12,7 +12,7 @@ interface ComisionKpisProps {
   data: KpiItem[];
 }
 
-export function ComisionKpis({ data }: ComisionKpisProps) {
+export const ComisionKpis = React.memo(function ComisionKpis({ data }: ComisionKpisProps) {
   return (
     <>
       {data.map((kpi, index) => (
@@ -37,4 +37,4 @@ export function ComisionKpis({ data }: ComisionKpisProps) {
       ))}
     </>
   );
-}
+});

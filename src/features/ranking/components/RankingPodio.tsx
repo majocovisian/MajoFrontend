@@ -122,7 +122,7 @@ interface RankingPodioProps {
   top3: EntradaRankingExtended[];
 }
 
-export function RankingPodio({ top3 }: RankingPodioProps) {
+export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPodioProps) {
   const [isDarkMode, setIsDarkMode] = React.useState(false);
 
   React.useEffect(() => {
@@ -263,4 +263,4 @@ export function RankingPodio({ top3 }: RankingPodioProps) {
       <div className="h-3 bg-gradient-to-r from-transparent via-slate-300 to-transparent rounded-full mx-8 shadow-md dark:via-white/20" />
     </div>
   );
-}
+});

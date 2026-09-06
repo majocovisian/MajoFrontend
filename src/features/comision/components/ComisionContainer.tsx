@@ -5,7 +5,6 @@ import { AdminComisionView } from "./AdminComisionView";
 import { SupervisorComisionView } from "./SupervisorComisionView";
 import { EmpleadoComisionView } from "./EmpleadoComisionView";
 import { useSession } from "@/features/auth/hooks/useSession";
-import { useClock } from "@/features/dashboard/hooks/useClock";
 
 type Rol = "ADMIN" | "SUPERVISOR" | "EMPLEADO";
 
@@ -15,26 +14,58 @@ const mapRoleToRol = (role: string | null): Rol => {
       return "ADMIN";
     case "supervisor":
       return "SUPERVISOR";
-    case "empleado":
-      return "EMPLEADO";
     default:
       return "EMPLEADO";
   }
 };
 
+/* ✅✅ RELOJ AISLADO: solo este componente tickea cada segundo.
+   Antes, useClock() re-renderizaba TODO el módulo (tablas, KPIs, modales) 1 vez/s. */
+const RelojComisiones = React.memo(function RelojComisiones() {
+  const [now, setNow] = React.useState(() => new Date());
+
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const formattedTime = now
+    .toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
+  const formattedDate = now.toLocaleDateString("es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <div className="text-right">
+      <p suppressHydrationWarning className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
+        {formattedTime}
+      </p>
+      <p suppressHydrationWarning className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400">
+        {formattedDate}
+      </p>
+    </div>
+  );
+});
+
 export function ComisionContainer() {
   const { getRole, getUser } = useSession();
+  const [mounted, setMounted] = React.useState(false);
+
   const userRole = getRole() ?? "empleado";
   const rol = mapRoleToRol(userRole);
   const user = getUser();
-  const { formattedTime, formattedDate } = useClock();
 
-  const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
-  const renderView = () => {
+  // ✅ La vista se crea SOLO cuando cambia el rol/usuario (no en cada render)
+  const view = React.useMemo(() => {
     switch (rol) {
       case "ADMIN":
         return <AdminComisionView role={userRole} userId={user?.id} />;
@@ -43,26 +74,25 @@ export function ComisionContainer() {
       default:
         return <EmpleadoComisionView />;
     }
-  };
+  }, [rol, userRole, user?.id]);
 
-  const getTitle = () => {
-    if (rol === "ADMIN") return "Comisiones y Bonos";
-    if (rol === "SUPERVISOR") return "Comisiones";
-    return "Mis Comisiones";
-  };
-
-  const getSubtitle = () => {
-    if (rol === "ADMIN") return "Vista de comisiones y bonos";
-    if (rol === "SUPERVISOR") return "Supervisión de comisiones de mi equipo";
-    return "Detalle de mis comisiones personales";
-  };
+  const title =
+    rol === "ADMIN"
+      ? "Comisiones y Bonos"
+      : rol === "SUPERVISOR"
+        ? "Comisiones"
+        : "Mis Comisiones";
+  const subtitle =
+    rol === "ADMIN"
+      ? "Vista de comisiones y bonos"
+      : rol === "SUPERVISOR"
+        ? "Supervisión de comisiones de mi equipo"
+        : "Detalle de mis comisiones personales";
 
   if (!mounted) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-900">
-        <p className="text-gray-400 dark:text-slate-500 font-medium">
-          Cargando...
-        </p>
+        <p className="text-gray-400 dark:text-slate-500 font-medium">Cargando...</p>
       </div>
     );
   }
@@ -76,29 +106,21 @@ export function ComisionContainer() {
               <Receipt size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
                 Panel principal
               </p>
               <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] dark:text-white md:text-3xl">
-                {getTitle()}
+                {title}
               </h1>
               <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-                {getSubtitle()}
+                {subtitle}
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] dark:text-white tabular-nums md:text-3xl">
-              {formattedTime}
-            </p>
-            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400">
-              {formattedDate}
-            </p>
-          </div>
+          <RelojComisiones />
         </header>
       </div>
-
-      {renderView()}
+      {view}
     </div>
   );
 }

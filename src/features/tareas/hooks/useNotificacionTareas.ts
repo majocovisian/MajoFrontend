@@ -71,14 +71,14 @@ export function useNotificacionTareas(userId?: string | number) {
           : `${nombreEmpleado} recibió "${tarea.titulo}"`;
 
         toast.success(titulo, {
-          description,
+          description: descripcion,
           duration: 5000,
         });
         push({
           id: Date.now(),
           kind: "tarea",
           title: soyAsignado ? "TAREA ASIGNADA" : "TAREA CREADA",
-          description,
+          description: descripcion,
           read: false,
           createdAt: "AHORA",
           href: "/tareas",
@@ -92,12 +92,12 @@ export function useNotificacionTareas(userId?: string | number) {
 
         const titulo = "▶️ Tarea iniciada";
         const descripcion = `${nombreEmpleado} inició "${tarea.titulo}".`;
-        toast.info(titulo, { description, duration: 5000 });
+        toast.info(titulo, { description: descripcion, duration: 5000 });
         push({
           id: Date.now(),
           kind: "tarea",
           title: "TAREA INICIADA",
-          description,
+          description: descripcion,
           read: false,
           createdAt: "AHORA",
           href: "/tareas",

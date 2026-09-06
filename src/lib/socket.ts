@@ -1,6 +1,7 @@
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
+const SOCKET_URL =
+  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
 
 let socketHorarios: Socket | null = null;
 let socketFeriados: Socket | null = null;
@@ -13,7 +14,6 @@ let socketHonorarios: Socket | null = null;
 let socketPerfiles: Socket | null = null;
 let socketJustificaciones: Socket | null = null;
 let socketEquipos: Socket | null = null;
-let socketChat: Socket | null = null;
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -30,12 +30,13 @@ function getToken(): string | null {
   }
 }
 
+// Opciones GLOBALES (con token para TODOS los módulos restantes)
 const options = {
   transports: ["websocket", "polling"],
   withCredentials: false,
   reconnection: true,
   reconnectionDelay: 1000,
-  reconnectionAttempts: 5,
+  reconnectionAttempts: Infinity,
   auth: { token: getToken() },
   query: { token: getToken() },
 };
@@ -160,17 +161,6 @@ export const getSocketEquipos = (): Socket | null => {
   return socketEquipos;
 };
 
-export const getSocketChat = (): Socket | null => {
-  if (typeof window === "undefined") return null;
-  if (!socketChat) {
-    socketChat = io(SOCKET_URL, options);
-    socketChat.on("connect_error", (err) => {
-      console.error("[socket:chat] error:", err.message);
-    });
-  }
-  return socketChat;
-};
-
 export const disconnectSockets = () => {
   socketHorarios?.disconnect();
   socketHorarios = null;
@@ -194,8 +184,6 @@ export const disconnectSockets = () => {
   socketJustificaciones = null;
   socketEquipos?.disconnect();
   socketEquipos = null;
-  socketChat?.disconnect();
-  socketChat = null;
 };
 
 export const initSocket = getSocket;
@@ -235,9 +223,6 @@ if (typeof window !== "undefined") {
     },
     get equipos() {
       return socketEquipos;
-    },
-    get chat() {
-      return socketChat;
     },
   };
 }

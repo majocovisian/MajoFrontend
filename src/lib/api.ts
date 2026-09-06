@@ -25,7 +25,10 @@ api.interceptors.response.use(
     return response.data; // Desempaquetar solo peticiones reales (POST/GET)
   },
   (error) => {
+    // 🔥 CAMBIO AQUÍ: Solo redirigir si es un 401 (Token expirado o sesión inválida)
+    // Los 400 (error de validación) y 403 (sin permisos del chat) NO redirigen
     if (
+      error.response?.status === 401 &&
       typeof window !== "undefined" &&
       !window.location.pathname.startsWith("/login") &&
       !window.location.pathname.startsWith("/register")

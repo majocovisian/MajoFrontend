@@ -17,14 +17,13 @@ export const NoticiaBanner = ({ noticias, onVerBases }: NoticiaBannerProps) => {
     const hoy = new Date();
     const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
 
-    // 1. Filtrar noticias vigentes (activas y sin vencer)
+   // 1. Filtrar noticias vigentes (activas y sin vencer)
     const noticiasVigentes = noticias.filter((n) => {
       const estaActiva = n.activa !== false;
       if (!estaActiva) return false;
 
       if (!n.fechaVencimiento) return true;
 
-      // Normalizar fecha de vencimiento a YYYY-MM-DD
       const fechaVencStr = n.fechaVencimiento.includes("T")
         ? n.fechaVencimiento.split("T")[0]
         : n.fechaVencimiento;
@@ -34,33 +33,11 @@ export const NoticiaBanner = ({ noticias, onVerBases }: NoticiaBannerProps) => {
 
     if (noticiasVigentes.length === 0) return null;
 
-    // 2. Ordenar mediante el algoritmo de relevancia:
-    //    1. Prioridad Alta > Media > Baja
-    //    2. Proximidad a vencer
-    //    3. Recién creadas
+    // 2. Ordenar para que el anuncio recién creado aparezca primero
     return noticiasVigentes.sort((a, b) => {
-      // Peso según importancia
-      const pesoImportancia = (imp?: string) => {
-        if (imp === "Alta") return 3;
-        if (imp === "Media") return 2;
-        return 1;
-      };
-
-      const diffImportancia = pesoImportancia(b.importancia) - pesoImportancia(a.importancia);
-      if (diffImportancia !== 0) return diffImportancia;
-
-      // Si tienen la misma importancia, comparar por vencimiento más próximo
-      if (a.fechaVencimiento && b.fechaVencimiento) {
-        const dateA = new Date(a.fechaVencimiento).getTime();
-        const dateB = new Date(b.fechaVencimiento).getTime();
-        if (dateA !== dateB) return dateA - dateB; // El más cercano primero
-      } else if (a.fechaVencimiento) {
-        return -1; // A tiene vencimiento definido, va primero
-      } else if (b.fechaVencimiento) {
-        return 1;
+      if (a.createdAt && b.createdAt) {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       }
-
-      // Fallback: Mostrar el recién creado (por id o createdAt)
       return (b.id ?? 0) - (a.id ?? 0);
     })[0];
   }, [noticias]);

@@ -25,7 +25,7 @@ import { useClock } from "@/hooks/use-clock";
 import { NoticiaBanner } from "./NoticiaBanner";
 import { CarruselEmpleados } from "./CarruselEmpleados";
 import { NoticiaJokes } from "./NoticiaJokes";
-import { RuletaNoticias } from "./RuletaNoticias";
+
 import {
   BasesModal,
   AdminNoticiasModal,
@@ -352,8 +352,7 @@ export function NoticiaContainer() {
         </div>
       </div>
 
-      {/* RULETA DE NOTICIAS EXTERNAS */}
-      <RuletaNoticias />
+      
 
       {/* SECCIÓN HUMOR Y CHISTES */}
       <div className="flex flex-col lg:flex-row gap-6">

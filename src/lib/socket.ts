@@ -27,7 +27,7 @@ const buildOptions = () => ({
   withCredentials: false,
   reconnection: true,
   reconnectionDelay: 1000,
-  reconnectionAttempts: 5,
+  reconnectionAttempts: Infinity,
   auth: { token: getToken() },
   query: { token: getToken() },
 });

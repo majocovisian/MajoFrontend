@@ -1,422 +1,654 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { io, type Socket } from "socket.io-client";
-import {
-  chatService,
-  BASE_BACKEND,
-  type MensajeBackend,
-} from "../services/chatService";
-import { playNotificationSound } from "@/lib/notification-sound";
-import type { ChatContact, ChatMessage, TipoChat } from "@/types/chat.types";
+/* eslint-disable react-compiler/react-compiler */
+"use client";
 
-type ChatItem = ChatContact & { draft?: boolean };
+import { useState, useEffect, useCallback, useRef } from "react";
+import { chatService } from "../services/chat.service";
+import { useChatSocket } from "./useChatSocket";
+import { useChatNotifications } from "./useChatNotifications";
+import { useSession } from "@/features/auth/hooks/useSession";
+import type {
+  Conversacion,
+  Mensaje,
+  Reaccion,
+  CrearMensajeDto,
+  CrearConversacionDto,
+} from "../types/chat.types";
 
-export function useChat(tipo: TipoChat) {
-  const [conversations, setConversations] = useState<ChatContact[]>([]);
-  const [directory, setDirectory] = useState<ChatContact[]>([]);
-  const [activeChat, setActiveChatState] = useState<ChatItem | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [busqueda, setBusqueda] = useState("");
-  const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [respondiendoA, setRespondiendoA] = useState<ChatMessage | null>(null);
-  const [muted, setMutedState] = useState(false);
+export function useChat() {
+  const { getUser } = useSession();
+  const usuarioActual = getUser();
+  const userId = usuarioActual?.id ?? 0;
 
-  // Cargar preferencia de silenciado guardada
+  const [conversaciones, setConversaciones] = useState<Conversacion[]>([]);
+  const [mensajes, setMensajes] = useState<Mensaje[]>([]);
+  const [conversacionActiva, setConversacionActiva] =
+    useState<Conversacion | null>(null);
+  const [cargando, setCargando] = useState(false);
+  const [cargandoMensajes, setCargandoMensajes] = useState(false);
+  const [esAdmin, setEsAdmin] = useState(false);
+  const [usuariosEscribiendo, setUsuariosEscribiendo] = useState<
+    Record<number, number[]>
+  >({});
+  const [usuariosEnLinea, setUsuariosEnLinea] = useState<Set<number>>(
+    new Set(),
+  );
+
+  const paginaRef = useRef(1);
+  const conversacionActivaIdRef = useRef<number | null>(null);
+
+  const {
+    reproducirSonido,
+    solicitarPermisoNotificaciones,
+    mostrarNotificacion,
+  } = useChatNotifications();
+
   useEffect(() => {
-    const saved = localStorage.getItem("chat:muted");
-    if (saved !== null) setMutedState(saved === "true");
+    conversacionActivaIdRef.current = conversacionActiva?.id ?? null;
+  }, [conversacionActiva]);
+
+  // --- CARGA DE CONVERSACIONES ---
+  const cargarConversaciones = useCallback(async () => {
+    if (!userId || userId === 0) {
+      setCargando(false);
+      return [];
+    }
+
+    setCargando(true);
+    try {
+      // ✅ FIX: Sin idEmpleado, el backend lo obtiene del token JWT
+      const data = await chatService.obtenerConversaciones();
+      const ordenadas = data.sort((a, b) => {
+        if (a.fijado && !b.fijado) return -1;
+        if (!a.fijado && b.fijado) return 1;
+        const fechaA = a.ultimo_mensaje?.creado_en ?? "";
+        const fechaB = b.ultimo_mensaje?.creado_en ?? "";
+        return fechaB.localeCompare(fechaA);
+      });
+      setConversaciones(ordenadas);
+      return ordenadas;
+    } catch (error) {
+      console.error("Error cargando conversaciones:", error);
+      return [];
+    } finally {
+      setCargando(false);
+    }
+  }, [userId]);
+
+  const handlePermisoAdminActualizado = useCallback(() => {
+    cargarConversaciones();
+  }, [cargarConversaciones]);
+
+  // --- MANEJO DE EVENTOS SOCKET ---
+  const handleNuevoMensaje = useCallback(
+    (mensaje: Mensaje) => {
+      const idActiva = conversacionActivaIdRef.current;
+
+      if (mensaje.id_conversacion === idActiva) {
+        setMensajes((prev) => {
+          if (prev.some((m) => m.id === mensaje.id)) return prev;
+          return [...prev, mensaje];
+        });
+      }
+
+      setConversaciones((prev) => {
+        const existe = prev.find((c) => c.id === mensaje.id_conversacion);
+
+        if (!existe) {
+          setTimeout(() => cargarConversaciones(), 0);
+          return prev;
+        }
+
+        const updated = prev.map((c) =>
+          c.id === mensaje.id_conversacion
+            ? {
+                ...c,
+                ultimo_mensaje: mensaje,
+                no_leidos: c.id === idActiva ? 0 : c.no_leidos + 1,
+              }
+            : c,
+        );
+        return updated.sort((a, b) => {
+          if (a.fijado && !b.fijado) return -1;
+          if (!a.fijado && b.fijado) return 1;
+          const fechaA = a.ultimo_mensaje?.creado_en ?? "";
+          const fechaB = b.ultimo_mensaje?.creado_en ?? "";
+          return fechaB.localeCompare(fechaA);
+        });
+      });
+
+      if (mensaje.id_remitente !== userId) {
+        const conversacion = conversaciones.find(
+          (c) => c.id === mensaje.id_conversacion,
+        );
+        if (!conversacion?.notificaciones_activas) {
+          reproducirSonido();
+          const nombre =
+            `${mensaje.remitente.usuario_detalle?.nombres ?? ""} ${mensaje.remitente.usuario_detalle?.apellidos ?? ""}`.trim();
+          mostrarNotificacion(nombre, mensaje.texto ?? "📎 Archivo adjunto");
+        }
+      }
+    },
+    [
+      userId,
+      conversaciones,
+      reproducirSonido,
+      mostrarNotificacion,
+      cargarConversaciones,
+    ],
+  );
+
+  const handleMensajeActualizado = useCallback((mensaje: Mensaje) => {
+    setMensajes((prev) => prev.map((m) => (m.id === mensaje.id ? mensaje : m)));
   }, []);
 
-  const setMuted = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
-    const nextValue = typeof value === "function" ? value(muted) : value;
-    setMutedState(nextValue);
-    try {
-      localStorage.setItem("chat:muted", String(nextValue));
-    } catch {}
-  }, [muted]);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const myId = useRef<number | null>(null);
-
-  // Refs para acceder a valores actuales dentro de callbacks del socket sin recrearlos
-  const activeRef = useRef<ChatItem | null>(null);
-  const mutedRef = useRef(muted);
-
-  // ✅ FIX: Actualizar refs dentro de useEffect para evitar el error "Cannot update ref during render"
-  useEffect(() => {
-    activeRef.current = activeChat;
-  }, [activeChat]);
-
-  useEffect(() => {
-    mutedRef.current = muted;
-  }, [muted]);
-
-  const mapMensaje = useCallback(
-    (m: MensajeBackend): ChatMessage => ({
-      id: m.id,
-      texto: m.anulado ? "🚫 Mensaje anulado" : m.texto,
-      remitente: m.remitenteId === myId.current ? "usuario" : "majo",
-      hora: m.hora,
-      editado: m.editado,
-      anulado: m.anulado,
-      fijado: m.fijado,
-      respuestaA: m.respuestaA,
-      adjuntos: (m.adjuntos ?? []) as ChatMessage["adjuntos"],
-      reacciones: m.reacciones,
-    }),
+  const handleMensajeLeido = useCallback(
+    (data: {
+      id_conversacion: number;
+      id_mensaje: number;
+      id_empleado: number;
+    }) => {
+      setConversaciones((prev) =>
+        prev.map((c) =>
+          c.id === data.id_conversacion
+            ? { ...c, ultimo_mensaje_leido_id: data.id_mensaje }
+            : c,
+        ),
+      );
+    },
     [],
   );
 
-  const reloadConversations = useCallback(() => {
-    chatService
-      .getConversaciones()
-      .then(setConversations)
-      .catch(() => {});
-  }, []);
-
-  // 🔌 Carga inicial + Socket
-  useEffect(() => {
-    let vivo = true;
-    let socket: Socket | null = null;
-
-    Promise.all([chatService.getConversaciones(), chatService.getContacts()])
-      .then(([convs, dir]) => {
-        if (!vivo) return;
-        myId.current = Number(dir.miId) || null;
-        setConversations(convs);
-        setDirectory(dir.contactos ?? []);
-
-        socket = io(BASE_BACKEND, {
-          query: { userId: String(myId.current ?? "") },
-        });
-
-        socket.on("connect", () =>
-          console.log("[chat] 🔌 socket conectado:", socket?.id),
-        );
-
-        // Escuchar nuevos mensajes
-        socket.on("chat:mensaje_nuevo", ({ conversacionId, mensaje }: any) => {
-          const m = mapMensaje(mensaje as MensajeBackend);
-          const activo =
-            activeRef.current &&
-            !activeRef.current.draft &&
-            activeRef.current.id === conversacionId;
-
-          if (activo) {
-            // Estás en el chat -> actualizar lista sin sonar, y subirla al tope
-            setMessages((prev) =>
-              prev.some((x) => x.id === m.id) ? prev : [...prev, m],
-            );
-            setConversations((prev) => {
-              const idx = prev.findIndex((c) => c.id === conversacionId);
-              if (idx === -1) return prev;
-              const actualizada = { ...prev[idx], lastMessage: m.texto };
-              const resto = prev.filter((_, i) => i !== idx);
-              return [actualizada, ...resto];
-            });
-          } else {
-            // No estás en el chat -> SONAR 🔊, aumentar contador y subirla al tope
-            if (!mutedRef.current) playNotificationSound("mensaje");
-
-            setConversations((prev) => {
-              const idx = prev.findIndex((c) => c.id === conversacionId);
-              if (idx === -1) {
-                setTimeout(reloadConversations, 300);
-                return prev;
-              }
-              const actualizada = {
-                ...prev[idx],
-                lastMessage: m.texto,
-                unread: (prev[idx].unread ?? 0) + 1,
-              };
-              const resto = prev.filter((_, i) => i !== idx);
-              return [actualizada, ...resto];
-            });
-          }
-        });
-
-        // Escuchar ediciones
-        socket.on("chat:mensaje_editado", (mensaje: any) => {
-          setMessages((prev) =>
-            prev.map((x) =>
-              x.id === mensaje.id
-                ? { ...x, texto: mensaje.texto, editado: true }
-                : x,
+  const handleUsuarioEscribiendo = useCallback(
+    (data: { idEmpleado: number; id_conversacion: number }) => {
+      if (data.idEmpleado === userId) return;
+      setUsuariosEscribiendo((prev) => {
+        const actuales = prev[data.id_conversacion] ?? [];
+        if (!actuales.includes(data.idEmpleado)) {
+          return {
+            ...prev,
+            [data.id_conversacion]: [...actuales, data.idEmpleado],
+          };
+        }
+        return prev;
+      });
+      setTimeout(() => {
+        setUsuariosEscribiendo((prev) => {
+          const actuales = prev[data.id_conversacion] ?? [];
+          return {
+            ...prev,
+            [data.id_conversacion]: actuales.filter(
+              (id) => id !== data.idEmpleado,
             ),
-          );
+          };
         });
-
-        // Escuchar anulaciones
-        socket.on("chat:mensaje_anulado", (mensaje: any) => {
-          setMessages((prev) =>
-            prev.map((x) =>
-              x.id === mensaje.id
-                ? { ...x, anulado: true, texto: "🚫 Mensaje anulado" }
-                : x,
-            ),
-          );
-        });
-
-        // Escuchar eliminaciones
-        socket.on("chat:mensaje_eliminado", ({ id }: any) => {
-          setMessages((prev) => prev.filter((m) => m.id !== id));
-        });
-
-        // Escuchar fijados/desfijados
-        socket.on("chat:mensaje_fijado", (mensaje: any) => {
-          setMessages((prev) =>
-            prev.map((x) =>
-              x.id === mensaje.id ? { ...x, fijado: mensaje.fijado } : x,
-            ),
-          );
-        });
-
-        // Escuchar reacciones agregadas
-        socket.on("chat:reaccion_agregada", ({ idMensaje, emoji }: any) => {
-          setMessages((prev) =>
-            prev.map((m) => {
-              if (m.id !== idMensaje) return m;
-              const reacciones = { ...(m.reacciones || {}) };
-              reacciones[emoji] = (reacciones[emoji] || 0) + 1;
-              return { ...m, reacciones };
-            }),
-          );
-        });
-
-        // Escuchar reacciones eliminadas
-        socket.on("chat:reaccion_eliminada", ({ idMensaje, emoji }: any) => {
-          setMessages((prev) =>
-            prev.map((m) => {
-              if (m.id !== idMensaje) return m;
-              const reacciones = { ...(m.reacciones || {}) };
-              if (reacciones[emoji]) {
-                reacciones[emoji] -= 1;
-                if (reacciones[emoji] <= 0) delete reacciones[emoji];
-              }
-              return { ...m, reacciones };
-            }),
-          );
-        });
-
-        // Escuchar cambios de permiso admin
-        socket.on("chat:permiso_admin", ({ empleadoId, activo }: any) => {
-          setDirectory((prev) =>
-            prev.map((c) =>
-              String(c.userId) === String(empleadoId)
-                ? {
-                    ...c,
-                    puedeHablarConAdmin: activo,
-                    permisoAdminOtorgadoPor: activo ? "Supervisor" : undefined,
-                  }
-                : c,
-            ),
-          );
-        });
-      })
-      .catch((e) => console.error("[chat] error cargando", e));
-
-    return () => {
-      vivo = false;
-      socket?.disconnect();
-    };
-  }, [mapMensaje, reloadConversations]);
-
-  // Auto-scroll al final cuando hay nuevos mensajes
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
-
-  const setActiveChat = useCallback(
-    (contact: ChatContact | null) => {
-      setActiveChatState(contact);
-      setEditandoId(null);
-      setRespondiendoA(null);
-      if (contact && !(contact as ChatItem).draft) {
-        setConversations((prev) =>
-          prev.map((c) => (c.id === contact.id ? { ...c, unread: 0 } : c)),
-        );
-        chatService
-          .getMessages(contact.id)
-          .then((ms) => setMessages(ms.map(mapMensaje)))
-          .catch(() => setMessages([]));
-      } else {
-        setMessages([]);
-      }
+      }, 3000);
     },
-    [mapMensaje],
+    [userId],
   );
 
-  const startConversationWith = useCallback(
-    (contact: ChatContact) => {
-      const existing = conversations.find((c) => c.userId === contact.userId);
-      if (existing) {
-        setActiveChat(existing);
+  const handleReaccionAgregada = useCallback((reaccion: Reaccion) => {
+    setMensajes((prev) =>
+      prev.map((m) =>
+        m.id === reaccion.id_mensaje
+          ? { ...m, reacciones: [...m.reacciones, reaccion] }
+          : m,
+      ),
+    );
+  }, []);
+
+  const handleReaccionQuitada = useCallback(
+    (data: { id_mensaje: number; id_empleado: number; emoji: string }) => {
+      setMensajes((prev) =>
+        prev.map((m) =>
+          m.id === data.id_mensaje
+            ? {
+                ...m,
+                reacciones: m.reacciones.filter(
+                  (r) =>
+                    !(
+                      r.id_empleado === data.id_empleado &&
+                      r.emoji === data.emoji
+                    ),
+                ),
+              }
+            : m,
+        ),
+      );
+    },
+    [],
+  );
+
+  const handleConversacionEliminada = useCallback(
+    (data: {
+      id_conversacion: number;
+      id_empleado?: number;
+      paraTodos?: boolean;
+    }) => {
+      if (
+        !data.paraTodos &&
+        data.id_empleado !== undefined &&
+        data.id_empleado !== userId
+      ) {
         return;
       }
-      setActiveChat({ ...contact, draft: true });
+      setConversaciones((prev) =>
+        prev.filter((c) => c.id !== data.id_conversacion),
+      );
+      setConversacionActiva((prev) =>
+        prev && prev.id === data.id_conversacion ? null : prev,
+      );
+      setMensajes((prev) => (prev.length > 0 ? [] : prev));
     },
-    [conversations, setActiveChat],
+    [userId],
   );
 
-  const sendMessage = useCallback(
-    async (texto: string, archivos: File[] = []) => {
-      const chat = activeRef.current;
-      if (!chat || (!texto.trim() && archivos.length === 0)) return;
+  const handleSonidoNotificacion = useCallback(() => {
+    reproducirSonido();
+  }, [reproducirSonido]);
+
+  const socket = useChatSocket({
+    onNuevoMensaje: handleNuevoMensaje,
+    onMensajeActualizado: handleMensajeActualizado,
+    onMensajeLeido: handleMensajeLeido,
+    onUsuarioEscribiendo: handleUsuarioEscribiendo,
+    onReaccionAgregada: handleReaccionAgregada,
+    onReaccionQuitada: handleReaccionQuitada,
+    onConversacionEliminada: handleConversacionEliminada,
+    onSonidoNotificacion: handleSonidoNotificacion,
+    onPermisoAdminActualizado: handlePermisoAdminActualizado,
+  });
+
+  // --- SELECCIÓN Y CARGA DE MENSAJES ---
+  const seleccionarConversacion = useCallback(
+    async (conversacion: Conversacion) => {
+      let convConNombre = { ...conversacion };
+
+      if (
+        !convConNombre.nombre ||
+        convConNombre.nombre.trim() === "" ||
+        convConNombre.nombre === "Conversación"
+      ) {
+        const otroParticipanteId = convConNombre.participantes?.find(
+          (id) => id !== userId,
+        );
+        if (otroParticipanteId) {
+          convConNombre.nombre = "Cargando...";
+        } else {
+          convConNombre.nombre = "Conversación";
+        }
+      }
+
+      setConversacionActiva(convConNombre);
+      setCargandoMensajes(true);
+      paginaRef.current = 1;
 
       try {
-        let convId: string | null = chat.draft ? null : chat.id;
-        if (chat.draft) {
-          const started = await chatService.startConversation(
-            Number(chat.userId),
-          );
-          convId = started.id;
+        // ✅ FIX: Sin idEmpleado, el backend valida permiso por token
+        const data = await chatService.obtenerMensajes(convConNombre.id, 1, 50);
+        setMensajes(data);
+
+        if (
+          data.length > 0 &&
+          (!conversacion.nombre || conversacion.nombre === "Cargando...")
+        ) {
+          const remitente = data[0].remitente;
+          const nuevoNombre =
+            `${remitente.usuario_detalle?.nombres} ${remitente.usuario_detalle?.apellidos}`.trim();
+          if (nuevoNombre) {
+            setConversacionActiva((prev) =>
+              prev ? { ...prev, nombre: nuevoNombre } : null,
+            );
+            setConversaciones((prev) =>
+              prev.map((c) =>
+                c.id === convConNombre.id ? { ...c, nombre: nuevoNombre } : c,
+              ),
+            );
+          }
         }
 
-        let adjuntos: any[] = [];
-        if (archivos.length)
-          adjuntos = await chatService.subirAdjuntos(archivos);
-
-        if (editandoId) {
-          const updated = await chatService.editarMensaje(
-            editandoId,
-            texto.trim(),
-          );
-          setMessages((prev) =>
-            prev.map((x) =>
-              x.id === editandoId
-                ? { ...x, texto: updated.texto, editado: true }
-                : x,
-            ),
-          );
-          setEditandoId(null);
-        } else {
-          const creado = await chatService.sendMessage({
-            conversacionId: convId!,
-            texto: texto.trim() || "Archivo adjunto",
-            adjuntos,
-            id_respuesta_a: respondiendoA?.id,
+        if (data.length > 0) {
+          socket.marcarLeido({
+            id_conversacion: convConNombre.id,
+            id_mensaje: data[data.length - 1].id,
           });
-          const m = mapMensaje(creado);
-          setMessages((prev) =>
-            prev.some((x) => x.id === m.id) ? prev : [...prev, m],
-          );
         }
-
-        const last = texto.trim() || "Archivo adjunto";
-        if (chat.draft) {
-          const real: ChatContact = {
-            ...chat,
-            draft: false,
-            id: convId!,
-            conversacionId: convId!,
-            lastMessage: last,
-            unread: 0,
-          };
-          setActiveChatState(real);
-          setConversations((prev) => [
-            real,
-            ...prev.filter((c) => c.id !== convId),
-          ]);
-        } else {
-          setConversations((prev) =>
-            prev.map((c) =>
-              c.id === convId ? { ...c, lastMessage: last } : c,
-            ),
-          );
-        }
-        setRespondiendoA(null);
-      } catch (e) {
-        console.error("[chat] error enviando", e);
+      } catch (error) {
+        console.error("Error cargando mensajes:", error);
+      } finally {
+        setCargandoMensajes(false);
       }
     },
-    [editandoId, mapMensaje, respondiendoA],
+    [socket, userId],
   );
 
-  const anularMessage = useCallback(async (id: number) => {
+  const cargarMasMensajes = useCallback(async () => {
+    if (!conversacionActiva || cargandoMensajes) return;
+    setCargandoMensajes(true);
+    paginaRef.current += 1;
     try {
-      await chatService.anularMensaje(id);
-    } catch {}
-  }, []);
+      const data = await chatService.obtenerMensajes(
+        conversacionActiva.id,
+        paginaRef.current,
+        50,
+      );
+      if (data.length > 0) {
+        setMensajes((prev) => [...data, ...prev]);
+      }
+    } catch (error) {
+      console.error("Error cargando más mensajes:", error);
+    } finally {
+      setCargandoMensajes(false);
+    }
+  }, [conversacionActiva, cargandoMensajes]);
 
-  const deleteMessage = useCallback(async (id: number) => {
-    try {
-      await chatService.eliminarMensaje(id);
-    } catch {}
-  }, []);
+  // --- ACCIONES DE CHAT (Sin idEmpleado gracias a JWT) ---
+  const enviarMensaje = useCallback(
+    (
+      texto: string,
+      idRespuestaA?: number,
+      adjuntos?: CrearMensajeDto["adjuntos"],
+    ) => {
+      if (!conversacionActiva || (!texto.trim() && !adjuntos?.length)) return;
+      socket.enviarMensaje({
+        id_conversacion: conversacionActiva.id,
+        texto: texto.trim() || undefined,
+        id_respuesta_a: idRespuestaA,
+        adjuntos,
+      });
+    },
+    [conversacionActiva, socket],
+  );
 
-  const fijarMessage = useCallback(async (id: number) => {
-    try {
-      await chatService.fijarMensaje(id);
-    } catch {}
-  }, []);
+  const editarMensaje = useCallback(
+    (idMensaje: number, texto: string) => {
+      socket.actualizarMensaje({ id_mensaje: idMensaje, datos: { texto } });
+    },
+    [socket],
+  );
 
-  const reaccionarMessage = useCallback(async (id: number, emoji: string) => {
-    try {
-      await chatService.reaccionarMensaje(id, emoji);
-    } catch {}
-  }, []);
+  const borrarMensaje = useCallback(
+    (idMensaje: number) => {
+      socket.actualizarMensaje({
+        id_mensaje: idMensaje,
+        datos: { anulado: true },
+      });
+    },
+    [socket],
+  );
 
-  const clearConversation = useCallback(() => setMessages([]), []);
+  const fijarMensaje = useCallback(
+    (idMensaje: number, fijar: boolean) => {
+      socket.actualizarMensaje({
+        id_mensaje: idMensaje,
+        datos: { fijado_en: fijar ? new Date().toISOString() : null },
+      });
+    },
+    [socket],
+  );
 
-  const toggleAdminPermission = useCallback(
-    async (contact: ChatContact) => {
-      if (tipo !== "supervisor" || contact.tipo !== "empleado") return;
+  const toggleReaccion = useCallback(
+    (idMensaje: number, emoji: string, yaReacciono: boolean) => {
+      if (yaReacciono) {
+        socket.quitarReaccion({ id_mensaje: idMensaje, emoji });
+      } else {
+        socket.agregarReaccion({ id_mensaje: idMensaje, emoji });
+      }
+    },
+    [socket],
+  );
+
+  // --- CREACIÓN DE CONVERSACIÓN ---
+  const crearConversacion = useCallback(
+    async (dto: CrearConversacionDto) => {
       try {
-        const res = await chatService.togglePermisoAdmin(
-          String(contact.userId ?? ""),
-          !contact.puedeHablarConAdmin,
+        // ✅ FIX: Sin idEmpleado, el backend lo obtiene del token
+        const conversacionCreada = await chatService.crearConversacion(dto);
+
+        if (!conversacionCreada) return null;
+
+        await cargarConversaciones();
+
+        const idCreada = Number(conversacionCreada.id);
+        const listaActual = conversaciones;
+
+        let conversacionFinal = listaActual.find((c) => c.id === idCreada);
+
+        if (!conversacionFinal) {
+          conversacionFinal = conversacionCreada as Conversacion;
+          if (dto.tipo === "directo" && !conversacionFinal.nombre) {
+            conversacionFinal.nombre = "Nuevo Chat";
+          }
+        }
+
+        seleccionarConversacion(conversacionFinal);
+
+        return conversacionFinal;
+      } catch (error) {
+        console.error("Error creando conversación:", error);
+        return null;
+      }
+    },
+    [cargarConversaciones, conversaciones, seleccionarConversacion],
+  );
+
+  const eliminarConversacion = useCallback(
+    (idConversacion: number, paraTodos: boolean) => {
+      if (paraTodos) {
+        socket.eliminarConversacionParaTodos({
+          id_conversacion: idConversacion,
+        });
+      } else {
+        socket.eliminarConversacionParaMi({ id_conversacion: idConversacion });
+      }
+    },
+    [socket],
+  );
+
+  const notificarEscribiendo = useCallback(
+    (idConversacion: number) => {
+      socket.escribiendo({ id_conversacion: idConversacion });
+    },
+    [socket],
+  );
+
+  const verificarAdmin = useCallback(async () => {
+    try {
+      // ✅ FIX: Sin idEmpleado, el backend usa request.user
+      const result = await chatService.verificarAdmin();
+      setEsAdmin(result.esAdmin);
+    } catch {
+      setEsAdmin(false);
+    }
+  }, []);
+
+  const toggleFijarChat = useCallback(
+    async (idConversacion: number, fijado: boolean) => {
+      try {
+        // ✅ FIX: Sin idEmpleado
+        await chatService.configurarFijado(idConversacion, fijado);
+        setConversaciones((prev) =>
+          prev
+            .map((c) => (c.id === idConversacion ? { ...c, fijado } : c))
+            .sort((a, b) => {
+              if (a.fijado && !b.fijado) return -1;
+              if (!a.fijado && b.fijado) return 1;
+              const fechaA = a.ultimo_mensaje?.creado_en ?? "";
+              const fechaB = b.ultimo_mensaje?.creado_en ?? "";
+              return fechaB.localeCompare(fechaA);
+            }),
         );
-        setDirectory((prev) =>
+      } catch (error) {
+        console.error("Error fijando/desfijando chat:", error);
+      }
+    },
+    [],
+  );
+
+  const toggleNotificacionesChat = useCallback(
+    async (idConversacion: number, activas: boolean) => {
+      try {
+        // ✅ FIX: Sin idEmpleado
+        await chatService.configurarNotificaciones(idConversacion, activas);
+        setConversaciones((prev) =>
           prev.map((c) =>
-            c.id === contact.id
+            c.id === idConversacion
+              ? { ...c, notificaciones_activas: activas }
+              : c,
+          ),
+        );
+      } catch (error) {
+        console.error("Error configurando notificaciones:", error);
+      }
+    },
+    [],
+  );
+
+  const cambiarPermisoChatAdmin = useCallback(
+    async (idEmpleado: number, permitido: boolean) => {
+      try {
+        await chatService.cambiarPermisoChatAdmin(idEmpleado, permitido);
+        await cargarConversaciones();
+      } catch (error) {
+        console.error("Error cambiando permiso de chat admin:", error);
+        throw error;
+      }
+    },
+    [cargarConversaciones],
+  );
+
+  const editarGrupo = useCallback(
+    async (
+      idConversacion: number,
+      data: { nombre?: string; url_avatar?: string },
+    ) => {
+      try {
+        // ✅ FIX: Sin idEmpleado
+        await chatService.editarGrupo(idConversacion, data);
+        setConversaciones((prev) =>
+          prev.map((c) =>
+            c.id === idConversacion
               ? {
                   ...c,
-                  puedeHablarConAdmin: res.activo,
-                  permisoAdminOtorgadoPor: res.activo ? "Tú" : undefined,
+                  nombre: data.nombre ?? c.nombre,
+                  url_avatar: data.url_avatar ?? c.url_avatar,
                 }
               : c,
           ),
         );
-        setActiveChatState((prev) =>
-          prev?.id === contact.id
-            ? { ...prev, puedeHablarConAdmin: res.activo }
+        setConversacionActiva((prev) =>
+          prev && prev.id === idConversacion
+            ? {
+                ...prev,
+                nombre: data.nombre ?? prev.nombre,
+                url_avatar: data.url_avatar ?? prev.url_avatar,
+              }
             : prev,
         );
-      } catch {}
+      } catch (error) {
+        console.error("Error editando grupo:", error);
+        throw error;
+      }
     },
-    [tipo],
+    [],
   );
 
-  const term = busqueda.toLowerCase();
-  const filteredConversations = conversations.filter((c) =>
-    [c.nombre, c.cargo ?? "", c.equipo ?? "", c.canal]
-      .join(" ")
-      .toLowerCase()
-      .includes(term),
+  const agregarMiembrosGrupo = useCallback(
+    async (idConversacion: number, participantes: number[]) => {
+      try {
+        // ✅ FIX: Sin idEmpleado
+        await chatService.agregarMiembrosGrupo(idConversacion, participantes);
+        setConversaciones((prev) =>
+          prev.map((c) =>
+            c.id === idConversacion
+              ? {
+                  ...c,
+                  participantes: [
+                    ...new Set([...c.participantes, ...participantes]),
+                  ],
+                }
+              : c,
+          ),
+        );
+      } catch (error) {
+        console.error("Error agregando miembros al grupo:", error);
+        throw error;
+      }
+    },
+    [],
   );
+
+  const expulsarMiembroGrupo = useCallback(
+    async (idConversacion: number, idMiembro: number) => {
+      try {
+        // ✅ FIX: Sin idEmpleado
+        await chatService.expulsarMiembroGrupo(idConversacion, idMiembro);
+        setConversaciones((prev) =>
+          prev.map((c) =>
+            c.id === idConversacion
+              ? {
+                  ...c,
+                  participantes: c.participantes.filter((p) => p !== idMiembro),
+                }
+              : c,
+          ),
+        );
+      } catch (error) {
+        console.error("Error expulsando miembro del grupo:", error);
+        throw error;
+      }
+    },
+    [],
+  );
+
+  const salirDelGrupo = useCallback(async (idConversacion: number) => {
+    try {
+      // ✅ FIX: Sin idEmpleado
+      await chatService.salirDelGrupo(idConversacion);
+      setConversaciones((prev) => prev.filter((c) => c.id !== idConversacion));
+      setConversacionActiva((prev) =>
+        prev && prev.id === idConversacion ? null : prev,
+      );
+      setMensajes((prev) => (prev.length > 0 ? [] : prev));
+    } catch (error) {
+      console.error("Error saliendo del grupo:", error);
+      throw error;
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarConversaciones();
+    verificarAdmin();
+    solicitarPermisoNotificaciones();
+  }, [cargarConversaciones, verificarAdmin, solicitarPermisoNotificaciones]);
 
   return {
-    contacts: filteredConversations,
-    directory,
-    activeChat,
-    setActiveChat,
-    startConversationWith,
-    messages,
-    busqueda,
-    setBusqueda,
-    sendMessage,
-    anularMessage,
-    deleteMessage,
-    fijarMessage,
-    reaccionarMessage,
-    clearConversation,
-    toggleAdminPermission,
-    editandoId,
-    setEditandoId,
-    respondiendoA,
-    setRespondiendoA,
-    scrollRef,
-    muted,
-    setMuted,
+    conversaciones,
+    mensajes,
+    conversacionActiva,
+    cargando,
+    cargandoMensajes,
+    esAdmin,
+    tienePermisoAdmin: usuarioActual?.permiso_chat_admin ?? false,
+    usuariosEscribiendo,
+    usuariosEnLinea,
+    userId,
+    seleccionarConversacion,
+    cargarMasMensajes,
+    enviarMensaje,
+    editarMensaje,
+    borrarMensaje,
+    fijarMensaje,
+    toggleReaccion,
+    crearConversacion,
+    eliminarConversacion,
+    notificarEscribiendo,
+    cargarConversaciones,
+    toggleFijarChat,
+    toggleNotificacionesChat,
+    cambiarPermisoChatAdmin,
+    editarGrupo,
+    agregarMiembrosGrupo,
+    expulsarMiembroGrupo,
+    salirDelGrupo,
   };
 }

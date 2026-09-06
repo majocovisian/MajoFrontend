@@ -19,6 +19,7 @@ export interface AuthUser {
   usuarioRed?: string; // Backend devuelve 'usuario'; coincide con mocks actuales
   photoUrl?: string; // Backend NO lo devuelve en login; obtener vía /me o placeholder
   token?: string; // Solo referencia interna; NO usar para auth (la cookie hace el trabajo)
+  permiso_chat_admin?: boolean;
 }
 
 // ✅ NUEVO: Tipo para la respuesta CRUDA del backend (útil en authService para mapeo seguro)

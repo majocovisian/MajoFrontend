@@ -1,242 +1,317 @@
-import * as React from "react";
-import Image from "next/image";
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import EmojiPicker, { Theme, EmojiClickData } from "emoji-picker-react";
 import {
-  Bell,
-  FileText,
-  ImagePlus,
+  Smile,
+  Paperclip,
   Mic,
+  StopCircle,
   Send,
-  Square,
   X,
-  Edit3,
+  Reply,
+  Pencil,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useAudioRecorder, formatRecTime } from "../hooks/useAudioRecorder";
+import type { Mensaje } from "../types/chat.types";
+import type { AdjuntoPendiente } from "./AttachmentPreview";
 
-interface Props {
-  mensaje: string;
-  setMensaje: (val: string) => void;
-  onEnviar: (e: React.FormEvent, archivos?: File[]) => void;
-  editandoId: number | null;
-  cancelarEdicion: () => void;
-}
-
-interface PendingFile {
-  id: string;
-  name: string;
-  type: "imagen" | "archivo" | "audio";
-  url: string;
-  size: string;
-  file: File;
-}
-
-function formatFileSize(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function detectType(file: File): PendingFile["type"] {
-  if (file.type.startsWith("image/")) return "imagen";
-  if (file.type.startsWith("audio/")) return "audio";
-  return "archivo";
+interface ChatInputProps {
+  conversacionId: number | null;
+  editandoMensajeId: number | null;
+  respondiendoA: Mensaje | null;
+  mensajes: Mensaje[];
+  adjuntosPendientes: AdjuntoPendiente[];
+  subiendo: boolean;
+  onEnviarMensaje: (
+    texto: string,
+    idRespuestaA?: number,
+    adjuntos?: { nombre: string; tipo: string; url: string; size?: number }[],
+  ) => void;
+  onEditarMensaje: (id: number, texto: string) => void;
+  onNotificarEscribiendo: (id: number) => void;
+  onCancelEdit: () => void;
+  onCancelReply: () => void;
+  onAgregarAdjuntos: (nuevos: AdjuntoPendiente[]) => void;
+  onEnviarAdjuntosPendientes: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
 export function ChatInput({
-  mensaje,
-  setMensaje,
-  onEnviar,
-  editandoId,
-  cancelarEdicion,
-}: Props) {
-  const [pending, setPending] = React.useState<PendingFile[]>([]);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const recorder = useAudioRecorder(60);
+  conversacionId,
+  editandoMensajeId,
+  respondiendoA,
+  mensajes,
+  adjuntosPendientes,
+  subiendo,
+  onEnviarMensaje,
+  onEditarMensaje,
+  onNotificarEscribiendo,
+  onCancelEdit,
+  onCancelReply,
+  onAgregarAdjuntos,
+  onEnviarAdjuntosPendientes,
+  fileInputRef,
+}: ChatInputProps) {
+  const [texto, setTexto] = useState("");
+  const [mostrarEmojis, setMostrarEmojis] = useState(false);
+  const [grabando, setGrabando] = useState(false);
 
-  const addFiles = (files: FileList | null) => {
-    if (!files?.length) return;
-    const next: PendingFile[] = Array.from(files).map((file) => ({
-      id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: file.name,
-      type: detectType(file),
-      url: URL.createObjectURL(file),
-      size: formatFileSize(file.size),
-      file,
-    }));
-    setPending((prev) => [...prev, ...next]);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const typingTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+    }
+  }, [texto]);
+
+  useEffect(() => {
+    if (!editandoMensajeId && !respondiendoA && textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
+  }, [editandoMensajeId, respondiendoA]);
+
+  const handleEmojiClick = (emojiData: EmojiClickData) => {
+    setTexto((prev) => prev + emojiData.emoji);
+    textareaRef.current?.focus();
   };
 
-  const handleStopRecording = async () => {
-    const file = await recorder.stop();
-    if (file) {
-      setPending((prev) => [
-        ...prev,
-        {
-          id: `audio-${Date.now()}`,
-          name: file.name,
-          type: "audio",
-          url: URL.createObjectURL(file),
-          size: formatFileSize(file.size),
-          file,
+  const handleTyping = () => {
+    if (!conversacionId) return;
+    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+    onNotificarEscribiendo(conversacionId);
+    typingTimeout.current = setTimeout(() => {}, 2000);
+  };
+
+  const GANANCIA_MICROFONO = 2.5;
+
+  const iniciarGrabacion = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false,
+          channelCount: 1,
         },
-      ]);
+      });
+
+      const audioContext = new AudioContext();
+      const source = audioContext.createMediaStreamSource(stream);
+      const gainNode = audioContext.createGain();
+      gainNode.gain.value = GANANCIA_MICROFONO;
+      const destination = audioContext.createMediaStreamDestination();
+      source.connect(gainNode);
+      gainNode.connect(destination);
+
+      const mediaRecorder = new MediaRecorder(destination.stream, {
+        mimeType: "audio/webm;codecs=opus",
+        audioBitsPerSecond: 128000,
+      });
+
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        const nuevoAdjunto: AdjuntoPendiente = {
+          nombre: `audio_${Date.now()}.webm`,
+          tipo: "audio/webm",
+          url: "",
+          size: blob.size,
+          preview: url,
+        };
+
+        onAgregarAdjuntos([nuevoAdjunto]);
+        stream.getTracks().forEach((t) => t.stop());
+        audioContext.close();
+      };
+
+      mediaRecorder.start();
+      setGrabando(true);
+    } catch (err) {
+      console.error("Error al grabar: ", err);
     }
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    onEnviar(
-      event,
-      pending.map((p) => p.file),
-    );
-    setPending([]);
+  const detenerGrabacion = () => {
+    mediaRecorderRef.current?.stop();
+    setGrabando(false);
   };
 
-  const sendNotificationTemplate = () => {
-    setMensaje(
-      "Notificación: por favor revisa este mensaje y confirma recepción.",
-    );
+  const cancelarGrabacion = () => {
+    if (mediaRecorderRef.current && grabando) {
+      mediaRecorderRef.current.stop();
+      setGrabando(false);
+    }
+  };
+
+  const handleEnviar = async () => {
+    if (subiendo) return;
+
+    if (editandoMensajeId) {
+      if (!texto.trim()) return;
+      onEditarMensaje(editandoMensajeId, texto.trim());
+      setTexto("");
+      onCancelEdit();
+      return;
+    }
+
+    if (adjuntosPendientes.length > 0) {
+      onEnviarAdjuntosPendientes();
+      return;
+    }
+
+    if (!texto.trim() && !respondiendoA) return;
+
+    onEnviarMensaje(texto, respondiendoA?.id);
+    setTexto("");
+    onCancelReply();
   };
 
   return (
-    <div
-      className="shrink-0 border-t border-slate-200 bg-white p-5"
-      onPaste={(e) => addFiles(e.clipboardData.files)}
-    >
-      {editandoId && (
-        <div className="mx-auto mb-2 flex max-w-4xl items-center justify-between rounded-t-2xl border border-b-0 border-slate-200 bg-[#004a99]/5 px-4 py-2">
-          <div className="flex items-center gap-2 text-[#004a99]">
-            <Edit3 size={14} />
-            <span className="text-[10px] font-black uppercase">
+    <div className="flex flex-col bg-[#202c33]">
+      {editandoMensajeId && (
+        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-[#1f2c34]">
+          <Pencil className="w-3.5 h-3.5 text-[#06cf9c] shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[12px] text-[#06cf9c] font-semibold leading-tight">
               Editando mensaje
-            </span>
+            </p>
+            <p className="text-[12px] text-[#8696a0] truncate leading-tight">
+              {mensajes.find((m) => m.id === editandoMensajeId)?.texto}
+            </p>
           </div>
           <button
-            title="Cancelar edición"
-            onClick={cancelarEdicion}
-            className="text-slate-400 hover:text-red-500"
+            onClick={() => {
+              onCancelEdit();
+              setTexto("");
+            }}
+            className="p-1 hover:bg-[#2a3942] rounded-full shrink-0"
           >
-            <X size={14} />
+            <X className="w-4 h-4 text-[#8696a0]" />
           </button>
         </div>
       )}
-      {recorder.error && (
-        <p className="mx-auto mb-2 max-w-4xl rounded-xl bg-red-50 px-3 py-1 text-[10px] font-black uppercase text-red-600">
-          {recorder.error}
-        </p>
-      )}
-      {pending.length > 0 && (
-        <div className="mx-auto mb-2 flex max-w-4xl flex-wrap gap-2">
-          {pending.map((item) => (
-            <span
-              key={item.id}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-black uppercase text-slate-600"
-            >
-              {item.type === "imagen" ? (
-                <Image
-                  src={item.url}
-                  alt={item.name}
-                  width={36}
-                  height={36}
-                  unoptimized
-                  className="h-9 w-9 rounded-xl object-cover"
-                />
-              ) : item.type === "audio" ? (
-                <Mic className="h-4 w-4 text-[#004a99]" />
-              ) : (
-                <FileText className="h-4 w-4 text-[#004a99]" />
-              )}
-              <span className="max-w-40 truncate">{item.name}</span>
-              <button
-                type="button"
-                title="Quitar adjunto"
-                onClick={() =>
-                  setPending((prev) => prev.filter((p) => p.id !== item.id))
-                }
-              >
-                <X className="h-3 w-3 text-slate-400" />
-              </button>
-            </span>
-          ))}
+
+      {respondiendoA && (
+        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-[#1f2c34]">
+          <Reply className="w-3.5 h-3.5 text-[#06cf9c] shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[12px] text-[#06cf9c] font-semibold leading-tight">
+              Respondiendo a {respondiendoA.remitente.usuario_detalle?.nombres}
+            </p>
+            <p className="text-[12px] text-[#8696a0] truncate leading-tight">
+              {respondiendoA.texto ?? "📎 Archivo"}
+            </p>
+          </div>
+          <button
+            onClick={onCancelReply}
+            className="p-1 hover:bg-[#2a3942] rounded-full shrink-0"
+          >
+            <X className="w-4 h-4 text-[#8696a0]" />
+          </button>
         </div>
       )}
-      <form
-        onSubmit={handleSubmit}
-        className={`mx-auto flex max-w-4xl items-center gap-2 border border-slate-200 bg-slate-50 p-2.5 shadow-inner ${editandoId ? "rounded-b-3xl" : "rounded-3xl"}`}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.mp3,.ogg,.m4a,.wav,audio/*"
-          className="hidden"
-          multiple
-          onChange={(event) => addFiles(event.target.files)}
-        />
-        <Button
-          type="button"
-          title="Adjuntar imagen, archivo o audio (o pega con Ctrl+V)"
-          variant="ghost"
-          size="icon"
-          className="rounded-full text-slate-400 hover:text-[#004a99]"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <ImagePlus className="h-5 w-5" />
-        </Button>
-        {recorder.isRecording ? (
-          <>
-            <Button
-              type="button"
-              title="Detener y adjuntar audio"
-              variant="ghost"
-              size="icon"
-              className="animate-pulse rounded-full bg-red-50 text-red-600 hover:bg-red-100"
-              onClick={handleStopRecording}
-            >
-              <Square className="h-4 w-4 fill-current" />
-            </Button>
-            <span className="text-[10px] font-black text-red-500">
-              {formatRecTime(recorder.seconds)}
-            </span>
-          </>
-        ) : (
-          <Button
-            type="button"
-            title="Grabar audio"
-            variant="ghost"
-            size="icon"
-            className="rounded-full text-slate-400 hover:text-red-500"
-            onClick={() => recorder.start()}
+
+      {grabando && (
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-[#2a3942]">
+          <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
+          <span className="text-[13px] text-red-400 flex-1">
+            Grabando audio...
+          </span>
+          <button
+            onClick={detenerGrabacion}
+            className="p-1.5 bg-[#06cf9c] rounded-full hover:bg-[#05b389] transition-colors"
           >
-            <Mic className="h-5 w-5" />
-          </Button>
-        )}
-        <Button
-          type="button"
-          title="Plantilla de notificación"
-          variant="ghost"
-          size="icon"
-          className="rounded-full text-slate-400 hover:text-amber-500"
-          onClick={sendNotificationTemplate}
-        >
-          <Bell className="h-5 w-5" />
-        </Button>
-        <Input
-          value={mensaje}
-          onChange={(e) => setMensaje(e.target.value)}
-          placeholder={
-            editandoId
-              ? "Modifica tu mensaje..."
-              : "Escribe un mensaje o pega un archivo (Ctrl+V)..."
-          }
-          className="h-10 flex-1 border-none bg-transparent font-bold text-slate-700 shadow-none focus-visible:ring-0"
-        />
-        <Button
-          type="submit"
-          className={`${editandoId ? "bg-emerald-500 hover:bg-emerald-600" : "bg-[#004a99] hover:bg-[#0061bd]"} ml-2 h-10 rounded-2xl px-5 text-[10px] font-black uppercase text-white shadow-sm`}
-        >
-          {editandoId ? "Guardar" : "Enviar"}
-          <Send className="ml-2 h-4 w-4" />
-        </Button>
-      </form>
+            <StopCircle className="w-4 h-4 text-[#111b21]" />
+          </button>
+          <button
+            onClick={cancelarGrabacion}
+            className="p-1.5 hover:bg-[#2a3942] rounded-full transition-colors"
+          >
+            <X className="w-4 h-4 text-red-400" />
+          </button>
+        </div>
+      )}
+
+      <div className="relative">
+        <div className="flex items-end gap-1 px-2 py-2">
+          <div className="relative mb-1">
+            <button
+              onClick={() => setMostrarEmojis(!mostrarEmojis)}
+              className="p-2 hover:bg-[#2a3942] rounded-full transition-colors"
+            >
+              <Smile className="w-6 h-6 text-[#8696a0]" />
+            </button>
+            {mostrarEmojis && (
+              <div className="absolute bottom-12 left-0 z-40 shadow-2xl">
+                <EmojiPicker
+                  theme={Theme.DARK}
+                  onEmojiClick={handleEmojiClick}
+                  width={320}
+                  height={400}
+                />
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="p-2 hover:bg-[#2a3942] rounded-full mb-1 transition-colors"
+          >
+            <Paperclip className="w-6 h-6 text-[#8696a0]" />
+          </button>
+
+          {!grabando && (
+            <button
+              onClick={iniciarGrabacion}
+              className="p-2 hover:bg-[#2a3942] rounded-full mb-1 transition-colors"
+            >
+              <Mic className="w-6 h-6 text-[#8696a0]" />
+            </button>
+          )}
+
+          <textarea
+            ref={textareaRef}
+            value={texto}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              handleTyping();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleEnviar();
+              }
+            }}
+            placeholder={
+              editandoMensajeId ? "Edita el mensaje..." : "Escribe un mensaje"
+            }
+            rows={1}
+            className="flex-1 bg-[#2a3942] text-[#e9edef] rounded-lg px-4 py-2.5 text-[15px] outline-none placeholder:text-[#8696a0] resize-none overflow-y-auto custom-scrollbar"
+            style={{ minHeight: "44px", maxHeight: "120px" }}
+          />
+
+          <button
+            onClick={handleEnviar}
+            disabled={
+              (!texto.trim() && adjuntosPendientes.length === 0) || subiendo
+            }
+            className="p-2 hover:bg-[#2a3942] rounded-full mb-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <Send className="w-6 h-6 text-[#8696a0]" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -29,11 +29,18 @@ export interface Top5Item {
   porcentaje: number;
 }
 
+export interface DesgloseHoy {
+  temprano: number;
+  tardanza: number;
+  falta: number;
+}
+
 export interface PanelAdminResponse {
   kpisHoy: KpisHoy;
   serie: SerieDataPoint[];
   registrosRecientes: RegistroReciente[];
   top5Mes: Top5Item[];
+  desgloseHoy: DesgloseHoy;
 }
 
 const extraerBody = <T>(res: any): T => (res?.data ?? res) as T;

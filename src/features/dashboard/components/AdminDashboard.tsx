@@ -44,6 +44,7 @@ export function AdminDashboard() {
     registrosRecientes,
     top5Mes,
     loading,
+    desgloseHoy,
   } = useAdminDashboard();
 
   const kpiData = kpisHoy
@@ -172,6 +173,7 @@ export function AdminDashboard() {
         period={period}
         setPeriod={setPeriod}
         serie={serie}
+        desgloseHoy={desgloseHoy}
       />
 
       {/* TABLA DE ACTIVIDAD RECIENTE + RANKING */}

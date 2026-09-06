@@ -7,12 +7,15 @@ import type {
   SerieDataPoint,
   RegistroReciente,
   Top5Item,
+  DesgloseHoy,
 } from "../services/adminDashboardService";
 import { getSocketAsistencia, getSocketEstadisticas } from "@/lib/socket";
 
 type Period = "diario" | "semanal" | "mensual";
 
 export function useAdminDashboard() {
+  const [desgloseHoy, setDesgloseHoy] = useState<DesgloseHoy>({ temprano: 0, tardanza: 0, falta: 0 });
+
   const [period, setPeriod] = useState<Period>("semanal");
   const [kpisHoy, setKpisHoy] = useState<KpisHoy | null>(null);
   const [serie, setSerie] = useState<SerieDataPoint[]>([]);
@@ -24,12 +27,14 @@ export function useAdminDashboard() {
 
   const cargar = useCallback(async (p: Period, silencioso = false) => {
     if (!silencioso) setLoading(true);
+
     try {
       const data = await adminDashboardService.getPanelAdmin(p);
       setKpisHoy(data.kpisHoy);
       setSerie(data.serie);
       setRegistrosRecientes(data.registrosRecientes);
       setTop5Mes(data.top5Mes);
+      setDesgloseHoy(data.desgloseHoy ?? { temprano: 0, tardanza: 0, falta: 0 });
     } catch (err) {
       console.error("Error cargando panel admin:", err);
     } finally {
@@ -66,6 +71,7 @@ export function useAdminDashboard() {
     registrosRecientes,
     top5Mes,
     loading,
+    desgloseHoy,
     recargar: () => cargar(period),
   };
 }

@@ -22,14 +22,23 @@ export function AdminPermissionsModal({
   const cargarUsuarios = useCallback(async () => {
     setCargando(true);
     try {
-      const data = await chatService.obtenerUsuarios();
-      const filtrados = data.filter((u: any) => {
-        const rol = u.rol?.toUpperCase();
-        return rol === "EMPLEADO" || rol === "PRACTICANTE";
-      });
-      setUsuarios(filtrados);
+      const response = await chatService.obtenerUsuarios(); // O la ruta específica de admin
+
+      // ✅ BLINDAJE: Asegurar que siempre trabajamos con un array
+      const data = Array.isArray(response) ? response : [];
+
+      console.log(
+        "[DEBUG ADMIN] Tipo respuesta:",
+        typeof response,
+        "Es Array:",
+        Array.isArray(response),
+      );
+      console.log("[DEBUG ADMIN] Contenido:", response);
+
+      setUsuarios(data);
     } catch (error) {
       console.error("Error cargando usuarios para permisos:", error);
+      setUsuarios([]);
     } finally {
       setCargando(false);
     }

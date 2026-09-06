@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { X } from "lucide-react";
 
 interface NewChatModalProps {
@@ -20,14 +20,15 @@ interface NewChatModalProps {
 
 export function NewChatModal({
   abierto,
-  usuarios,
-  usuariosEnLinea,
+  usuarios = [],
+  usuariosEnLinea = new Set(),
   onCrear,
   onCerrar,
   forzarGrupo = false,
   userId = 0,
   esAdminGlobal = false,
 }: NewChatModalProps) {
+  // ✅ TODOS LOS HOOKS VAN AQUÍ ARRIBA, SIN EXCEPCIÓN
   const [seleccionados, setSeleccionados] = useState<number[]>([]);
   const [nombreGrupo, setNombreGrupo] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -40,36 +41,37 @@ export function NewChatModal({
     }
   }, [abierto]);
 
-  if (!abierto) return null;
+  // Blindaje defensivo SIEMPRE ejecutado
+  const listaUsuarios = Array.isArray(usuarios) ? usuarios : [];
 
-  const filtrados = usuarios.filter((u) =>
-    `${u.nombres || ""} ${u.apellidos || ""}`
-      .toLowerCase()
-      .includes(busqueda.toLowerCase()),
+  const filtrados = useMemo(
+    () =>
+      listaUsuarios.filter((u) =>
+        `${u.nombres || ""} ${u.apellidos || ""}`
+          .toLowerCase()
+          .includes(busqueda.toLowerCase()),
+      ),
+    [listaUsuarios, busqueda],
   );
 
-  // 🔥 LÓGICA NUEVA: El permiso sale de la lista del backend
-  const permisoActual =
-    usuarios.find((u) => u.id === userId)?.permiso_chat_admin ?? false;
+  const usuarioActual = listaUsuarios.find((u) => u.id === userId);
+  const permisoActual = usuarioActual?.permiso_chat_admin ?? false;
   const mostrarAdmins = esAdminGlobal || permisoActual;
 
-  // Filtramos los admins por permiso y ocultamos al usuario actual
-  const filtradosPorPermiso = filtrados
-    .filter((u) => {
-      const rol = u.rol?.toUpperCase();
-      if (mostrarAdmins) return true;
-      if (rol === "ADMIN") return false;
-      return true;
-    })
-    .filter((u) => u.id !== userId); // 🔥 Evitar que hable consigo mismo
+  const filtradosPorPermiso = useMemo(
+    () =>
+      filtrados
+        .filter((u) => {
+          const rol = u.rol?.toUpperCase();
+          if (mostrarAdmins) return true;
+          if (rol === "ADMIN") return false;
+          return true;
+        })
+        .filter((u) => u.id !== userId),
+    [filtrados, mostrarAdmins, userId],
+  );
 
   const esGrupo = forzarGrupo || seleccionados.length > 1;
-
-  const toggleUsuario = (id: number) => {
-    setSeleccionados((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  };
 
   const ORDEN_ROLES: Record<string, number> = {
     ADMIN: 0,
@@ -78,18 +80,26 @@ export function NewChatModal({
     PRACTICANTE: 3,
   };
 
-  const agrupados = filtradosPorPermiso.reduce(
-    (acc, u) => {
-      const rol = u.rol?.toUpperCase() || "SIN ROL";
-      if (!acc[rol]) acc[rol] = [];
-      acc[rol].push(u);
-      return acc;
-    },
-    {} as Record<string, any[]>,
+  const agrupados = useMemo(
+    () =>
+      filtradosPorPermiso.reduce(
+        (acc, u) => {
+          const rol = u.rol?.toUpperCase() || "SIN ROL";
+          if (!acc[rol]) acc[rol] = [];
+          acc[rol].push(u);
+          return acc;
+        },
+        {} as Record<string, any[]>,
+      ),
+    [filtradosPorPermiso],
   );
 
-  const rolesOrdenados = Object.keys(agrupados).sort(
-    (a, b) => (ORDEN_ROLES[a] ?? 99) - (ORDEN_ROLES[b] ?? 99),
+  const rolesOrdenados = useMemo(
+    () =>
+      Object.keys(agrupados).sort(
+        (a, b) => (ORDEN_ROLES[a] ?? 99) - (ORDEN_ROLES[b] ?? 99),
+      ),
+    [agrupados],
   );
 
   const etiquetaRol = (rol: string) => {
@@ -101,6 +111,18 @@ export function NewChatModal({
     };
     return map[rol] || rol;
   };
+
+  const obtenerUsuarioSeleccionado = (id: number) =>
+    listaUsuarios.find((x) => x.id === id);
+
+  const toggleUsuario = (id: number) => {
+    setSeleccionados((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  // ✅ EL RETURN CONDICIONAL VA AL FINAL, DESPUÉS DE TODOS LOS HOOKS
+  if (!abierto) return null;
 
   return (
     <div
@@ -146,14 +168,15 @@ export function NewChatModal({
         {seleccionados.length > 0 && (
           <div className="flex gap-2 px-3 py-2 border-b border-[#2a3942] overflow-x-auto">
             {seleccionados.map((id) => {
-              const u = usuarios.find((x) => x.id === id);
+              const u = obtenerUsuarioSeleccionado(id);
               return (
                 <button
                   key={id}
                   onClick={() => toggleUsuario(id)}
                   className="flex items-center gap-1 bg-[#06cf9c]/20 text-[#06cf9c] text-xs px-2 py-1 rounded-full shrink-0"
                 >
-                  {u?.nombres?.split(" ")[0]} <X className="w-3 h-3" />
+                  {u?.nombres?.split(" ")[0] || "Usuario"}{" "}
+                  <X className="w-3 h-3" />
                 </button>
               );
             })}
@@ -161,55 +184,61 @@ export function NewChatModal({
         )}
 
         <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
-          {rolesOrdenados.map((rol) => (
-            <div key={rol}>
-              <p className="text-[10px] uppercase tracking-widest text-[#06cf9c] font-semibold px-3 py-2">
-                {etiquetaRol(rol)}
-              </p>
-              {agrupados[rol].map((u: any) => (
-                <button
-                  key={u.id}
-                  onClick={() => toggleUsuario(u.id)}
-                  className={`flex items-center gap-3 w-full p-2.5 rounded-lg transition-colors ${
-                    seleccionados.includes(u.id)
-                      ? "bg-[#06cf9c]/10"
-                      : "hover:bg-[#2a3942]"
-                  }`}
-                >
-                  <div className="relative shrink-0">
-                    {u.url_foto_perfil ? (
-                      <img
-                        src={`http://localhost:3000${u.url_foto_perfil}`}
-                        alt=""
-                        className="w-10 h-10 rounded-full object-cover bg-[#2a3942]"
-                        onError={(e) =>
-                          (e.currentTarget.style.display = "none")
-                        }
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] font-semibold">
-                        {u.nombres?.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    {usuariosEnLinea.has(u.id) && (
-                      <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#233138]" />
-                    )}
-                  </div>
-                  <div className="flex-1 text-left min-w-0">
-                    <p className="text-sm text-[#e9edef] truncate">
-                      {u.nombres} {u.apellidos}
-                    </p>
-                    <p className="text-[11px] text-[#8696a0] truncate">
-                      {u.tipo_empleado || u.rol}
-                    </p>
-                  </div>
-                  {seleccionados.includes(u.id) && (
-                    <span className="text-[#06cf9c] text-sm">✓</span>
-                  )}
-                </button>
-              ))}
+          {rolesOrdenados.length === 0 ? (
+            <div className="text-center py-8 text-[#8696a0] text-sm">
+              No se encontraron usuarios disponibles
             </div>
-          ))}
+          ) : (
+            rolesOrdenados.map((rol) => (
+              <div key={rol}>
+                <p className="text-[10px] uppercase tracking-widest text-[#06cf9c] font-semibold px-3 py-2">
+                  {etiquetaRol(rol)}
+                </p>
+                {agrupados[rol]?.map((u: any) => (
+                  <button
+                    key={u.id}
+                    onClick={() => toggleUsuario(u.id)}
+                    className={`flex items-center gap-3 w-full p-2.5 rounded-lg transition-colors ${
+                      seleccionados.includes(u.id)
+                        ? "bg-[#06cf9c]/10"
+                        : "hover:bg-[#2a3942]"
+                    }`}
+                  >
+                    <div className="relative shrink-0">
+                      {u.url_foto_perfil ? (
+                        <img
+                          src={`http://localhost:3000${u.url_foto_perfil}`}
+                          alt=""
+                          className="w-10 h-10 rounded-full object-cover bg-[#2a3942]"
+                          onError={(e) =>
+                            (e.currentTarget.style.display = "none")
+                          }
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] font-semibold">
+                          {u.nombres?.charAt(0)?.toUpperCase() || "?"}
+                        </div>
+                      )}
+                      {usuariosEnLinea.has(u.id) && (
+                        <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#233138]" />
+                      )}
+                    </div>
+                    <div className="flex-1 text-left min-w-0">
+                      <p className="text-sm text-[#e9edef] truncate">
+                        {u.nombres || ""} {u.apellidos || ""}
+                      </p>
+                      <p className="text-[11px] text-[#8696a0] truncate">
+                        {u.tipo_empleado || u.rol || "Sin rol"}
+                      </p>
+                    </div>
+                    {seleccionados.includes(u.id) && (
+                      <span className="text-[#06cf9c] text-sm">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            ))
+          )}
         </div>
 
         <div className="p-3 border-t border-[#2a3942]">

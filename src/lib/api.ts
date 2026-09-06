@@ -17,7 +17,7 @@ api.interceptors.request.use((config) => {
 
 // Response Interceptor
 api.interceptors.response.use(
-  (response) => response,
+  (response) => response.data, // ✅ EXTRAER SOLO EL BODY
   (error) => {
     const status = error.response?.status;
 

@@ -4,9 +4,10 @@ import {
   ReporteDiarioParams,
   ReporteMensualParams,
   ReporteVentasParams,
+  ReportePracticantesParams,
 } from "src/features/exportar/services/exportarService";
 
-export type TipoReporte = "diario" | "mensual" | "ventas";
+export type TipoReporte = "diario" | "mensual" | "ventas" | "practicantes";
 
 export function useExportar() {
   const [isExporting, setIsExporting] = useState(false);
@@ -72,6 +73,29 @@ export function useExportar() {
     }
   }, []);
 
+  const exportarPracticantes = useCallback(
+    async (params: ReportePracticantesParams) => {
+      setIsExporting(true);
+      setProgress(0);
+      setTipoReporte("practicantes");
+      try {
+        await exportarService.generarReportePracticantes(params, (p) =>
+          setProgress(p),
+        );
+        console.log("✅ Reporte de practicantes generado con éxito");
+      } catch (error) {
+        console.error("❌ Error al exportar reporte de practicantes:", error);
+        alert("Error al generar el reporte de practicantes. Intente nuevamente.");
+      } finally {
+        setTimeout(() => {
+          setIsExporting(false);
+          setProgress(0);
+        }, 500);
+      }
+    },
+    [],
+  );
+
   return {
     isExporting,
     progress,
@@ -79,5 +103,6 @@ export function useExportar() {
     exportarDiario,
     exportarMensual,
     exportarVentas,
+    exportarPracticantes,
   };
 }

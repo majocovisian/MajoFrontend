@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import {
   formulariosService,
   CATALOGOS_META,
@@ -45,64 +45,81 @@ const mapBackendItem = (item: BackendCatalogoItem): OptionItem => ({
       : undefined,
 });
 
+const estadoInicial: CatalogosFormularios = {
+  campanas: [],
+  roles: [],
+  "tipo-empleado": [],
+  nacionalidad: [],
+  "doc-identidad": [],
+  banco: [],
+  "tarea-categoria": [],
+  "tipo-noticia": [],
+  distrito: [],
+  instituto: [],
+  carrera: [],
+  ciclo: [],
+} as CatalogosFormularios;
+
 export function useFormularios() {
-  const [data, setData] = useState<CatalogosFormularios>({
-    campanas: [],
-    roles: [],
-    "tipo-empleado": [],
-    nacionalidad: [],
-    "doc-identidad": [],
-    banco: [],
-    "tarea-categoria": [],
-    "tipo-noticia": [],
-    distrito: [],
-    instituto: [],
-    carrera: [],
-    ciclo: [],
-  });
+  const [data, setData] = useState<CatalogosFormularios>(estadoInicial);
   const [isLoading, setIsLoading] = useState(true);
   const [categoria, setCategoria] = useState<CatalogoKey>("campanas");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [mostrarInactivos, setMostrarInactivos] = useState(false);
 
+  // ✅✅ Ref para evitar race conditions si el componente se desmonta durante fetch
+  const mountedRef = useRef(true);
   useEffect(() => {
-    async function fetchCatalogos() {
-      setIsLoading(true);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // ✅✅ Fetch inicial: 1 sola llamada paralela a todos los catálogos
+  useEffect(() => {
+    let cancelado = false;
+    setIsLoading(true);
+
+    (async () => {
       const keys = Object.keys(CATALOGO_ENDPOINTS) as CatalogoKey[];
       const results = await Promise.allSettled(
         keys.map(async (key) => {
           const endpoint = CATALOGO_ENDPOINTS[key];
-          const raw = await formulariosService.getCatalogo(endpoint);
-          if (!Array.isArray(raw)) {
-            throw new Error(
-              `Respuesta inesperada en ${endpoint}: se esperaba un array y llegó ${typeof raw} -> ${JSON.stringify(raw).slice(0, 200)}`,
-            );
-          }
-          const items: OptionItem[] = (raw as BackendCatalogoItem[]).map(
-            mapBackendItem,
-          );
+          // ✅ getCatalogo ya normaliza: siempre devuelve array (vacío si falla)
+          const items: OptionItem[] = (
+            await formulariosService.getCatalogo(endpoint)
+          ).map((it: any) => mapBackendItem(it as BackendCatalogoItem));
           return { key, items };
         }),
       );
-      const mappedData = {} as CatalogosFormularios;
+
+      if (cancelado || !mountedRef.current) return;
+
+      const mappedData: any = { ...estadoInicial };
       results.forEach((result, index) => {
         const key = keys[index];
         if (result.status === "fulfilled") {
           mappedData[key] = result.value.items;
         } else {
           console.error(
-            `Error cargando catálogo "${key}" (${CATALOGO_ENDPOINTS[key]}):`,
+            `[useFormularios] Error cargando "${key}" (${CATALOGO_ENDPOINTS[key]}):`,
             result.reason,
           );
-          mappedData[key] = [];
         }
       });
+
       setData(mappedData);
       setIsLoading(false);
-    }
-    fetchCatalogos();
+    })();
+
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ✅✅ Socket: actualiza en vivo cuando el admin modifica un catálogo
   useEffect(() => {
     const socket = getSocketCatalogos();
     if (!socket) return;
@@ -126,11 +143,8 @@ export function useFormularios() {
         }
 
         const item = mapBackendItem(payload);
-        if (index !== -1) {
-          list[index] = item;
-        } else {
-          list.push(item);
-        }
+        if (index !== -1) list[index] = item;
+        else list.push(item);
         return { ...prev, [catalogo]: list };
       });
     };
@@ -141,10 +155,9 @@ export function useFormularios() {
     };
   }, []);
 
+  // ✅✅ Memos: evitan recalcular en cada render
   const currentOptions = useMemo<OptionItem[]>(
-    () =>
-      data[categoria]?.filter((o) => mostrarInactivos || o.activo !== false) ||
-      [],
+    () => data[categoria]?.filter((o) => mostrarInactivos || o.activo !== false) || [],
     [data, categoria, mostrarInactivos],
   );
 
@@ -153,15 +166,13 @@ export function useFormularios() {
     [categoria],
   );
 
+  // ✅✅ Callbacks estables: no se recrean, no provocan re-renders en hijos
   const addOption = useCallback(
     async (name: string, parentId?: number) => {
       if (!name.trim()) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
-        await formulariosService.createCatalogoItem(endpoint, {
-          name,
-          parentId,
-        });
+        await formulariosService.createCatalogoItem(endpoint, { name, parentId });
       } catch (error) {
         console.error(`Error creando en ${categoria}:`, error);
         throw error;
@@ -173,10 +184,7 @@ export function useFormularios() {
   const deleteOption = useCallback(
     async (id: number) => {
       const item = data[categoria]?.find((o) => o.id === id);
-      const confirmed = window.confirm(
-        `¿Estás seguro de desactivar "${item?.name}"?`,
-      );
-      if (!confirmed) return;
+      if (!window.confirm(`¿Estás seguro de desactivar "${item?.name}"?`)) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
         await formulariosService.deleteCatalogoItem(endpoint, id.toString());

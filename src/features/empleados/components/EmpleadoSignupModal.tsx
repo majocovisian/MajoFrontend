@@ -235,7 +235,6 @@ export function EmpleadoSignupModal({
             req("email", formValues.email, "Email");
             req("telefono", formValues.telefono, "Teléfono");
             req("numeroDocumento", formValues.numeroDocumento, "Número de documento");
-            req("horario", formValues.horario, "Horario");
             req("cargo", formValues.cargo, "Cargo");
             if (formValues.email && !EMAIL_RE.test(formValues.email))
                 errors.email = "Correo inválido (ej: nombre@gmail.com)";
@@ -254,6 +253,11 @@ export function EmpleadoSignupModal({
                 )
                     errors.numeroDocumento = "Documento inválido";
             }
+            req("numeroDocumento", formValues.numeroDocumento, "Número de documento");
+            if (employeeType !== "practicante") {
+                req("horario", formValues.horario, "Horario");
+            }
+            req("cargo", formValues.cargo, "Cargo");
         }
         if (step === "Ubicación") {
             req("direccion", formValues.direccion, "Dirección");
@@ -268,7 +272,6 @@ export function EmpleadoSignupModal({
             req("institucion", formValues.institucion, "Institución");
             req("carrera", formValues.carrera, "Carrera");
             req("ciclo", formValues.ciclo, "Ciclo");
-            req("practicaInicio", formValues.practicaInicio, "Fecha de inicio");
             req("practicaFin", formValues.practicaFin, "Fecha de fin");
         }
         if (step === "Familia" && isPadreMadre) {
@@ -286,9 +289,11 @@ export function EmpleadoSignupModal({
             }
         }
 
+
         setFieldErrors(errors);
         if (Object.keys(errors).length) {
-            setNotification("Revisa los campos marcados en rojo.");
+            // 🩺 DEBUG: muestra los campos que están bloqueando
+            setNotification("Campos con error: " + Object.keys(errors).join(", "));
             return false;
         }
         setNotification(null);
@@ -318,6 +323,8 @@ export function EmpleadoSignupModal({
             setField("distrito", e.distrito ?? "");
             setField("banco", e.banco ?? "");
             setField("cci", e.cci ?? "");
+            setField("numeroCuenta", e.numeroCuenta ?? "");
+            setField("photo", e.photo ?? "");
             setField("horario", e.horario && e.horario !== "—" ? e.horario : "");
             setField("cargo", e.role && e.role !== "—" ? e.role : "");
             setField("email", e.email ?? "");
@@ -336,7 +343,7 @@ export function EmpleadoSignupModal({
                         apellidos: h.apellidos ?? "",
                         tipoDocumento: h.tipoDocumento ?? "DNI",
                         fechaNacimiento: h.fechaNacimiento ?? "",
-                        dni: h.numeroDocumento ?? "",
+                        dni: h.numeroDocumento ?? (h as any).dni ?? "",
                         urlDocumento: h.urlDocumento ?? null,
                     })),
                 );
@@ -409,6 +416,20 @@ export function EmpleadoSignupModal({
             ] as any);
     };
 
+    const handleFotoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("file", file);
+        try {
+            const res = await empleadosService.subirFotoPerfil(fd);
+            const url = res?.url ?? res?.data?.url ?? null;
+            if (url) setF("photo", url);
+        } catch {
+            setNotification("No se pudo subir la foto");
+        }
+    };
+
     const handleHijoFile = async (id: number, file?: File) => {
         if (!file) return;
         const fd = new FormData();
@@ -454,10 +475,11 @@ export function EmpleadoSignupModal({
                 distrito: formValues.distrito,
                 banco: formValues.banco,
                 cci: formValues.cci,
+                numeroCuenta: formValues.numeroCuenta,
+                photo: formValues.photo,
                 institucion: formValues.institucion,
                 carrera: formValues.carrera,
                 ciclo: formValues.ciclo,
-                practicaInicio: formValues.practicaInicio,
                 practicaFin: formValues.practicaFin,
                 hijos: isPadreMadre ? formValues.hijos : [],
             } as any;
@@ -553,6 +575,33 @@ export function EmpleadoSignupModal({
                                 </p>
                                 <p className="text-sm text-slate-600 dark:text-slate-300">
                                     Información básica del empleado.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="mb-4 flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-800">
+                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
+                                {formValues.photo ? (
+                                    <img
+                                        src={abs(formValues.photo) ?? formValues.photo}
+                                        alt="Foto"
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex h-full w-full items-center justify-center text-slate-400">
+                                        <User size={28} />
+                                    </div>
+                                )}
+                            </div>
+                            <div className="min-w-0">
+                                <Label className={lbl}>Foto de perfil</Label>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFotoFile}
+                                    className="mt-2 block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                                />
+                                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                    Se guarda en el perfil del empleado.
                                 </p>
                             </div>
                         </div>
@@ -702,24 +751,29 @@ export function EmpleadoSignupModal({
                                 )}
                                 <Err f="password" />
                             </div>
-                            <div>
-                                <Label className={lbl}>Horario</Label>
-                                <Select value={formValues.horario} onValueChange={(v) => setF("horario", v)}>
-                                    <SelectTrigger className={cn(selCls, errCls("horario"))}>
-                                        <SelectValue placeholder="Selecciona horario" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {horarios
-                                            .filter((h) => h.estado === "activo")
-                                            .map((h) => (
-                                                <SelectItem key={h.id} value={h.nombre}>
-                                                    {h.nombre}
-                                                </SelectItem>
+                            {employeeType !== "practicante" ? (
+                                <div>
+                                    <Label className={lbl}>Horario</Label>
+                                    <Select value={formValues.horario} onValueChange={(v) => setF("horario", v)}>
+                                        <SelectTrigger className={cn(selCls, errCls("horario"))}>
+                                            <SelectValue placeholder="Selecciona horario" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {horarios.filter((h) => h.estado === "activo").map((h) => (
+                                                <SelectItem key={h.id} value={h.nombre}>{h.nombre}</SelectItem>
                                             ))}
-                                    </SelectContent>
-                                </Select>
-                                <Err f="horario" />
-                            </div>
+                                        </SelectContent>
+                                    </Select>
+                                    <Err f="horario" />
+                                </div>
+                            ) : (
+                                <div>
+                                    <Label className={lbl}>Horario</Label>
+                                    <div className="mt-2 flex h-11 w-full items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-sm font-bold text-slate-500 dark:border-white/10 dark:bg-slate-800 dark:text-slate-400">
+                                        No aplica · conteo por horas
+                                    </div>
+                                </div>
+                            )}
                             <div>
                                 <SelectConOtro
                                     label="Cargo"
@@ -819,6 +873,16 @@ export function EmpleadoSignupModal({
                                 />
                                 <Err f="cci" />
                             </div>
+                            <div className="lg:col-span-2">
+                                <Label className={lbl}>Número de cuenta</Label>
+                                <Input
+                                    value={formValues.numeroCuenta}
+                                    onChange={(e) => setF("numeroCuenta", e.target.value.replace(/\D/g, "").slice(0, 20))}
+                                    placeholder="Ej: 19400123456789"
+                                    className={cn("mt-2", errCls("numeroCuenta"))}
+                                />
+                                <Err f="numeroCuenta" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -905,16 +969,26 @@ export function EmpleadoSignupModal({
                         </div>
                         <div>
                             <Label className={lbl}>Fecha de inicio</Label>
-                            <Input
-                                type="date"
-                                value={formValues.practicaInicio}
-                                onChange={(e) => setF("practicaInicio", e.target.value)}
-                                className={cn("mt-2", errCls("practicaInicio"))}
-                            />
-                            <Err f="practicaInicio" />
+                            {isEditing ? (
+                                <>
+                                    <Input
+                                        type="date"
+                                        value={formValues.practicaInicio}
+                                        disabled
+                                        className="mt-2 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                    />
+                                    <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                        Capturada automáticamente por el sistema.
+                                    </p>
+                                </>
+                            ) : (
+                                <div className="mt-2 flex h-11 w-full items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-sm font-bold text-slate-500 dark:border-white/10 dark:bg-slate-800 dark:text-slate-400">
+                                    Se captura automáticamente al crear
+                                </div>
+                            )}
                         </div>
                         <div className="lg:col-span-2">
-                            <Label className={lbl}>Fecha de fin</Label>
+                            <Label className={lbl}>Fecha de fin del convenio</Label>
                             <Input
                                 type="date"
                                 value={formValues.practicaFin}

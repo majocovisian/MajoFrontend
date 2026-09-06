@@ -1,44 +1,41 @@
+// src/features/perfil/hooks/usePerfil.ts
 import { useState, useEffect, useCallback } from "react";
 import { perfilService } from "../services/perfilService";
-import { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
+import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
 import { useSessionContext } from "@/features/layout/context/SessionContext";
 
 const DEFAULT_PROFILE: UserProfile = {
-  id: "",
-  usuario: "",
-  correo_empresarial: null,
-  estado: "activo",
-  ultimo_login: null,
-  creado_en: "",
-  nombres: "",
-  apellidos: "",
-  fecha_nacimiento: null,
-  direccion: null,
-  url_foto_perfil: null,
-  photoUrl: null,
-  nacionalidad: null,
-  distrito: null,
-  fecha_ingreso: "",
-  correo_personal: null,
-  telefono: null,
-  whatsapp: null,
-  telefono_emergencia: null,
-  contacto_emergencia: null,
-  tipo_documento: null,
-  numero_documento: null,
-  fecha_emision: null,
-  fecha_vencimiento: null,
-  banco: null,
-  numero_cuenta: null,
-  cci: null,
-  tipo_moneda: null,
-  rol: "",
-  campana: null,
-  tipo_empleado: null,
-  horario: null,
-  practicante: null,
-  hijos: [],
+  id: "", usuario: "", correo_empresarial: null, estado: "activo",
+  ultimo_login: null, creado_en: "", nombres: "", apellidos: "",
+  fecha_nacimiento: null, direccion: null, url_foto_perfil: null,
+  photoUrl: null, nacionalidad: null, distrito: null, fecha_ingreso: "",
+  correo_personal: null, telefono: null, whatsapp: null,
+  telefono_emergencia: null, contacto_emergencia: null,
+  tipo_documento: null, numero_documento: null, fecha_emision: null,
+  fecha_vencimiento: null, banco: null, numero_cuenta: null, cci: null,
+  tipo_moneda: null, rol: "", campana: null, tipo_empleado: null,
+  horario: null, practicante: null, hijos: [],
 };
+
+// ✅✅ Si el localStorage quedó "viejo" tras cambiar de sesión, lo alinea en silencio
+function syncLocalSession(data: UserProfile): void {
+  try {
+    const stored = JSON.parse(localStorage.getItem("authUser") || "null");
+    if (!stored) return;
+    const localId = Number(stored.id_empleado || stored.id);
+    if (localId === Number(data.id)) return;
+
+    stored.id = data.id;
+    stored.id_empleado = data.id;
+    stored.nombre = data.nombres;
+    stored.rol = (data.rol || "").toLowerCase();
+    localStorage.setItem("authUser", JSON.stringify(stored));
+    localStorage.setItem("userRole", (data.rol || "").toLowerCase());
+    window.dispatchEvent(new Event("majo:session-change"));
+  } catch {
+    /* nunca bloquear por esto */
+  }
+}
 
 export function usePerfil() {
   const { applyProfileUpdate } = useSessionContext();
@@ -47,16 +44,17 @@ export function usePerfil() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchProfile = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
       const data = await perfilService.getProfile();
       setProfile(data);
-      setError(null);
       applyProfileUpdate({
         nombres: data.nombres,
         apellidos: data.apellidos,
         url_foto_perfil: data.url_foto_perfil,
       });
+      syncLocalSession(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar perfil");
     } finally {
@@ -64,50 +62,53 @@ export function usePerfil() {
     }
   }, [applyProfileUpdate]);
 
+  // ✅ Al montar Y en cada cambio de sesión: recarga sola (sin botones)
   useEffect(() => {
     fetchProfile();
+    window.addEventListener("majo:session-change", fetchProfile);
+    return () => window.removeEventListener("majo:session-change", fetchProfile);
   }, [fetchProfile]);
 
+  // ✅✅ Guardar: usa la respuesta si es completa; si no, refetch silencioso (SIN reload)
   const updateProfile = useCallback(
     async (data: UpdateUsuarioPayload) => {
-      try {
-        const updated = await perfilService.updateProfile(data);
+      const updated = await perfilService.updateProfile(data);
+      if (updated?.id) {
         setProfile(updated);
         applyProfileUpdate({
           nombres: updated.nombres,
           apellidos: updated.apellidos,
           url_foto_perfil: updated.url_foto_perfil,
         });
-        return updated;
-      } catch (err) {
-        throw err instanceof Error
-          ? err
-          : new Error("Error al actualizar perfil");
+      } else {
+        await fetchProfile();
       }
+      return updated;
     },
-    [applyProfileUpdate],
+    [applyProfileUpdate, fetchProfile],
   );
 
+  // ✅✅ Foto: actualiza estado + contexto al instante (SIN reload)
   const uploadFoto = useCallback(
     async (file: File) => {
-      try {
-        const updated = await perfilService.uploadFoto(file);
+      const { profile: updated, url } = await perfilService.uploadFoto(file);
+
+      if (updated?.id) {
+        // ✅ Backend devolvió el perfil completo
         setProfile(updated);
         applyProfileUpdate({ url_foto_perfil: updated.url_foto_perfil });
-        return updated;
-      } catch (err) {
-        throw err instanceof Error ? err : new Error("Error al subir foto");
+      } else if (url) {
+        // ✅✅ Backend devolvió solo la URL → la fusionamos AL INSTANTE
+        // (la imagen del contenedor, sidebar y navbar cambian ya)
+        setProfile((prev) => ({ ...prev, url_foto_perfil: url, photoUrl: url }));
+        applyProfileUpdate({ url_foto_perfil: url });
+      } else {
+        // ✅ Backend no devolvió nada útil → refetch silencioso
+        await fetchProfile();
       }
     },
-    [applyProfileUpdate],
+    [applyProfileUpdate, fetchProfile],
   );
 
-  return {
-    profile,
-    loading,
-    error,
-    updateProfile,
-    uploadFoto,
-    refetch: fetchProfile,
-  };
+  return { profile, loading, error, updateProfile, uploadFoto, refetch: fetchProfile };
 }

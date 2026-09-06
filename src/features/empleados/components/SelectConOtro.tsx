@@ -29,9 +29,11 @@ export function SelectConOtro({
   disabled,
   otroPlaceholder,
 }: Props) {
-  const [modoOtro, setModoOtro] = useState(
-    () => value !== "" && !options.includes(value),
-  );
+  const [otroActivo, setOtroActivo] = useState(false);
+  // ✅✅ Derivado: si el valor viene de edición y no está en el catálogo → modo "otro"
+  const modoOtro =
+    otroActivo || (value !== "" && !options.includes(value));
+
   return (
     <div>
       <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -41,10 +43,10 @@ export function SelectConOtro({
         value={modoOtro ? "__otro__" : value || undefined}
         onValueChange={(v) => {
           if (v === "__otro__") {
-            setModoOtro(true);
+            setOtroActivo(true);
             onChange("");
           } else {
-            setModoOtro(false);
+            setOtroActivo(false);
             onChange(v);
           }
         }}

@@ -2,9 +2,9 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api",
-  timeout: 10000,
+  timeout: 30000,
   headers: { "Content-Type": "application/json" },
-  withCredentials: true, // CRÍTICO: Habilita cookies HttpOnly para Auth + Socket
+  withCredentials: true,
 });
 
 // Request Interceptor
@@ -16,20 +16,13 @@ api.interceptors.request.use((config) => {
 });
 
 // Response Interceptor
-// Response Interceptor
 api.interceptors.response.use(
-  (response) => {
-    // CRÍTICO: No desempaquetar respuestas OPTIONS (preflight CORS)
-    if (response.config.method?.toLowerCase() === "options") {
-      return response;
-    }
-    return response.data; // Desempaquetar solo peticiones reales (POST/GET)
-  },
+  (response) => response,
   (error) => {
     const status = error.response?.status;
 
-    // ✅ SOLUCIÓN: Solo redirigir al login si es un error REAL de sesión (401 o 403)
-    if (status === 401 || status === 403) {
+    // ✅ Solo redirigir en 401 (no autenticado), NO en 403 (sin permisos)
+    if (status === 401) {
       if (
         typeof window !== "undefined" &&
         !window.location.pathname.startsWith("/login") &&
@@ -39,9 +32,6 @@ api.interceptors.response.use(
       }
     }
 
-    // ✅ Para errores 400, 409 (nombre duplicado), 500, etc., 
-    // simplemente rechazamos la promesa. Así, tu componente AdminEquipos.tsx 
-    // puede capturarlo en el `catch` y mostrar la alerta roja.
     return Promise.reject(error);
   },
 );

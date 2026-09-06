@@ -1,109 +1,122 @@
 import api from "@/lib/api";
 import type { UserCredentials, AuthUser, UserRole } from "@/types/auth.types";
 
-function decodeJwt(token: string): any {
+// ✅✅ Normaliza la respuesta: funciona con response completa O ya desempaquetada
+const bodyDe = (raw: any): any => {
+  const body = raw?.data ?? raw;
+  if (body?.user && typeof body.user === "object") return body.user;
+  if (body?.data && typeof body.data === "object") return body.data;
+  if (body?.usuario && typeof body.usuario === "object") return body.usuario;
+  return body;
+};
+
+function decodeJwt(token: string | null | undefined): any {
+  if (!token) return null;
   try {
-    const base64Url = token.split(".")[1];
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join(""),
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(
+      decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join(""),
+      ),
     );
-    return JSON.parse(jsonPayload);
-  } catch (error) {
-    console.error("Error decodificando JWT:", error);
+  } catch {
     return null;
   }
 }
 
 function mapBackendRoleToUserRole(rol: string): UserRole {
-  const normalized = rol.trim().toLowerCase();
-  if (normalized === "admin") return "admin";
-  if (normalized === "supervisor") return "supervisor";
-  if (normalized === "practicante") return "practicante";
+  const n = (rol || "").trim().toLowerCase();
+  if (n.includes("admin")) return "admin";
+  if (n.includes("supervisor")) return "supervisor";
+  if (n.includes("practicante")) return "practicante";
   return "empleado";
+}
+
+function saveToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  if (token) localStorage.setItem("token", token);
+  else localStorage.removeItem("token");
 }
 
 export const authService = {
   login: async ({ email, password }: UserCredentials): Promise<AuthUser> => {
-    const payload = { usuario: email, password };
-
     try {
-      const data = (await api.post<{ access_token: string }>(
-        "/auth/login",
-        payload,
-      )) as unknown as { access_token: string };
+      const raw: any = await api.post("/auth/login", { usuario: email, password });
+      const body = raw?.data ?? raw; // ✅ tolera ambos formatos
 
-      const decoded = decodeJwt(data.access_token);
+      const token: string | null =
+        body?.access_token ?? body?.token ?? body?.accessToken ?? null;
+      if (token) saveToken(token);
 
-      if (!decoded) {
-        throw new Error("Token inválido o malformado");
+      const decoded = token ? decodeJwt(token) : null;
+      if (decoded) {
+        return {
+          id: decoded.id_empleado ?? decoded.id,
+          nombre: decoded.nombres ?? decoded.usuario ?? email,
+          apellidos: decoded.apellidos ?? "",
+          email: decoded.usuario ?? decoded.email ?? email,
+          rol: mapBackendRoleToUserRole(decoded.rol ?? decoded.role),
+          cargo: decoded.cargo ?? "",
+          usuarioRed: decoded.usuario ?? "",
+          photoUrl: decoded.photoUrl ?? decoded.url_foto_perfil ?? "",
+          token: token ?? "",
+        };
       }
 
-      return {
-        id: decoded.id_empleado || decoded.id,
-        nombre: decoded.usuario,
-        apellidos: "",
-        email: decoded.usuario,
-        rol: mapBackendRoleToUserRole(decoded.rol),
-        cargo: "",
-        usuarioRed: decoded.usuario,
-        photoUrl: "",
-        token: data.access_token,
-      };
-    } catch (error) {
-      throw error;
+      // ✅ Cookie HttpOnly → pedimos el perfil (ya normalizado)
+      return await authService.me();
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message || error?.message || "Error al iniciar sesión";
+      console.error("[authService.login]", msg);
+      throw new Error(msg);
     }
   },
 
   me: async (): Promise<AuthUser> => {
-    try {
-      const user = (await api.get("/auth/me")) as unknown as {
-        id: number;
-        usuario: string;
-        rol: string;
-        id_empleado: number;
-        nombres?: string;
-        apellidos?: string;
-        cargo?: string;
-        photoUrl?: string;
-        url_foto_perfil?: string;
-        foto_perfil?: string;
-      };
+    const raw: any = await api.get("/auth/me");
+    const user = bodyDe(raw); // ✅✅ aquí estaba el bug
 
-      const resolvedPhoto =
-        user.photoUrl || user.url_foto_perfil || user.foto_perfil || "";
+    const userId =
+      user?.id_empleado ?? user?.id ?? user?.empleadoId ?? user?.empleado_id ?? null;
 
-      if (!resolvedPhoto) {
-        console.warn(
-          "[authService.me] El backend no devolvió ningún campo de foto reconocido. Revisa la respuesta real de /auth/me.",
-          user,
-        );
-      }
-
-      return {
-        id: user.id_empleado || user.id,
-        nombre: user.nombres || user.usuario,
-        apellidos: user.apellidos || "",
-        email: user.usuario,
-        rol: mapBackendRoleToUserRole(user.rol),
-        cargo: user.cargo || "",
-        usuarioRed: user.usuario,
-        photoUrl: resolvedPhoto,
-        token: "",
-      };
-    } catch (error) {
-      throw error;
+    if (!userId) {
+      console.error("[authService.me] Estructura recibida:", raw);
+      throw new Error("Respuesta de /auth/me sin ID de usuario");
     }
+
+    return {
+      id: userId,
+      nombre: user?.nombres ?? user?.usuario ?? user?.name ?? "Usuario",
+      apellidos: user?.apellidos ?? "",
+      email: user?.correo_empresarial ?? user?.usuario ?? user?.email ?? "",
+      rol: mapBackendRoleToUserRole(user?.rol ?? user?.role ?? ""),
+      cargo: user?.cargo ?? "",
+      usuarioRed: user?.usuario ?? "",
+      photoUrl:
+        user?.photoUrl ?? user?.url_foto_perfil ?? user?.foto_perfil ?? user?.photo ?? "",
+      token: "",
+    };
   },
 
   logout: async () => {
     try {
       await api.post("/auth/logout");
-    } catch (error) {
-      console.error("Error en logout:", error);
+    } catch {
+      /* ignoramos */
+    } finally {
+      saveToken(null);
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.startsWith("/login")
+      ) {
+        window.location.href = "/login";
+      }
     }
   },
 

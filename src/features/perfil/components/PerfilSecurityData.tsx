@@ -34,7 +34,7 @@ function DetailItem({
   );
 }
 
-export function PerfilSecurityData({ profile }: Props) {
+export const PerfilSecurityData = React.memo(function PerfilSecurityData({ profile }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-6">
@@ -83,4 +83,4 @@ export function PerfilSecurityData({ profile }: Props) {
       </div>
     </div>
   );
-}
+});

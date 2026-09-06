@@ -17,7 +17,7 @@ interface Props {
 
 const DEFAULT_AVATAR = "/images/perfildefault.png";
 
-export function PerfilSidebar({
+export const PerfilSidebar = React.memo(function PerfilSidebar({
   profile,
   roleLabel,
   isEditing,
@@ -26,7 +26,7 @@ export function PerfilSidebar({
   onEditClick,
   onSaveClick,
   onCancelClick,
-}: Props) {
+}: Props){
   const { photoVersion } = useSessionContext();
 
   const avatarSrc = React.useMemo(() => {
@@ -155,4 +155,4 @@ export function PerfilSidebar({
       </div>
     </div>
   );
-}
+});

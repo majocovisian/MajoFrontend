@@ -1,16 +1,13 @@
+// src/features/perfil/components/PerfilContactData.tsx
 import * as React from "react";
 import { Phone, Mail, AlertTriangle, User } from "lucide-react";
-import { UserProfile } from "../types/perfil.types";
+import type { UserProfile } from "../types/perfil.types";
 
 interface Props {
   profile: UserProfile;
 }
 
-function DetailItem({
-  label,
-  value,
-  icon: Icon,
-}: {
+function DetailItem({ label, value, icon: Icon }: {
   label: string;
   value: string | null;
   icon?: React.ElementType;
@@ -34,55 +31,32 @@ function DetailItem({
   );
 }
 
-export function PerfilContactData({ profile }: Props) {
+export const PerfilContactData = React.memo(function PerfilContactData({ profile }: Props) {
   return (
     <div className="space-y-6">
-      <div
-        className="flex items-center gap-2 pb-2 border-b-2"
-        style={{ borderColor: "rgba(8,145,178,0.3)" }}
-      >
-        <div
-          className="flex h-8 w-8 items-center justify-center rounded-md text-white"
-          style={{ backgroundColor: "#0891b2" }}
-        >
+      <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(8,145,178,0.3)" }}>
+        <div className="flex h-8 w-8 items-center justify-center rounded-md text-white" style={{ backgroundColor: "#0891b2" }}>
           <Phone size={18} />
         </div>
-        <h3 className="text-sm font-black text-foreground uppercase tracking-widest">
-          Contacto
-        </h3>
+        <h3 className="text-sm font-black text-foreground uppercase tracking-widest">Contacto</h3>
       </div>
       <div className="space-y-4 pl-1">
         <DetailItem label="Teléfono" value={profile.telefono} icon={Phone} />
-        <DetailItem
-          label="Email Personal"
-          value={profile.correo_personal}
-          icon={Mail}
-        />
+        <DetailItem label="Email Personal" value={profile.correo_personal} icon={Mail} />
       </div>
 
       <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-4 dark:bg-amber-950/30 dark:border-amber-800">
         <div className="flex items-center gap-2">
-          <AlertTriangle
-            size={14}
-            className="text-amber-600 dark:text-amber-400"
-          />
+          <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400" />
           <h4 className="text-[10px] font-black text-amber-700 dark:text-amber-300 uppercase tracking-widest">
             Contacto de Emergencia
           </h4>
         </div>
         <div className="space-y-3">
-          <DetailItem
-            label="Nombre del Contacto"
-            value={profile.contacto_emergencia}
-            icon={User}
-          />
-          <DetailItem
-            label="Teléfono de Emergencia"
-            value={profile.telefono_emergencia}
-            icon={Phone}
-          />
+          <DetailItem label="Nombre del Contacto" value={profile.contacto_emergencia} icon={User} />
+          <DetailItem label="Teléfono de Emergencia" value={profile.telefono_emergencia} icon={Phone} />
         </div>
       </div>
     </div>
   );
-}
+});

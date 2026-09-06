@@ -62,7 +62,7 @@ function calcEdad(dateStr: string | null): string {
   }
 }
 
-export function PerfilPersonalData({ profile }: Props) {
+export const PerfilPersonalData = React.memo(function PerfilPersonalData({ profile }: Props) {
   const documentoCompleto = [profile.tipo_documento, profile.numero_documento]
     .filter(Boolean)
     .join(" ");
@@ -142,4 +142,4 @@ export function PerfilPersonalData({ profile }: Props) {
       </div>
     </div>
   );
-}
+});

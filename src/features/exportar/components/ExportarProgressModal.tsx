@@ -1,3 +1,4 @@
+// src/features/exportar/components/ExportarProgressModal.tsx
 import * as React from "react";
 import { FileText, Loader2 } from "lucide-react";
 import {
@@ -15,28 +16,24 @@ interface Props {
   tipoReporte: string;
 }
 
-export function ExportarProgressModal({
+// ✅✅ Mapa estático (se crea 1 sola vez) + caso practicantes
+const TITULOS: Record<string, string> = {
+  diario: "Reporte Diario de Asistencia",
+  mensual: "Reporte Mensual de Asistencia",
+  ventas: "Reporte de Ventas",
+  practicantes: "Reporte de Practicantes",
+};
+
+export const ExportarProgressModal = React.memo(function ExportarProgressModal({
   isOpen,
   onOpenChange,
   progress,
   tipoReporte,
 }: Props) {
-  const getTituloReporte = () => {
-    switch (tipoReporte) {
-      case "diario":
-        return "Reporte Diario de Asistencia";
-      case "mensual":
-        return "Reporte Mensual de Asistencia";
-      case "ventas":
-        return "Reporte de Ventas";
-      default:
-        return "Archivo Excel";
-    }
-  };
+  const titulo = TITULOS[tipoReporte] ?? "Archivo Excel";
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      {/* Ancho reducido de sm:max-w-112.5 a sm:max-w-sm para que se vea proporcionado */}
       <DialogContent className="sm:max-w-sm p-10 rounded-4xl border-none shadow-2xl flex flex-col items-center">
         <div className="relative mb-6">
           <div className="bg-green-100 p-6 rounded-3xl">
@@ -49,7 +46,7 @@ export function ExportarProgressModal({
 
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-xl font-black text-slate-800 text-center uppercase tracking-tight">
-            Generando {getTituloReporte()}...
+            Generando {titulo}...
           </DialogTitle>
           <p className="text-xs font-semibold text-slate-400 text-center">
             Preparando archivo Excel con los datos solicitados
@@ -70,4 +67,4 @@ export function ExportarProgressModal({
       </DialogContent>
     </Dialog>
   );
-}
+});

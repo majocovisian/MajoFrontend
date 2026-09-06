@@ -30,6 +30,7 @@ export interface EmpleadoFormState {
   distrito: string;
   banco: string;
   cci: string;
+  numeroCuenta: string;
   institucion: string;
   carrera: string;
   ciclo: string;
@@ -66,6 +67,7 @@ const defaultValues: EmpleadoFormState = {
   distrito: "",
   banco: "",
   cci: "",
+  numeroCuenta: "",
   institucion: "",
   carrera: "",
   ciclo: "",
@@ -116,6 +118,7 @@ export function useEmpleadoForm(
     distrito: safeInitial.distrito || "",
     banco: safeInitial.banco || "",
     cci: safeInitial.cci || "",
+    numeroCuenta: safeInitial.numeroCuenta || "", 
     institucion: safeInitial.institucion || "",
     carrera: safeInitial.carrera || "",
     ciclo: safeInitial.ciclo || "",

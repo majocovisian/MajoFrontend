@@ -8,8 +8,6 @@ import { disconnectSockets } from "@/lib/socket";
 export function useAuth() {
   const router = useRouter();
   const { setSession, clearSession, getRole } = useSession();
-
-  // CRÍTICO: Estados para feedback visual en UI
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,15 +29,18 @@ export function useAuth() {
       } catch (err: any) {
         const status = err.response?.status;
         const message =
-          err.response?.data?.message || "Error al iniciar sesión";
+          err.response?.data?.message || err.message || "Error al iniciar sesión";
 
-        if (status === 401) setError("Usuario o contraseña incorrectos");
-        else if (status === 400) setError(message);
-        else setError("Error de conexión. Intenta nuevamente.");
-
+        if (status === 401) {
+          setError("Usuario o contraseña incorrectos");
+        } else if (status === 400) {
+          setError(message);
+        } else {
+          setError(message);
+        }
         return false;
       } finally {
-        setIsLoading(false); // ← Siempre se ejecuta, éxito o error
+        setIsLoading(false);
       }
     },
     [setSession, router],
@@ -48,6 +49,8 @@ export function useAuth() {
   const logout = useCallback(async () => {
     try {
       await authService.logout();
+    } catch (error) {
+      console.warn("[logout] Error:", error);
     } finally {
       disconnectSockets();
       clearSession();
@@ -57,12 +60,11 @@ export function useAuth() {
 
   const getAuthRole = useCallback(() => getRole(), [getRole]);
 
-  // CORRECCIÓN: Exportar isLoading y error para el formulario
   return {
     login,
     logout,
     getRole: getAuthRole,
-    isLoading, // ← Necesario para deshabilitar botón
-    error, // ← Necesario para mostrar mensaje
+    isLoading,
+    error,
   };
 }

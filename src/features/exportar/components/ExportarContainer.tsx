@@ -1,9 +1,45 @@
+// src/features/exportar/components/ExportarContainer.tsx
 "use client";
 import * as React from "react";
 import { useExportar } from "../hooks/useExportar";
 import { ExportarCard } from "./ExportarCard";
 import { ExportarProgressModal } from "./ExportarProgressModal";
 import { Download } from "lucide-react";
+
+const NOOP = () => { };
+
+// ✅✅ Reloj aislado: solo ESTE componente re-renderiza cada segundo
+function RelojHeader() {
+  const [now, setNow] = React.useState(() => new Date());
+
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const formattedTime = now
+    .toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: true })
+    .replace("a. m.", "AM")
+    .replace("p. m.", "PM");
+
+  const formattedDate = now.toLocaleDateString("es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <div className="text-right">
+      <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+        {formattedTime}
+      </p>
+      <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
+        {formattedDate}
+      </p>
+    </div>
+  );
+}
 
 export function ExportarContainer() {
   const {
@@ -13,34 +49,13 @@ export function ExportarContainer() {
     exportarDiario,
     exportarMensual,
     exportarVentas,
+    exportarPracticantes, // ✅ del hook (SIN stub local)
   } = useExportar();
-  const [currentTime, setCurrentTime] = React.useState(new Date());
-
-  React.useEffect(() => {
-    const clock = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  const formattedTime = currentTime
-    .toLocaleTimeString("es-PE", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    })
-    .replace("a. m.", "AM")
-    .replace("p. m.", "PM");
-
-  const formattedDate = currentTime.toLocaleDateString("es-PE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 
   return (
     <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
       <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
-        {/* ── HEADER ── */}
+        {/* ── HEADER ─ */}
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-4 text-left">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -58,14 +73,7 @@ export function ExportarContainer() {
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
-              {formattedTime}
-            </p>
-            <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
-              {formattedDate}
-            </p>
-          </div>
+          <RelojHeader />
         </header>
 
         {/* CARD CENTRAL */}
@@ -75,6 +83,7 @@ export function ExportarContainer() {
               onExportDiario={exportarDiario}
               onExportMensual={exportarMensual}
               onExportVentas={exportarVentas}
+              onExportPracticantes={exportarPracticantes}
               isExporting={isExporting}
             />
           </div>
@@ -84,7 +93,7 @@ export function ExportarContainer() {
       {/* MODAL DE PROGRESO */}
       <ExportarProgressModal
         isOpen={isExporting}
-        onOpenChange={() => {}}
+        onOpenChange={NOOP}
         progress={progress}
         tipoReporte={tipoReporte}
       />

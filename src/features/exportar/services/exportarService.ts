@@ -27,6 +27,12 @@ export interface ReporteVentasParams {
   estadoEmpleados?: "activo" | "inactivo" | "todos";
 }
 
+export interface ReportePracticantesParams {
+  mes: number;
+  anio: number;
+  practicantesIds?: string[];
+}
+
 export const exportarService = {
   getEmpleados: async (): Promise<Empleado[]> => {
     const response = await fetch(`${API_BASE_URL}/usuarios/todos-empleados`, {
@@ -227,6 +233,73 @@ export const exportarService = {
       await new Promise((resolve) => setTimeout(resolve, 500));
     } catch (error) {
       console.error("Error en reporte de ventas:", error);
+      throw error;
+    }
+  },
+
+  getPracticantes: async (): Promise<Empleado[]> => {
+    const response = await fetch(`${API_BASE_URL}/empleados`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("Error al obtener practicantes");
+    const data = await response.json();
+    const lista = Array.isArray(data) ? data : data.data || [];
+    return lista
+      .filter((e: any) => String(e.type || "").toLowerCase().includes("practicante"))
+      .map((e: any) => ({ id: String(e.id), nombre: e.name, estado: e.status }));
+  },
+
+  generarReportePracticantes: async (
+    params: ReportePracticantesParams,
+    onProgress: (progreso: number) => void,
+  ): Promise<void> => {
+    try {
+      onProgress(10);
+      const queryParams = new URLSearchParams();
+      queryParams.append("mes", params.mes.toString());
+      queryParams.append("anio", params.anio.toString());
+      if (params.practicantesIds?.length) {
+        params.practicantesIds.forEach((id) => queryParams.append("empleadosIds", id));
+      }
+      const response = await fetch(
+        `${API_BASE_URL}/reportes/practicantes?${queryParams.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type":
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          },
+          credentials: "include",
+        },
+      );
+      if (!response.ok) {
+        if (response.status === 401)
+          throw new Error("No autorizado. Inicia sesión nuevamente.");
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      onProgress(60);
+      const blob = await response.blob();
+      onProgress(80);
+      const contentDisposition = response.headers.get("content-disposition");
+      let filename = `REPORTE_PRACTICANTES_${String(params.mes).padStart(2, "0")}_${params.anio}.xlsx`;
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="?([^"]+)"?/);
+        if (match && match[1]) filename = match[1];
+      }
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      onProgress(100);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    } catch (error) {
+      console.error("Error en reporte de practicantes:", error);
       throw error;
     }
   },

@@ -88,6 +88,24 @@ export const tareasService = {
     });
   },
 
+  // ✅✅ NUEVO: Editar tarea (PUT /tareas/:id)
+  editarTarea: async (
+    tareaId: string | number,
+    data: {
+      titulo?: string;
+      descripcion?: string;
+      categoria?: string;
+      prioridad?: string;
+      fechaVencimiento?: string;
+      entregableEsperado?: string;
+    },
+  ): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
   // Iniciar tarea (pasa a "En Progreso")
   iniciarTarea: async (tareaId: string | number): Promise<Tarea> => {
     return fetchAPI<Tarea>(`/tareas/${tareaId}/iniciar`, {

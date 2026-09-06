@@ -46,7 +46,6 @@ export function useChat() {
     conversacionActivaIdRef.current = conversacionActiva?.id ?? null;
   }, [conversacionActiva]);
 
-  // --- CARGA DE CONVERSACIONES ---
   const cargarConversaciones = useCallback(async () => {
     if (!userId || userId === 0) {
       setCargando(false);
@@ -55,19 +54,38 @@ export function useChat() {
 
     setCargando(true);
     try {
-      // ✅ FIX: Sin idEmpleado, el backend lo obtiene del token JWT
-      const data = await chatService.obtenerConversaciones();
-      const ordenadas = data.sort((a, b) => {
+      const response = await chatService.obtenerConversaciones();
+
+      // ✅ BLINDAJE TOTAL: Asegurar que siempre trabajamos con un array
+      const data = Array.isArray(response) ? response : [];
+
+      console.log(
+        "[DEBUG CARGA] Tipo de dato:",
+        typeof response,
+        "Es Array:",
+        Array.isArray(response),
+      );
+      console.log("[DEBUG CARGA] Contenido:", response);
+
+      if (data.length === 0) {
+        console.warn(
+          "[DEBUG CARGA] La API devolvió un array vacío. ¿Usuario sin chats o error de backend?",
+        );
+      }
+
+      const ordenadas = [...data].sort((a, b) => {
         if (a.fijado && !b.fijado) return -1;
         if (!a.fijado && b.fijado) return 1;
         const fechaA = a.ultimo_mensaje?.creado_en ?? "";
         const fechaB = b.ultimo_mensaje?.creado_en ?? "";
         return fechaB.localeCompare(fechaA);
       });
+
       setConversaciones(ordenadas);
       return ordenadas;
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error cargando conversaciones:", error);
+      // Si es error de red o 500, data podría ser undefined
       return [];
     } finally {
       setCargando(false);

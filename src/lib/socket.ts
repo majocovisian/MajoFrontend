@@ -32,7 +32,7 @@ const buildOptions = () => ({
   query: { token: getToken() },
 });
 
-// ✅✅ Cache por socket: si cambia el usuario (token distinto),
+// ✅ Cache por socket: si cambia el usuario (token distinto),
 // mata el socket viejo y crea uno nuevo con la identidad correcta.
 const cache = new Map<string, { socket: Socket; token: string | null }>();
 
@@ -58,7 +58,7 @@ function conectar(
   return socket;
 }
 
-// ─── Getters (misma API pública de siempre) ───
+// ─── Getters (SOLO para módulos NO-CHAT) ──
 
 export const getSocket = (): Socket | null =>
   typeof window === "undefined"
@@ -102,10 +102,10 @@ export const getSocketPerfiles = (): Socket | null =>
   typeof window === "undefined"
     ? null
     : conectar("perfiles", SOCKET_URL, (s) =>
-      s.on("perfil_actualizado", (data) =>
-        console.log("[socket:perfiles] perfil actualizado:", data),
-      ),
-    );
+        s.on("perfil_actualizado", (data) =>
+          console.log("[socket:perfiles] perfil actualizado:", data),
+        ),
+      );
 
 export const getSocketJustificaciones = (): Socket | null =>
   typeof window === "undefined"
@@ -115,8 +115,7 @@ export const getSocketJustificaciones = (): Socket | null =>
 export const getSocketEquipos = (): Socket | null =>
   typeof window === "undefined" ? null : conectar("equipos", SOCKET_URL);
 
-export const getSocketChat = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("chat", SOCKET_URL);
+// ❌ ELIMINADO: getSocketChat() - El chat ahora usa useChatSocket.ts directamente
 
 // ─── Desconexión (llámalo también en CERRAR SESIÓN) ───
 
@@ -134,17 +133,39 @@ export const disconnectSocket = disconnectSockets;
 // ─── Debug en consola del navegador ───
 if (typeof window !== "undefined") {
   (window as any).__sockets = {
-    get asistencia() { return cache.get("asistencia")?.socket ?? null; },
-    get banos() { return cache.get("banos")?.socket ?? null; },
-    get catalogos() { return cache.get("catalogos")?.socket ?? null; },
-    get comisiones() { return cache.get("comisiones")?.socket ?? null; },
-    get honorarios() { return cache.get("honorarios")?.socket ?? null; },
-    get horarios() { return cache.get("horarios")?.socket ?? null; },
-    get feriados() { return cache.get("feriados")?.socket ?? null; },
-    get estadisticas() { return cache.get("estadisticas")?.socket ?? null; },
-    get perfiles() { return cache.get("perfiles")?.socket ?? null; },
-    get justificaciones() { return cache.get("justificaciones")?.socket ?? null; },
-    get equipos() { return cache.get("equipos")?.socket ?? null; },
-    get chat() { return cache.get("chat")?.socket ?? null; },
+    get asistencia() {
+      return cache.get("asistencia")?.socket ?? null;
+    },
+    get banos() {
+      return cache.get("banos")?.socket ?? null;
+    },
+    get catalogos() {
+      return cache.get("catalogos")?.socket ?? null;
+    },
+    get comisiones() {
+      return cache.get("comisiones")?.socket ?? null;
+    },
+    get honorarios() {
+      return cache.get("honorarios")?.socket ?? null;
+    },
+    get horarios() {
+      return cache.get("horarios")?.socket ?? null;
+    },
+    get feriados() {
+      return cache.get("feriados")?.socket ?? null;
+    },
+    get estadisticas() {
+      return cache.get("estadisticas")?.socket ?? null;
+    },
+    get perfiles() {
+      return cache.get("perfiles")?.socket ?? null;
+    },
+    get justificaciones() {
+      return cache.get("justificaciones")?.socket ?? null;
+    },
+    get equipos() {
+      return cache.get("equipos")?.socket ?? null;
+    },
+    // ❌ ELIMINADO: get chat() del objeto global __sockets
   };
 }

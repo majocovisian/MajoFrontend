@@ -8,7 +8,6 @@ import {
   UserMinus,
   TrendingUp,
   BarChart3,
-  Activity,
   Calendar,
   ArrowUpRight,
   ArrowDownRight,
@@ -17,22 +16,12 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { useAdminDashboard } from "../hooks/useAdminDashboard";
 import { AttendanceChart } from "./AttendanceChart";
-
-function estadoBadge(estado: string) {
-  if (estado === "Puntual")
-    return "bg-emerald-100/70 text-emerald-700 border-emerald-200";
-  if (estado === "Tardanza")
-    return "bg-amber-100/70 text-amber-700 border-amber-200";
-  return "bg-rose-100/70 text-rose-700 border-rose-200";
-}
+import { RegistrosRecientes } from "./RegistrosRecientes";
 
 export function AdminDashboard() {
   const { currentTime, formattedTime, formattedDate } = useClock();
@@ -179,118 +168,7 @@ export function AdminDashboard() {
       {/* TABLA DE ACTIVIDAD RECIENTE + RANKING */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Actividad reciente */}
-        <Card className="lg:col-span-2 border-none shadow-xl rounded-md overflow-hidden">
-          <CardHeader className="pb-3 pt-6 px-6 flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
-                <Activity size={20} className="text-[#0061bd]" />
-                Registros Recientes
-              </CardTitle>
-              <p className="text-xs text-slate-500 font-semibold mt-1">
-                Últimos ingresos del día
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 text-[9px] font-black uppercase border-slate-200 text-slate-500 hover:bg-[#004a99] hover:text-white hover:border-[#004a99] transition-colors rounded-lg"
-            >
-              Ver todo
-            </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full">
-              <thead className="bg-slate-50/80 border-y border-slate-100">
-                <tr className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <th className="px-6 py-3 text-left">Empleado</th>
-                  <th className="px-4 py-3 text-center">Estado</th>
-                  <th className="px-4 py-3 text-center">Hora</th>
-                  <th className="px-4 py-3 text-right">Área</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
-                {loading ? (
-                  Array.from({ length: 4 }).map((_, i) => (
-                    <tr key={i}>
-                      <td className="px-6 py-3">
-                        <div className="flex items-center gap-3">
-                          <Skeleton className="h-8 w-8 rounded-full" />
-                          <Skeleton className="h-4 w-32" />
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Skeleton className="h-5 w-16 mx-auto rounded-full" />
-                      </td>
-                      <td className="px-4 py-3">
-                        <Skeleton className="h-4 w-16 mx-auto" />
-                      </td>
-                      <td className="px-4 py-3">
-                        <Skeleton className="h-4 w-16 ml-auto" />
-                      </td>
-                    </tr>
-                  ))
-                ) : registrosRecientes.length === 0 ? (
-                  /* 🕳️ ESTADO VACÍO */
-                  <tr>
-                    <td colSpan={4} className="px-6 py-14 text-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <Activity size={30} className="text-slate-300" />
-                        <p className="text-sm font-black uppercase tracking-widest text-slate-400">
-                          No hay registros por el momento
-                        </p>
-                        <p className="text-xs font-medium text-slate-400/80">
-                          Cuando los empleados marquen su ingreso, aparecerán aquí.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  registrosRecientes.map((r, i) => (
-                    <tr
-                      key={i}
-                      className="hover:bg-slate-50/80 transition-colors group"
-                    >
-                      <td className="px-6 py-3">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8 border border-slate-100 shadow-sm">
-                            <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-[#004a99]/10 to-[#0061bd]/10 text-[#004a99]">
-                              {r.nombre
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")
-                                .slice(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="text-sm font-semibold text-slate-800">
-                              {r.nombre}
-                            </p>
-                            <p className="text-xs font-medium text-slate-500 uppercase">
-                              ID: {r.id}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <Badge
-                          className={`text-[10px] font-bold border rounded-full px-3 py-0.5 uppercase tracking-wide ${estadoBadge(r.estado)}`}
-                        >
-                          {r.estado}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-center text-xs font-semibold text-slate-600 tabular-nums">
-                        {r.hora ?? "--:--"}
-                      </td>
-                      <td className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
-                        {r.area}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+        <RegistrosRecientes registros={registrosRecientes} loading={loading} />
 
         {/* Top 5 Ranking */}
         <Card className="border-none shadow-xl rounded-md overflow-hidden">

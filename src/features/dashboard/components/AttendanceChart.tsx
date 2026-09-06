@@ -5,8 +5,7 @@ import { BarChart3, PieChart as PieIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  ChartContainer, ChartTooltip, ChartTooltipContent,
-  ChartLegend, ChartLegendContent, type ChartConfig,
+  ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig,
 } from "@/components/ui/chart";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, PieChart, Pie, Cell,
@@ -15,11 +14,11 @@ import type { SerieDataPoint, DesgloseHoy } from "../services/adminDashboardServ
 
 type Period = "diario" | "semanal" | "mensual";
 
-// ✅✅ Misma paleta en área y pastel
 const chartConfig = {
   temprano: { label: "Temprano", color: "#22c55e" },
   tardanza: { label: "Tardanza", color: "#f97316" },
   falta: { label: "Falta", color: "#ef4444" },
+  descanso: { label: "Descanso", color: "#cbd5e1" },
 } satisfies ChartConfig;
 
 interface AttendanceChartProps {
@@ -34,7 +33,6 @@ interface AttendanceChartProps {
 export const AttendanceChart = React.memo(function AttendanceChart({
   isLoading, currentTime, period, setPeriod, serie, desgloseHoy,
 }: AttendanceChartProps) {
-  // ✅ Si el estado quedó en "diario", lo tratamos como semanal
   const periodoReal: Exclude<Period, "diario"> =
     period === "diario" ? "semanal" : period;
 
@@ -46,16 +44,19 @@ export const AttendanceChart = React.memo(function AttendanceChart({
     [currentTime],
   );
 
+  // ✅✅ 4 porciones: suman el TOTAL de empleados activos
   const pieData = React.useMemo(
-    () =>
-      [
-        { name: "Temprano", value: desgloseHoy?.temprano ?? 0, color: "#22c55e" },
-        { name: "Tardanza", value: desgloseHoy?.tardanza ?? 0, color: "#f97316" },
-        { name: "Falta", value: desgloseHoy?.falta ?? 0, color: "#ef4444" },
-      ].filter((d) => d.value > 0),
+    () => [
+      { name: "Temprano", value: desgloseHoy?.temprano ?? 0, color: "#22c55e" },
+      { name: "Tardanza", value: desgloseHoy?.tardanza ?? 0, color: "#f97316" },
+      { name: "Falta", value: desgloseHoy?.falta ?? 0, color: "#ef4444" },
+      { name: "Descanso", value: desgloseHoy?.descanso ?? 0, color: "#cbd5e1" },
+    ],
     [desgloseHoy],
   );
-  const totalHoy = pieData.reduce((a, b) => a + b.value, 0);
+  const totalEmpleados = pieData.reduce((a, b) => a + b.value, 0);
+  const marcaron = (desgloseHoy?.temprano ?? 0) + (desgloseHoy?.tardanza ?? 0);
+  const pieVisible = pieData.filter((d) => d.value > 0);
 
   return (
     <Card className="border-none shadow-xl rounded-md overflow-hidden">
@@ -70,15 +71,14 @@ export const AttendanceChart = React.memo(function AttendanceChart({
               {periodLabels[periodoReal]}
             </p>
           </div>
-          {/* ✅✅ Tabs: SOLO semanal y mensual */}
           <div className="flex items-center gap-1 bg-slate-100 rounded-md p-1">
             {(["semanal", "mensual"] as Period[]).map((p) => (
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 rounded text-[10px] font-black uppercase tracking-wide transition-all ${periodoReal === p
-                    ? "bg-white text-[#004a99] shadow-sm"
-                    : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-[#004a99] shadow-sm"
+                  : "text-slate-400 hover:text-slate-600"
                   }`}
               >
                 {p === "semanal" ? "Semanal" : "Mensual"}
@@ -93,8 +93,8 @@ export const AttendanceChart = React.memo(function AttendanceChart({
           <Skeleton className="h-48 w-full rounded-md" />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* ✅✅ ÁREA: semana / mes (2/3 del ancho) */}
-            <div className="lg:col-span-2">
+            {/* ✅ ÁREA: semana / mes */}
+            <div className="lg:col-span-2 lg:border-r lg:border-slate-200/80 lg:pr-4 dark:lg:border-slate-700">
               <ChartContainer config={chartConfig} className="h-56 min-h-56 w-full min-w-0">
                 <AreaChart data={serie} margin={{ top: 6, right: 16, left: -20, bottom: 0 }}>
                   <defs>
@@ -128,7 +128,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                     cursor={{ stroke: "#e2e8f0", strokeWidth: 1 }}
                     content={<ChartTooltipContent indicator="dot" />}
                   />
-                  <ChartLegend content={<ChartLegendContent />} />
                   <Area dataKey="temprano" type="natural" fill="url(#fillTemprano)" stroke="#22c55e" strokeWidth={2} dot={false} />
                   <Area dataKey="tardanza" type="natural" fill="url(#fillTardanza)" stroke="#f97316" strokeWidth={2} dot={false} />
                   <Area dataKey="falta" type="natural" fill="url(#fillFalta)" stroke="#ef4444" strokeWidth={2} dot={false} />
@@ -136,36 +135,56 @@ export const AttendanceChart = React.memo(function AttendanceChart({
               </ChartContainer>
             </div>
 
-            {/* ✅✅ PASTEL: asistencia de HOY (1/3 del ancho) */}
+            {/* ✅✅ DONUT: los 4 estados + total al centro + leyenda con conteos */}
             <div className="lg:col-span-1 flex flex-col">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-4 flex items-center gap-1">
-                <PieIcon size={12} /> Asistencia de hoy · {totalHoy} pers.
+                <PieIcon size={12} /> Hoy · {marcaron} de {totalEmpleados} marcaron
               </p>
-              {totalHoy === 0 ? (
-                <div className="flex-1 flex items-center justify-center text-[11px] font-bold text-slate-400">
-                  Sin registros por el momento
-                </div>
-              ) : (
-                <ChartContainer config={chartConfig} className="h-56 min-h-56 w-full">
+
+              <div className="relative h-52 min-h-52 w-full">
+                <ChartContainer config={chartConfig} className="h-52 w-full">
                   <PieChart>
                     <ChartTooltip content={<ChartTooltipContent hideLabel />} />
                     <Pie
-                      data={pieData}
+                      data={pieVisible}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius="55%"
-                      outerRadius="80%"
-                      paddingAngle={3}
+                      innerRadius="68%"
+                      outerRadius="90%"
+                      paddingAngle={2}
                       strokeWidth={2}
                     >
-                      {pieData.map((entry) => (
+                      {pieVisible.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
-                    <ChartLegend content={<ChartLegendContent />} />
                   </PieChart>
                 </ChartContainer>
-              )}
+                {/* Total al centro del donut */}
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-3xl font-black text-slate-800 tabular-nums">
+                    {totalEmpleados}
+                  </span>
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                    empleados
+                  </span>
+                </div>
+              </div>
+
+              {/* Leyenda con conteos (siempre muestra las 4 categorías) */}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 px-4 pb-2">
+                {pieData.map((d) => (
+                  <div key={d.name} className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500">
+                      <span className="h-2 w-2 rounded-full shrink-0" style={{ background: d.color }} />
+                      {d.name}
+                    </span>
+                    <span className="text-[10px] font-black text-slate-700 tabular-nums">
+                      {d.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

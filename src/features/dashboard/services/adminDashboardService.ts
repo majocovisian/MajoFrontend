@@ -20,7 +20,7 @@ export interface RegistroReciente {
   nombre: string;
   estado: "Puntual" | "Tardanza";
   hora: string | null;
-  area: string;
+  foto: string | null;
 }
 
 export interface Top5Item {
@@ -33,6 +33,7 @@ export interface DesgloseHoy {
   temprano: number;
   tardanza: number;
   falta: number;
+  descanso: number; 
 }
 
 export interface PanelAdminResponse {

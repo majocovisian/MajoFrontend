@@ -14,7 +14,7 @@ import { getSocketAsistencia, getSocketEstadisticas } from "@/lib/socket";
 type Period = "diario" | "semanal" | "mensual";
 
 export function useAdminDashboard() {
-  const [desgloseHoy, setDesgloseHoy] = useState<DesgloseHoy>({ temprano: 0, tardanza: 0, falta: 0 });
+  const [desgloseHoy, setDesgloseHoy] = useState<DesgloseHoy>({ temprano: 0, tardanza: 0, falta: 0, descanso: 0 });
 
   const [period, setPeriod] = useState<Period>("semanal");
   const [kpisHoy, setKpisHoy] = useState<KpisHoy | null>(null);
@@ -34,7 +34,7 @@ export function useAdminDashboard() {
       setSerie(data.serie);
       setRegistrosRecientes(data.registrosRecientes);
       setTop5Mes(data.top5Mes);
-      setDesgloseHoy(data.desgloseHoy ?? { temprano: 0, tardanza: 0, falta: 0 });
+      setDesgloseHoy(data.desgloseHoy ?? { temprano: 0, tardanza: 0, falta: 0, descanso: 0, });
     } catch (err) {
       console.error("Error cargando panel admin:", err);
     } finally {

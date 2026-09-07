@@ -114,7 +114,12 @@ function EmployeeRow({
         </div>
       </TableCell>
       <TableCell className="text-center">
-        <Badge className={`border px-3 py-0.5 text-xs font-semibold rounded-full shadow-none hover:opacity-100 cursor-default ${isInactive ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100" : "bg-green-50 text-green-600 border-green-200 hover:bg-green-50"}`}>
+        <Badge
+          className={`border px-3 py-0.5 text-xs font-semibold rounded-full shadow-none hover:opacity-100 cursor-default transition-colors ${isInactive
+              ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700"
+              : "bg-green-50 text-green-600 border-green-200 hover:bg-green-50 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
+            }`}
+        >
           {employee.status}
           {!isInactive && <span className="ml-1 text-[10px]">▼</span>}
         </Badge>

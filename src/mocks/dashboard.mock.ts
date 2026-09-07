@@ -1,5 +1,3 @@
-import type { EmployeeData } from "@/types/dashboard.types";
-
 export const kpiDataMock = [
   { label: "Empleados Activos", value: "70", trend: "+2 este mes", trendUp: true },
   { label: "Asistencia Hoy", value: "94.3%", trend: "+1.2% vs ayer", trendUp: true },
@@ -51,7 +49,7 @@ export const topRankingMock = [
 ];
 
 // Default mock database containing role details, stats, calendar, and timestamps
-export const defaultEmployeeDataMock: Record<string, EmployeeData> = {
+export const defaultEmployeeDataMock: Record<string, any> = {
   "Keneth David": {
     cargo: "Asesor de Ventas",
     lastEntryDate: null,

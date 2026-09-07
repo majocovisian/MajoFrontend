@@ -136,13 +136,13 @@ export function ChatSidebar({
   };
 
   return (
-    <div className="w-full md:w-[380px] lg:w-[420px] h-full flex flex-col bg-[#111b21] border-r border-[#2a3942]">
-      <div className="flex items-center justify-between px-4 py-3 bg-[#202c33]">
-        <h2 className="text-xl font-semibold text-[#e9edef]">Chats</h2>
+    <div className="w-full md:w-[380px] lg:w-[420px] h-full flex flex-col bg-slate-50 dark:bg-[#111b21] border-r border-gray-200 dark:border-[#2a3942]">
+      <div className="flex items-center justify-between px-4 py-3 bg-slate-100 dark:bg-[#202c33]">
+        <h2 className="text-xl font-semibold text-gray-800 dark:text-[#e9edef]">Chats</h2>
         <div className="flex items-center gap-1">
           <button
             onClick={onNuevoChat}
-            className="p-2 hover:bg-[#2a3942] rounded-full transition-colors"
+            className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
             title="Nueva conversación"
           >
             <MessageSquarePlus className="w-5 h-5 text-[#aebac1]" />
@@ -150,7 +150,7 @@ export function ChatSidebar({
           {esSupervisorOAdmin && (
             <button
               onClick={onNuevoGrupo}
-              className="p-2 hover:bg-[#2a3942] rounded-full transition-colors"
+              className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
               title="Crear grupo"
             >
               <Users className="w-5 h-5 text-[#aebac1]" />
@@ -159,7 +159,7 @@ export function ChatSidebar({
           {esAdminGlobal && (
             <button
               onClick={onOpenAdminPermissions}
-              className="p-2 hover:bg-[#2a3942] rounded-full transition-colors"
+              className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
               title="Permisos de acceso al Admin"
             >
               <ShieldCheck className="w-5 h-5 text-[#06cf9c]" />
@@ -168,25 +168,22 @@ export function ChatSidebar({
         </div>
       </div>
 
-      <div className="px-3 py-2 bg-[#111b21]">
-        <div className="flex items-center gap-2 bg-[#202c33] rounded-lg px-3 py-1.5">
-          <Search className="w-4 h-4 text-[#8696a0]" />
+      <div className="px-3 py-2 bg-white dark:bg-[#111b21]">
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#202c33] rounded-lg px-3 py-1.5">
+          <Search className="w-4 h-4 text-gray-500 dark:text-[#8696a0]" />
           <input
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar o iniciar nuevo chat"
-            className="flex-1 bg-transparent text-sm text-[#e9edef] outline-none placeholder:text-[#8696a0]"
+            className="flex-1 bg-transparent text-sm text-gray-800 dark:text-[#e9edef] outline-none placeholder:text-gray-500 dark:placeholder:text-[#8696a0]"
           />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {cargando ? (
-          <div className="flex items-center justify-center h-32 text-[#8696a0] text-sm">
+          <div className="flex items-center justify-center h-32 text-slate-500 dark:text-[#8696a0] text-sm">
             Cargando chats...
           </div>
         ) : filtradas.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-32 text-[#8696a0] text-sm gap-2">
+          <div className="flex flex-col items-center justify-center h-32 text-slate-500 dark:text-[#8696a0] text-sm gap-2">
             <span>No hay conversaciones</span>
             {/* DEBUG INFO */}
             <span className="text-xs opacity-50">
@@ -201,11 +198,10 @@ export function ChatSidebar({
                 onSelectConversacion(c);
                 setMenuAbierto(null);
               }}
-              className={`flex items-center gap-3 px-3 py-3 cursor-pointer transition-colors border-b border-[#2a3942]/50 relative group ${
-                conversacionActivaId === c.id
-                  ? "bg-[#2a3942]"
-                  : "hover:bg-[#202c33]"
-              }`}
+              className={`flex items-center gap-3 px-3 py-3 cursor-pointer transition-colors border-b border-[#2a3942]/50 relative group ${conversacionActivaId === c.id
+                ? "bg-slate-200 dark:bg-[#2a3942]"
+                : "hover:bg-slate-100 dark:hover:bg-[#202c33]"
+                }`}
             >
               <div className="relative shrink-0">
                 {c.url_foto ? (
@@ -226,9 +222,8 @@ export function ChatSidebar({
                   />
                 ) : null}
                 <div
-                  className={`w-12 h-12 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] text-lg font-semibold ${
-                    c.url_foto ? "hidden" : ""
-                  }`}
+                  className={`w-12 h-12 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] text-lg font-semibold ${c.url_foto ? "hidden" : ""
+                    }`}
                 >
                   {obtenerNombre(c)[0].toUpperCase()}
                 </div>
@@ -244,9 +239,8 @@ export function ChatSidebar({
                     {c.fijado && <Pin className="w-3 h-3 text-[#8696a0]" />}
                   </span>
                   <span
-                    className={`text-xs shrink-0 ml-2 ${
-                      c.no_leidos > 0 ? "text-[#06cf9c]" : "text-[#8696a0]"
-                    }`}
+                    className={`text-xs shrink-0 ml-2 ${c.no_leidos > 0 ? "text-[#06cf9c]" : "text-[#8696a0]"
+                      }`}
                   >
                     {obtenerHora(c)}
                   </span>
@@ -261,11 +255,10 @@ export function ChatSidebar({
                         <Check className="w-4 h-4 text-[#8696a0] shrink-0" />
                       ))}
                     <span
-                      className={`text-sm truncate ${
-                        escribiendoEnConv(c)
-                          ? "text-[#06cf9c] italic"
-                          : "text-[#8696a0]"
-                      }`}
+                      className={`text-sm truncate ${escribiendoEnConv(c)
+                        ? "text-[#06cf9c] italic"
+                        : "text-[#8696a0]"
+                        }`}
                     >
                       {obtenerPreview(c)}
                     </span>

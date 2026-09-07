@@ -11,6 +11,7 @@ export interface Empleado {
   apellidos?: string;
   type: string;
   role: string;
+  area?: string;
   equipoId?: string;
   equipoNombre?: string;
   supervisorId?: number;
@@ -27,6 +28,8 @@ export interface Empleado {
   emailPersonal?: string;
   telefono?: string;
   direccion?: string;
+  pais?: string;
+  ciudad?: string;
   nacionalidad?: string;
   distrito?: string;
   banco?: string;

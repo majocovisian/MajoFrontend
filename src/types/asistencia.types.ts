@@ -7,6 +7,14 @@ export type CalendarDayStatus =
   | "feriado"
   | "none";
 
+export interface CalendarDay {
+  id: string;
+  day: number;
+  status: CalendarDayStatus;
+  isCurrentMonth: boolean;
+  isActive?: boolean;
+}
+
 export type TipoMarca =
   | "entrada"
   | "inicio_break"

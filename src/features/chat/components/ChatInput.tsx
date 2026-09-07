@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import EmojiPicker, { Theme, EmojiClickData } from "emoji-picker-react";
+import { useTheme } from "next-themes";
 import {
   Smile,
   Paperclip,
@@ -57,6 +58,7 @@ export function ChatInput({
   const [texto, setTexto] = useState("");
   const [mostrarEmojis, setMostrarEmojis] = useState(false);
   const [grabando, setGrabando] = useState(false);
+  const { theme } = useTheme();
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -183,15 +185,15 @@ export function ChatInput({
   };
 
   return (
-    <div className="flex flex-col bg-[#202c33]">
+    <div className="flex flex-col bg-white dark:bg-[#202c33]">
       {editandoMensajeId && (
-        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-[#1f2c34]">
+        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-slate-100 dark:bg-[#1f2c34]">
           <Pencil className="w-3.5 h-3.5 text-[#06cf9c] shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-[12px] text-[#06cf9c] font-semibold leading-tight">
               Editando mensaje
             </p>
-            <p className="text-[12px] text-[#8696a0] truncate leading-tight">
+            <p className="text-[12px] text-slate-500 dark:text-[#8696a0] truncate leading-tight">
               {mensajes.find((m) => m.id === editandoMensajeId)?.texto}
             </p>
           </div>
@@ -200,35 +202,35 @@ export function ChatInput({
               onCancelEdit();
               setTexto("");
             }}
-            className="p-1 hover:bg-[#2a3942] rounded-full shrink-0"
+            className="p-1 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full shrink-0"
           >
-            <X className="w-4 h-4 text-[#8696a0]" />
+            <X className="w-4 h-4 text-slate-500 dark:text-[#8696a0]" />
           </button>
         </div>
       )}
 
       {respondiendoA && (
-        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-[#1f2c34]">
+        <div className="flex items-center gap-2 px-4 py-1.5 border-l-[3px] border-[#06cf9c] bg-slate-100 dark:bg-[#1f2c34]">
           <Reply className="w-3.5 h-3.5 text-[#06cf9c] shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-[12px] text-[#06cf9c] font-semibold leading-tight">
               Respondiendo a {respondiendoA.remitente.usuario_detalle?.nombres}
             </p>
-            <p className="text-[12px] text-[#8696a0] truncate leading-tight">
+            <p className="text-[12px] text-slate-500 dark:text-[#8696a0] truncate leading-tight">
               {respondiendoA.texto ?? "📎 Archivo"}
             </p>
           </div>
           <button
             onClick={onCancelReply}
-            className="p-1 hover:bg-[#2a3942] rounded-full shrink-0"
+            className="p-1 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full shrink-0"
           >
-            <X className="w-4 h-4 text-[#8696a0]" />
+            <X className="w-4 h-4 text-slate-500 dark:text-[#8696a0]" />
           </button>
         </div>
       )}
 
       {grabando && (
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-[#2a3942]">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 dark:border-[#2a3942]">
           <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
           <span className="text-[13px] text-red-400 flex-1">
             Grabando audio...
@@ -237,11 +239,11 @@ export function ChatInput({
             onClick={detenerGrabacion}
             className="p-1.5 bg-[#06cf9c] rounded-full hover:bg-[#05b389] transition-colors"
           >
-            <StopCircle className="w-4 h-4 text-[#111b21]" />
+            <StopCircle className="w-4 h-4 text-slate-900 dark:text-[#111b21]" />
           </button>
           <button
             onClick={cancelarGrabacion}
-            className="p-1.5 hover:bg-[#2a3942] rounded-full transition-colors"
+            className="p-1.5 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
           >
             <X className="w-4 h-4 text-red-400" />
           </button>
@@ -257,15 +259,15 @@ export function ChatInput({
               className={`p-2 rounded-full transition-colors ${
                 estaBloqueado
                   ? "opacity-30 cursor-not-allowed"
-                  : "hover:bg-[#2a3942]"
+                  : "hover:bg-slate-200 dark:hover:bg-[#2a3942]"
               }`}
             >
-              <Smile className="w-6 h-6 text-[#8696a0]" />
+              <Smile className="w-6 h-6 text-slate-500 dark:text-[#8696a0]" />
             </button>
             {mostrarEmojis && !estaBloqueado && (
               <div className="absolute bottom-12 left-0 z-40 shadow-2xl">
                 <EmojiPicker
-                  theme={Theme.DARK}
+                  theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
                   onEmojiClick={handleEmojiClick}
                   width={320}
                   height={400}
@@ -280,10 +282,10 @@ export function ChatInput({
             className={`p-2 rounded-full mb-1 transition-colors ${
               estaBloqueado
                 ? "opacity-30 cursor-not-allowed"
-                : "hover:bg-[#2a3942]"
+                : "hover:bg-slate-200 dark:hover:bg-[#2a3942]"
             }`}
           >
-            <Paperclip className="w-6 h-6 text-[#8696a0]" />
+            <Paperclip className="w-6 h-6 text-slate-500 dark:text-[#8696a0]" />
           </button>
 
           {!grabando && (
@@ -293,10 +295,10 @@ export function ChatInput({
               className={`p-2 rounded-full mb-1 transition-colors ${
                 estaBloqueado
                   ? "opacity-30 cursor-not-allowed"
-                  : "hover:bg-[#2a3942]"
+                  : "hover:bg-slate-200 dark:hover:bg-[#2a3942]"
               }`}
             >
-              <Mic className="w-6 h-6 text-[#8696a0]" />
+              <Mic className="w-6 h-6 text-slate-500 dark:text-[#8696a0]" />
             </button>
           )}
 
@@ -326,8 +328,8 @@ export function ChatInput({
             rows={1}
             className={`flex-1 rounded-lg px-4 py-2.5 text-[15px] outline-none resize-none overflow-y-auto custom-scrollbar ${
               estaBloqueado
-                ? "bg-[#2a3942]/50 text-[#8696a0] cursor-not-allowed placeholder:text-[#8696a0]/50"
-                : "bg-[#2a3942] text-[#e9edef] placeholder:text-[#8696a0]"
+                ? "bg-slate-100 dark:bg-[#2a3942]/50 text-slate-500 dark:text-[#8696a0] cursor-not-allowed placeholder:text-slate-400 dark:placeholder:text-[#8696a0]/50"
+                : "bg-slate-100 dark:bg-[#2a3942] text-slate-800 dark:text-[#e9edef] placeholder:text-slate-500 dark:placeholder:text-[#8696a0]"
             }`}
             style={{ minHeight: "44px", maxHeight: "120px" }}
           />
@@ -342,10 +344,10 @@ export function ChatInput({
             className={`p-2 rounded-full mb-1 transition-colors ${
               estaBloqueado
                 ? "opacity-30 cursor-not-allowed"
-                : "hover:bg-[#2a3942] disabled:opacity-50 disabled:cursor-not-allowed"
+                : "hover:bg-slate-200 dark:hover:bg-[#2a3942] disabled:opacity-50 disabled:cursor-not-allowed"
             }`}
           >
-            <Send className="w-6 h-6 text-[#8696a0]" />
+            <Send className="w-6 h-6 text-slate-500 dark:text-[#8696a0]" />
           </button>
         </div>
       </div>

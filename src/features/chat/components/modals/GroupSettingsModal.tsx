@@ -56,36 +56,36 @@ export function GroupSettingsModal({
       onClick={onCerrar}
     >
       <div
-        className="bg-[#233138] rounded-xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl border border-[#2a3942]"
+        className="bg-white dark:bg-[#233138] rounded-xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl border border-slate-200 dark:border-[#2a3942]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-4 border-b border-[#2a3942]">
-          <h3 className="text-lg font-semibold text-[#e9edef]">
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#2a3942]">
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-[#e9edef]">
             Configuración del Grupo
           </h3>
           <button
             onClick={onCerrar}
-            className="p-1 hover:bg-[#2a3942] rounded-full"
+            className="p-1 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full"
           >
-            <X className="w-5 h-5 text-[#8696a0]" />
+            <X className="w-5 h-5 text-slate-500 dark:text-[#8696a0]" />
           </button>
         </div>
 
         <div className="p-4 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
           <div>
-            <label className="text-xs text-[#8696a0] uppercase font-semibold mb-1 block">
+            <label className="text-xs text-slate-500 dark:text-[#8696a0] uppercase font-semibold mb-1 block">
               Nombre del grupo
             </label>
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               disabled={!esAdminDeGrupo}
-              className="w-full bg-[#2a3942] text-[#e9edef] rounded-lg px-3 py-2 text-sm outline-none placeholder:text-[#8696a0] disabled:opacity-50"
+              className="w-full bg-slate-100 dark:bg-[#2a3942] text-slate-800 dark:text-[#e9edef] rounded-lg px-3 py-2 text-sm outline-none placeholder:text-slate-500 dark:placeholder:text-[#8696a0] disabled:opacity-50"
             />
           </div>
 
           <div>
-            <label className="text-xs text-[#8696a0] uppercase font-semibold mb-2 block">
+            <label className="text-xs text-slate-500 dark:text-[#8696a0] uppercase font-semibold mb-2 block">
               Miembros ({conversacion.participantes?.length || 0})
             </label>
             <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
@@ -97,9 +97,9 @@ export function GroupSettingsModal({
                 return (
                   <div
                     key={id}
-                    className="flex items-center justify-between bg-[#2a3942] p-2 rounded-lg"
+                    className="flex items-center justify-between bg-slate-100 dark:bg-[#2a3942] p-2 rounded-lg"
                   >
-                    <span className="text-sm text-[#e9edef]">
+                    <span className="text-sm text-slate-800 dark:text-[#e9edef]">
                       {u.nombres} {u.apellidos}
                     </span>
                     {esAdminDeGrupo && (
@@ -118,11 +118,11 @@ export function GroupSettingsModal({
 
           {esAdminDeGrupo && (
             <div>
-              <label className="text-xs text-[#8696a0] uppercase font-semibold mb-2 block">
+              <label className="text-xs text-slate-500 dark:text-[#8696a0] uppercase font-semibold mb-2 block">
                 Agregar miembros
               </label>
               <select
-                className="w-full bg-[#2a3942] text-[#e9edef] rounded-lg px-3 py-2 text-sm outline-none mb-2"
+                className="w-full bg-slate-100 dark:bg-[#2a3942] text-slate-800 dark:text-[#e9edef] rounded-lg px-3 py-2 text-sm outline-none mb-2"
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   if (

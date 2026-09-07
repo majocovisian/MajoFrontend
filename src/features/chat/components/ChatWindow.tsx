@@ -94,7 +94,7 @@ export function ChatWindow({
   }, [mensajes.length]);
 
   const handleCopiar = (t: string) => {
-    navigator.clipboard.writeText(t).catch(() => {});
+    navigator.clipboard.writeText(t).catch(() => { });
   };
 
   const scrollToMensaje = (id: number) => {
@@ -300,21 +300,16 @@ export function ChatWindow({
 
   if (!conversacion && mensajes.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#222e35]">
+      <div className="flex-1 flex flex-col items-center justify-center bg-gray-100 dark:bg-[#222e35]">
         <div className="text-center max-w-md px-8">
-          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-[#2a3942] flex items-center justify-center">
-            <img
-              src="/icons/logo-icono-chat.svg"
-              alt="Chat"
-              className="w-20 h-20"
-            />
+          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-gray-200 dark:bg-[#2a3942] flex items-center justify-center">
+            ...
           </div>
-          <h2 className="text-3xl font-light text-[#e9edef] mb-4">
+          <h2 className="text-3xl font-light text-gray-800 dark:text-[#e9edef] mb-4">
             Chat Empresarial
           </h2>
-          <p className="text-[#8696a0] text-sm leading-relaxed">
-            Envía mensajes, comparte documentos y colabora con tu equipo en
-            tiempo real.
+          <p className="text-gray-500 dark:text-[#8696a0] text-sm leading-relaxed">
+            Envía mensajes, comparte documentos y colabora con tu equipo en tiempo real.
           </p>
         </div>
       </div>
@@ -322,8 +317,8 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0b141a]">
-      <div className="flex items-center justify-between px-4 py-2 bg-[#202c33] border-b border-[#2a3942] shrink-0">
+    <div className="flex-1 flex flex-col h-full bg-slate-100 dark:bg-[#0b141a]">
+      <div className="flex items-center justify-between px-4 py-2 bg-white dark:bg-[#202c33] border-b border-slate-200 dark:border-[#2a3942] shrink-0">
         <div className="flex items-center gap-3">
           {conv.url_foto ? (
             <img
@@ -333,7 +328,7 @@ export function ChatWindow({
                   : `${API_URL}${conv.url_foto}`
               }
               alt=""
-              className="w-10 h-10 rounded-full object-cover bg-[#2a3942]"
+              className="w-10 h-10 rounded-full object-cover bg-slate-200 dark:bg-[#2a3942]"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
                 (
@@ -343,26 +338,26 @@ export function ChatWindow({
             />
           ) : null}
           <div
-            className={`w-10 h-10 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] font-semibold ${conv.url_foto ? "hidden" : ""}`}
+            className={`w-10 h-10 rounded-full bg-slate-200 dark:bg-[#2a3942] flex items-center justify-center text-slate-500 dark:text-[#8696a0] font-semibold ${conv.url_foto ? "hidden" : ""}`}
           >
             {nombreConv[0]}
           </div>
           <div>
-            <h3 className="text-[#e9edef] text-base font-normal leading-tight">
+            <h3 className="text-slate-800 dark:text-[#e9edef] text-base font-normal leading-tight">
               {nombreConv}
             </h3>
-            <p className="text-[#8696a0] text-xs">
+            <p className="text-slate-500 dark:text-[#8696a0] text-xs">
               {escribirEnCurso.length > 0 ? "escribiendo..." : "en línea"}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button className="p-2 hover:bg-[#2a3942] rounded-full">
+          <button className="p-2 hover:bg-slate-100 dark:hover:bg-[#2a3942] rounded-full">
             <Search className="w-5 h-5 text-[#aebac1]" />
           </button>
           <button
             onClick={onEliminarConversacion}
-            className="p-2 hover:bg-[#2a3942] rounded-full"
+            className="p-2 hover:bg-slate-100 dark:hover:bg-[#2a3942] rounded-full"
           >
             <ChevronDown className="w-5 h-5 text-[#aebac1] rotate-90" />
           </button>
@@ -415,7 +410,7 @@ export function ChatWindow({
           onPaste={handlePaste}
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
-          className="custom-scrollbar flex-1 overflow-y-auto px-[6%] py-2 bg-[#0b141a]"
+          className="custom-scrollbar flex-1 overflow-y-auto px-[6%] py-2 bg-slate-100 dark:bg-[#0b141a]"
         >
           {cargandoMensajes && (
             <div className="text-center text-[#8696a0] text-sm py-4">

@@ -24,17 +24,17 @@ export function FilePreviewModal({ adjunto, onClose }: FilePreviewModalProps) {
       onClick={onClose}
     >
       <div
-        className="bg-[#233138] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-[#2a3942] text-center"
+        className="bg-white dark:bg-[#233138] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-slate-200 dark:border-[#2a3942] text-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="text-[#8696a0] text-sm mb-4">
+        <p className="text-slate-600 dark:text-[#8696a0] text-sm mb-4">
           Este archivo no se puede previsualizar
         </p>
-        <p className="text-[#e9edef] text-sm mb-6 truncate">{adjunto.nombre}</p>
+        <p className="text-slate-800 dark:text-[#e9edef] text-sm mb-6 truncate">{adjunto.nombre}</p>
         <div className="flex gap-3 justify-center">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-[#2a3942] hover:bg-[#3b4a54] text-[#e9edef] rounded-lg text-sm transition-colors"
+            className="px-4 py-2 bg-slate-100 dark:bg-[#2a3942] hover:bg-slate-200 dark:hover:bg-[#3b4a54] text-slate-800 dark:text-[#e9edef] rounded-lg text-sm transition-colors"
           >
             Cerrar
           </button>

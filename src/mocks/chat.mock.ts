@@ -1,4 +1,22 @@
-import type { ChatContact } from "@/types/chat.types";
+interface ChatContact {
+  id: string;
+  nombre: string;
+  avatar: string;
+  tipo: "admin" | "supervisor" | "empleado" | "equipo";
+  canal: string;
+  cargo: string;
+  equipoId?: string;
+  equipo?: string;
+  supervisorId?: string;
+  supervisor?: string;
+  online: boolean;
+  email?: string;
+  phone?: string;
+  unread?: number;
+  lastMessage: string;
+  puedeHablarConAdmin?: boolean;
+  permisoAdminOtorgadoPor?: string;
+}
 
 export const adminChatContact: ChatContact = {
   id: "admin-keneth",

@@ -192,8 +192,8 @@ export function MessageBubble({
         ref={bubbleRef}
         className={`relative max-w-[65%] rounded-lg px-2.5 py-1 text-[14px] leading-[19px] shadow-sm ${
           esPropio
-            ? "bg-[#005c4b] text-[#e9edef] rounded-tr-none"
-            : "bg-[#202c33] text-[#e9edef] rounded-tl-none"
+              ? "bg-emerald-700 dark:bg-[#005c4b] text-white dark:text-[#e9edef] rounded-tr-none"
+              : "bg-white dark:bg-[#202c33] text-slate-800 dark:text-[#e9edef] rounded-tl-none border border-slate-200 dark:border-transparent"
         }`}
       >
         <span
@@ -212,9 +212,9 @@ export function MessageBubble({
         )}
 
         {mensaje.respuesta_a && (
-          <div className="bg-black/20 rounded px-2 py-1 mb-1 border-l-[3px] border-[#06cf9c] cursor-pointer">
+          <div className="bg-slate-100 dark:bg-black/20 rounded px-2 py-1 mb-1 border-l-[3px] border-[#06cf9c] cursor-pointer">
             {respuestaEliminada ? (
-              <p className="text-[12px] text-[#8696a0] italic flex items-center gap-1">
+              <p className="text-[12px] text-slate-500 dark:text-[#8696a0] italic flex items-center gap-1">
                 <span className="text-[10px]">🚫</span> Mensaje no disponible
               </p>
             ) : (
@@ -223,7 +223,7 @@ export function MessageBubble({
                   {mensaje.respuesta_a.remitente.usuario_detalle?.nombres}{" "}
                   {mensaje.respuesta_a.remitente.usuario_detalle?.apellidos}
                 </p>
-                <p className="text-[12px] text-[#8696a0] truncate leading-tight">
+                <p className="text-[12px] text-slate-500 dark:text-[#8696a0] truncate leading-tight">
                   {mensaje.respuesta_a.texto ?? "📎 Archivo"}
                 </p>
               </>
@@ -282,7 +282,7 @@ export function MessageBubble({
               ) : (
                 infoDoc && (
                   <div
-                    className="flex items-center gap-2.5 bg-black/20 rounded-md p-2.5 max-w-[250px] cursor-pointer hover:bg-black/30 transition-colors"
+                    className="flex items-center gap-2.5 bg-slate-100 dark:bg-black/20 rounded-md p-2.5 max-w-[250px] cursor-pointer hover:bg-slate-200 dark:hover:bg-black/30 transition-colors"
                     onClick={() => window.open(getUrlVisor(adj), "_blank")}
                   >
                     <div
@@ -291,10 +291,10 @@ export function MessageBubble({
                       {infoDoc.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-[#e9edef] truncate">
+                      <p className="text-[13px] text-slate-800 dark:text-[#e9edef] truncate">
                         {adj.nombre}
                       </p>
-                      <p className="text-[11px] text-[#8696a0]">
+                      <p className="text-[11px] text-slate-500 dark:text-[#8696a0]">
                         {infoDoc.label}
                         {adj.size ? ` · ${formatFileSize(adj.size)}` : ""}
                       </p>
@@ -345,7 +345,7 @@ export function MessageBubble({
                 className={`flex items-center gap-0.5 px-1 py-0 rounded-full text-[11px] border shadow-sm ${
                   ids.map(Number).includes(userId)
                     ? "bg-[#06cf9c]/20 border-[#06cf9c]/40"
-                    : "bg-[#2a3942] border-[#3b4a54]"
+                    : "bg-slate-100 dark:bg-[#2a3942] border-slate-200 dark:border-[#3b4a54]"
                 }`}
               >
                 <span>{emoji}</span>

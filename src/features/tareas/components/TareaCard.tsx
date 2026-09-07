@@ -2,6 +2,7 @@
 import {
   CalendarDays,
   CheckCircle2,
+  Edit3,
   Eye,
   FileUp,
   PlayCircle,
@@ -22,6 +23,7 @@ interface Props {
   onSubmit: () => void;
   onReview: () => void;
   onCancel: () => void;
+  onEdit: () => void;
   onDelete: () => void;
   onView: () => void;
 }
@@ -58,20 +60,26 @@ export function TareaCard({
   onSubmit,
   onReview,
   onCancel,
+  onEdit,
   onDelete,
   onView,
 }: Props) {
+  const rolNorm = String(role ?? "").toLowerCase();
+  const esAdmin = rolNorm.includes("admin");
+  const esSupervisor = rolNorm.includes("super");
+  const esJefe = esAdmin || esSupervisor;
+
   const isOwner = String(tarea.asignadoA?.id) === String(currentUserId);
+  const isCreator = String(tarea.idCreador) === String(currentUserId);
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(
     tarea.estado,
   );
-  const canReview =
-    (role === "admin" || role === "supervisor") &&
-    tarea.estado === "En Revisión";
+  const canReview = esJefe && tarea.estado === "En Revisión";
   const puedeCancelar =
     tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
-  const puedeEliminar =
-    tarea.estado === "Completada" || tarea.estado === "Cancelada";
+
+  const puedeEditar = esJefe || (isCreator && tarea.estado !== "Completada");
+  const puedeEliminar = esJefe;
 
   const accentColor = ESTADO_STYLES[tarea.estado].accent;
 
@@ -132,6 +140,19 @@ export function TareaCard({
             >
               <Eye size={14} /> Ver
             </Button>
+
+            {puedeEditar && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 rounded-md px-2 text-[10px] font-black uppercase text-[#004a99] hover:bg-[#004a99] hover:text-white"
+                onClick={onEdit}
+                title="Editar tarea"
+              >
+                <Edit3 size={14} /> Editar
+              </Button>
+            )}
+
             {isOwner && canWork && tarea.estado === "Pendiente" && (
               <Button
                 size="icon"
@@ -162,31 +183,29 @@ export function TareaCard({
                 <CheckCircle2 size={14} />
               </Button>
             )}
-            {(role === "admin" || role === "supervisor" || isOwner) && (
-              <>
-                {puedeCancelar && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8 rounded-md"
-                    onClick={onCancel}
-                    title="Cancelar"
-                  >
-                    <RotateCcw size={14} />
-                  </Button>
-                )}
-                {puedeEliminar && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50"
-                    onClick={onDelete}
-                    title="Eliminar"
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                )}
-              </>
+
+            {(esJefe || isOwner) && puedeCancelar && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 rounded-md"
+                onClick={onCancel}
+                title="Cancelar"
+              >
+                <RotateCcw size={14} />
+              </Button>
+            )}
+
+            {puedeEliminar && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={onDelete}
+                title="Eliminar tarea"
+              >
+                <Trash2 size={14} />
+              </Button>
             )}
           </div>
         </div>

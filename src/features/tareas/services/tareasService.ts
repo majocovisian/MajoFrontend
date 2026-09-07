@@ -22,7 +22,6 @@ function getAuthToken(): string {
   }
 }
 
-// Helper para peticiones HTTP
 async function fetchAPI<T>(
   endpoint: string,
   options?: RequestInit,
@@ -59,7 +58,6 @@ async function fetchAPI<T>(
 }
 
 export const tareasService = {
-  // Obtener todas las tareas visibles según rol y ID
   getTareas: async (
     role: LayoutRole,
     userId?: string | number,
@@ -67,7 +65,6 @@ export const tareasService = {
     return fetchAPI<Tarea[]>(`/tareas?role=${role}&userId=${userId ?? ""}`);
   },
 
-  // Obtener usuarios/colaboradores asignables desde PostgreSQL
   getPersonas: async (
     role: LayoutRole,
     userId?: string | number,
@@ -77,7 +74,6 @@ export const tareasService = {
     );
   },
 
-  // Crear una o varias tareas (para múltiples asignados)
   crearTarea: async (
     input: NuevoCrearTareaInput,
     creadorId?: string | number,
@@ -88,7 +84,6 @@ export const tareasService = {
     });
   },
 
-  // ✅✅ NUEVO: Editar tarea (PUT /tareas/:id)
   editarTarea: async (
     tareaId: string | number,
     data: {
@@ -99,21 +94,24 @@ export const tareasService = {
       fechaVencimiento?: string;
       entregableEsperado?: string;
     },
+    userId?: string | number,
+    role?: LayoutRole,
   ): Promise<Tarea> => {
-    return fetchAPI<Tarea>(`/tareas/${tareaId}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    });
+    return fetchAPI<Tarea>(
+      `/tareas/${tareaId}?userId=${userId ?? ""}&role=${role ?? ""}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(data),
+      },
+    );
   },
 
-  // Iniciar tarea (pasa a "En Progreso")
   iniciarTarea: async (tareaId: string | number): Promise<Tarea> => {
     return fetchAPI<Tarea>(`/tareas/${tareaId}/iniciar`, {
       method: "PATCH",
     });
   },
 
-  // Entregar tarea (pasa a "En Revisión")
   entregarTarea: async (
     tareaId: string | number,
     comentario: string,
@@ -128,7 +126,6 @@ export const tareasService = {
     });
   },
 
-  // Aprobar tarea (pasa a "Completada")
   aprobarTarea: async (
     tareaId: string | number,
     comentario: string,
@@ -139,7 +136,6 @@ export const tareasService = {
     });
   },
 
-  // Devolver tarea con observaciones (pasa a "Devuelta")
   devolverTarea: async (
     tareaId: string | number,
     comentario: string,
@@ -150,19 +146,18 @@ export const tareasService = {
     });
   },
 
-  // Cancelar tarea
   cancelarTarea: async (tareaId: string | number): Promise<Tarea> => {
     return fetchAPI<Tarea>(`/tareas/${tareaId}/cancelar`, {
       method: "PATCH",
     });
   },
 
-  // Eliminar tarea físicamente de la BD
   eliminarTarea: async (
     tareaId: string | number,
+    role?: LayoutRole,
   ): Promise<{ success: boolean; id: string | number }> => {
     return fetchAPI<{ success: boolean; id: string | number }>(
-      `/tareas/${tareaId}`,
+      `/tareas/${tareaId}?role=${role ?? ""}`,
       {
         method: "DELETE",
       },

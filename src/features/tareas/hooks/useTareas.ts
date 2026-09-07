@@ -12,7 +12,9 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
+  const [editingTask, setEditingTask] = useState<Tarea | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -122,6 +124,31 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     }
   };
 
+  const editTarea = async (id: string, input: NuevoCrearTareaInput) => {
+    try {
+      const actualizada = await tareasService.editarTarea(
+        id,
+        {
+          titulo: input.titulo,
+          descripcion: input.descripcion,
+          categoria: input.categoria,
+          prioridad: input.prioridad.toLowerCase(),
+          fechaVencimiento: input.fechaVencimiento,
+          entregableEsperado: input.entregableEsperado,
+        },
+        userId,
+        role,
+      );
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(id) ? actualizada : t)),
+      );
+      setIsEditModalOpen(false);
+      setEditingTask(null);
+    } catch (err) {
+      console.error("Error editando tarea:", err);
+    }
+  };
+
   const startTarea = async (tarea: Tarea) => {
     try {
       const actualizada = await tareasService.iniciarTarea(String(tarea.id));
@@ -199,7 +226,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
 
   const deleteTarea = async (tareaId: string | number) => {
     try {
-      await tareasService.eliminarTarea(String(tareaId));
+      await tareasService.eliminarTarea(String(tareaId), role);
       setTareas((prev) => prev.filter((t) => String(t.id) !== String(tareaId)));
       setIsDeleteModalOpen(false);
       setSelectedTarea(null);
@@ -223,6 +250,11 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     setIsDeleteModalOpen(true);
   };
 
+  const openEdit = (tarea: Tarea) => {
+    setEditingTask(tarea);
+    setIsEditModalOpen(true);
+  };
+
   return {
     tareas,
     tareasVisibles,
@@ -230,8 +262,11 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     personaActual,
     loading,
     selectedTarea,
+    editingTask,
     isCreateModalOpen,
     setIsCreateModalOpen,
+    isEditModalOpen,
+    setIsEditModalOpen,
     isSubmitModalOpen,
     setIsSubmitModalOpen,
     isReviewModalOpen,
@@ -239,6 +274,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     isDeleteModalOpen,
     setIsDeleteModalOpen,
     createTarea,
+    editTarea,
     startTarea,
     submitTarea,
     approveTarea,
@@ -248,6 +284,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     openSubmit,
     openReview,
     openDelete,
+    openEdit,
     refetch: cargarDatos,
   };
 }

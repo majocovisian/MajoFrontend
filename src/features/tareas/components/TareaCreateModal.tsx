@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardPlus, X, Check, UserRound } from "lucide-react";
+import { ClipboardPlus, Edit3, X, Check, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type {
   CategoriaTarea,
   PrioridadTarea,
+  Tarea,
   TareaPersona,
 } from "@/types/tarea.types";
 
@@ -52,8 +53,10 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   personas: TareaPersona[];
-  asignadoFijo?: TareaPersona | null; // 👈 NUEVO: empleado de la bandeja activa
+  asignadoFijo?: TareaPersona | null;
+  editingTask?: Tarea | null;
   onCreate: (input: NuevoCrearTareaInput) => void;
+  onEdit?: (tareaId: string, input: NuevoCrearTareaInput) => void;
 }
 
 export function TareaCreateModal({
@@ -61,10 +64,13 @@ export function TareaCreateModal({
   onClose,
   personas,
   asignadoFijo,
+  editingTask,
   onCreate,
+  onEdit,
 }: Props) {
   const asignables = personas;
   const fallbackAsignables = asignables.length > 0 ? asignables : personas;
+  const isEditMode = Boolean(editingTask);
 
   const getInitialForm = (): NuevoCrearTareaInput => ({
     titulo: "",
@@ -79,15 +85,41 @@ export function TareaCreateModal({
   const [form, setForm] = React.useState<NuevoCrearTareaInput>(getInitialForm);
 
   React.useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      if (editingTask) {
+        let fechaFormateada = "";
+        if (
+          editingTask.fechaVencimiento &&
+          editingTask.fechaVencimiento !== "Sin vencimiento"
+        ) {
+          const soloFecha = editingTask.fechaVencimiento.split(" ")[0];
+          const parts = soloFecha.split("/");
+          if (parts.length === 3) {
+            fechaFormateada = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          }
+        }
+        setForm({
+          titulo: editingTask.titulo,
+          descripcion: editingTask.descripcion || "",
+          categoria: (editingTask.categoria as CategoriaTarea) || "Operaciones",
+          prioridad: (editingTask.prioridad as PrioridadTarea) || "Media",
+          fechaVencimiento: fechaFormateada || "2026-06-05",
+          entregableEsperado: editingTask.entregableEsperado || "",
+          asignadosIds: [String(editingTask.idEmpleado)],
+        });
+      } else {
+        setForm(getInitialForm());
+      }
+    } else {
       setForm(getInitialForm());
     }
-  }, [isOpen]);
+  }, [isOpen, editingTask]);
 
-  // 👇 Si vienes de una bandeja, el asignado es el empleado de esa bandeja
   const asignadosEfectivos = asignadoFijo
     ? [String(asignadoFijo.id)]
-    : form.asignadosIds;
+    : isEditMode
+      ? [String(editingTask?.idEmpleado)]
+      : form.asignadosIds;
 
   const update = <K extends keyof NuevoCrearTareaInput>(
     key: K,
@@ -101,12 +133,17 @@ export function TareaCreateModal({
     setForm((prev) => ({
       ...prev,
       asignadosIds: prev.asignadosIds.includes(objetivo)
-        ? prev.asignadosIds.filter((x) => String(x) !== objetivo)  // 👈 quita seguro
+        ? prev.asignadosIds.filter((x) => String(x) !== objetivo)
         : [...prev.asignadosIds, objetivo],
     }));
   };
-  const handleCreate = () => {
-    onCreate({ ...form, asignadosIds: asignadosEfectivos }); // 👈 usa los efectivos
+
+  const handleSubmit = () => {
+    if (isEditMode && onEdit && editingTask) {
+      onEdit(String(editingTask.id), { ...form, asignadosIds: asignadosEfectivos });
+    } else {
+      onCreate({ ...form, asignadosIds: asignadosEfectivos });
+    }
     setForm(getInitialForm());
   };
 
@@ -115,13 +152,15 @@ export function TareaCreateModal({
       <DialogContent className="!w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(600px,calc(100vw-2rem))]">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
-            <ClipboardPlus size={20} />
-            Nueva tarea
+            {isEditMode ? <Edit3 size={20} /> : <ClipboardPlus size={20} />}
+            {isEditMode ? "Editar tarea" : "Nueva tarea"}
           </DialogTitle>
           <DialogDescription>
-            {asignadoFijo
-              ? `Esta tarea se asignará directamente a ${asignadoFijo.nombre}.`
-              : "Asigna una nueva actividad a uno o varios miembros de tu equipo."}
+            {isEditMode
+              ? "Actualiza los datos de esta tarea."
+              : asignadoFijo
+                ? `Esta tarea se asignará directamente a ${asignadoFijo.nombre}.`
+                : "Asigna una nueva actividad a uno o varios miembros de tu equipo."}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,19 +174,19 @@ export function TareaCreateModal({
           </Field>
 
           <Field label="Asignado a" className="md:col-span-2">
-            {asignadoFijo ? (
-              /* 👇 BANDEJA ACTIVA: asignado fijo, sin select */
+            {asignadoFijo || isEditMode ? (
               <div className="flex items-center gap-2 rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-3 dark:border-blue-400/20 dark:bg-blue-400/10">
                 <UserRound size={15} className="shrink-0 text-[#004a99]" />
                 <span className="truncate text-xs font-black uppercase text-slate-800 dark:text-slate-100">
-                  {asignadoFijo.nombre}
+                  {asignadoFijo?.nombre ||
+                    editingTask?.asignadoA?.nombre ||
+                    "Sin asignar"}
                 </span>
                 <Badge className="ml-auto shrink-0 bg-[#004a99] text-white">
-                  Bandeja activa
+                  {isEditMode ? "No se puede cambiar" : "Bandeja activa"}
                 </Badge>
               </div>
             ) : (
-              /* 👇 DIRECTORIO: selector múltiple normal */
               <div className="space-y-3">
                 <Select onValueChange={toggleAsignado} value="">
                   <SelectTrigger className="w-full">
@@ -164,10 +203,16 @@ export function TareaCreateModal({
                       const personaId = String(persona.id);
                       const isSelected = form.asignadosIds.includes(personaId);
                       return (
-                        <SelectItem key={personaId} value={personaId} className="cursor-pointer">
+                        <SelectItem
+                          key={personaId}
+                          value={personaId}
+                          className="cursor-pointer"
+                        >
                           <div className="flex w-full items-center justify-between gap-2">
                             <span className="truncate">{persona.nombre}</span>
-                            {isSelected && <Check size={14} className="shrink-0 text-[#004a99]" />}
+                            {isSelected && (
+                              <Check size={14} className="shrink-0 text-[#004a99]" />
+                            )}
                           </div>
                         </SelectItem>
                       );
@@ -178,10 +223,15 @@ export function TareaCreateModal({
                 {form.asignadosIds.length > 0 && (
                   <div className="flex flex-wrap gap-2 rounded-md border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/50">
                     {form.asignadosIds.map((id) => {
-                      const persona = fallbackAsignables.find((p) => String(p.id) === id);
+                      const persona = fallbackAsignables.find(
+                        (p) => String(p.id) === id,
+                      );
                       if (!persona) return null;
                       return (
-                        <Badge key={id} className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]">
+                        <Badge
+                          key={id}
+                          className="flex items-center gap-1 bg-[#004a99] text-white hover:bg-[#0061bd]"
+                        >
                           {persona.nombre}
                           <button
                             type="button"
@@ -205,26 +255,36 @@ export function TareaCreateModal({
           </Field>
 
           <Field label="Categoría">
-            <Select value={form.categoria} onValueChange={(v) => update("categoria", v as CategoriaTarea)}>
+            <Select
+              value={form.categoria}
+              onValueChange={(v) => update("categoria", v as CategoriaTarea)}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
                 {categorias.map((c) => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
 
           <Field label="Prioridad">
-            <Select value={form.prioridad} onValueChange={(v) => update("prioridad", v as PrioridadTarea)}>
+            <Select
+              value={form.prioridad}
+              onValueChange={(v) => update("prioridad", v as PrioridadTarea)}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
                 {prioridades.map((p) => (
-                  <SelectItem key={p} value={p}>{p}</SelectItem>
+                  <SelectItem key={p} value={p}>
+                    {p}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -263,10 +323,12 @@ export function TareaCreateModal({
           </Button>
           <Button
             className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
-            onClick={handleCreate}
-            disabled={!form.titulo || !form.descripcion || asignadosEfectivos.length === 0}
+            onClick={handleSubmit}
+            disabled={
+              !form.titulo || !form.descripcion || asignadosEfectivos.length === 0
+            }
           >
-            Crear tarea
+            {isEditMode ? "Guardar cambios" : "Crear tarea"}
           </Button>
         </div>
       </DialogContent>
@@ -274,7 +336,15 @@ export function TareaCreateModal({
   );
 }
 
-function Field({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className={className}>
       <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">

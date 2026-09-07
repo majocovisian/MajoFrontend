@@ -82,8 +82,11 @@ export function TareasContainer() {
     personas,
     personaActual,
     selectedTarea,
+    editingTask,
     isCreateModalOpen,
     setIsCreateModalOpen,
+    isEditModalOpen,
+    setIsEditModalOpen,
     isSubmitModalOpen,
     setIsSubmitModalOpen,
     isReviewModalOpen,
@@ -91,6 +94,7 @@ export function TareasContainer() {
     isDeleteModalOpen,
     setIsDeleteModalOpen,
     createTarea,
+    editTarea,
     startTarea,
     submitTarea,
     approveTarea,
@@ -100,6 +104,7 @@ export function TareasContainer() {
     openSubmit,
     openReview,
     openDelete,
+    openEdit,
   } = useTareas(role, user?.id);
 
   const [activeFilter, setActiveFilter] = React.useState<"Todas" | EstadoTarea>(
@@ -256,7 +261,7 @@ export function TareasContainer() {
           filtro.value === "Todas"
             ? activeBoardTasks.length
             : activeBoardTasks.filter((tarea) => tarea.estado === filtro.value)
-                .length,
+              .length,
       })),
     [activeBoardTasks],
   );
@@ -334,6 +339,7 @@ export function TareasContainer() {
                     onSubmit={() => openSubmit(tarea)}
                     onReview={() => openReview(tarea)}
                     onCancel={() => cancelTarea(tarea)}
+                    onEdit={() => openEdit(tarea)}
                     onDelete={() => openDelete(tarea)}
                     onView={() => setDetailsTarea(tarea)}
                   />
@@ -708,19 +714,24 @@ export function TareasContainer() {
       )}
 
       <TareaCreateModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
+        isOpen={isCreateModalOpen || isEditModalOpen}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setIsEditModalOpen(false);
+        }}
         personas={
           role === "admin"
             ? personas.filter((p) => p.rol !== "admin")
             : role === "supervisor"
               ? personas.filter(
-                  (p) => p.rol === "empleado" || p.rol === "practicante",
-                )
+                (p) => p.rol === "empleado" || p.rol === "practicante",
+              )
               : personas
         }
         asignadoFijo={viewingEmployee}
+        editingTask={editingTask}
         onCreate={createTarea}
+        onEdit={(id, data) => editTarea(id, data)}
       />
       <TareaCompleteModal
         isOpen={isSubmitModalOpen}

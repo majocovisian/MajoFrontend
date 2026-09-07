@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { Edit3, Trash2, Eye, X, Search, Calendar as CalendarIcon } from "lucide-react";
+import { Edit3, Trash2, Eye, X, Search, Calendar as CalendarIcon, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,17 +26,15 @@ export const GestionAnunciosModal = ({
   isAdmin = false,
 }: Props) => {
   const [filtro, setFiltro] = useState("");
-  // Estado local para abrir el flyer SIN cerrar ni desenfocar la tabla
   const [selectedFlyer, setSelectedFlyer] = useState<Noticia | null>(null);
+  const [showFullImage, setShowFullImage] = useState(false);
 
   const noticiasFiltradas = React.useMemo(() => {
     if (!Array.isArray(noticias)) return [];
-
     return noticias.filter((n) => {
       const titulo = n?.titulo?.toLowerCase() || "";
       const tag = n?.tag?.toLowerCase() || "";
       const busqueda = filtro.toLowerCase();
-
       return titulo.includes(busqueda) || tag.includes(busqueda);
     });
   }, [noticias, filtro]);
@@ -59,25 +57,40 @@ export const GestionAnunciosModal = ({
     setSelectedFlyer(null);
   };
 
+  const handleEditClick = (e: React.MouseEvent, item: Noticia) => {
+    e.stopPropagation();
+    e.preventDefault();
+    // Cerramos el modal de gestión y abrimos el de edición
+    onClose();
+    setTimeout(() => {
+      onEdit(item);
+    }, 100);
+  };
+
+  const handleViewFullImage = (e: React.MouseEvent, noticia: Noticia) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setSelectedFlyer(noticia);
+    setShowFullImage(true);
+  };
+
   return (
     <Dialog
       open={open}
       onOpenChange={(isOpen) => {
-        // Si la librería intenta cerrar pero el flyer está abierto, no hacemos nada
         if (selectedFlyer) return;
         if (!isOpen) onClose();
       }}
     >
       <DialogContent
         onPointerDownOutside={(e) => {
-          // Si el flyer está abierto, cancelamos la detección de clics externos de Radix
           if (selectedFlyer) e.preventDefault();
         }}
         onEscapeKeyDown={(e) => {
-          // Si presiona ESC con el flyer abierto, solo cerramos el flyer
           if (selectedFlyer) {
             e.preventDefault();
             setSelectedFlyer(null);
+            setShowFullImage(false);
           }
         }}
         className="!max-w-[92vw] w-full lg:!max-w-6xl bg-white dark:bg-slate-900 rounded-3xl p-6 max-h-[88vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl z-[100]"
@@ -171,18 +184,13 @@ export const GestionAnunciosModal = ({
                         >
                           <Eye size={15} />
                         </Button>
-                        {/* Botones de Editar y Eliminar solo visibles si isAdmin es true */}
                         {isAdmin && (
                           <>
                             <Button
                               size="icon"
                               variant="ghost"
                               title="Editar Anuncio"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onEdit(item);
-                                onClose();
-                              }}
+                              onClick={(e) => handleEditClick(e, item)}
                               className="h-8 w-8 text-blue-600 hover:bg-blue-50 rounded-lg"
                             >
                               <Edit3 size={15} />
@@ -233,19 +241,29 @@ export const GestionAnunciosModal = ({
                   e.stopPropagation();
                   e.nativeEvent.stopImmediatePropagation();
                   setSelectedFlyer(null);
+                  setShowFullImage(false);
                 }}
                 className="absolute top-4 right-4 z-[310] flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md hover:bg-black transition-all cursor-pointer"
               >
                 <X size={20} />
               </button>
-
               <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-slate-900">
                 {selectedFlyer.imageUrl ? (
-                  <img
-                    src={selectedFlyer.imageUrl}
-                    alt={selectedFlyer.titulo}
-                    className="h-full w-full object-cover"
-                  />
+                  <>
+                    <img
+                      src={selectedFlyer.imageUrl}
+                      alt={selectedFlyer.titulo}
+                      className="h-full w-full object-cover"
+                    />
+                    {/* BOTÓN VER IMAGEN COMPLETA */}
+                    <button
+                      onClick={(e) => handleViewFullImage(e, selectedFlyer)}
+                      className="absolute top-4 left-4 z-[310] flex items-center gap-2 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-xl text-xs font-black uppercase hover:bg-black/80 transition-all"
+                    >
+                      <ZoomIn size={16} />
+                      Ver imagen completa
+                    </button>
+                  </>
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#004a99] to-indigo-950 text-white font-black text-2xl">
                     COVISIAN ANUNCIO
@@ -266,7 +284,6 @@ export const GestionAnunciosModal = ({
                   </h2>
                 </div>
               </div>
-
               <div className="p-8 space-y-6 max-h-[50vh] overflow-y-auto">
                 <div className="space-y-2">
                   <h3 className="text-xs font-black uppercase tracking-widest text-[#0061bd]">
@@ -276,14 +293,13 @@ export const GestionAnunciosModal = ({
                     {selectedFlyer.descripcion}
                   </p>
                 </div>
-
-                {/* Botón Entendido / Cerrar */}
                 <Button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     e.nativeEvent.stopImmediatePropagation();
                     setSelectedFlyer(null);
+                    setShowFullImage(false);
                   }}
                   className="w-full h-14 rounded-2xl font-black uppercase text-xs tracking-wider bg-[#004a99] hover:bg-[#003875] text-white shadow-xl transition-all cursor-pointer"
                 >
@@ -293,7 +309,51 @@ export const GestionAnunciosModal = ({
             </div>
           </div>
         )}
+
+        {/* MODAL DE IMAGEN COMPLETA */}
+        {showFullImage && selectedFlyer?.imageUrl && (
+          <div
+            onClick={() => {
+              setShowFullImage(false);
+              setSelectedFlyer(null);
+            }}
+            className="fixed inset-0 z-[400] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md animate-in fade-in duration-200"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-5xl max-h-[90vh] overflow-auto"
+            >
+              <button
+                onClick={() => {
+                  setShowFullImage(false);
+                  setSelectedFlyer(null);
+                }}
+                className="absolute -top-12 right-0 z-[410] flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md hover:bg-white/20 transition-all"
+              >
+                <X size={24} />
+              </button>
+              <div className="space-y-4">
+                <img
+                  src={selectedFlyer.imageUrl}
+                  alt={selectedFlyer.titulo}
+                  className="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl"
+                  style={{
+                    width: 'auto',
+                    height: 'auto',
+                    maxHeight: '80vh'
+                  }}
+                />
+                <div className="text-center text-white">
+                  <h3 className="text-xl font-black uppercase mb-2">{selectedFlyer.titulo}</h3>
+                  <p className="text-sm text-slate-300">
+                    Publicado: {selectedFlyer.createdAt ? new Date(selectedFlyer.createdAt).toLocaleDateString('es-ES') : 'N/A'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </DialogContent>
-    </Dialog >
+    </Dialog>
   );
 };

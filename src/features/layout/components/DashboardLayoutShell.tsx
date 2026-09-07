@@ -13,6 +13,7 @@ import { NotificationsProvider } from "../context/NotificationsContext";
 import { useLayoutSession } from "../hooks/useLayoutSession";
 import { DashboardNavbar } from "./DashboardNavbar";
 import { DashboardSidebar } from "./DashboardSidebar";
+import { useNotificacionNoticias } from "@/features/noticias/hooks/useNotificacionNoticias";
 
 export function DashboardLayoutShell({ children }: { children: ReactNode }) {
   return (
@@ -27,6 +28,7 @@ function ShellContent({ children }: { children: ReactNode }) {
   const { user } = useLayoutSession();
   useNotificacionTareas(user?.id);
   useNotificacionJustificaciones(user?.id);
+  useNotificacionNoticias(user?.id ? String(user.id) : null);
 
   return (
     <SidebarProvider

@@ -38,8 +38,6 @@ export interface Chiste {
   initials: string;
   ago: string;
   text: string;
-  likes: number;
-  dislikes: number;
   rolAutor: "admin" | "supervisor" | "empleado";
   estado: EstadoChiste;
   motivoRevision?: string | null;

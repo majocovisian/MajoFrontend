@@ -201,11 +201,10 @@ export function NoticiaContainer() {
                         />
                       ) : (
                         <div
-                          className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${
-                            item.diffDays === 0
+                          className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${item.diffDays === 0
                               ? "bg-gradient-to-tr from-pink-500 to-rose-500 text-white animate-pulse"
                               : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                          }`}
+                            }`}
                         >
                           {item.name
                             .split(" ")
@@ -270,10 +269,7 @@ export function NoticiaContainer() {
 
           <div className="flex justify-center pt-2">
             <Button
-              onClick={() => {
-                const section = document.getElementById("gestion-anuncios");
-                section?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => setOpenGestionModal(true)}
               className="bg-[#004a99] text-white px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-[#0061bd] transition-all"
             >
               Ver todos los anuncios
@@ -285,11 +281,10 @@ export function NoticiaContainer() {
         <div className="w-full lg:w-[360px] flex flex-col gap-4 text-center">
           <div className="bg-white dark:bg-slate-900 rounded-[28px] p-6 border border-slate-200 dark:border-slate-800 shadow-lg flex-1 flex flex-col justify-center items-center">
             <div
-              className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
-                todayHoliday
+              className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${todayHoliday
                   ? "bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400"
                   : "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400"
-              }`}
+                }`}
             >
               {todayHoliday ? <PartyPopper size={24} /> : <CalendarIcon size={24} />}
             </div>
@@ -352,7 +347,7 @@ export function NoticiaContainer() {
         </div>
       </div>
 
-      
+
 
       {/* SECCIÓN HUMOR Y CHISTES */}
       <div className="flex flex-col lg:flex-row gap-6">
@@ -362,7 +357,7 @@ export function NoticiaContainer() {
           onPostJoke={(text) => handlePostJoke(text)}
           onApproveJoke={approveJoke}
           onRejectJoke={rejectJoke}
-          
+
         />
 
         <div className="w-full lg:w-[360px] space-y-4 pt-4 lg:pt-10 text-slate-800 text-left">
@@ -518,6 +513,7 @@ export function NoticiaContainer() {
         onEdit={(noticia) => setEditingNews(noticia)}
         onDelete={(id) => handleDeleteNoticia(id)}
         onViewDetails={(noticia) => setSelectedFlyer(noticia)}
+        isAdmin={isAdmin}
       />
 
       {/* MODAL CUMPLEAÑOS COMPLETOS */}

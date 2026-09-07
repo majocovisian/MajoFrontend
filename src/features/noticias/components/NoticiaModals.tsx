@@ -150,8 +150,16 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
   };
 
   const saveNews = () => {
-    if (!form.titulo.trim() || !form.descripcion.trim()) return;
-
+   if (
+      !form.titulo.trim() || 
+      !form.descripcion.trim() || 
+      !form.importancia || 
+      !form.posicion || 
+      !form.fechaVencimiento
+    ) {
+      alert("Por favor, completa todos los campos obligatorios antes de publicar el anuncio.");
+      return;
+    }
     // CONSTRUIMOS UN PAYLOAD LIMPIO SIN 'categoria' NI 'requisitos'
     const cleanData = {
       titulo: form.titulo.trim(),

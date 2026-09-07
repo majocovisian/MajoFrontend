@@ -90,7 +90,7 @@ export function ChatWindow({
   }, [mensajes.length]);
 
   const handleCopiar = (t: string) => {
-    navigator.clipboard.writeText(t).catch(() => {});
+    navigator.clipboard.writeText(t).catch(() => { });
   };
 
   const scrollToMensaje = (id: number) => {
@@ -291,21 +291,16 @@ export function ChatWindow({
   // 🔥 SOLUCIÓN: Solo mostramos la pantalla de bienvenida si NO hay conversación Y NO hay mensajes
   if (!conversacion && mensajes.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#222e35]">
+      <div className="flex-1 flex flex-col items-center justify-center bg-gray-100 dark:bg-[#222e35]">
         <div className="text-center max-w-md px-8">
-          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-[#2a3942] flex items-center justify-center">
-            <img
-              src="/icons/logo-icono-chat.svg"
-              alt="Chat"
-              className="w-20 h-20"
-            />
+          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-gray-200 dark:bg-[#2a3942] flex items-center justify-center">
+            ...
           </div>
-          <h2 className="text-3xl font-light text-[#e9edef] mb-4">
+          <h2 className="text-3xl font-light text-gray-800 dark:text-[#e9edef] mb-4">
             Chat Empresarial
           </h2>
-          <p className="text-[#8696a0] text-sm leading-relaxed">
-            Envía mensajes, comparte documentos y colabora con tu equipo en
-            tiempo real.
+          <p className="text-gray-500 dark:text-[#8696a0] text-sm leading-relaxed">
+            Envía mensajes, comparte documentos y colabora con tu equipo en tiempo real.
           </p>
         </div>
       </div>
@@ -313,7 +308,7 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0b141a]">
+    <div className="flex-1 flex flex-col h-full bg-[#efeae2] dark:bg-[#0b141a]">
       <div className="flex items-center justify-between px-4 py-2 bg-[#202c33] border-b border-[#2a3942] shrink-0">
         <div className="flex items-center gap-3">
           {conv.url_foto ? (

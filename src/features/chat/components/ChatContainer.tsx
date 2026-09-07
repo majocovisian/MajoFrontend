@@ -201,7 +201,7 @@ export function ChatContainer() {
   );
 
   return (
-    <div className="flex h-full w-full bg-[#111b21] text-gray-100 overflow-hidden">
+    <div className="flex h-full w-full bg-white dark:bg-[#111b21] text-gray-800 dark:text-gray-100 overflow-hidden">
       <ChatSidebar
         conversaciones={chat.conversaciones}
         conversacionActivaId={chat.conversacionActiva?.id ?? null}

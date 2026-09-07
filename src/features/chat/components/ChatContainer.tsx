@@ -39,7 +39,6 @@ export function ChatContainer() {
 
   const [usuarios, setUsuarios] = useState<any[]>([]);
 
-  // 🔥 CAMBIO 1: Ya NO filtramos al usuario actual (el modal lo hará)
   const cargarUsuarios = useCallback(async () => {
     try {
       const data = await chatService.obtenerUsuarios();
@@ -54,6 +53,17 @@ export function ChatContainer() {
       cargarUsuarios();
     }
   }, [modalNuevoChat, modalNuevoGrupo, modalPermisosAdmin, cargarUsuarios]);
+
+  // ✅ REEMPLAZADO: ya no depende del array `usuarios` (que solo se carga al
+  // abrir un modal, y podía dejar el bloqueo del input en `false` para
+  // siempre si el usuario nunca abrió esos modales en la sesión).
+  //
+  // Ahora usa `tiene_admin_en_chat`, calculado por el backend con el MISMO
+  // criterio exacto que valida el envío de mensajes en chat.service.ts, así
+  // que frontend y backend jamás se desincronizan. Además, si el usuario es
+  // ADMIN o SUPERVISOR, nunca se bloquea (ni siquiera hablando con un admin).
+  const esConversacionConAdmin =
+    !esAdminGlobal && !!chat.conversacionActiva?.tiene_admin_en_chat;
 
   const handleEliminarConfirmar = useCallback(
     (paraTodos: boolean) => {
@@ -183,21 +193,17 @@ export function ChatContainer() {
         await chatService.cambiarPermisoChatAdmin(idEmpleado, permitido);
         await cargarUsuarios();
         await chat.cargarConversaciones();
-        if (idEmpleado === chat.userId) {
-          const authUser = JSON.parse(
-            localStorage.getItem("authUser") || "null",
-          );
-          if (authUser) {
-            authUser.permiso_chat_admin = permitido;
-            localStorage.setItem("authUser", JSON.stringify(authUser));
-          }
-          window.location.reload();
-        }
+        // ✅ Ya NO se recarga la página cuando idEmpleado === chat.userId:
+        // useChat.handlePermisoAdminActualizado actualiza el estado en vivo
+        // vía el evento de socket permiso_admin_actualizado, así que el
+        // window.location.reload() (que rompía la experiencia en tiempo
+        // real y perdía el estado de la conversación abierta) ya no es
+        // necesario.
       } catch (error) {
         console.error("Error cambiando permiso:", error);
       }
     },
-    [chat.userId, cargarUsuarios, chat],
+    [cargarUsuarios, chat],
   );
 
   return (
@@ -225,6 +231,8 @@ export function ChatContainer() {
         cargandoMensajes={chat.cargandoMensajes}
         esAdmin={esAdminGlobal}
         userId={chat.userId}
+        tienePermisoAdmin={tienePermisoAdmin}
+        esConversacionConAdmin={esConversacionConAdmin}
         usuariosEscribiendo={chat.usuariosEscribiendo}
         onEnviarMensaje={chat.enviarMensaje}
         onEditarMensaje={chat.editarMensaje}
@@ -260,7 +268,6 @@ export function ChatContainer() {
         onCancelar={() => setModalEliminar(false)}
       />
 
-      {/* 🔥 CAMBIO 2: Solo pasamos userId y esAdminGlobal. El modal obtiene el permiso de la propia lista. */}
       <NewChatModal
         abierto={modalNuevoChat}
         usuarios={usuarios}

@@ -72,6 +72,13 @@ export interface Conversacion {
   no_leidos: number;
   participantes: number[];
   ultimo_mensaje_leido_id: number | null;
+  /**
+   * ✅ NUEVO: calculado por el backend (mismo criterio que valida el envío
+   * de mensajes). true si hay un ADMIN (no supervisor) distinto de mí en
+   * esta conversación. El frontend usa esto para decidir si debe bloquear
+   * el input, sin depender de listas cargadas lateralmente.
+   */
+  tiene_admin_en_chat?: boolean;
 }
 
 export interface CrearMensajeDto {

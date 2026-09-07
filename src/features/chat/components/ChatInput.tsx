@@ -22,6 +22,7 @@ interface ChatInputProps {
   mensajes: Mensaje[];
   adjuntosPendientes: AdjuntoPendiente[];
   subiendo: boolean;
+  estaBloqueado?: boolean;
   onEnviarMensaje: (
     texto: string,
     idRespuestaA?: number,
@@ -43,6 +44,7 @@ export function ChatInput({
   mensajes,
   adjuntosPendientes,
   subiendo,
+  estaBloqueado = false,
   onEnviarMensaje,
   onEditarMensaje,
   onNotificarEscribiendo,
@@ -64,7 +66,10 @@ export function ChatInput({
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+      textareaRef.current.style.height = `${Math.min(
+        textareaRef.current.scrollHeight,
+        120,
+      )}px`;
     }
   }, [texto]);
 
@@ -155,7 +160,7 @@ export function ChatInput({
   };
 
   const handleEnviar = async () => {
-    if (subiendo) return;
+    if (subiendo || estaBloqueado) return;
 
     if (editandoMensajeId) {
       if (!texto.trim()) return;
@@ -247,12 +252,17 @@ export function ChatInput({
         <div className="flex items-end gap-1 px-2 py-2">
           <div className="relative mb-1">
             <button
-              onClick={() => setMostrarEmojis(!mostrarEmojis)}
-              className="p-2 hover:bg-[#2a3942] rounded-full transition-colors"
+              onClick={() => !estaBloqueado && setMostrarEmojis(!mostrarEmojis)}
+              disabled={estaBloqueado}
+              className={`p-2 rounded-full transition-colors ${
+                estaBloqueado
+                  ? "opacity-30 cursor-not-allowed"
+                  : "hover:bg-[#2a3942]"
+              }`}
             >
               <Smile className="w-6 h-6 text-[#8696a0]" />
             </button>
-            {mostrarEmojis && (
+            {mostrarEmojis && !estaBloqueado && (
               <div className="absolute bottom-12 left-0 z-40 shadow-2xl">
                 <EmojiPicker
                   theme={Theme.DARK}
@@ -265,16 +275,26 @@ export function ChatInput({
           </div>
 
           <button
-            onClick={() => fileInputRef.current?.click()}
-            className="p-2 hover:bg-[#2a3942] rounded-full mb-1 transition-colors"
+            onClick={() => !estaBloqueado && fileInputRef.current?.click()}
+            disabled={estaBloqueado}
+            className={`p-2 rounded-full mb-1 transition-colors ${
+              estaBloqueado
+                ? "opacity-30 cursor-not-allowed"
+                : "hover:bg-[#2a3942]"
+            }`}
           >
             <Paperclip className="w-6 h-6 text-[#8696a0]" />
           </button>
 
           {!grabando && (
             <button
-              onClick={iniciarGrabacion}
-              className="p-2 hover:bg-[#2a3942] rounded-full mb-1 transition-colors"
+              onClick={() => !estaBloqueado && iniciarGrabacion()}
+              disabled={estaBloqueado}
+              className={`p-2 rounded-full mb-1 transition-colors ${
+                estaBloqueado
+                  ? "opacity-30 cursor-not-allowed"
+                  : "hover:bg-[#2a3942]"
+              }`}
             >
               <Mic className="w-6 h-6 text-[#8696a0]" />
             </button>
@@ -284,29 +304,46 @@ export function ChatInput({
             ref={textareaRef}
             value={texto}
             onChange={(e) => {
-              setTexto(e.target.value);
-              handleTyping();
+              if (!estaBloqueado) {
+                setTexto(e.target.value);
+                handleTyping();
+              }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !estaBloqueado) {
                 e.preventDefault();
                 handleEnviar();
               }
             }}
             placeholder={
-              editandoMensajeId ? "Edita el mensaje..." : "Escribe un mensaje"
+              estaBloqueado
+                ? "🔒 No tienes permiso para escribir aquí"
+                : editandoMensajeId
+                  ? "Edita el mensaje..."
+                  : "Escribe un mensaje"
             }
+            disabled={estaBloqueado}
             rows={1}
-            className="flex-1 bg-[#2a3942] text-[#e9edef] rounded-lg px-4 py-2.5 text-[15px] outline-none placeholder:text-[#8696a0] resize-none overflow-y-auto custom-scrollbar"
+            className={`flex-1 rounded-lg px-4 py-2.5 text-[15px] outline-none resize-none overflow-y-auto custom-scrollbar ${
+              estaBloqueado
+                ? "bg-[#2a3942]/50 text-[#8696a0] cursor-not-allowed placeholder:text-[#8696a0]/50"
+                : "bg-[#2a3942] text-[#e9edef] placeholder:text-[#8696a0]"
+            }`}
             style={{ minHeight: "44px", maxHeight: "120px" }}
           />
 
           <button
             onClick={handleEnviar}
             disabled={
-              (!texto.trim() && adjuntosPendientes.length === 0) || subiendo
+              estaBloqueado ||
+              (!texto.trim() && adjuntosPendientes.length === 0) ||
+              subiendo
             }
-            className="p-2 hover:bg-[#2a3942] rounded-full mb-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className={`p-2 rounded-full mb-1 transition-colors ${
+              estaBloqueado
+                ? "opacity-30 cursor-not-allowed"
+                : "hover:bg-[#2a3942] disabled:opacity-50 disabled:cursor-not-allowed"
+            }`}
           >
             <Send className="w-6 h-6 text-[#8696a0]" />
           </button>

@@ -60,16 +60,6 @@ export function ChatSidebar({
   const { getRole } = useSession();
   const rol = getRole();
 
-  // DEBUG: Verificar si llegan datos
-  useEffect(() => {
-    console.log(
-      "[SIDEBAR DEBUG] Conversaciones recibidas:",
-      conversaciones.length,
-    );
-    console.log("[SIDEBAR DEBUG] UserId actual:", userId);
-    console.log("[SIDEBAR DEBUG] Cargando:", cargando);
-  }, [conversaciones, userId, cargando]);
-
   const esSupervisorOAdmin =
     rol?.toUpperCase() === "SUPERVISOR" || rol?.toUpperCase() === "ADMIN";
 
@@ -83,7 +73,6 @@ export function ChatSidebar({
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // Filtro seguro contra null/undefined
   const filtradas = (conversaciones || []).filter((c) => {
     if (!c.nombre) return true;
     return c.nombre.toLowerCase().includes(busqueda.toLowerCase());
@@ -136,59 +125,63 @@ export function ChatSidebar({
   };
 
   return (
-    <div className="w-full md:w-[380px] lg:w-[420px] h-full flex flex-col bg-slate-50 dark:bg-[#111b21] border-r border-gray-200 dark:border-[#2a3942]">
-      <div className="flex items-center justify-between px-4 py-3 bg-slate-100 dark:bg-[#202c33]">
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-[#e9edef]">Chats</h2>
-        <div className="flex items-center gap-1">
+    <div className="w-full md:w-[380px] lg:w-[420px] h-full flex flex-col bg-white dark:bg-[#0f172a] border-r border-gray-200 dark:border-[#1e293b] text-base font-sans">
+      {/* Cabecera del Sidebar */}
+      <div className="flex items-center justify-between px-4 py-4 bg-slate-50 dark:bg-[#1e293b] border-b border-gray-200 dark:border-[#1e293b]">
+        <h2 className="text-xl font-bold text-[#004a99] dark:text-blue-400">
+          Chats
+        </h2>
+        <div className="flex items-center gap-2">
           <button
             onClick={onNuevoChat}
-            className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
+            className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
             title="Nueva conversación"
           >
-            <MessageSquarePlus className="w-5 h-5 text-[#aebac1]" />
+            <MessageSquarePlus className="w-5 h-5" />
           </button>
           {esSupervisorOAdmin && (
             <button
               onClick={onNuevoGrupo}
-              className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
+              className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
               title="Crear grupo"
             >
-              <Users className="w-5 h-5 text-[#aebac1]" />
+              <Users className="w-5 h-5" />
             </button>
           )}
           {esAdminGlobal && (
             <button
               onClick={onOpenAdminPermissions}
-              className="p-2 hover:bg-slate-200 dark:hover:bg-[#2a3942] rounded-full transition-colors"
+              className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-emerald-600 dark:text-emerald-400"
               title="Permisos de acceso al Admin"
             >
-              <ShieldCheck className="w-5 h-5 text-[#06cf9c]" />
+              <ShieldCheck className="w-5 h-5" />
             </button>
           )}
         </div>
       </div>
 
-      <div className="px-3 py-2 bg-white dark:bg-[#111b21]">
-        <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#202c33] rounded-lg px-3 py-1.5">
-          <Search className="w-4 h-4 text-gray-500 dark:text-[#8696a0]" />
+      {/* Buscador */}
+      <div className="px-4 py-3 bg-white dark:bg-[#0f172a]">
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#1e293b] rounded-lg px-3 py-2 border border-transparent focus-within:border-[#004a99] dark:focus-within:border-blue-500 transition-colors">
+          <Search className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           <input
-            className="flex-1 bg-transparent text-sm text-gray-800 dark:text-[#e9edef] outline-none placeholder:text-gray-500 dark:placeholder:text-[#8696a0]"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar o iniciar nuevo chat"
+            className="flex-1 bg-transparent text-sm text-gray-800 dark:text-gray-100 outline-none placeholder:text-gray-500 dark:placeholder:text-gray-400"
           />
         </div>
       </div>
 
+      {/* Lista de Conversaciones */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {cargando ? (
-          <div className="flex items-center justify-center h-32 text-slate-500 dark:text-[#8696a0] text-sm">
+          <div className="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400 text-sm">
             Cargando chats...
           </div>
         ) : filtradas.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-32 text-slate-500 dark:text-[#8696a0] text-sm gap-2">
+          <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400 text-sm gap-2">
             <span>No hay conversaciones</span>
-            {/* DEBUG INFO */}
-            <span className="text-xs opacity-50">
-              Total: {(conversaciones || []).length} | User: {userId}
-            </span>
           </div>
         ) : (
           filtradas.map((c) => (
@@ -198,10 +191,11 @@ export function ChatSidebar({
                 onSelectConversacion(c);
                 setMenuAbierto(null);
               }}
-              className={`flex items-center gap-3 px-3 py-3 cursor-pointer transition-colors border-b border-[#2a3942]/50 relative group ${conversacionActivaId === c.id
-                ? "bg-slate-200 dark:bg-[#2a3942]"
-                : "hover:bg-slate-100 dark:hover:bg-[#202c33]"
-                }`}
+              className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-gray-100 dark:border-[#1e293b] relative group ${
+                conversacionActivaId === c.id
+                  ? "bg-blue-50 dark:bg-[#1e293b] border-l-4 border-l-[#004a99]"
+                  : "hover:bg-slate-50 dark:hover:bg-[#1e293b]/50 border-l-4 border-l-transparent"
+              }`}
             >
               <div className="relative shrink-0">
                 {c.url_foto ? (
@@ -212,7 +206,7 @@ export function ChatSidebar({
                         : `${API_URL}${c.url_foto}`
                     }
                     alt=""
-                    className="w-12 h-12 rounded-full object-cover bg-[#2a3942]"
+                    className="w-12 h-12 rounded-full object-cover bg-gray-200 dark:bg-[#334155]"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = "none";
                       (
@@ -222,25 +216,31 @@ export function ChatSidebar({
                   />
                 ) : null}
                 <div
-                  className={`w-12 h-12 rounded-full bg-[#2a3942] flex items-center justify-center text-[#8696a0] text-lg font-semibold ${c.url_foto ? "hidden" : ""
-                    }`}
+                  className={`w-12 h-12 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white text-lg font-semibold ${
+                    c.url_foto ? "hidden" : ""
+                  }`}
                 >
                   {obtenerNombre(c)[0].toUpperCase()}
                 </div>
                 {estaEnLinea(c) && (
-                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-[#111b21]" />
+                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white dark:border-[#0f172a]" />
                 )}
               </div>
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#e9edef] text-[15px] font-normal truncate flex items-center gap-1">
+                  <span className="text-gray-900 dark:text-gray-100 text-[15px] font-semibold truncate flex items-center gap-1">
                     {obtenerNombre(c)}
-                    {c.fijado && <Pin className="w-3 h-3 text-[#8696a0]" />}
+                    {c.fijado && (
+                      <Pin className="w-3 h-3 text-[#004a99] dark:text-blue-400" />
+                    )}
                   </span>
                   <span
-                    className={`text-xs shrink-0 ml-2 ${c.no_leidos > 0 ? "text-[#06cf9c]" : "text-[#8696a0]"
-                      }`}
+                    className={`text-xs shrink-0 ml-2 ${
+                      c.no_leidos > 0
+                        ? "text-[#004a99] dark:text-blue-400 font-bold"
+                        : "text-gray-500 dark:text-gray-400"
+                    }`}
                   >
                     {obtenerHora(c)}
                   </span>
@@ -250,25 +250,26 @@ export function ChatSidebar({
                     {mensajeEsMio(c) &&
                       c.ultimo_mensaje &&
                       (c.no_leidos === 0 ? (
-                        <CheckCheck className="w-4 h-4 text-[#53bdeb] shrink-0" />
+                        <CheckCheck className="w-4 h-4 text-[#004a99] dark:text-blue-400 shrink-0" />
                       ) : (
-                        <Check className="w-4 h-4 text-[#8696a0] shrink-0" />
+                        <Check className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />
                       ))}
                     <span
-                      className={`text-sm truncate ${escribiendoEnConv(c)
-                        ? "text-[#06cf9c] italic"
-                        : "text-[#8696a0]"
-                        }`}
+                      className={`text-sm truncate ${
+                        escribiendoEnConv(c)
+                          ? "text-emerald-600 dark:text-emerald-400 italic"
+                          : "text-gray-500 dark:text-gray-400"
+                      }`}
                     >
                       {obtenerPreview(c)}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 ml-2 shrink-0">
                     {!c.notificaciones_activas && (
-                      <BellOff className="w-3.5 h-3.5 text-[#8696a0]" />
+                      <BellOff className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
                     )}
                     {c.no_leidos > 0 && (
-                      <span className="bg-[#06cf9c] text-[#111b21] text-[11px] font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5">
+                      <span className="bg-[#004a99] dark:bg-blue-600 text-white text-[11px] font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5">
                         {c.no_leidos}
                       </span>
                     )}
@@ -276,6 +277,7 @@ export function ChatSidebar({
                 </div>
               </div>
 
+              {/* Menú de opciones (V invertida / Tres puntos) */}
               <div
                 ref={menuAbierto === c.id ? menuRef : undefined}
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -285,20 +287,20 @@ export function ChatSidebar({
                     e.stopPropagation();
                     setMenuAbierto(menuAbierto === c.id ? null : c.id);
                   }}
-                  className="p-1 hover:bg-[#3b4a54] rounded-full"
+                  className="p-1 hover:bg-gray-200 dark:hover:bg-[#334155] rounded-full"
                 >
-                  <MoreVertical className="w-4 h-4 text-[#8696a0]" />
+                  <MoreVertical className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                 </button>
 
                 {menuAbierto === c.id && (
-                  <div className="absolute top-8 right-0 bg-[#233138] rounded-lg shadow-xl border border-[#2a3942] py-1 z-30 min-w-[180px]">
+                  <div className="absolute top-8 right-0 bg-white dark:bg-[#1e293b] rounded-lg shadow-xl border border-gray-200 dark:border-[#334155] py-1 z-30 min-w-[180px]">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleFijar(c.id, !c.fijado);
                         setMenuAbierto(null);
                       }}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-[#e9edef] hover:bg-[#2a3942] w-full"
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-[#334155] w-full"
                     >
                       <Pin className="w-4 h-4" />{" "}
                       {c.fijado ? "Desfijar chat" : "Fijar chat"}
@@ -309,7 +311,7 @@ export function ChatSidebar({
                         onToggleNotificaciones(c.id, !c.notificaciones_activas);
                         setMenuAbierto(null);
                       }}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-[#e9edef] hover:bg-[#2a3942] w-full"
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-[#334155] w-full"
                     >
                       {c.notificaciones_activas ? (
                         <BellOff className="w-4 h-4" />
@@ -320,14 +322,14 @@ export function ChatSidebar({
                         ? "Silenciar"
                         : "Activar sonido"}
                     </button>
-                    <div className="h-px bg-[#2a3942] my-1" />
+                    <div className="h-px bg-gray-200 dark:bg-[#334155] my-1" />
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         onEliminarConversacion(c.id);
                         setMenuAbierto(null);
                       }}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-[#2a3942] w-full"
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 w-full"
                     >
                       <Trash2 className="w-4 h-4" /> Eliminar chat
                     </button>

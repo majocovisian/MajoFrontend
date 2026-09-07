@@ -145,9 +145,11 @@ export function useBanoTimer(idEmpleado: string | null = null) {
     return detenerIntervalo;
   }, [sincronizarConBackend, detenerIntervalo]);
 
-  // ✅ Resincroniza cada 10 s (liberación automática u otro dispositivo)
+  // ✅ Resincroniza periódicamente para detectar liberación automática u otro dispositivo.
+  // Los cambios normales llegan por Socket.IO; este polling es solo respaldo.
   useEffect(() => {
-    const iv = setInterval(() => sincronizarConBackend(), 10_000);
+    if (!idEmpleado) return;
+    const iv = setInterval(() => sincronizarConBackend(), 30_000);
     return () => clearInterval(iv);
   }, [sincronizarConBackend]);
 

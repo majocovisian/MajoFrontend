@@ -11,7 +11,6 @@ export interface Empleado {
   apellidos?: string;
   type: string;
   role: string;
-  area?: string;
   equipoId?: string;
   equipoNombre?: string;
   supervisorId?: number;
@@ -34,6 +33,7 @@ export interface Empleado {
   distrito?: string;
   banco?: string;
   cci?: string;
+  relacionLaboral?: string;
   institucion?: string;
   carrera?: string;
   ciclo?: string;

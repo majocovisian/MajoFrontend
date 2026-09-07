@@ -35,6 +35,7 @@ export interface MiembroEquipoDetalle {
   codigo: string;
   nombre: string;
   puesto: string;
+  campania?: string;
   tipoEmpleado?: string;
   estado: "Activo" | "Ausente" | "Capacitación";
   productividad: number;

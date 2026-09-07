@@ -37,11 +37,11 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
     <Card className="lg:col-span-2 border-none shadow-xl rounded-md overflow-hidden">
       <CardHeader className="pb-3 pt-6 px-6">
         <div>
-          <CardTitle className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
-            <Activity size={20} className="text-[#0061bd]" />
+          <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-200 uppercase tracking-tight flex items-center gap-2">
+            <Activity size={20} className="text-[#0061bd] dark:text-blue-300" />
             Registros Recientes
           </CardTitle>
-          <p className="text-xs text-slate-500 font-semibold mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-1">
             Últimos ingresos del día
           </p>
         </div>
@@ -49,7 +49,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
       <CardContent className="p-0">
         <table className="w-full">
           <thead className="bg-slate-50/80 border-y border-slate-100">
-            <tr className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <tr className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="px-6 py-3 text-left">Empleado</th>
               <th className="px-4 py-3 text-center">Estado</th>
               <th className="px-6 py-3 pr-8 text-right">Hora</th>
@@ -101,7 +101,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
                           {iniciales(r.nombre)}
                         </AvatarFallback>
                       </Avatar>
-                      <p className="text-sm font-semibold text-slate-800">
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                         {r.nombre}
                       </p>
                     </div>
@@ -113,7 +113,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
                       {r.estado}
                     </Badge>
                   </td>
-                  <td className="px-6 py-3 pr-8 text-right text-xs font-semibold text-slate-600 tabular-nums">
+                  <td className="px-6 py-3 pr-8 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
                     {r.hora ?? "--:--"}
                   </td>
                 </tr>

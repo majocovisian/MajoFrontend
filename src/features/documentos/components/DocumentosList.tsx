@@ -61,11 +61,11 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Repositorio operativo</p>
-          <h2 className="mt-1 text-xl font-black uppercase text-slate-900">Archivos distribuidos</h2>
+          <h2 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-slate-100">Archivos distribuidos</h2>
           <p className="mt-1 text-sm font-medium text-slate-500">
             Documentos enviados por administración y supervisores a sus equipos.
           </p>
@@ -77,8 +77,8 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="border-b border-slate-200 hover:bg-slate-50">
+          <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
+            <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Archivo</TableHead>
               <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Destino</TableHead>
               <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Origen</TableHead>
@@ -97,7 +97,7 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-black text-slate-900">{doc.nombre}</p>
+                        <p className="truncate text-sm font-black text-slate-900 dark:text-slate-100">{doc.nombre}</p>
                         <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500">{doc.descripcion}</p>
                         <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
                           {doc.tipoArchivo} · {doc.tamano}

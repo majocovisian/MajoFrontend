@@ -17,19 +17,19 @@ interface EmpleadosTableProps {
 
 export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDelete, onReactivate }: EmpleadosTableProps) {
   return (
-    <div className="border border-slate-200 overflow-x-auto bg-white shadow-sm mt-4 rounded-xl overflow-hidden">
+    <div className="border border-slate-200 overflow-x-auto bg-white shadow-sm mt-4 rounded-xl overflow-hidden dark:border-slate-700 dark:bg-slate-900">
       <Table>
-        <TableHeader className="bg-[#d1d5db]">
-          <TableRow className="border-b-0 hover:bg-[#d1d5db]">
-            <TableHead className="w-20 font-bold text-slate-800 text-xs pl-6">FOTO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">TIPO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">CARGO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">NOMBRE</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">ORIGEN</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">CREADO POR</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs">HORARIO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs text-center">ESTADO</TableHead>
-            <TableHead className="font-bold text-slate-800 text-xs text-right pr-6">ACCIONES</TableHead>
+        <TableHeader className="bg-[#d1d5db] dark:bg-slate-800">
+          <TableRow className="border-b-0 hover:bg-[#d1d5db] dark:hover:bg-slate-800">
+            <TableHead className="w-20 font-bold text-slate-800 dark:text-slate-200 text-xs pl-6">FOTO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">TIPO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">CARGO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">NOMBRE</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">ORIGEN</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">CREADO POR</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">HORARIO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs text-center">ESTADO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs text-right pr-6">ACCIONES</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,7 +78,7 @@ function EmployeeRow({
   const avatarSrc = getAvatarUrl(employee.photo) ?? undefined;
   const initials = getInitials(employee.name || employee.apellidos || "Empleado");
   return (
-    <TableRow className="hover:bg-slate-50 transition-colors border-b border-slate-100">
+    <TableRow className="hover:bg-slate-50 transition-colors border-b border-slate-100 dark:border-slate-800 dark:hover:bg-slate-800/60">
       <TableCell className="pl-6 py-3">
         <Avatar className="h-10 w-10 shadow-sm border border-slate-100">
           {avatarSrc ? (
@@ -89,9 +89,9 @@ function EmployeeRow({
           </AvatarFallback>
         </Avatar>
       </TableCell>
-      <TableCell className="text-slate-700 text-sm font-medium">{employee.type}</TableCell>
-      <TableCell className="text-slate-600 text-sm">{employee.role}</TableCell>
-      <TableCell className="text-slate-900 text-sm font-semibold">{employee.name}</TableCell>
+      <TableCell className="text-slate-700 dark:text-slate-300 text-sm font-medium">{employee.type}</TableCell>
+      <TableCell className="text-slate-600 dark:text-slate-400 text-sm">{employee.role}</TableCell>
+      <TableCell className="text-slate-900 dark:text-slate-100 text-sm font-semibold">{employee.name}</TableCell>
       <TableCell>
         <Badge className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase shadow-none hover:bg-inherit ${employee.origenRegistro === "auto_registro" ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
           {employee.origenRegistro === "auto_registro" ? "Auto-registro" : "Admin"}

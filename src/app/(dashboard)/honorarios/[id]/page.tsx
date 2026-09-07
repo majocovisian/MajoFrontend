@@ -12,9 +12,9 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
   if (!recibo) notFound();
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 font-inter md:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 font-inter dark:bg-background md:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div>
             <Link href="/honorarios" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#004a99]">
               <ArrowLeft className="h-4 w-4" />
@@ -31,11 +31,11 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-          <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#004a99] text-white">
               <UserRound className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-xl font-black uppercase text-slate-900">{recibo.empleado}</h2>
+            <h2 className="mt-4 text-xl font-black uppercase text-slate-900 dark:text-slate-100">{recibo.empleado}</h2>
             <p className="mt-1 text-xs font-black uppercase tracking-widest text-slate-400">
               {recibo.rol}
             </p>
@@ -59,7 +59,7 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
             )}
           </aside>
 
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Documento</p>
@@ -68,7 +68,7 @@ export default async function HonorarioPreviewPage({ params }: { params: Promise
               <FileText className="h-5 w-5 text-[#004a99]" />
             </div>
             <div className="bg-slate-100 p-6">
-              <div className="mx-auto flex min-h-[620px] max-w-[680px] flex-col rounded-md bg-white p-10 shadow-sm">
+              <div className="mx-auto flex min-h-[620px] max-w-[680px] flex-col rounded-md bg-white p-10 shadow-sm dark:bg-slate-800">
                 <div className="border-b border-slate-200 pb-6">
                   <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Recibo por honorarios</p>
                   <h4 className="mt-2 text-2xl font-black uppercase text-slate-950">{recibo.periodo}</h4>

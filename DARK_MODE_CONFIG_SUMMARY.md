@@ -110,23 +110,28 @@ Documentación completa de Dark Mode con:
 
 ### Variables CSS en `.dark`
 
+La paleta actual usa azul nocturno con superficies azul pizarra y acentos azul cielo. Las variables se mantienen en formato OKLCH para conservar contraste y evitar colores excesivamente saturados.
+
 ```
---dark-principal:  #0f172a  (Fondo principal muy oscuro)
---dark-card:       #1e293b  (Fondo de tarjetas)
---dark-primary:    #ffffff  (Texto principal - blanco)
---dark-secondary:  #bfdbfe  (Texto secundario - gris muy claro)
+--background:       oklch(0.16 0.035 250)  (Fondo azul noche)
+--card:             oklch(0.205 0.04 248)  (Tarjetas y paneles)
+--popover:          oklch(0.22 0.045 248)  (Modales y menús)
+--primary:          oklch(0.72 0.13 238)   (Azul cielo de acción)
+--muted:            oklch(0.255 0.035 248) (Superficies secundarias)
+--muted-foreground: oklch(0.72 0.035 245) (Texto secundario)
+--border:           azul claro con 24% de opacidad
 ```
 
 ### Tabla de Colores Tailwind Usados
 
 | Elemento | Light Mode | Dark Mode | Uso |
 |----------|-----------|----------|-----|
-| Body | `bg-white` | `bg-slate-950` | Fondo principal |
-| Cards | `bg-white` | `bg-slate-900` | Contenedores |
-| Input/Select | `bg-slate-50` | `bg-slate-800` | Formularios |
-| Text Principal | `text-slate-900` | `text-white` | Títulos, textos |
-| Text Secundario | `text-slate-600` | `text-slate-300` | Labels, subtítulos |
-| Bordes | `border-slate-200` | `border-slate-700` | Separadores |
+| Body | `bg-white` | Fondo azul noche por variables | Fondo principal |
+| Cards | `bg-white` | Superficie azul pizarra | Contenedores |
+| Input/Select | `bg-slate-50` | `var(--card)` | Formularios |
+| Text Principal | `text-slate-900` | `var(--foreground)` | Títulos y textos |
+| Text Secundario | `text-slate-600` | `var(--muted-foreground)` | Labels y subtítulos |
+| Bordes | `border-slate-200` | `var(--border)` | Separadores |
 
 ---
 
@@ -269,14 +274,7 @@ import { DarkSelect } from "@/components/ui/dark-select"
 
 ### Problema: Los colores se ven desaturados
 
-**Solución:**
-Aumenta el contraste en las variables CSS. Edita `globals.css`:
-
-```css
-.dark {
-  --dark-card: oklch(0.20 0.03 247.85); /* Más claro */
-}
-```
+La paleta actual evita reglas globales con `!important` que antes convertían todos los botones y fondos en el mismo azul oscuro. Para ajustar el dark mode, modifica únicamente las variables dentro de `.dark` en `src/app/globals.css`; no agregues selectores globales que sobrescriban las clases `dark:*` de los componentes.
 
 ---
 

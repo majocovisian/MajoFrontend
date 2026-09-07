@@ -116,7 +116,7 @@ export function NoticiaContainer() {
             <h1 className="mt-0.5 text-3xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">
               Noticias
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               Covisian Social Network
             </p>
           </div>
@@ -143,12 +143,12 @@ export function NoticiaContainer() {
             </div>
           )}
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800">
-            <CalendarIcon size={18} className="text-[#004a99]" />
+            <CalendarIcon size={18} className="text-[#004a99] dark:text-blue-300" />
             <div className="text-right">
               <p className="text-xl font-black leading-none tabular-nums text-slate-900 dark:text-white">
                 {formattedTime}
               </p>
-              <p className="mt-0.5 text-[10px] font-bold capitalize text-slate-500">
+              <p className="mt-0.5 text-[10px] font-bold capitalize text-slate-500 dark:text-slate-400">
                 {formattedDate}
               </p>
             </div>

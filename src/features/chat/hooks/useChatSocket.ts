@@ -120,7 +120,8 @@ export function useChatSocket({
       withCredentials: false,
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionAttempts: Infinity,
+      reconnectionDelayMax: 10_000,
+      reconnectionAttempts: 10,
       auth: { token }, // ✅ Pasar token JWT aquí
       query: { token }, // Fallback para algunos servidores
     });

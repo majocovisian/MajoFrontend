@@ -116,15 +116,15 @@ export function DocumentosContainer() {
         </div>
 
         {/* ACCION SUBIR */}
-        {canUpload && <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        {canUpload && <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
               Distribución por equipo
             </p>
-            <h2 className="mt-1 text-xl font-black uppercase text-slate-900">
+            <h2 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-slate-100">
               Enviar archivo a empleados
             </h2>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               Elige supervisor y equipo; todos los integrantes recibirán el
               archivo.
             </p>

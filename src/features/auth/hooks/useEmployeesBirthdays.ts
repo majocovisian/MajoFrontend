@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:3000/api";
 
 export interface EmpleadoCumpleanos {
   id: number | string;
@@ -27,7 +30,7 @@ export function useEmployeesBirthdays() {
       try {
         setIsLoading(true);
         
-        const res = await fetch(`${API_URL}/api/noticias/cumpleanos`);
+        const res = await fetch(`${API_URL}/noticias/cumpleanos`);
         if (!res.ok) throw new Error(`Status ${res.status}`);
 
         const rawData = await res.json();

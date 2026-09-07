@@ -171,7 +171,7 @@ async function getVentasRanking(scope?: RankingScope): Promise<EntradaRanking[]>
     return buildEntry(
       employee.id,
       employee.name || "Empleado",
-      areaByEmployee.get(id) || employee.area || "General",
+      areaByEmployee.get(id) || "General",
       employee.type || "Empleado",
       ventas,
       "ventas",

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Adjunto } from "../../types/chat.types";
+import { getAbsoluteUrl } from "@/lib/imageCacheBuster";
 
 interface FilePreviewModalProps {
   adjunto: Adjunto | null;
@@ -12,7 +13,7 @@ export function FilePreviewModal({ adjunto, onClose }: FilePreviewModalProps) {
 
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = `http://localhost:3000${adjunto.url}`;
+    link.href = getAbsoluteUrl(adjunto.url);
     link.download = adjunto.nombre;
     link.target = "_blank";
     link.click();

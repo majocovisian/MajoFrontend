@@ -6,7 +6,7 @@ export const mockEmployeesDashboard = initialEmployeesData
   .map((employee) => ({
     id: String(employee.id),
     nombre: `${employee.name} ${employee.apellidos ?? ""}`.trim(),
-    area: employee.area,
+    area: "General",
     cargo: employee.role,
     equipoId: employee.equipoId,
     supervisorId: employee.supervisorId,

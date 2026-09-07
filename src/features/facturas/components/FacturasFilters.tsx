@@ -39,7 +39,7 @@ export function FacturasFilters({
   onDownloadAll,
 }: Props) {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm">
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid flex-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="space-y-2">
@@ -50,7 +50,7 @@ export function FacturasFilters({
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Nombre, código, RUC, área..."
-                className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700"
+                className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               />
             </div>
           </div>
@@ -87,7 +87,7 @@ function FilterSelect({
     <div className="space-y-2">
       <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
       <Select onValueChange={onChange} value={value}>
-        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700">
+        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
           <SelectValue placeholder="Seleccionar" />
         </SelectTrigger>
         <SelectContent>

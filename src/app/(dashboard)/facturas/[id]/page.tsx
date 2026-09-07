@@ -23,9 +23,9 @@ export default async function FacturaPreviewPage({
   const url = `${BASE_BACKEND}${factura.fileUrl}`;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 font-inter md:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 font-inter dark:bg-background md:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+        <header className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div>
             <Link
               href="/facturas"
@@ -47,11 +47,11 @@ export default async function FacturaPreviewPage({
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-          <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#004a99] text-white">
               <UserRound className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-xl font-black uppercase text-slate-900">
+            <h2 className="mt-4 text-xl font-black uppercase text-slate-900 dark:text-slate-100">
               {factura.empleado}
             </h2>
             <p className="mt-1 text-xs font-black uppercase tracking-widest text-slate-400">
@@ -76,7 +76,7 @@ export default async function FacturaPreviewPage({
             </Button>
           </aside>
 
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">

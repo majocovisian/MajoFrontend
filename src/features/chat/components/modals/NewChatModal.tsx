@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { X } from "lucide-react";
+import { getAvatarUrl } from "@/lib/media";
 
 interface NewChatModalProps {
   abierto: boolean;
@@ -207,7 +208,7 @@ export function NewChatModal({
                     <div className="relative shrink-0">
                       {u.url_foto_perfil ? (
                         <img
-                          src={`http://localhost:3000${u.url_foto_perfil}`}
+                          src={getAvatarUrl(u.url_foto_perfil) ?? undefined}
                           alt=""
                           className="w-10 h-10 rounded-full object-cover bg-slate-200 dark:bg-[#2a3942]"
                           onError={(e) =>

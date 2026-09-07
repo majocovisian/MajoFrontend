@@ -6,6 +6,10 @@ const API_BASE_URL =
   (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL)?.replace(/\/api\/?$/, "") ||
   "http://localhost:3000";
 
+export function getApiOrigin(): string {
+  return API_BASE_URL;
+}
+
 /**
  * Construye la URL absoluta de una foto de perfil a partir de la ruta
  * relativa que devuelve el backend (ej: "/uploads/ASISTENCIA/ANDREA.jpeg").

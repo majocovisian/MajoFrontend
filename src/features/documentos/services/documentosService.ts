@@ -1,4 +1,5 @@
-import { equiposMock } from "@/mocks/equipos.mock";
+import { equiposService } from "@/features/equipos/services/equiposService";
+import type { Equipo } from "@/types/equipo.types";
 import type { Documento, DocumentoUploadInput } from "@/types/documento.types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
@@ -68,7 +69,7 @@ export const documentosService = {
     const data = await response.json();
     return Array.isArray(data) ? data.map(mapDocumento) : [];
   },
-  getEquiposDestino: () => equiposMock,
+  getEquiposDestino: (): Promise<Equipo[]> => equiposService.getEquipos(),
 
   async uploadDocumento(input: DocumentoUploadInput): Promise<Documento> {
     const formData = new FormData();

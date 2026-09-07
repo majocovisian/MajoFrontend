@@ -63,22 +63,22 @@ export const AttendanceChart = React.memo(function AttendanceChart({
       <CardHeader className="pb-2 pt-5 px-6">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <CardTitle className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
-              <BarChart3 size={20} className="text-[#0061bd]" />
+            <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-200 uppercase tracking-tight flex items-center gap-2">
+              <BarChart3 size={20} className="text-[#0061bd] dark:text-blue-300" />
               Estadísticas de Asistencia
             </CardTitle>
             <p className="text-[10px] text-slate-400 font-bold mt-0.5">
               {periodLabels[periodoReal]}
             </p>
           </div>
-          <div className="flex items-center gap-1 bg-slate-100 rounded-md p-1">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-md p-1">
             {(["semanal", "mensual"] as Period[]).map((p) => (
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 rounded text-[10px] font-black uppercase tracking-wide transition-all ${periodoReal === p
-                  ? "bg-white text-[#004a99] shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white dark:bg-slate-700 text-[#004a99] dark:text-blue-100 shadow-sm"
+                  : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   }`}
               >
                 {p === "semanal" ? "Semanal" : "Mensual"}
@@ -111,7 +111,7 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                       <stop offset="95%" stopColor="#ef4444" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
                   <XAxis
                     dataKey="periodo"
                     tickLine={false}
@@ -125,7 +125,7 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                     tick={{ fontSize: 9, fontWeight: 700, fill: "#94a3b8", fontFamily: "Inter" }}
                   />
                   <ChartTooltip
-                    cursor={{ stroke: "#e2e8f0", strokeWidth: 1 }}
+                    cursor={{ stroke: "#64748b", strokeWidth: 1 }}
                     content={<ChartTooltipContent indicator="dot" />}
                   />
                   <Area dataKey="temprano" type="natural" fill="url(#fillTemprano)" stroke="#22c55e" strokeWidth={2} dot={false} />
@@ -162,7 +162,7 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                 </ChartContainer>
                 {/* Total al centro del donut */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-black text-slate-800 tabular-nums">
+                  <span className="text-3xl font-black text-slate-800 dark:text-slate-200 tabular-nums">
                     {totalEmpleados}
                   </span>
                   <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
@@ -175,7 +175,7 @@ export const AttendanceChart = React.memo(function AttendanceChart({
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 px-4 pb-2">
                 {pieData.map((d) => (
                   <div key={d.name} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
                       <span className="h-2 w-2 rounded-full shrink-0" style={{ background: d.color }} />
                       {d.name}
                     </span>

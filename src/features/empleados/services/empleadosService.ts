@@ -1,5 +1,4 @@
 import api from "@/lib/api";
-import { initialCalendarDays } from "@/mocks/empleados.mock";
 import type {
   CatalogosResponse,
   CodigoRegistroDiario,
@@ -13,7 +12,6 @@ const extract = <T>(res: any): T =>
   res?.data !== undefined ? (res.data as T) : (res as T);
 
 export const empleadosService = {
-  getMockCalendarDays: () => initialCalendarDays,
   getAll: async (): Promise<Empleado[]> => extract(await api.get("/empleados")),
   create: async (data: CreateEmpleadoDto): Promise<Empleado> =>
     extract(await api.post("/empleados", data)),

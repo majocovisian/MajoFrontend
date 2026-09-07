@@ -45,11 +45,11 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
             placeholder="Buscar nombre, cargo o área..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="h-11 rounded-md border-slate-200 bg-white pl-11 text-[13px] font-medium shadow-sm placeholder:text-slate-400 dark:border-slate-800 dark:bg-slate-900"
+            className="h-11 rounded-md border-slate-200 bg-white pl-11 text-[13px] font-medium shadow-sm placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           />
         </div>
         <Select value={areaFilter} onValueChange={setAreaFilter}>
-          <SelectTrigger className="h-11 w-full rounded-md border-slate-200 bg-white text-[10px] font-black uppercase shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:w-[180px]">
+          <SelectTrigger className="h-11 w-full rounded-md border-slate-200 bg-white text-[10px] font-black uppercase shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:w-[180px]">
             <Filter size={12} className="mr-1 text-slate-400" />
             <SelectValue />
           </SelectTrigger>
@@ -63,10 +63,10 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
         </Select>
       </div>
 
-      <Card className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <Card className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950">
-            <tr className="text-[11px] font-black text-slate-500 uppercase tracking-tight">
+          <thead className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-800/70">
+            <tr className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-tight">
               <th className="px-4 py-3 text-center w-12">#</th>
               <th className="px-3 py-3 text-left">Nombre</th>
               <th className="px-3 py-3 text-left hidden lg:table-cell">Cargo</th>
@@ -75,7 +75,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
               <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-8 text-center text-[11px] font-bold text-slate-400 uppercase">
@@ -86,7 +86,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
               <tr key={`${item.pos}-${item.nombre}`} className="group text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/60">
                 <td className="px-4 py-3 text-center">
                   <div className={`h-7 w-7 rounded-lg mx-auto flex items-center justify-center font-black text-[11px] shadow-sm
-                    ${item.pos === 1 ? "bg-yellow-400 text-white drop-shadow-md" : item.pos === 2 ? "bg-slate-300 text-slate-800" : item.pos === 3 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400"}`}>
+                    ${item.pos === 1 ? "bg-yellow-400 text-white drop-shadow-md" : item.pos === 2 ? "bg-slate-300 text-slate-800" : item.pos === 3 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400 dark:bg-slate-700 dark:text-slate-300"}`}>
                     {item.pos}
                   </div>
                 </td>
@@ -96,7 +96,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                       {item.avatarUrl ? (
                         <AvatarImage src={item.avatarUrl} alt={item.nombre} className="object-cover" />
                       ) : null}
-                      <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500">
+                      <AvatarFallback className="text-[10px] font-black bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
                         {item.avatar || getInitials(item.nombre)}
                       </AvatarFallback>
                     </Avatar>
@@ -118,7 +118,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                 </td>
                 <td className="px-3 py-3 text-center">
                   <div className="flex flex-col items-center justify-center gap-0.5">
-                    <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600" : "text-amber-600"}`}>
+                    <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600 dark:text-emerald-300" : "text-amber-600 dark:text-amber-300"}`}>
                       {item.valor || "0%"}
                     </span>
                     {tipo === "asistencia" && item.detalle ? (
@@ -129,14 +129,14 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                   </div>
                 </td>
                 <td className="px-3 py-3 text-center hidden md:table-cell">
-                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight">
+                  <Badge className="text-[10px] font-black bg-slate-100 text-slate-600 border-none uppercase px-2 py-0.5 tracking-tight dark:bg-slate-800 dark:text-slate-300">
                     {item.area || "General"}
                   </Badge>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
                   <div className="flex items-center gap-2 justify-end">
-                    <Progress value={Number.isFinite(item.pct) ? item.pct : 0} className="h-2 w-24 bg-slate-100" />
-                    <span className="text-[11px] font-black text-slate-500 tabular-nums w-8 text-right tracking-tight">
+                    <Progress value={Number.isFinite(item.pct) ? item.pct : 0} className="h-2 w-24 bg-slate-100 dark:bg-slate-800" />
+                    <span className="text-[11px] font-black text-slate-500 dark:text-slate-300 tabular-nums w-8 text-right tracking-tight">
                       {Math.round(Number.isFinite(item.pct) ? item.pct : 0)}%
                     </span>
                   </div>

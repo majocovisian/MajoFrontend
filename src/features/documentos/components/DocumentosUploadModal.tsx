@@ -75,8 +75,8 @@ export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
           Enviar archivo a equipo
         </Button>
       </DialogTrigger>
-      <DialogContent className="!w-[min(860px,calc(100vw-2rem))] !max-w-[min(860px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-0 shadow-2xl sm:!max-w-[min(860px,calc(100vw-2rem))]">
-        <DialogHeader className="border-b border-slate-200 bg-white px-6 py-5 text-left">
+      <DialogContent className="!w-[min(860px,calc(100vw-2rem))] !max-w-[min(860px,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-0 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:!max-w-[min(860px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-slate-200 bg-white px-6 py-5 text-left dark:border-slate-700 dark:bg-slate-900">
           <DialogTitle className="flex items-center gap-2 text-2xl font-black uppercase leading-none text-[#004a99]">
             <Send className="h-5 w-5" />
             Distribuir archivo
@@ -94,7 +94,7 @@ export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
                 setSelectedEquipoId(value);
                 setSelectedArea(equipo?.campania ?? "");
               }}>
-                <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold">
+                <SelectTrigger className="h-11 rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                   <SelectValue placeholder="Selecciona supervisor con equipo" />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,7 +142,7 @@ export function DocumentosUploadModal({ equipos, onSuccess }: Props) {
             </Field>
           </div>
 
-          <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Resumen de envío</p>
             {selectedEquipo ? (
               <div className="mt-4 space-y-4">

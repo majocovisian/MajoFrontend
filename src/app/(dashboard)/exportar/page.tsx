@@ -4,7 +4,7 @@ import { ExportarContainer } from "@/features/exportar/components/ExportarContai
 
 export default function ExportarPage() {
   return (
-    <div className="relative w-full h-full min-h-screen bg-slate-50">
+    <div className="relative w-full h-full min-h-screen bg-slate-50 dark:bg-background">
       <ExportarContainer />
     </div>
   );

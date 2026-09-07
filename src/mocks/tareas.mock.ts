@@ -12,7 +12,7 @@ const mapEmpleadoATareaPersona = (emp: Empleado): TareaPersona => {
     id: String(emp.id), // Convertimos a string para evitar choques con el ID de la tarea
     nombre: `${emp.name} ${emp.apellidos || ""}`.trim(),
     rol: rolFormateado,
-    departamento: emp.area || "General",
+    departamento: "General",
     email: emp.email || "",
   };
 };

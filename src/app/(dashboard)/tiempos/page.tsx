@@ -5,7 +5,7 @@ import { TiempoContainer } from "@/features/tiempos/components/TiempoContainer";
 
 export default function TiemposPage() {
   return (
-    <div className="relative w-full h-full min-h-screen bg-slate-50">
+    <div className="relative w-full h-full min-h-screen bg-slate-50 dark:bg-background">
       <TiempoContainer />
     </div>
   );

@@ -96,7 +96,7 @@ export function DashboardSidebarNavSection({
                 "flex h-10 w-full gap-3 rounded-md px-3 transition-all duration-200",
                 isOpen
                   ? "bg-[#004a99] text-white shadow-md shadow-[#004a99]/15 hover:bg-[#004a99] hover:text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-[#004a99] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-200"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-[#004a99] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-100"
               )}
             >
               <Icon size={20} className="shrink-0" />
@@ -199,11 +199,11 @@ function ExpandedNavItem({
         className={cn(
           "shrink-0",
           isActive
-            ? "text-white"
-            : "text-slate-500 dark:text-slate-400"
+              ? "text-white"
+              : "text-slate-500 dark:text-slate-400"
         )}
       />
-      <span>{item.label}</span>
+          <span className="dark:text-slate-300">{item.label}</span>
     </Link>
   );
 }

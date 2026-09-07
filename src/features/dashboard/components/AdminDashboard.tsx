@@ -42,8 +42,8 @@ export function AdminDashboard() {
         label: "Empleados Activos",
         value: kpisHoy.empleadosActivos,
         icon: Users,
-        color: "text-blue-600",
-        bg: "bg-blue-50",
+        color: "text-blue-600 dark:text-blue-300",
+        bg: "bg-blue-50 dark:bg-blue-500/15",
         trend: "+2 este mes",
         trendUp: true,
       },
@@ -51,8 +51,8 @@ export function AdminDashboard() {
         label: "Asistencia Hoy",
         value: `${kpisHoy.asistenciaPorcentaje}%`,
         icon: UserCheck,
-        color: "text-emerald-600",
-        bg: "bg-emerald-50",
+        color: "text-emerald-600 dark:text-emerald-300",
+        bg: "bg-emerald-50 dark:bg-emerald-500/15",
         trend: "+1.2% vs ayer",
         trendUp: true,
       },
@@ -60,8 +60,8 @@ export function AdminDashboard() {
         label: "Tardanzas Hoy",
         value: kpisHoy.tardanzas,
         icon: Clock,
-        color: "text-amber-600",
-        bg: "bg-amber-50",
+        color: "text-amber-600 dark:text-amber-300",
+        bg: "bg-amber-50 dark:bg-amber-500/15",
         trend: "-3 vs ayer",
         trendUp: false,
       },
@@ -69,8 +69,8 @@ export function AdminDashboard() {
         label: "Ausentes Hoy",
         value: kpisHoy.ausentes,
         icon: UserMinus,
-        color: "text-rose-600",
-        bg: "bg-rose-50",
+        color: "text-rose-600 dark:text-rose-300",
+        bg: "bg-rose-50 dark:bg-rose-500/15",
         trend: "Estable",
         trendUp: false,
       },
@@ -128,7 +128,7 @@ export function AdminDashboard() {
             >
               <CardContent className="p-5">
                 <div className="flex justify-between items-start mb-3">
-                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider leading-none">
+                  <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-none">
                     {kpi.label}
                   </span>
                   <div
@@ -137,7 +137,7 @@ export function AdminDashboard() {
                     <kpi.icon size={16} className={kpi.color} />
                   </div>
                 </div>
-                <p className="text-4xl font-black text-slate-800 tracking-tighter leading-none mb-2">
+                <p className="text-4xl font-black text-slate-800 dark:text-slate-200 tracking-tighter leading-none mb-2">
                   {kpi.value}
                 </p>
                 <div

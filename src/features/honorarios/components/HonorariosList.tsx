@@ -149,7 +149,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     <button
                       onClick={() => handleView(recibo)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:bg-white dark:text-slate-600 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] ${
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] ${
                         !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
                       }`}
                     >
@@ -158,7 +158,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     <button
                       onClick={() => handleDownload(recibo)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:bg-white dark:text-slate-600 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 ${
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 ${
                         !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
                       }`}
                     >
@@ -167,7 +167,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     <button
                       onClick={() => onDelete(recibo.id)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:bg-white dark:text-slate-600 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 ${
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 ${
                         !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
                       }`}
                     >

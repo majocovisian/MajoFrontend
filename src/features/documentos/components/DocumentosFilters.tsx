@@ -25,12 +25,12 @@ export function DocumentosFilters({
   setFiltroOrigen,
 }: Props) {
   return (
-    <div className="w-full rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm">
+    <div className="w-full rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3">
         <div className="space-y-2">
           <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Supervisor:</label>
           <Select onValueChange={setFiltroSupervisor} defaultValue={filtroSupervisor}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold">
+            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <SelectValue placeholder="Todos" />
             </SelectTrigger>
             <SelectContent>
@@ -46,7 +46,7 @@ export function DocumentosFilters({
         <div className="space-y-2">
           <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Periodo / Mes:</label>
           <Select onValueChange={setFiltroMes} defaultValue={filtroMes}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold">
+            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <SelectValue placeholder="Cualquier mes" />
             </SelectTrigger>
             <SelectContent>

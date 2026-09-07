@@ -5,6 +5,8 @@ import { X, AlertTriangle, ShieldCheck } from "lucide-react";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { chatService } from "../services/chat.service";
 import type { Adjunto, Conversacion } from "../types/chat.types";
+import { getAvatarUrl } from "@/lib/media";
+import { getAbsoluteUrl } from "@/lib/imageCacheBuster";
 
 // ==========================================
 // 1. ImageModal
@@ -287,7 +289,7 @@ export function NewChatModal({
                     {/* ✅ CORREGIDO: Evita src="" mostrando un div con inicial si no hay foto */}
                     {u.url_foto_perfil ? (
                       <img
-                        src={`http://localhost:3000${u.url_foto_perfil}`}
+                        src={getAvatarUrl(u.url_foto_perfil) ?? undefined}
                         alt=""
                         className="w-10 h-10 rounded-full object-cover bg-[#2a3942]"
                         onError={(e) =>
@@ -717,7 +719,7 @@ export function FilePreviewModal({ adjunto, onClose }: FilePreviewModalProps) {
 
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = `http://localhost:3000${adjunto.url}`;
+                    link.href = getAbsoluteUrl(adjunto.url);
     link.download = adjunto.nombre;
     link.target = "_blank";
     link.click();

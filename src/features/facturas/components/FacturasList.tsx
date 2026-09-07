@@ -42,13 +42,13 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
             Documentos de pago
           </p>
-          <h2 className="mt-1 text-xl font-black uppercase text-slate-900">
+          <h2 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-slate-100">
             Facturas por trabajador
           </h2>
           <p className="mt-1 text-sm font-medium text-slate-500">
@@ -63,8 +63,8 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="border-b border-slate-200 hover:bg-slate-50">
+          <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
+            <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">
                 Trabajador
               </TableHead>

@@ -1,19 +1,25 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { documentosService } from "../services/documentosService";
 import type { Documento } from "@/types/documento.types";
+import type { Equipo } from "@/types/equipo.types";
 
 export function useDocumentos() {
   const [documentos, setDocumentos] = useState<Documento[]>([]);
+  const [equiposDestino, setEquiposDestino] = useState<Equipo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
   const [filtroMes, setFiltroMes] = useState("todos");
   const [filtroSupervisor, setFiltroSupervisor] = useState("todos");
   const [filtroOrigen, setFiltroOrigen] = useState("todos");
-  const equiposDestino = documentosService.getEquiposDestino();
-
   useEffect(() => {
-    documentosService.getDocumentos()
-      .then(setDocumentos)
+    Promise.all([
+      documentosService.getDocumentos(),
+      documentosService.getEquiposDestino(),
+    ])
+      .then(([documentosCargados, equiposCargados]) => {
+        setDocumentos(documentosCargados);
+        setEquiposDestino(equiposCargados);
+      })
       .catch((error) => console.error("Error al cargar documentos:", error))
       .finally(() => setIsLoading(false));
   }, []);

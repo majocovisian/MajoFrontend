@@ -284,7 +284,7 @@ export function PerfilContainer() {
   }
 
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-6 lg:p-8 space-y-6 bg-transparent animate-in fade-in duration-500">
+    <div className="relative h-auto w-full font-inter p-4 md:p-6 lg:p-8 space-y-6 bg-transparent text-foreground animate-in fade-in duration-500">
       {successMsg && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl shadow-lg animate-in slide-in-from-top-2 duration-300 px-5 py-3"
           style={{ backgroundColor: "#ecfdf5", border: "1px solid #a7f3d0" }}>

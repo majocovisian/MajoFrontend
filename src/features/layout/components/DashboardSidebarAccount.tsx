@@ -30,7 +30,7 @@ export function DashboardSidebarAccount({
           <SidebarMenuButton
             onClick={onProfile}
             className={cn(
-              "flex h-9 w-full items-center rounded-md text-slate-700 transition-all hover:bg-white hover:text-[#004a99] hover:shadow-sm dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-blue-200",
+              "flex h-9 w-full items-center rounded-md text-slate-700 transition-all hover:bg-white hover:text-[#004a99] hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-100",
               isCollapsed ? "!justify-center !p-0" : "gap-3 px-3"
             )}
           >
@@ -47,7 +47,7 @@ export function DashboardSidebarAccount({
           <SidebarMenuButton
             onClick={onLogout}
             className={cn(
-              "flex h-9 w-full items-center rounded-md text-slate-700 transition-all hover:bg-red-50 hover:text-red-600 dark:text-slate-100 dark:hover:bg-red-950 dark:hover:text-red-400",
+              "flex h-9 w-full items-center rounded-md text-slate-700 transition-all hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950 dark:hover:text-red-300",
               isCollapsed ? "!justify-center !p-0" : "gap-3 px-3"
             )}
           >

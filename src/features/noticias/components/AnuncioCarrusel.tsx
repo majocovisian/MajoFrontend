@@ -119,7 +119,7 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                 <div className="flex flex-wrap items-center gap-4">
                     <Button
                         onClick={() => onViewDetails?.(anuncioActual)}
-                        className="bg-white text-[#004a99] hover:bg-white/90 font-black uppercase text-xs rounded-xl px-6 h-11 shadow-lg"
+                        className="bg-white text-[#004a99] hover:bg-white/90 font-black uppercase text-xs rounded-xl px-6 h-11 shadow-lg dark:bg-slate-100 dark:text-slate-900"
                     >
                         Ver detalle completo
                     </Button>

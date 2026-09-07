@@ -93,7 +93,7 @@ export function HonorariosContainer() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Recibos por honorarios
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               Seguimiento de recibos subidos por empleados, practicantes y
               supervisores.
             </p>

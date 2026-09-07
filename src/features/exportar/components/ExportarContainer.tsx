@@ -53,7 +53,7 @@ export function ExportarContainer() {
   } = useExportar();
 
   return (
-    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent animate-in fade-in duration-500">
+    <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent text-slate-900 dark:text-slate-200 animate-in fade-in duration-500">
       <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
         {/* ── HEADER ─ */}
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">

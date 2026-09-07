@@ -4,7 +4,7 @@ import { FacturasContainer } from "@/features/facturas/components/FacturasContai
 
 export default function FacturasPage() {
   return (
-    <div className="relative w-full h-full min-h-screen bg-slate-50">
+    <div className="relative w-full h-full min-h-screen bg-slate-50 dark:bg-background">
       <FacturasContainer />
     </div>
   );

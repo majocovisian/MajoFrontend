@@ -63,9 +63,9 @@ export const noticiasCardsMock: Noticia[] = [
 ];
 
 export const chistesMock: Chiste[] = [
-  { id: 1, author: "Juan Beltrán", initials: "JB", ago: "Hace 1 hora", text: "¿Por qué los programadores prefieren el modo oscuro? Porque la luz atrae bugs.", likes: 45, dislikes: 2, rolAutor: "empleado", estado: "Publicado" },
-  { id: 2, author: "Marta Sánchez", initials: "MS", ago: "Hace 4 horas", text: "Mi CRM y yo tenemos algo en común: ambos necesitamos café para arrancar.", likes: 32, dislikes: 1, rolAutor: "supervisor", estado: "Publicado" },
-  { id: 3, author: "Luis Sosa", initials: "LS", ago: "Pendiente", text: "Cuando ventas dice 'última llamada', el Excel abre otra pestaña solo.", likes: 0, dislikes: 0, rolAutor: "supervisor", estado: "Pendiente", motivoRevision: "Pendiente de revisión editorial." }
+  { id: 1, author: "Juan Beltrán", initials: "JB", ago: "Hace 1 hora", text: "¿Por qué los programadores prefieren el modo oscuro? Porque la luz atrae bugs.", likes: 45, dislikes: 2, rolAutor: "empleado", estado: "aprobado" },
+  { id: 2, author: "Marta Sánchez", initials: "MS", ago: "Hace 4 horas", text: "Mi CRM y yo tenemos algo en común: ambos necesitamos café para arrancar.", likes: 32, dislikes: 1, rolAutor: "supervisor", estado: "aprobado" },
+  { id: 3, author: "Luis Sosa", initials: "LS", ago: "Pendiente", text: "Cuando ventas dice 'última llamada', el Excel abre otra pestaña solo.", likes: 0, dislikes: 0, rolAutor: "supervisor", estado: "pendiente", motivoRevision: "Pendiente de revisión editorial." }
 ];
 
 export const eliteDiaMock: EliteDia[] = [

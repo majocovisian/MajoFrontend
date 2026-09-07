@@ -1,5 +1,11 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import { getAvatarUrl } from "@/lib/media";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:3000/api";
 
 export interface EmployeeBirthday {
   id: string | number;
@@ -20,7 +26,7 @@ export function useEmployeesBirthdays() {
     async function fetchEmployees() {
       try {
         setIsLoading(true);
-        const response = await fetch("http://localhost:3000/api/noticias/cumpleanos", {
+        const response = await fetch(`${API_URL}/noticias/cumpleanos`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -88,13 +94,13 @@ export function useEmployeesBirthdays() {
         const fullPhotoUrl = emp.photo
           ? emp.photo.startsWith("http")
             ? emp.photo
-            : `http://localhost:3000${emp.photo.startsWith("/") ? "" : "/"}${emp.photo}`
+            : getAvatarUrl(emp.photo) ?? undefined
           : undefined;
 
         return {
           id: emp.id,
           name: `${emp.nombre} ${emp.apellidos || ""}`.trim(),
-          area: emp.area || "General",
+          area: "General",
           photo: fullPhotoUrl,
           birthdayStr: `${birthDay} de ${monthNames[birthMonth - 1]}`,
           birthMonth,

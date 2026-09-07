@@ -16,6 +16,8 @@ interface ChatWindowProps {
   cargandoMensajes: boolean;
   esAdmin: boolean;
   userId: number;
+  tienePermisoAdmin: boolean;
+  esConversacionConAdmin: boolean;
   usuariosEscribiendo: Record<number, number[]>;
   onEnviarMensaje: (
     texto: string,
@@ -49,6 +51,8 @@ export function ChatWindow({
   cargandoMensajes,
   esAdmin,
   userId,
+  tienePermisoAdmin,
+  esConversacionConAdmin,
   usuariosEscribiendo,
   onEnviarMensaje,
   onEditarMensaje,
@@ -204,7 +208,10 @@ export function ChatWindow({
   }, []);
 
   const handlePreviewEnviar = async () => {
-    if (subiendo || previewState.adjuntos.length === 0) return;
+    // ✅ Bloqueo preventivo para adjuntos también
+    const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
+    if (subiendo || previewState.adjuntos.length === 0 || estaBloqueado) return;
+
     setSubiendo(true);
     try {
       const { chatService } = await import("../services/chat.service");
@@ -258,7 +265,6 @@ export function ChatWindow({
     });
   };
 
-  // 🔥 SOLUCIÓN: Creamos una conversación por defecto para evitar errores si conversacion es null
   const conversacionVacia: Conversacion = {
     id: 0,
     tipo: "directo",
@@ -288,7 +294,10 @@ export function ChatWindow({
     mensajesPorFecha[key].push(m);
   });
 
-  // 🔥 SOLUCIÓN: Solo mostramos la pantalla de bienvenida si NO hay conversación Y NO hay mensajes
+  // ✅ LÓGICA CONDICIONAL EXACTA: Solo bloquea si es chat con admin Y no tiene permiso
+  // Supervisores/Admins (esAdmin=true) o usuarios con permiso (tienePermisoAdmin=true) NUNCA se bloquean
+  const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
+
   if (!conversacion && mensajes.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-[#222e35]">
@@ -463,6 +472,7 @@ export function ChatWindow({
           mensajes={mensajes}
           adjuntosPendientes={previewState.adjuntos}
           subiendo={subiendo}
+          estaBloqueado={estaBloqueado}
           onEnviarMensaje={onEnviarMensaje}
           onEditarMensaje={onEditarMensaje}
           onNotificarEscribiendo={onNotificarEscribiendo}

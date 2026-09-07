@@ -1,4 +1,3 @@
-/* eslint-disable react-compiler/react-compiler */
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -33,6 +32,12 @@ export function useChat() {
     new Set(),
   );
 
+  // Estado reactivo del permiso propio, independiente de localStorage.
+  // Se actualiza al instante cuando llega el evento por socket.
+  const [permisoChatAdminLocal, setPermisoChatAdminLocal] = useState<boolean>(
+    usuarioActual?.permiso_chat_admin ?? false,
+  );
+
   const paginaRef = useRef(1);
   const conversacionActivaIdRef = useRef<number | null>(null);
 
@@ -55,23 +60,7 @@ export function useChat() {
     setCargando(true);
     try {
       const response = await chatService.obtenerConversaciones();
-
-      // ✅ BLINDAJE TOTAL: Asegurar que siempre trabajamos con un array
       const data = Array.isArray(response) ? response : [];
-
-      console.log(
-        "[DEBUG CARGA] Tipo de dato:",
-        typeof response,
-        "Es Array:",
-        Array.isArray(response),
-      );
-      console.log("[DEBUG CARGA] Contenido:", response);
-
-      if (data.length === 0) {
-        console.warn(
-          "[DEBUG CARGA] La API devolvió un array vacío. ¿Usuario sin chats o error de backend?",
-        );
-      }
 
       const ordenadas = [...data].sort((a, b) => {
         if (a.fijado && !b.fijado) return -1;
@@ -82,21 +71,45 @@ export function useChat() {
       });
 
       setConversaciones(ordenadas);
+
+      setConversacionActiva((prev) => {
+        if (!prev) return prev;
+        const actualizada = ordenadas.find((c) => c.id === prev.id);
+        return actualizada ? { ...prev, ...actualizada } : prev;
+      });
+
       return ordenadas;
     } catch (error: any) {
       console.error("Error cargando conversaciones:", error);
-      // Si es error de red o 500, data podría ser undefined
       return [];
     } finally {
       setCargando(false);
     }
   }, [userId]);
 
-  const handlePermisoAdminActualizado = useCallback(() => {
-    cargarConversaciones();
-  }, [cargarConversaciones]);
+  const handlePermisoAdminActualizado = useCallback(
+    (data: { idEmpleado: number; permitido: boolean }) => {
+      if (data && data.idEmpleado === userId) {
+        setPermisoChatAdminLocal(data.permitido);
 
-  // --- MANEJO DE EVENTOS SOCKET ---
+        try {
+          const authUserStr = localStorage.getItem("authUser");
+          if (authUserStr) {
+            const authUser = JSON.parse(authUserStr);
+            authUser.permiso_chat_admin = data.permitido;
+            localStorage.setItem("authUser", JSON.stringify(authUser));
+            window.dispatchEvent(new Event("majo:session-change"));
+          }
+        } catch (e) {
+          console.error("Error sincronizando authUser:", e);
+        }
+      }
+
+      cargarConversaciones();
+    },
+    [userId, cargarConversaciones],
+  );
+
   const handleNuevoMensaje = useCallback(
     (mensaje: Mensaje) => {
       const idActiva = conversacionActivaIdRef.current;
@@ -276,7 +289,6 @@ export function useChat() {
     onPermisoAdminActualizado: handlePermisoAdminActualizado,
   });
 
-  // --- SELECCIÓN Y CARGA DE MENSAJES ---
   const seleccionarConversacion = useCallback(
     async (conversacion: Conversacion) => {
       let convConNombre = { ...conversacion };
@@ -301,7 +313,6 @@ export function useChat() {
       paginaRef.current = 1;
 
       try {
-        // ✅ FIX: Sin idEmpleado, el backend valida permiso por token
         const data = await chatService.obtenerMensajes(convConNombre.id, 1, 50);
         setMensajes(data);
 
@@ -343,6 +354,7 @@ export function useChat() {
     if (!conversacionActiva || cargandoMensajes) return;
     setCargandoMensajes(true);
     paginaRef.current += 1;
+
     try {
       const data = await chatService.obtenerMensajes(
         conversacionActiva.id,
@@ -359,7 +371,6 @@ export function useChat() {
     }
   }, [conversacionActiva, cargandoMensajes]);
 
-  // --- ACCIONES DE CHAT (Sin idEmpleado gracias a JWT) ---
   const enviarMensaje = useCallback(
     (
       texto: string,
@@ -415,20 +426,15 @@ export function useChat() {
     [socket],
   );
 
-  // --- CREACIÓN DE CONVERSACIÓN ---
   const crearConversacion = useCallback(
     async (dto: CrearConversacionDto) => {
       try {
-        // ✅ FIX: Sin idEmpleado, el backend lo obtiene del token
         const conversacionCreada = await chatService.crearConversacion(dto);
-
         if (!conversacionCreada) return null;
 
         await cargarConversaciones();
-
         const idCreada = Number(conversacionCreada.id);
         const listaActual = conversaciones;
-
         let conversacionFinal = listaActual.find((c) => c.id === idCreada);
 
         if (!conversacionFinal) {
@@ -439,7 +445,6 @@ export function useChat() {
         }
 
         seleccionarConversacion(conversacionFinal);
-
         return conversacionFinal;
       } catch (error) {
         console.error("Error creando conversación:", error);
@@ -471,7 +476,6 @@ export function useChat() {
 
   const verificarAdmin = useCallback(async () => {
     try {
-      // ✅ FIX: Sin idEmpleado, el backend usa request.user
       const result = await chatService.verificarAdmin();
       setEsAdmin(result.esAdmin);
     } catch {
@@ -482,7 +486,6 @@ export function useChat() {
   const toggleFijarChat = useCallback(
     async (idConversacion: number, fijado: boolean) => {
       try {
-        // ✅ FIX: Sin idEmpleado
         await chatService.configurarFijado(idConversacion, fijado);
         setConversaciones((prev) =>
           prev
@@ -505,7 +508,6 @@ export function useChat() {
   const toggleNotificacionesChat = useCallback(
     async (idConversacion: number, activas: boolean) => {
       try {
-        // ✅ FIX: Sin idEmpleado
         await chatService.configurarNotificaciones(idConversacion, activas);
         setConversaciones((prev) =>
           prev.map((c) =>
@@ -525,13 +527,29 @@ export function useChat() {
     async (idEmpleado: number, permitido: boolean) => {
       try {
         await chatService.cambiarPermisoChatAdmin(idEmpleado, permitido);
+
+        if (idEmpleado === userId) {
+          setPermisoChatAdminLocal(permitido);
+          const authUserStr = localStorage.getItem("authUser");
+          if (authUserStr) {
+            try {
+              const authUser = JSON.parse(authUserStr);
+              authUser.permiso_chat_admin = permitido;
+              localStorage.setItem("authUser", JSON.stringify(authUser));
+              window.dispatchEvent(new Event("majo:session-change"));
+            } catch (e) {
+              console.error("Error actualizando authUser:", e);
+            }
+          }
+        }
+
         await cargarConversaciones();
       } catch (error) {
         console.error("Error cambiando permiso de chat admin:", error);
         throw error;
       }
     },
-    [cargarConversaciones],
+    [userId, cargarConversaciones],
   );
 
   const editarGrupo = useCallback(
@@ -540,7 +558,6 @@ export function useChat() {
       data: { nombre?: string; url_avatar?: string },
     ) => {
       try {
-        // ✅ FIX: Sin idEmpleado
         await chatService.editarGrupo(idConversacion, data);
         setConversaciones((prev) =>
           prev.map((c) =>
@@ -573,7 +590,6 @@ export function useChat() {
   const agregarMiembrosGrupo = useCallback(
     async (idConversacion: number, participantes: number[]) => {
       try {
-        // ✅ FIX: Sin idEmpleado
         await chatService.agregarMiembrosGrupo(idConversacion, participantes);
         setConversaciones((prev) =>
           prev.map((c) =>
@@ -598,7 +614,6 @@ export function useChat() {
   const expulsarMiembroGrupo = useCallback(
     async (idConversacion: number, idMiembro: number) => {
       try {
-        // ✅ FIX: Sin idEmpleado
         await chatService.expulsarMiembroGrupo(idConversacion, idMiembro);
         setConversaciones((prev) =>
           prev.map((c) =>
@@ -620,7 +635,6 @@ export function useChat() {
 
   const salirDelGrupo = useCallback(async (idConversacion: number) => {
     try {
-      // ✅ FIX: Sin idEmpleado
       await chatService.salirDelGrupo(idConversacion);
       setConversaciones((prev) => prev.filter((c) => c.id !== idConversacion));
       setConversacionActiva((prev) =>
@@ -646,7 +660,7 @@ export function useChat() {
     cargando,
     cargandoMensajes,
     esAdmin,
-    tienePermisoAdmin: usuarioActual?.permiso_chat_admin ?? false,
+    tienePermisoAdmin: permisoChatAdminLocal,
     usuariosEscribiendo,
     usuariosEnLinea,
     userId,

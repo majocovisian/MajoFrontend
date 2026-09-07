@@ -13,6 +13,7 @@ interface Props {
   onEdit: (noticia: Noticia) => void;
   onDelete: (id: number) => void;
   onViewDetails?: (noticia: Noticia) => void;
+  isAdmin?: boolean;
 }
 
 export const GestionAnunciosModal = ({
@@ -22,6 +23,7 @@ export const GestionAnunciosModal = ({
   onEdit,
   onDelete,
   onViewDetails,
+  isAdmin = false,
 }: Props) => {
   const [filtro, setFiltro] = useState("");
   // Estado local para abrir el flyer SIN cerrar ni desenfocar la tabla
@@ -169,31 +171,36 @@ export const GestionAnunciosModal = ({
                         >
                           <Eye size={15} />
                         </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          title="Editar Anuncio"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onEdit(item);
-                            onClose();
-                          }}
-                          className="h-8 w-8 text-blue-600 hover:bg-blue-50 rounded-lg"
-                        >
-                          <Edit3 size={15} />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          title="Eliminar Anuncio"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDelete(item.id);
-                          }}
-                          className="h-8 w-8 text-red-600 hover:bg-red-50 rounded-lg"
-                        >
-                          <Trash2 size={15} />
-                        </Button>
+                        {/* Botones de Editar y Eliminar solo visibles si isAdmin es true */}
+                        {isAdmin && (
+                          <>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              title="Editar Anuncio"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(item);
+                                onClose();
+                              }}
+                              className="h-8 w-8 text-blue-600 hover:bg-blue-50 rounded-lg"
+                            >
+                              <Edit3 size={15} />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              title="Eliminar Anuncio"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(item.id);
+                              }}
+                              className="h-8 w-8 text-red-600 hover:bg-red-50 rounded-lg"
+                            >
+                              <Trash2 size={15} />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -286,7 +293,7 @@ export const GestionAnunciosModal = ({
             </div>
           </div>
         )}
-    </DialogContent>
+      </DialogContent>
     </Dialog >
   );
 };

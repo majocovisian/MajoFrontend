@@ -48,7 +48,7 @@ export const NoticiaBanner = ({ noticias, onVerBases }: NoticiaBannerProps) => {
     <div className="relative flex-1 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#003B7A] via-[#004a99] to-[#0061bd] p-8 text-white shadow-xl">
       {/* Fondo con imagen o patrón si existe */}
       {noticiaDestacada.imageUrl && (
-        <div className="absolute inset-0 z-0 opacity-20 transition-opacity duration-500 hover:opacity-30">
+        <div className="absolute inset-0 z-0">
           <Image
             src={noticiaDestacada.imageUrl}
             alt={noticiaDestacada.titulo}

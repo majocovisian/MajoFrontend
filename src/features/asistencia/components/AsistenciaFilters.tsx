@@ -1,12 +1,19 @@
 // src/features/asistencia/components/AsistenciaFilters.tsx
 import * as React from "react";
-import { Search, Calendar as CalendarIcon, X } from "lucide-react";
+import {
+  Search,
+  Calendar as CalendarIcon,
+  X,
+  Users,
+  GraduationCap,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type {
   EmpleadoOption,
   ModoReporte,
+  TipoUsuario, // ✅ Importar nuevo tipo
 } from "../hooks/useAsistenciaReporte";
 
 interface Props {
@@ -18,6 +25,10 @@ interface Props {
   modo: ModoReporte;
   onModoChange: (m: ModoReporte) => void;
   empleados: EmpleadoOption[];
+
+  // ✅ Nuevas props para el toggle
+  tipoUsuario: TipoUsuario;
+  onTipoChange: (t: TipoUsuario) => void;
 }
 
 export function AsistenciaFilters({
@@ -29,10 +40,11 @@ export function AsistenciaFilters({
   modo,
   onModoChange,
   empleados,
+  tipoUsuario,
+  onTipoChange,
 }: Props) {
   const [open, setOpen] = React.useState(false);
 
-  // Sugerencias del combobox (select + escribir)
   const sugerencias = React.useMemo(() => {
     const t = searchTerm.toLowerCase().trim();
     if (!t) return [];
@@ -74,7 +86,7 @@ export function AsistenciaFilters({
               onFocus={() => setOpen(true)}
               onBlur={() => setTimeout(() => setOpen(false), 150)}
               className="pl-12 pr-9 h-9 bg-slate-50 border-slate-200 rounded-md text-xs font-medium placeholder:text-slate-400 shadow-sm"
-              placeholder="Ej: Ana Martinez..."
+              placeholder={`Buscar ${tipoUsuario === "practicante" ? "practicante" : "empleado"}...`}
             />
             {searchTerm && (
               <button
@@ -104,6 +116,37 @@ export function AsistenciaFilters({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* ✅ NUEVO TOGGLE: Tipo de Usuario */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] font-black text-slate-500 uppercase ml-1">
+            Ver como
+          </label>
+          <div className="flex items-center gap-1 bg-slate-100 rounded-md p-1 h-9">
+            <button
+              type="button"
+              onClick={() => onTipoChange("empleado")}
+              className={`flex items-center gap-1.5 px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
+                tipoUsuario === "empleado"
+                  ? "bg-white text-[#004a99] shadow-sm"
+                  : "text-slate-400 hover:text-slate-600"
+              }`}
+            >
+              <Users size={12} /> Empleados
+            </button>
+            <button
+              type="button"
+              onClick={() => onTipoChange("practicante")}
+              className={`flex items-center gap-1.5 px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
+                tipoUsuario === "practicante"
+                  ? "bg-white text-[#004a99] shadow-sm"
+                  : "text-slate-400 hover:text-slate-600"
+              }`}
+            >
+              <GraduationCap size={12} /> Practicantes
+            </button>
           </div>
         </div>
 

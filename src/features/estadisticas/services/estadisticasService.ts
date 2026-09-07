@@ -1,3 +1,4 @@
+// src/features/estadisticas/services/estadisticasService.ts
 import { api } from "@/lib/axios";
 import type {
   EstadisticaFiltros,
@@ -81,12 +82,18 @@ export const estadisticasService = {
     return extraerBody(res);
   },
 
+  // ✅ ACTUALIZADO: Ahora acepta tipoUsuario para bifurcar en el backend
   getReporteDia: async (
     modo: "recientes" | "todos" = "recientes",
     search = "",
+    tipoUsuario: "empleado" | "practicante" = "empleado",
   ) => {
     const res = await api.get(`/estadisticas/reporte-dia`, {
-      params: { modo, search },
+      params: {
+        modo,
+        search,
+        tipoUsuario, // ✅ Se envía como query param para que NestJS lo use
+      },
     });
     return extraerBody(res);
   },

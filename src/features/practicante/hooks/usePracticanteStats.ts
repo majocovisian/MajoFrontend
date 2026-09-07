@@ -1,44 +1,71 @@
+// src/features/practicante/hooks/usePracticanteStats.ts
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { practicanteService } from "../services/practicanteService";
 
 export interface StatsPracticante {
-    periodo: string;
-    cards: {
-        asistencias: number; faltas: number; horasLaboradasMin: number; ausencias?: number;
-        horasDebidasMin: number; justificaciones: number; excesoBanoMin: number; horasDeMasMin: number;
-    };
-    calendario: { fecha: string; estado: string; minutos: number }[];
+  periodo: string;
+  cards: {
+    asistencias: number;
+    faltas: number;
+    ausencias?: number;
+    horasLaboradasMin: number;
+    horasDebidasMin: number;
+    justificaciones: number;
+    excesoBanoMin: number;
+    horasDeMasMin: number;
+  };
+  calendario: { fecha: string; estado: string; minutos: number }[];
 }
 
 export function usePracticanteStats(activo: boolean) {
-    const [stats, setStats] = useState<StatsPracticante | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [periodo, setPeriodo] = useState<string>(() => {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const [stats, setStats] = useState<StatsPracticante | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Inicializar con el mes actual en formato YYYY-MM
+  const [periodo, setPeriodo] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
+
+  const cargar = useCallback(
+    async (p: string) => {
+      if (!activo) return;
+
+      setLoading(true);
+      try {
+        // ✅ Tu interceptor ya devuelve response.data, así que 'res' es directamente StatsPracticante
+        const res = await practicanteService.estadisticas(p);
+
+        // Protección por si el backend devuelve null/undefined
+        if (res && typeof res === "object") {
+          setStats(res as unknown as StatsPracticante);
+        } else {
+          console.warn("Respuesta de estadísticas inválida:", res);
+          setStats(null);
+        }
+      } catch (e) {
+        console.error(`Error cargando estadísticas para ${p}:`, e);
+        setStats(null); // Limpiar estado en caso de error
+      } finally {
+        setLoading(false);
+      }
+    },
+    [activo],
+  );
+
+  // Recargar cuando cambia el periodo o se activa el componente
+  useEffect(() => {
+    cargar(periodo);
+  }, [activo, periodo, cargar]);
+
+  const cambiarMes = (delta: number) =>
+    setPeriodo((prev) => {
+      const [a, m] = prev.split("-").map(Number);
+      // Usar UTC para evitar problemas de zona horaria al cambiar de mes
+      const d = new Date(Date.UTC(a, m - 1 + delta, 1));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
     });
 
-    // ✅ 1 GET al montar y al cambiar de mes. CERO polling.
-    const cargar = useCallback(async (p: string) => {
-        setLoading(true);
-        try {
-            setStats(await practicanteService.estadisticas(p));
-        } catch (e) {
-            console.error("practicante/estadisticas:", e);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => { if (activo) cargar(periodo); }, [activo, periodo, cargar]);
-
-    const cambiarMes = (delta: number) =>
-        setPeriodo((prev) => {
-            const [a, m] = prev.split("-").map(Number);
-            const d = new Date(Date.UTC(a, m - 1 + delta, 1));
-            return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-        });
-
-    return { stats, periodo, loading, cambiarMes };
+  return { stats, periodo, loading, cambiarMes };
 }

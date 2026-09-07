@@ -9,6 +9,7 @@ import {
 } from "@/lib/socket";
 
 export type ModoReporte = "recientes" | "todos";
+export type TipoUsuario = "empleado" | "practicante"; // ✅ NUEVO
 
 export interface AsistenciaKpis {
   totalEmpleados: number;
@@ -18,24 +19,44 @@ export interface AsistenciaKpis {
   ausentes: number;
 }
 
+// ✅ Interfaz extendida para soportar ambos modelos
 export interface RegistroAsistencia {
   id: string;
   empleadoNombre: string;
-  cargo: string;
-  area: string;
-  estado: "puntual" | "tardanza" | "ausente" | "sin_marcar";
+  cargo?: string;
+  area?: string;
+
+  // Estados unificados
+  estado:
+    | "puntual"
+    | "tardanza"
+    | "ausente"
+    | "sin_marcar"
+    | "ASISTIÓ"
+    | "EN CURSO"
+    | "AUSENCIA";
+  tipoUsuario?: TipoUsuario; // ✅ Para diferenciar en UI
+
+  // Campos comunes
   horaEntrada: string | null;
   inicioBreak: string | null;
   finBreak: string | null;
   inicioAlmuerzo: string | null;
   finAlmuerzo: string | null;
   horaSalida: string | null;
-  minutosTardanza: number;
   registroId: string | null;
-  banoLimiteMin: number;
-  banoUsadoMin: number;
-  banoActivo: boolean;
-  banoActivoSeg: number;
+  foto?: string | null; // ✅ Para avatar en PracticantesTable
+
+  // Campos específicos Empleados
+  minutosTardanza?: number;
+  banoLimiteMin?: number;
+  banoUsadoMin?: number;
+  banoActivo?: boolean;
+  banoActivoSeg?: number;
+
+  // Campos específicos Practicantes
+  tiempoBanoMin?: number; // ✅ Tiempo acumulado (no restante)
+  minutosTrabajados?: number; // ✅ Total trabajado hoy
 }
 
 export interface EmpleadoOption {
@@ -46,6 +67,7 @@ export interface EmpleadoOption {
 export function useAsistenciaReporte(
   role: string | undefined,
   userId: string | number | bigint | undefined,
+  tipoUsuario: TipoUsuario = "empleado", // ✅ Nuevo parámetro opcional
 ) {
   const [registros, setRegistros] = useState<RegistroAsistencia[]>([]);
   const [empleados, setEmpleados] = useState<EmpleadoOption[]>([]);
@@ -54,7 +76,8 @@ export function useAsistenciaReporte(
   const [modo, setModo] = useState<ModoReporte>("recientes");
   const [loading, setLoading] = useState(true);
   const [fechaReporte, setFechaReporte] = useState("");
-  // Segundos desde el último fetch: hace que el countdown de baño baje en vivo
+
+  // Solo activo para empleados (practicantes no necesitan tick)
   const [tick, setTick] = useState(0);
 
   const today = new Date();
@@ -69,63 +92,59 @@ export function useAsistenciaReporte(
     async (silent = false) => {
       if (!silent) setLoading(true);
       try {
-        const rawData = await estadisticasService.getReporteDia(modo, searchTerm);
+        // ✅ Pasa el tipo de usuario al servicio para query correcta
+        const rawData = await estadisticasService.getReporteDia(
+          modo,
+          searchTerm,
+          tipoUsuario,
+        );
+
         const data = rawData as {
           registros?: RegistroAsistencia[];
           empleados?: EmpleadoOption[];
-          kpis?: {
-            total: number;
-            asistieron: number;
-            puntuales: number;
-            tardanzas: number;
-            ausentes: number;
-          };
+          kpis?: AsistenciaKpis;
           fecha?: string;
         };
 
         setRegistros(data.registros ?? []);
         setEmpleados(data.empleados ?? []);
-        setKpis({
-          totalEmpleados: data.kpis?.total ?? 0,
-          asistieron: data.kpis?.asistieron ?? 0,
-          puntuales: data.kpis?.puntuales ?? 0,
-          tardanzas: data.kpis?.tardanzas ?? 0,
-          ausentes: data.kpis?.ausentes ?? 0,
-        });
+        setKpis(data.kpis ?? null);
         setFechaReporte(data.fecha ?? "");
         setTick(0);
       } catch (err) {
-        console.error("Error cargando reporte diario:", err);
+        console.error(`Error cargando reporte ${tipoUsuario}:`, err);
       } finally {
         setLoading(false);
       }
     },
-    [modo, searchTerm],
+    [modo, searchTerm, tipoUsuario],
   );
 
-  // Carga inicial + debounce al escribir / cambiar modo
+  // Carga inicial + debounce
   useEffect(() => {
     const t = setTimeout(() => cargar(), searchTerm ? 300 : 0);
     return () => clearTimeout(t);
   }, [cargar, searchTerm]);
 
-  // Tick de 1s para el countdown de baño en vivo
+  // ✅ Tick solo para empleados
   useEffect(() => {
+    if (tipoUsuario !== "empleado") return;
     const iv = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(iv);
-  }, []);
-  
+  }, [tipoUsuario]);
+
+  // Sockets (funcionan para ambos tipos si el backend emite eventos unificados)
   useEffect(() => {
     const sAsis = getSocketAsistencia();
     const sEst = getSocketEstadisticas();
-    const sBanos = getSocketBanos(); 
+    const sBanos = getSocketBanos();
 
     const onCambio = () => cargar(true);
 
     sAsis?.on("asistencia:cambio", onCambio);
-    sEst?.on("estadistica:actualizada", onCambio); 
+    sEst?.on("estadistica:actualizada", onCambio);
     sEst?.on("estadistica:eliminada", onCambio);
-    sBanos?.on("bano:actualizado", onCambio);      
+    sBanos?.on("bano:actualizado", onCambio);
 
     return () => {
       sAsis?.off("asistencia:cambio", onCambio);

@@ -21,6 +21,7 @@ export interface RegistroReciente {
   estado: "Puntual" | "Tardanza";
   hora: string | null;
   foto: string | null;
+  tipoEmpleado?: "Empleado" | "Practicante"; 
 }
 
 export interface Top5Item {

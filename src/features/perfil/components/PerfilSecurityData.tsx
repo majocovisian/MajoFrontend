@@ -78,6 +78,7 @@ export const PerfilSecurityData = React.memo(function PerfilSecurityData({ profi
         </div>
         <div className="space-y-4 pl-1">
           <DetailItem label="Banco" value={profile.banco} icon={Landmark} />
+          <DetailItem label="Número de Cuenta" value={profile.numero_cuenta} icon={Hash} />
           <DetailItem label="CCI" value={profile.cci} icon={Hash} />
         </div>
       </div>

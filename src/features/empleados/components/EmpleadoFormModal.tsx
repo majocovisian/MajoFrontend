@@ -43,6 +43,7 @@ import {
   getCargosByEmployeeType,
 } from "../constants/empleados.constants";
 import { SelectConOtro } from "src/features/empleados/components/SelectConOtro"
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 
 interface EmpleadoFormModalProps {
   isOpen: boolean;
@@ -98,6 +99,8 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
   defaultEmployeeType = "normal",
 }) => {
   const isEditing = Boolean(empleadoAEditar);
+  const { role } = useLayoutSession();
+  const isAdminUser = role === "admin";
 
   const {
     employeeType,
@@ -148,11 +151,13 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
   const buildPayload = (): CreateEmpleadoDto => ({
     name: `${formValues.nombres} ${formValues.apellidos}`.trim(),
     type:
-      employeeType === "supervisor"
-        ? "Supervisor"
-        : employeeType === "practicante"
-          ? "Practicante"
-          : "Empleado",
+      employeeType === "admin"
+        ? "Admin"
+        : employeeType === "supervisor"
+          ? "Supervisor"
+          : employeeType === "practicante"
+            ? "Practicante"
+            : "Empleado",
     role: formValues.cargo || "",
     status: "Activo" as const,
     horario: formValues.horario || "",
@@ -285,7 +290,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
                     Selecciona la modalidad aplicable.
                   </p>
                   <div className="mt-4">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className={`grid grid-cols-1 gap-4 ${isAdminUser ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
                       <label
                         className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === "normal" ? "border-[#004a99] bg-[#eff6ff]" : "border-slate-200 bg-white"}`}
                       >
@@ -330,6 +335,23 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
                           Creado por administrador
                         </div>
                       </label>
+
+                      {isAdminUser && (
+                        <label
+                          className={`cursor-pointer rounded-xl border p-4 text-center ${employeeType === "admin" ? "border-[#004a99] bg-[#eff6ff]" : "border-slate-200 bg-white"}`}
+                        >
+                          <input
+                            className="sr-only"
+                            type="radio"
+                            checked={employeeType === "admin"}
+                            onChange={() => selectEmployeeType("admin")}
+                          />
+                          <div className="font-black">Administrador</div>
+                          <div className="text-xs text-slate-500">
+                            Acceso total al sistema
+                          </div>
+                        </label>
+                      )}
                     </div>
                   </div>
                 </div>

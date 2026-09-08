@@ -1,21 +1,37 @@
 // src/features/asistencia/components/AsistenciaKpis.tsx
 import * as React from "react";
-import { Users, CheckCircle2, Clock, UserCheck, UserMinus } from "lucide-react";
+import {
+  Users,
+  GraduationCap,
+  CheckCircle2,
+  Clock,
+  UserCheck,
+  UserMinus,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
-import type { AsistenciaKpis as AsistenciaKpisType } from "../hooks/useAsistenciaReporte";
+import type {
+  AsistenciaKpis as AsistenciaKpisType,
+  TipoUsuario,
+} from "../hooks/useAsistenciaReporte";
 
 interface Props {
   kpis: AsistenciaKpisType | null;
+  tipoUsuario?: TipoUsuario;
 }
 
-export function AsistenciaKpis({ kpis }: Props) {
+export function AsistenciaKpis({ kpis, tipoUsuario = "empleado" }: Props) {
   if (!kpis) return null;
 
   const stats = [
     {
-      t: "EMPLEADOS",
+      t: tipoUsuario === "practicante" ? "PRACTICANTES" : "EMPLEADOS",
       v: kpis.totalEmpleados,
-      i: <Users size={16} />,
+      i:
+        tipoUsuario === "practicante" ? (
+          <GraduationCap size={16} />
+        ) : (
+          <Users size={16} />
+        ),
       tc: "text-muted-foreground",
     },
     {

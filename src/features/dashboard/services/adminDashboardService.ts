@@ -4,6 +4,7 @@ import { api } from "@/lib/axios";
 export interface KpisHoy {
   empleadosActivos: number;
   asistenciaPorcentaje: number;
+  presentes: number;
   tardanzas: number;
   ausentes: number;
 }

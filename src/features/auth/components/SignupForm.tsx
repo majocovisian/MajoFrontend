@@ -1180,10 +1180,10 @@ export function SignupForm({
       )}
       {...props}
     >
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/95 px-6 py-5 backdrop-blur-sm dark:border-slate">
+      <div className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/95 px-6 py-5 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
         <div className="space-y-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd] dark:text-[#5C9DFF]">
               Registro
             </p>
             <h2 className="mt-2 text-3xl font-black text-slate-900 dark:text-white">

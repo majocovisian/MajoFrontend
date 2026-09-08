@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { EntradaRanking, TipoRanking } from "@/types/ranking.types";
 import { getInitials } from "@/lib/media";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 interface Props {
   data: EntradaRanking[];
@@ -17,6 +20,7 @@ interface Props {
 export const RankingTable = React.memo(function RankingTable({ data, tipo }: Props) {
   const [search, setSearch] = React.useState("");
   const [areaFilter, setAreaFilter] = React.useState("todas");
+  const [currentPage, setCurrentPage] = React.useState(1);
 
   // ✅ Memoizados: no se recalculan en cada render
   const areas = React.useMemo(
@@ -35,6 +39,16 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
       return matchSearch && matchArea;
     });
   }, [data, search, areaFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageFiltered = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [filtered]);
 
   return (
     <div className="space-y-3">
@@ -82,7 +96,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                   No se encontraron resultados
                 </td>
               </tr>
-            ) : filtered.map((item) => (
+            ) : pageFiltered.map((item) => (
               <tr key={`${item.pos}-${item.nombre}`} className="group text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/60">
                 <td className="px-4 py-3 text-center">
                   <div className={`h-7 w-7 rounded-lg mx-auto flex items-center justify-center font-black text-[11px] shadow-sm
@@ -92,7 +106,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-2.5">
-                    <Avatar className="h-8 w-8 border border-slate-100">
+                    <Avatar className="h-8 w-8 border border-slate-100 dark:border-slate-700">
                       {item.avatarUrl ? (
                         <AvatarImage src={item.avatarUrl} alt={item.nombre} className="object-cover" />
                       ) : null}
@@ -145,6 +159,13 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
             ))}
           </tbody>
         </table>
+        <TablePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
       </Card>
     </div>
   );

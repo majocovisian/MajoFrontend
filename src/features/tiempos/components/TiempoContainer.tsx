@@ -10,7 +10,6 @@ type Tab = "horarios" | "feriados" | "configuracion";
 const TABS: { id: Tab; label: string; icon: any }[] = [
   { id: "horarios", label: "Horarios", icon: CalendarClock },
   { id: "feriados", label: "Feriados", icon: Snowflake },
-  { id: "configuracion", label: "Configuración", icon: Settings },
 ];
 
 export function TiempoContainer() {
@@ -75,11 +74,6 @@ export function TiempoContainer() {
         <div className="min-w-0 flex-1">
           {tab === "horarios" && <HorariosTab />}
           {tab === "feriados" && <FeriadosTab />}
-          {tab === "configuracion" && (
-            <div className="rounded-md border border-dashed border-slate-300 p-10 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:text-slate-400">
-              Configuración de tiempos y tolerancias — próximamente
-            </div>
-          )}
         </div>
       </div>
     </div>

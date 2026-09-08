@@ -62,7 +62,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: FileText,
         label: "Anuncios",
         href: "/noticias",
-        roles:  ["admin", "supervisor", "empleado", "practicante"],
+        roles: ["admin", "supervisor", "empleado", "practicante"],
       },
       {
         icon: Calendar,
@@ -80,7 +80,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: CheckSquare,
         label: "Gestion de Tareas",
         href: "/tareas",
-        roles: ["supervisor", "empleado", "practicante"],
+        roles: ["empleado", "practicante"],
       },
       {
         icon: Trophy,

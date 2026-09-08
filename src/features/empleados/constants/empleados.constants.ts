@@ -25,10 +25,12 @@ export const EMPLEADO_CARGOS_PRACTICANTE = [
   "Data y Reportes",
 ];
 export const EMPLEADO_CARGOS_SUPERVISOR = ["Supervisor", "Supervisor_Campaña"];
+export const EMPLEADO_CARGOS_ADMIN = ["Administrador"];
 export const EMPLEADO_CARGOS = [
   ...EMPLEADO_CARGOS_COLABORADOR,
   ...EMPLEADO_CARGOS_PRACTICANTE,
   ...EMPLEADO_CARGOS_SUPERVISOR,
+  ...EMPLEADO_CARGOS_ADMIN,
 ];
 export const EMPLEADO_ESTADOS = ["Activo", "Inactivo"];
 export const EMPLEADO_HORARIOS = [
@@ -102,6 +104,7 @@ export function limpiarTelefono(valor: string): string {
   return valor.replace(/\D/g, "").slice(0, 9);
 }
 export function getCargosByEmployeeType(type: EmpleadoFormType): string[] {
+  if (type === "admin") return EMPLEADO_CARGOS_ADMIN;
   if (type === "supervisor") return EMPLEADO_CARGOS_SUPERVISOR;
   if (type === "practicante") return EMPLEADO_CARGOS_PRACTICANTE;
   return EMPLEADO_CARGOS_COLABORADOR;

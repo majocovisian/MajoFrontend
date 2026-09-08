@@ -47,6 +47,8 @@ export const empleadosService = {
     extract(await api.post("/empleados/marcar-creador", { email })),
   reactivar: async (id: number): Promise<Empleado> =>
     extract(await api.post(`/empleados/${id}/reactivar`)),
+  obtenerPassword: async (id: number): Promise<{ password: string }> =>
+    extract(await api.get(`/empleados/${id}/password`)),
   subirFotoPerfil: async (formData: FormData) => {
     const res = await api.post("/empleados/foto-perfil", formData, {
       headers: { "Content-Type": "multipart/form-data" },

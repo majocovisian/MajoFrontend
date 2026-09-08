@@ -21,7 +21,7 @@ import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
 import { getAvatarUrl } from "@/lib/media";
 
-const API_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 const parseEmoji = (text: string) =>
   twemoji.parse(text, {

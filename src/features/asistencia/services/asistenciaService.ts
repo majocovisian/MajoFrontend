@@ -19,6 +19,35 @@ export interface EstadoDiaResponse {
   limites?: { break_min: number; almuerzo_min: number; ventana_entrada_min: number } | null;
 }
 
+export interface DiaCalendarioMensual {
+  fecha: string;
+  diaSemana: number; // 1 (lunes) - 7 (domingo)
+  estado: string;
+  color: string;
+  motivo?: string;
+  entrada: string | null;
+  salida: string | null;
+}
+
+export interface MetricasCalendarioMensual {
+  asistenciaPct: number;
+  tardanzasPct: number;
+  ausenciasPct: number;
+}
+
+export interface ActividadRecienteItem {
+  fecha: string;
+  estado: string;
+  entrada: string | null;
+  salida: string | null;
+}
+
+export interface CalendarioMensualResponse {
+  dias: DiaCalendarioMensual[];
+  metricas: MetricasCalendarioMensual;
+  actividadReciente: ActividadRecienteItem[];
+}
+
 // ✅ SIN obtenerEstadisticasMensuales: eso vive en estadisticasService
 export const asistenciaService = {
   obtenerEstadoDelDia: async (
@@ -41,6 +70,17 @@ export const asistenciaService = {
       params: { fecha },
     });
     return extraerBody<DiaCalendario[]>(res);
+  },
+
+  obtenerCalendarioMensual: async (
+    idEmpleado: string,
+    anio: number,
+    mes: number,
+  ): Promise<CalendarioMensualResponse> => {
+    const res = await api.get(`/asistencia/calendario-mensual/${idEmpleado}`, {
+      params: { anio, mes },
+    });
+    return extraerBody<CalendarioMensualResponse>(res);
   },
 
   salidaAutomatica: async () => {

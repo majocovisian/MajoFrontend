@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Download,
   Eye,
@@ -18,6 +18,9 @@ import {
 } from "@/components/ui/table";
 import { honorariosService } from "../services/honorariosService";
 import type { ReciboHonorarios } from "../services/honorariosService";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace("/api", "") ||
@@ -30,6 +33,17 @@ interface Props {
 }
 
 export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(recibos.length / PAGE_SIZE));
+  const pageRecibos = recibos.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [recibos]);
+
   const handleView = (recibo: ReciboHonorarios) => {
     if (!recibo.reciboId) {
       alert("Aún no hay recibo cargado para esta persona.");
@@ -93,7 +107,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {recibos.map((recibo) => (
+            {pageRecibos.map((recibo) => (
               <TableRow
                 key={recibo.id}
                 className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-slate-800/50"
@@ -207,6 +221,13 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
           </TableBody>
         </Table>
       </div>
+      <TablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={recibos.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RegistroReciente } from "../services/adminDashboardService";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 4;
 
 // ✅ Función de estilos profesional para badges (soporta empleados y practicantes)
 function getEstadoStyles(estado: string) {
@@ -50,6 +53,17 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
   registros,
   loading = false,
 }: Props) {
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const totalPages = Math.max(1, Math.ceil(registros.length / PAGE_SIZE));
+  const pageRegistros = registros.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [registros]);
+
   return (
     <Card className="lg:col-span-2 border border-slate-200/50 dark:border-white/5 bg-white dark:bg-[#0b1120] shadow-xl rounded-2xl overflow-hidden backdrop-blur-sm">
       <CardHeader className="pb-4 pt-6 px-6 border-b border-slate-100 dark:border-white/5">
@@ -125,7 +139,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
                   </td>
                 </tr>
               ) : (
-                registros.map((r, i) => (
+                pageRegistros.map((r, i) => (
                   <tr
                     key={`${r.id}-${r.hora}-${i}`}
                     className="group hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-all duration-200"
@@ -172,6 +186,13 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={registros.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
       </CardContent>
     </Card>
   );

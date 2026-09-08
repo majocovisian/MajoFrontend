@@ -96,7 +96,7 @@ export function AsistenciaContainer() {
       />
 
       {/* KPIS */}
-      <AsistenciaKpis kpis={kpis} />
+      <AsistenciaKpis kpis={kpis} tipoUsuario={tipoUsuario} />
 
       {/* ✅ TABLA CONDICIONAL */}
       {tipoUsuario === "practicante" ? (

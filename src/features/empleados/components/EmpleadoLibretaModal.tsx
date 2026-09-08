@@ -1,199 +1,331 @@
 import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { X, UserCheck, UserX } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, UserCheck, Clock, UserX, Loader2 } from "lucide-react";
 import type { Empleado } from "@/types/empleado.types";
-import { CalendarDayStatus } from "@/types/asistencia.types";
-
-interface CalendarDay {
-  id: string;
-  day: number;
-  status: CalendarDayStatus;
-  isCurrentMonth: boolean;
-  isActive?: boolean;
-}
+import type {
+  DiaCalendarioMensual,
+  MetricasCalendarioMensual,
+  ActividadRecienteItem,
+} from "@/features/asistencia/services/asistenciaService";
 
 interface EmpleadoLibretaModalProps {
   employee: Empleado | null;
   isOpen: boolean;
-  onClose: (val: boolean) => void; 
-  calendarDays: CalendarDay[];
-  updateDayStatus: (id: string, newStatus: CalendarDayStatus) => void;
+  onClose: (val: boolean) => void;
+  dias: DiaCalendarioMensual[];
+  metricas: MetricasCalendarioMensual | null;
+  actividadReciente: ActividadRecienteItem[];
+  loading: boolean;
+  anio: number;
+  mes: number;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
 }
 
-// Componente Day interno tipado
-function CalendarDayBlock({ day, status, isCurrentMonth, isActive }: { day: number; status: string; isCurrentMonth: boolean; isActive?: boolean; onStatusChange?: (s: CalendarDayStatus) => void }) {
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre",
+];
+
+// ✅ Estilos por color lógico del backend (verde/amarillo/rojo/morado/azul_claro/celeste/naranja/gris)
+const COLOR_STYLES: Record<string, string> = {
+  verde: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20",
+  amarillo: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/20",
+  rojo: "bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20",
+  morado: "bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/20",
+  azul_claro: "bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/20",
+  celeste: "bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/20",
+  naranja: "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/20",
+  gris: "bg-slate-100 text-slate-400 border-slate-200 dark:bg-white/5 dark:text-slate-500 dark:border-white/10",
+};
+
+const ESTADO_LABEL: Record<string, string> = {
+  puntual: "Presente",
+  semana_completa: "Presente",
+  tardanza: "Tarde",
+  falta: "Ausente",
+  justificado: "Justificado",
+  justificado_pendiente: "Pendiente",
+  feriado: "Feriado",
+  jornada_parcial: "Media jornada",
+  no_laborable: "Descanso",
+  none: "",
+};
+
+const fmtHora = (iso: string | null) => {
+  if (!iso) return "--:--";
+  return new Date(iso).toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+};
+
+const fmtFecha = (iso: string) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const esHoy = (iso: string) => {
+  const d = new Date(iso);
+  const hoy = new Date();
   return (
-    <div className={`p-2 border rounded-md text-xs font-bold text-center ${isCurrentMonth ? '' : 'opacity-50'} ${isActive ? 'bg-blue-50' : 'bg-white'}`}>
-      <div>{day}</div>
-      <div className={`mt-1 text-[8px] uppercase ${status === 'Presente' ? 'text-green-600' : 'text-slate-600'}`}>{status}</div>
-    </div>
+    d.getUTCFullYear() === hoy.getFullYear() &&
+    d.getUTCMonth() === hoy.getMonth() &&
+    d.getUTCDate() === hoy.getDate()
   );
+};
+
+function calcularHoras(entrada: string | null, salida: string | null, esActivo: boolean): string {
+  if (!entrada) return "--";
+  if (!salida) return esActivo ? "Activo" : "--";
+  const mins = Math.max(0, (new Date(salida).getTime() - new Date(entrada).getTime()) / 60000);
+  const h = Math.floor(mins / 60);
+  const m = Math.round(mins % 60);
+  return `${h}h ${m}m`;
 }
 
-export function EmpleadoLibretaModal({ employee, isOpen, onClose, calendarDays, updateDayStatus }: EmpleadoLibretaModalProps) {
+function generarNotaAnalisis(nombre: string, metricas: MetricasCalendarioMensual): string {
+  const primerNombre = nombre.split(" ")[0] || "El colaborador";
+  if (metricas.asistenciaPct >= 95) {
+    return `${primerNombre} mantiene una puntualidad excepcional este mes, con ${metricas.asistenciaPct}% de asistencia. Excelente desempeño.`;
+  }
+  if (metricas.asistenciaPct >= 80) {
+    return `${primerNombre} tiene un desempeño estable este mes (${metricas.asistenciaPct}% de asistencia), aunque registra ${metricas.tardanzasPct}% de tardanzas que conviene seguir de cerca.`;
+  }
+  if (metricas.asistenciaPct > 0) {
+    return `${primerNombre} presenta una asistencia baja este mes (${metricas.asistenciaPct}%) con ${metricas.ausenciasPct}% de ausencias. Se recomienda conversar con el colaborador.`;
+  }
+  return `Aún no hay suficientes días evaluados este mes para generar un análisis de ${primerNombre}.`;
+}
+
+export function EmpleadoLibretaModal({
+  employee,
+  isOpen,
+  onClose,
+  dias,
+  metricas,
+  actividadReciente,
+  loading,
+  anio,
+  mes,
+  onPrevMonth,
+  onNextMonth,
+}: EmpleadoLibretaModalProps) {
   if (!employee) return null;
+
+  // ✅ Padding de celdas vacías al inicio del grid según el día de semana del 1° del mes
+  const leadingBlanks = dias.length > 0 ? dias[0].diaSemana - 1 : 0;
+  const celdas: (DiaCalendarioMensual | null)[] = [
+    ...Array.from({ length: leadingBlanks }, () => null),
+    ...dias,
+  ];
+  while (celdas.length % 7 !== 0) celdas.push(null);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[900px] p-0 bg-white rounded-3xl shadow-2xl border-none overflow-hidden font-inter">
+      <DialogContent className="sm:max-w-[900px] p-0 bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border-none dark:border dark:border-white/10 overflow-hidden font-inter">
         <DialogTitle className="sr-only">Historial de Asistencia</DialogTitle>
         <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-6 border-b border-slate-100 dark:border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="relative">
-                <Avatar className="h-12 w-12 rounded-xl shadow-sm border border-slate-100">
+                <Avatar className="h-12 w-12 rounded-xl shadow-sm border border-slate-100 dark:border-white/10">
                   <AvatarImage src={employee.photo} alt={employee.name} className="object-cover" />
-                  <AvatarFallback className="bg-amber-100 text-amber-800 font-bold rounded-xl">
+                  <AvatarFallback className="bg-amber-100 text-amber-800 font-bold rounded-xl dark:bg-amber-500/20 dark:text-amber-300">
                     {employee.name.substring(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
+                <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-[#0b1120] rounded-full"></div>
               </div>
               <div>
-                <h2 className="text-lg font-black text-slate-900 leading-tight tracking-tight">{employee.name}</h2>
-                <p className="text-xs font-semibold text-slate-500">{employee.role}</p>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">{employee.name}</h2>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{employee.role}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <button aria-label="Mes anterior" title="Mes anterior" className="text-slate-400 hover:text-slate-700 font-bold">&lt;</button>
-                <span className="text-xs font-bold text-slate-700">Octubre 2023</span>
-                <button aria-label="Mes siguiente" title="Mes siguiente" className="text-slate-400 hover:text-slate-700 font-bold">&gt;</button>
+              <div className="flex items-center gap-3 bg-slate-50 dark:bg-white/5 px-3 py-1.5 rounded-lg border border-slate-100 dark:border-white/10">
+                <button
+                  aria-label="Mes anterior"
+                  title="Mes anterior"
+                  onClick={onPrevMonth}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[110px] text-center">
+                  {MESES[mes - 1]} {anio}
+                </span>
+                <button
+                  aria-label="Mes siguiente"
+                  title="Mes siguiente"
+                  onClick={onNextMonth}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
               <DialogClose asChild>
-                <button aria-label="Cerrar modal" title="Cerrar modal" className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <button aria-label="Cerrar modal" title="Cerrar modal" className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
                   <X className="w-5 h-5" />
                 </button>
               </DialogClose>
             </div>
           </div>
 
-          <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-8">
-            <div className="md:col-span-3 space-y-4">
-              <div className="grid grid-cols-7 text-center mb-2">
-                {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map(d => (
-                  <div key={d} className="text-[10px] font-black text-slate-400 uppercase tracking-wider">{d}</div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-7 gap-2">
-                {calendarDays.map((d: CalendarDay) => (
-                  <CalendarDayBlock
-                    key={d.id}
-                    day={d.day}
-                    status={d.status}
-                    isCurrentMonth={d.isCurrentMonth}
-                    isActive={d.isActive}
-                    onStatusChange={(status: CalendarDayStatus) => updateDayStatus(d.id, status)}
-                  />
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-[10px] font-bold text-slate-500">
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-500"></span> Presente</div>
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Tarde</div>
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500"></span> Ausente</div>
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-500"></span> Vacaciones</div>
-                <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-300"></span> Finde/Feriado</div>
-              </div>
+          {loading ? (
+            <div className="flex items-center justify-center py-24">
+              <Loader2 className="w-6 h-6 animate-spin text-[#0061bd] dark:text-[#38bdf8]" />
             </div>
-
-            <div className="md:col-span-2 space-y-4">
-              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                MÉTRICAS DE DESEMPEÑO
-              </h3>
-
-              <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
-                    <UserCheck className="w-4 h-4" />
+          ) : (
+            <>
+              <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-8">
+                <div className="md:col-span-3 space-y-4">
+                  <div className="grid grid-cols-7 text-center mb-2">
+                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map(d => (
+                      <div key={d} className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">{d}</div>
+                    ))}
                   </div>
-                  <span className="font-bold text-slate-700 text-sm">Asistencia</span>
-                </div>
-                <span className="font-black text-slate-900">92.4%</span>
-              </div>
 
-              <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <UserX className="w-4 h-4" />
+                  <div className="grid grid-cols-7 gap-2">
+                    {celdas.map((d, i) =>
+                      d ? (
+                        <div
+                          key={d.fecha}
+                          title={ESTADO_LABEL[d.estado] || d.estado}
+                          className={`p-2 border rounded-md text-xs font-bold text-center ${esHoy(d.fecha) ? "ring-2 ring-[#0061bd] dark:ring-[#38bdf8]" : ""} ${COLOR_STYLES[d.color] ?? COLOR_STYLES.gris}`}
+                        >
+                          <div>{new Date(d.fecha).getUTCDate()}</div>
+                          <div className="mt-1 text-[8px] uppercase truncate">{ESTADO_LABEL[d.estado] ?? ""}</div>
+                        </div>
+                      ) : (
+                        <div key={`blank-${i}`} className="p-2 rounded-md opacity-0" />
+                      ),
+                    )}
                   </div>
-                  <span className="font-bold text-slate-700 text-sm">Tardanzas</span>
-                </div>
-                <span className="font-black text-slate-900">4.2%</span>
-              </div>
 
-              <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
-                    <UserX className="w-4 h-4" />
+                  <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500"></span> Presente</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Tarde</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500"></span> Ausente</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-violet-500"></span> Justificado</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-white/20"></span> Finde/Feriado</div>
                   </div>
-                  <span className="font-bold text-slate-700 text-sm">Ausencias</span>
                 </div>
-                <span className="font-black text-slate-900">3.4%</span>
+
+                <div className="md:col-span-2 space-y-4">
+                  <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                    MÉTRICAS DE DESEMPEÑO
+                  </h3>
+
+                  <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                        <UserCheck className="w-4 h-4" />
+                      </div>
+                      <span className="font-bold text-slate-700 dark:text-slate-200 text-sm">Asistencia</span>
+                    </div>
+                    <span className="font-black text-slate-900 dark:text-white">{metricas?.asistenciaPct ?? 0}%</span>
+                  </div>
+
+                  <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                        <Clock className="w-4 h-4" />
+                      </div>
+                      <span className="font-bold text-slate-700 dark:text-slate-200 text-sm">Tardanzas</span>
+                    </div>
+                    <span className="font-black text-slate-900 dark:text-white">{metricas?.tardanzasPct ?? 0}%</span>
+                  </div>
+
+                  <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                        <UserX className="w-4 h-4" />
+                      </div>
+                      <span className="font-bold text-slate-700 dark:text-slate-200 text-sm">Ausencias</span>
+                    </div>
+                    <span className="font-black text-slate-900 dark:text-white">{metricas?.ausenciasPct ?? 0}%</span>
+                  </div>
+
+                  <div className="bg-blue-50/50 dark:bg-[#0061bd]/10 border border-blue-100 dark:border-[#0061bd]/20 rounded-2xl p-4 mt-6">
+                    <h4 className="text-[10px] font-black text-blue-600 dark:text-[#38bdf8] uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                      NOTA DE ANÁLISIS
+                    </h4>
+                    <p className="text-xs text-blue-900/70 dark:text-slate-300 font-medium leading-relaxed">
+                      {metricas ? generarNotaAnalisis(employee.name, metricas) : "Sin datos suficientes este mes."}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 mt-6">
-                <h4 className="text-[10px] font-black text-blue-600 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                  NOTA DE ANÁLISIS
-                </h4>
-                <p className="text-xs text-blue-900/70 font-medium leading-relaxed">
-                  {employee.name.split(' ')[0]} mantiene una puntualidad excepcional en las últimas 3 semanas. Excelente desempeño.
-                </p>
+              <div className="px-6 pb-6">
+                <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    REGISTRO DE ACTIVIDAD RECIENTE
+                  </div>
+                </h3>
+
+                <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="bg-slate-50 dark:bg-white/5 border-b border-slate-100 dark:border-white/10">
+                      <tr>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">FECHA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ESTADO</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ENTRADA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">SALIDA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">HORAS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                      {actividadReciente.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
+                            Sin actividad registrada este mes
+                          </td>
+                        </tr>
+                      ) : (
+                        actividadReciente.map((r) => (
+                          <tr key={r.fecha} className="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                            <td className="px-4 py-3">
+                              <p className="text-sm font-bold text-slate-900 dark:text-white">{fmtFecha(r.fecha)}</p>
+                              {esHoy(r.fecha) && (
+                                <p className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Hoy</p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <Badge className={`font-black px-2 py-0.5 text-[9px] uppercase shadow-none border-none ${COLOR_STYLES[
+                                r.estado === "puntual" ? "verde" :
+                                r.estado === "tardanza" ? "amarillo" :
+                                r.estado === "falta" ? "rojo" :
+                                r.estado === "justificado" ? "morado" :
+                                r.estado === "justificado_pendiente" ? "azul_claro" : "gris"
+                              ]}`}>
+                                {ESTADO_LABEL[r.estado] ?? r.estado}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">{fmtHora(r.entrada)}</td>
+                            <td className="px-4 py-3 text-sm font-semibold text-slate-400 dark:text-slate-500">{fmtHora(r.salida)}</td>
+                            <td className="px-4 py-3 text-sm font-bold text-[#0061bd] dark:text-[#38bdf8]">
+                              {calcularHoras(r.entrada, r.salida, esHoy(r.fecha))}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          </div>
+            </>
+          )}
 
-          <div className="px-6 pb-6">
-            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                REGISTRO DE ACTIVIDAD RECIENTE
-              </div>
-              <span className="text-[#0061bd] cursor-pointer hover:underline">Ver todos</span>
-            </h3>
-
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-100">
-                  <tr>
-                    <th className="px-4 py-3 text-[10px] font-black text-slate-500 uppercase">FECHA</th>
-                    <th className="px-4 py-3 text-[10px] font-black text-slate-500 uppercase">ESTADO</th>
-                    <th className="px-4 py-3 text-[10px] font-black text-slate-500 uppercase">ENTRADA</th>
-                    <th className="px-4 py-3 text-[10px] font-black text-slate-500 uppercase">SALIDA</th>
-                    <th className="px-4 py-3 text-[10px] font-black text-slate-500 uppercase">HORAS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-bold text-slate-900">Oct 24, 2023</p>
-                      <p className="text-[10px] font-medium text-slate-400">Hoy</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100 font-black px-2 py-0.5 text-[9px] uppercase shadow-none border-none">
-                        PRESENTE
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-slate-700">08:52 AM</td>
-                    <td className="px-4 py-3 text-sm font-semibold text-slate-400">-- : --</td>
-                    <td className="px-4 py-3 text-sm font-bold text-[#0061bd]">Activo</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="border-t border-slate-100 p-6 bg-slate-50 flex justify-end items-center gap-4">
-            <button onClick={() => onClose(false)} className="text-sm font-bold text-slate-600 hover:text-slate-900">
+          <div className="border-t border-slate-100 dark:border-white/5 p-6 bg-slate-50 dark:bg-white/[0.02] flex justify-end items-center gap-4">
+            <button onClick={() => onClose(false)} className="text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
               Cerrar
             </button>
-            <Button onClick={() => onClose(false)} className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold h-10 px-6 rounded-lg shadow-md">
-              Guardar cambios
-            </Button>
           </div>
         </div>
       </DialogContent>

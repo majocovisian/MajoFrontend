@@ -27,6 +27,7 @@ import {
     EMPLEADO_CARGOS_PRACTICANTE,
 } from "@/features/empleados/constants/empleados.constants";
 import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
 import type { Empleado } from "@/types/empleado.types";
 
@@ -56,6 +57,7 @@ const ETIQUETA_ROL: Record<EmpleadoFormType, string> = {
     normal: "Empleado",
     practicante: "Practicante",
     supervisor: "Supervisor",
+    admin: "Administrador",
 };
 
 interface EmpleadoSignupModalProps {
@@ -72,6 +74,8 @@ export function EmpleadoSignupModal({
     empleadoAEditar = null,
 }: EmpleadoSignupModalProps) {
     const isEditing = Boolean(empleadoAEditar);
+    const { role } = useLayoutSession();
+    const isAdminUser = role === "admin";
     const [isLoading, setIsLoading] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
     const [notification, setNotification] = useState<string | null>(null);
@@ -151,7 +155,11 @@ export function EmpleadoSignupModal({
     }, [formularios]);
 
     const opcionesCargo =
-        employeeType === "practicante" ? EMPLEADO_CARGOS_PRACTICANTE : cargos;
+        employeeType === "practicante"
+            ? EMPLEADO_CARGOS_PRACTICANTE
+            : employeeType === "admin"
+                ? ["Administrador"]
+                : cargos;
 
     const nacionalidades = useMemo(() => {
         if (!formularios?.nacionalidad?.length) return [];
@@ -311,6 +319,7 @@ export function EmpleadoSignupModal({
             // ✅ FIX 1: sincronizar el tipo (radio buttons + paso Prácticas)
             const tipoBackend = (e.type || "").toLowerCase();
             if (tipoBackend.includes("practicante")) setEmployeeType("practicante");
+            else if (tipoBackend.includes("admin")) setEmployeeType("admin");
             else if (tipoBackend.includes("supervisor")) setEmployeeType("supervisor");
             else setEmployeeType("normal");
 
@@ -526,11 +535,14 @@ export function EmpleadoSignupModal({
                             </p>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className={cn("grid grid-cols-1 gap-4", isAdminUser ? "md:grid-cols-4" : "md:grid-cols-3")}>
                         {[
                             { t: "normal" as const, title: "Empleado", sub: "Contrato habitual" },
                             { t: "practicante" as const, title: "Practicante", sub: "Convenio formativo" },
                             { t: "supervisor" as const, title: "Supervisor", sub: "Rol con supervisión" },
+                            ...(isAdminUser
+                                ? [{ t: "admin" as const, title: "Administrador", sub: "Acceso total al sistema" }]
+                                : []),
                         ].map((opt) => (
                             <label
                                 key={opt.t}

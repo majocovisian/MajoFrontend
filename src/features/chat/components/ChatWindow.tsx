@@ -8,7 +8,7 @@ import { ChatInput } from "./ChatInput";
 import { DateSeparator } from "./DateSeparator";
 import { AttachmentPreview, AdjuntoPendiente } from "./AttachmentPreview";
 
-const API_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 interface ChatWindowProps {
   conversacion: Conversacion | null;

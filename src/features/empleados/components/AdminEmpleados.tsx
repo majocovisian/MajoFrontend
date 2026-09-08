@@ -27,8 +27,12 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import type { Empleado } from "@/types/empleado.types";
-import type { CalendarDay, CalendarDayStatus } from "@/types/asistencia.types";
 import { asistenciaService } from "@/features/asistencia/services/asistenciaService";
+import type {
+  DiaCalendarioMensual,
+  MetricasCalendarioMensual,
+  ActividadRecienteItem,
+} from "@/features/asistencia/services/asistenciaService";
 import {
   EMPLEADO_TIPOS,
   EMPLEADO_CARGOS,
@@ -91,57 +95,71 @@ export function AdminEmpleados() {
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false);
   const [selectedBookEmployee, setSelectedBookEmployee] =
     React.useState<Empleado | null>(null);
-  const [calendarDays, setCalendarDays] = React.useState<CalendarDay[]>([]);
+  const hoy = new Date();
+  const [libretaMes, setLibretaMes] = React.useState({
+    anio: hoy.getFullYear(),
+    mes: hoy.getMonth() + 1,
+  });
+  const [libretaDias, setLibretaDias] = React.useState<DiaCalendarioMensual[]>([]);
+  const [libretaMetricas, setLibretaMetricas] =
+    React.useState<MetricasCalendarioMensual | null>(null);
+  const [libretaActividad, setLibretaActividad] = React.useState<
+    ActividadRecienteItem[]
+  >([]);
+  const [libretaLoading, setLibretaLoading] = React.useState(false);
 
   React.useEffect(() => {
     if (!selectedBookEmployee) {
-      setCalendarDays([]);
+      setLibretaDias([]);
+      setLibretaMetricas(null);
+      setLibretaActividad([]);
       return;
     }
 
     let activo = true;
-    const fecha = new Date().toISOString().slice(0, 10);
+    setLibretaLoading(true);
     asistenciaService
-      .obtenerCalendarioSemanal(String(selectedBookEmployee.id), fecha)
-      .then((dias) => {
+      .obtenerCalendarioMensual(
+        String(selectedBookEmployee.id),
+        libretaMes.anio,
+        libretaMes.mes,
+      )
+      .then((data) => {
         if (!activo) return;
-        setCalendarDays(
-          dias.map((dia) => ({
-            id: dia.fecha,
-            day: new Date(dia.fecha).getDate(),
-            status:
-              dia.estado === "puntual"
-                ? "presente"
-                : dia.estado === "tardanza"
-                  ? "tarde"
-                  : dia.estado === "falta"
-                    ? "ausente"
-                    : dia.estado === "feriado"
-                      ? "feriado"
-                      : dia.estado === "justificado"
-                        ? "vacaciones"
-                        : "none",
-            isCurrentMonth: true,
-          })),
-        );
+        setLibretaDias(data.dias);
+        setLibretaMetricas(data.metricas);
+        setLibretaActividad(data.actividadReciente);
       })
       .catch((error) => {
         if (activo) {
-          console.error("Error cargando calendario del empleado:", error);
-          setCalendarDays([]);
+          console.error("Error cargando calendario mensual del empleado:", error);
+          setLibretaDias([]);
+          setLibretaMetricas(null);
+          setLibretaActividad([]);
         }
+      })
+      .finally(() => {
+        if (activo) setLibretaLoading(false);
       });
 
     return () => {
       activo = false;
     };
-  }, [selectedBookEmployee]);
+  }, [selectedBookEmployee, libretaMes]);
 
-  const updateDayStatus = (id: string, newStatus: CalendarDayStatus) => {
-    setCalendarDays((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, status: newStatus } : d)),
-    );
-  };
+  const handlePrevMonth = () =>
+    setLibretaMes((prev) => {
+      const mes = prev.mes === 1 ? 12 : prev.mes - 1;
+      const anio = prev.mes === 1 ? prev.anio - 1 : prev.anio;
+      return { anio, mes };
+    });
+
+  const handleNextMonth = () =>
+    setLibretaMes((prev) => {
+      const mes = prev.mes === 12 ? 1 : prev.mes + 1;
+      const anio = prev.mes === 12 ? prev.anio + 1 : prev.anio;
+      return { anio, mes };
+    });
 
   const handleOpenAddEdit = (
     e?: Empleado,
@@ -166,6 +184,8 @@ export function AdminEmpleados() {
 
   const handleOpenBook = (e: Empleado) => {
     setSelectedBookEmployee(e);
+    const now = new Date();
+    setLibretaMes({ anio: now.getFullYear(), mes: now.getMonth() + 1 });
     setIsBookModalOpen(true);
   };
 
@@ -354,8 +374,14 @@ export function AdminEmpleados() {
         employee={selectedBookEmployee}
         isOpen={isBookModalOpen}
         onClose={setIsBookModalOpen}
-        calendarDays={calendarDays}
-        updateDayStatus={updateDayStatus}
+        dias={libretaDias}
+        metricas={libretaMetricas}
+        actividadReciente={libretaActividad}
+        loading={libretaLoading}
+        anio={libretaMes.anio}
+        mes={libretaMes.mes}
+        onPrevMonth={handlePrevMonth}
+        onNextMonth={handleNextMonth}
       />
     </div>
   );

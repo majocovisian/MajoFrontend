@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Empleado } from "@/types/empleado.types";
 
-export type EmpleadoFormType = "normal" | "practicante" | "supervisor";
+export type EmpleadoFormType = "normal" | "practicante" | "supervisor" | "admin";
 
 export interface EmpleadoChild {
   id: number;
@@ -81,7 +81,8 @@ function normalizeEmployeeType(type?: string): EmpleadoFormType {
   if (!type) return "normal";
   const t = type.toLowerCase();
   if (t.includes("practicante")) return "practicante";
-  if (t.includes("supervisor") || t.includes("super") || t.includes("admin"))
+  if (t.includes("admin")) return "admin";
+  if (t.includes("supervisor") || t.includes("super"))
     return "supervisor";
   return "normal";
 }

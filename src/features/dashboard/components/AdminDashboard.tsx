@@ -49,7 +49,7 @@ export function AdminDashboard() {
       },
       {
         label: "Asistencia Hoy",
-        value: `${kpisHoy.asistenciaPorcentaje}%`,
+        value: kpisHoy.presentes,
         icon: UserCheck,
         color: "text-emerald-600 dark:text-emerald-300",
         bg: "bg-emerald-50 dark:bg-emerald-500/15",

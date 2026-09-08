@@ -19,7 +19,7 @@ import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
 import type { Conversacion } from "../types/chat.types";
 
-const API_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 interface ChatSidebarProps {
   conversaciones: Conversacion[];

@@ -32,11 +32,9 @@ interface ChatWindowProps {
   onNotificarEscribiendo: (id: number) => void;
   onEliminarConversacion: () => void;
   onAbrirConfiguracionGrupo: () => void;
-
   grabandoAudio: boolean;
   onSetGrabandoAudio: (grabando: boolean) => void;
   onCerrarPreviews: () => void;
-
   imagenPreview: string | null;
   onCerrarImagen: () => void;
   archivoPreview: Adjunto | null;
@@ -94,15 +92,15 @@ export function ChatWindow({
   }, [mensajes.length]);
 
   const handleCopiar = (t: string) => {
-    navigator.clipboard.writeText(t).catch(() => { });
+    navigator.clipboard.writeText(t).catch(() => {});
   };
 
   const scrollToMensaje = (id: number) => {
     const el = document.getElementById(`msg-${id}`);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("bg-yellow-500/10");
-      setTimeout(() => el.classList.remove("bg-yellow-500/10"), 2000);
+      el.classList.add("bg-blue-500/10");
+      setTimeout(() => el.classList.remove("bg-blue-500/10"), 2000);
     }
   };
 
@@ -112,10 +110,8 @@ export function ChatWindow({
 
     for (const file of Array.from(files)) {
       if (file.type.startsWith("video/")) continue;
-
       const esDocumento =
         !file.type.startsWith("image/") && !file.type.startsWith("audio/");
-
       if (esDocumento) {
         documentosASubir.push(file);
       } else {
@@ -126,7 +122,7 @@ export function ChatWindow({
           url: "",
           size: file.size,
           preview,
-          file: file,
+          file,
         });
       }
     }
@@ -139,7 +135,6 @@ export function ChatWindow({
             async (file) => await chatService.subirArchivo(file),
           ),
         );
-
         const todosLosAdjuntos = [
           ...nuevos,
           ...documentosSubidos.map((doc) => ({
@@ -149,7 +144,6 @@ export function ChatWindow({
             file: undefined,
           })),
         ];
-
         if (todosLosAdjuntos.length > 0) {
           setPreviewState((prev) => ({
             mostrar: true,
@@ -190,9 +184,8 @@ export function ChatWindow({
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
-      if (e.dataTransfer.files.length > 0) {
+      if (e.dataTransfer.files.length > 0)
         procesarArchivos(e.dataTransfer.files);
-      }
     },
     [procesarArchivos],
   );
@@ -208,14 +201,12 @@ export function ChatWindow({
   }, []);
 
   const handlePreviewEnviar = async () => {
-    // ✅ Bloqueo preventivo para adjuntos también
     const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
     if (subiendo || previewState.adjuntos.length === 0 || estaBloqueado) return;
 
     setSubiendo(true);
     try {
       const { chatService } = await import("../services/chat.service");
-
       const adjuntosSubidos = await Promise.all(
         previewState.adjuntos.map(async (adj) => {
           if (adj.url && adj.url.startsWith("/uploads/")) {
@@ -226,11 +217,7 @@ export function ChatWindow({
               size: Number(adj.size) || 0,
             };
           }
-
-          if (adj.file) {
-            return await chatService.subirArchivo(adj.file);
-          }
-
+          if (adj.file) return await chatService.subirArchivo(adj.file);
           const response = await fetch(adj.preview || adj.url);
           const blob = await response.blob();
           const file = new File([blob], adj.nombre, { type: adj.tipo });
@@ -239,7 +226,6 @@ export function ChatWindow({
       );
 
       onEnviarMensaje(previewState.texto, respondiendoA?.id, adjuntosSubidos);
-
       previewState.adjuntos.forEach((a) => {
         if (a.preview) URL.revokeObjectURL(a.preview);
       });
@@ -280,12 +266,12 @@ export function ChatWindow({
   };
 
   const conv = conversacion || conversacionVacia;
-
   const escribirEnCurso = conversacion
     ? (usuariosEscribiendo[conversacion.id] ?? [])
     : [];
   const mensajeFijado = mensajes.find((m) => m.fijado_en && !m.anulado);
   const nombreConv = conv.nombre ?? "Conversación";
+  const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
 
   const mensajesPorFecha: Record<string, Mensaje[]> = {};
   mensajes.forEach((m) => {
@@ -294,22 +280,19 @@ export function ChatWindow({
     mensajesPorFecha[key].push(m);
   });
 
-  // ✅ LÓGICA CONDICIONAL EXACTA: Solo bloquea si es chat con admin Y no tiene permiso
-  // Supervisores/Admins (esAdmin=true) o usuarios con permiso (tienePermisoAdmin=true) NUNCA se bloquean
-  const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
-
   if (!conversacion && mensajes.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-gray-100 dark:bg-[#222e35]">
+      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 dark:bg-[#0f172a] text-base font-sans">
         <div className="text-center max-w-md px-8">
-          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-gray-200 dark:bg-[#2a3942] flex items-center justify-center">
-            ...
+          <div className="w-64 h-64 mx-auto mb-8 rounded-full bg-blue-50 dark:bg-[#1e293b] flex items-center justify-center">
+            <Send className="w-24 h-24 text-[#004a99] dark:text-blue-500 opacity-50" />
           </div>
-          <h2 className="text-3xl font-light text-gray-800 dark:text-[#e9edef] mb-4">
+          <h2 className="text-3xl font-bold text-[#004a99] dark:text-white mb-4">
             Chat Empresarial
           </h2>
-          <p className="text-gray-500 dark:text-[#8696a0] text-sm leading-relaxed">
-            Envía mensajes, comparte documentos y colabora con tu equipo en tiempo real.
+          <p className="text-gray-500 dark:text-gray-400 text-base leading-relaxed">
+            Envía mensajes, comparte documentos y colabora con tu equipo en
+            tiempo real.
           </p>
         </div>
       </div>
@@ -317,8 +300,9 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-100 dark:bg-[#0b141a]">
-      <div className="flex items-center justify-between px-4 py-2 bg-white dark:bg-[#202c33] border-b border-slate-200 dark:border-[#2a3942] shrink-0">
+    <div className="flex-1 flex flex-col h-full bg-slate-50 dark:bg-[#0f172a] text-base font-sans overflow-hidden">
+      {/* Cabecera del Chat */}
+      <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#1e293b] border-b border-gray-200 dark:border-[#334155] shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
           {conv.url_foto ? (
             <img
@@ -328,7 +312,7 @@ export function ChatWindow({
                   : `${API_URL}${conv.url_foto}`
               }
               alt=""
-              className="w-10 h-10 rounded-full object-cover bg-slate-200 dark:bg-[#2a3942]"
+              className="w-10 h-10 rounded-full object-cover bg-gray-200 dark:bg-[#334155]"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
                 (
@@ -338,45 +322,55 @@ export function ChatWindow({
             />
           ) : null}
           <div
-            className={`w-10 h-10 rounded-full bg-slate-200 dark:bg-[#2a3942] flex items-center justify-center text-slate-500 dark:text-[#8696a0] font-semibold ${conv.url_foto ? "hidden" : ""}`}
+            className={`w-10 h-10 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white font-bold text-lg ${
+              conv.url_foto ? "hidden" : ""
+            }`}
           >
             {nombreConv[0]}
           </div>
           <div>
-            <h3 className="text-slate-800 dark:text-[#e9edef] text-base font-normal leading-tight">
+            <h3 className="text-gray-900 dark:text-white text-base font-bold leading-tight">
               {nombreConv}
             </h3>
-            <p className="text-slate-500 dark:text-[#8696a0] text-xs">
-              {escribirEnCurso.length > 0 ? "escribiendo..." : "en línea"}
+            <p className="text-gray-500 dark:text-gray-400 text-xs font-medium">
+              {escribirEnCurso.length > 0 ? (
+                <span className="text-emerald-600 dark:text-emerald-400 animate-pulse">
+                  escribiendo...
+                </span>
+              ) : (
+                "en línea"
+              )}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button className="p-2 hover:bg-slate-100 dark:hover:bg-[#2a3942] rounded-full">
-            <Search className="w-5 h-5 text-[#aebac1]" />
+          <button className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400">
+            <Search className="w-5 h-5" />
           </button>
           <button
             onClick={onEliminarConversacion}
-            className="p-2 hover:bg-slate-100 dark:hover:bg-[#2a3942] rounded-full"
+            className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
           >
-            <ChevronDown className="w-5 h-5 text-[#aebac1] rotate-90" />
+            <ChevronDown className="w-5 h-5 rotate-90" />
           </button>
         </div>
       </div>
 
+      {/* Mensaje Fijado */}
       {!previewState.mostrar && mensajeFijado && (
         <div
           onClick={() => scrollToMensaje(mensajeFijado.id)}
-          className="flex items-center gap-2 px-4 py-1.5 bg-[#1d282f] border-b border-[#2a3942] cursor-pointer hover:bg-[#253340] transition-colors shrink-0"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-[#1e293b]/80 border-b border-blue-100 dark:border-[#334155] cursor-pointer hover:bg-blue-100 dark:hover:bg-[#334155] transition-colors shrink-0"
         >
-          <Pin className="w-3.5 h-3.5 text-[#8696a0] shrink-0" />
-          <span className="text-[13px] text-[#e9edef] truncate flex-1">
+          <Pin className="w-3.5 h-3.5 text-[#004a99] dark:text-blue-400 shrink-0" />
+          <span className="text-sm text-gray-700 dark:text-gray-200 truncate flex-1 font-medium">
             {mensajeFijado.texto ?? "📎 Archivo adjunto"}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#8696a0] shrink-0" />
+          <ChevronDown className="w-3.5 h-3.5 text-[#004a99] dark:text-blue-400 shrink-0" />
         </div>
       )}
 
+      {/* Área de Mensajes o Preview */}
       {previewState.mostrar ? (
         <div className="flex-1 min-h-0">
           <AttachmentPreview
@@ -405,15 +399,16 @@ export function ChatWindow({
           />
         </div>
       ) : (
+        // ✅ RELATIVE PARA ANCLAR EL DROPZONE DEL INPUT
         <div
           ref={contenedorRef}
           onPaste={handlePaste}
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
-          className="custom-scrollbar flex-1 overflow-y-auto px-[6%] py-2 bg-slate-100 dark:bg-[#0b141a]"
+          className="custom-scrollbar relative flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
         >
           {cargandoMensajes && (
-            <div className="text-center text-[#8696a0] text-sm py-4">
+            <div className="text-center text-gray-500 dark:text-gray-400 text-sm py-4 font-medium">
               Cargando mensajes...
             </div>
           )}
@@ -428,9 +423,7 @@ export function ChatWindow({
                   esAdmin={esAdmin}
                   userId={userId}
                   onResponder={setRespondiendoA}
-                  onStartEdit={(id, t) => {
-                    setEditandoMensajeId(id);
-                  }}
+                  onStartEdit={(id) => setEditandoMensajeId(id)}
                   onBorrar={onBorrarMensaje}
                   onFijar={onFijarMensaje}
                   onToggleReaccion={onToggleReaccion}
@@ -442,12 +435,12 @@ export function ChatWindow({
             </div>
           ))}
           {escribirEnCurso.length > 0 && (
-            <div className="flex items-center gap-2 px-2 py-1.5 text-[#8696a0] text-[13px] italic">
+            <div className="flex items-center gap-2 px-2 py-2 text-emerald-600 dark:text-emerald-400 text-sm italic font-medium">
               <span className="flex gap-0.5">
                 {[0, 150, 300].map((d) => (
                   <span
                     key={d}
-                    className="w-1.5 h-1.5 bg-[#8696a0] rounded-full animate-bounce"
+                    className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce"
                     style={{ animationDelay: `${d}ms` }}
                   />
                 ))}
@@ -459,6 +452,7 @@ export function ChatWindow({
         </div>
       )}
 
+      {/* Input Area con Dropzone Integrado */}
       {!previewState.mostrar && (
         <ChatInput
           conversacionId={conv.id}
@@ -476,6 +470,8 @@ export function ChatWindow({
           onAgregarAdjuntos={handleAgregarAdjuntos}
           onEnviarAdjuntosPendientes={handlePreviewEnviar}
           fileInputRef={fileInputRef}
+          // ✅ CONEXIÓN CRÍTICA PARA EL DROPZONE
+          onDropFiles={procesarArchivos}
         />
       )}
 
@@ -493,45 +489,47 @@ export function ChatWindow({
         }}
       />
 
+      {/* Modal Imagen */}
       {imagenPreview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/80"
           onClick={onCerrarImagen}
         >
           <button
             onClick={onCerrarImagen}
-            className="absolute top-4 right-4 p-2 bg-[#2a3942] rounded-full hover:bg-[#3b4a54] z-10"
+            className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full z-10 transition-colors"
           >
-            <X className="w-5 h-5 text-white" />
+            <X className="w-6 h-6 text-white" />
           </button>
           <img
             src={imagenPreview}
             alt=""
-            className="max-w-[95vw] max-h-[95vh] object-contain rounded-lg"
+            className="max-w-[95vw] max-h-[95vh] object-contain rounded-lg shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
       )}
 
+      {/* Modal Archivo */}
       {archivoPreview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/80"
           onClick={onCerrarArchivo}
         >
           <div
-            className="bg-[#233138] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-[#2a3942] text-center"
+            className="bg-white dark:bg-[#1e293b] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-gray-200 dark:border-[#334155] text-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-[#8696a0] text-sm mb-4">
+            <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
               Este archivo no se puede previsualizar
             </p>
-            <p className="text-[#e9edef] text-sm mb-6 truncate">
+            <p className="text-gray-900 dark:text-white text-base font-bold mb-6 truncate">
               {archivoPreview.nombre}
             </p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={onCerrarArchivo}
-                className="px-4 py-2 bg-[#2a3942] hover:bg-[#3b4a54] text-[#e9edef] rounded-lg text-sm"
+                className="px-4 py-2 bg-gray-100 dark:bg-[#334155] hover:bg-gray-200 dark:hover:bg-[#475569] text-gray-700 dark:text-gray-200 rounded-lg text-sm font-semibold transition-colors"
               >
                 Cerrar
               </button>
@@ -542,7 +540,7 @@ export function ChatWindow({
                   l.download = archivoPreview.nombre;
                   l.click();
                 }}
-                className="px-4 py-2 bg-[#06cf9c] hover:bg-[#05b389] text-[#111b21] rounded-lg text-sm font-semibold"
+                className="px-4 py-2 bg-[#004a99] hover:bg-[#003a7a] text-white rounded-lg text-sm font-bold shadow-md transition-all"
               >
                 Descargar
               </button>
@@ -559,15 +557,24 @@ export function ChatWindow({
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background-color: rgba(134, 150, 160, 0.15);
+          background-color: rgba(0, 74, 153, 0.15);
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background-color: rgba(134, 150, 160, 0.3);
+          background-color: rgba(0, 74, 153, 0.3);
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: rgba(59, 130, 246, 0.2);
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background-color: rgba(59, 130, 246, 0.4);
         }
         .custom-scrollbar {
           scrollbar-width: thin;
-          scrollbar-color: rgba(134, 150, 160, 0.15) transparent;
+          scrollbar-color: rgba(0, 74, 153, 0.15) transparent;
+        }
+        .dark .custom-scrollbar {
+          scrollbar-color: rgba(59, 130, 246, 0.2) transparent;
         }
       `}</style>
     </div>

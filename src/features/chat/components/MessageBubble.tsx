@@ -165,19 +165,39 @@ export function MessageBubble({
     }
   };
 
+  // ✅ ESTILOS DE BURBUJA CON SOMBRA INTEGRADA (DROP-SHADOW)
+  const estilosBurbuja = esPropio
+    ? "bg-[#004a99] dark:bg-[#003a7a] text-white rounded-tr-none [filter:drop-shadow(0_4px_6px_rgba(0,74,153,0.25))]"
+    : "bg-white dark:bg-[#1e293b] text-gray-900 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-[#334155] [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.08))]";
+
+  const colorColaPropia = "border-l-[#004a99] dark:border-l-[#003a7a]";
+  const colorColaOtro = "border-r-white dark:border-r-[#1e293b]";
+
+  const colorNombre = "text-[#004a99] dark:text-blue-400";
+  const colorRespuesta =
+    "border-[#004a99] dark:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20";
+  const colorTextoRespuesta = "text-[#004a99] dark:text-blue-400 font-semibold";
+
+  // ✅ METADATOS: Color adaptativo según si es propio o ajeno
+  const colorMeta = esPropio
+    ? "text-white/70 dark:text-gray-300"
+    : "text-gray-500 dark:text-gray-400";
+
+  const colorCheck = "text-white dark:text-blue-300";
+
   if (mensaje.anulado) {
     return (
       <div
-        className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-0.5`}
+        className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-2`}
       >
         <div
-          className={`rounded-lg px-3 py-1.5 max-w-[70%] text-[13.5px] italic flex items-center gap-1.5 ${
+          className={`rounded-lg px-4 py-2 max-w-[70%] text-base italic flex items-center gap-2 ${
             esPropio
-              ? "bg-[#005c4b]/60 text-[#8696a0]"
-              : "bg-[#202c33]/60 text-[#8696a0]"
+              ? "bg-gray-300/50 dark:bg-[#1e293b]/50 text-gray-500"
+              : "bg-gray-100 dark:bg-[#1e293b]/30 text-gray-500"
           }`}
         >
-          <span className="text-[11px]">🚫</span>
+          <span className="text-sm">🚫</span>
           <span>Mensaje no disponible</span>
         </div>
       </div>
@@ -186,44 +206,47 @@ export function MessageBubble({
 
   return (
     <div
-      className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-0.5 group relative`}
+      className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-2 group relative`}
     >
       <div
         ref={bubbleRef}
-        className={`relative max-w-[65%] rounded-lg px-2.5 py-1 text-[14px] leading-[19px] shadow-sm ${
-          esPropio
-              ? "bg-emerald-700 dark:bg-[#005c4b] text-white dark:text-[#e9edef] rounded-tr-none"
-              : "bg-white dark:bg-[#202c33] text-slate-800 dark:text-[#e9edef] rounded-tl-none border border-slate-200 dark:border-transparent"
-        }`}
+        className={`relative max-w-[75%] rounded-xl px-3 py-2 text-[15px] leading-snug ${estilosBurbuja}`}
       >
+        {/* COLA DE LA BURBUJA */}
         <span
-          className={`absolute top-0 w-0 h-0 ${
+          className={`absolute top-0 w-0 h-0 border-b-[10px] border-b-transparent ${
             esPropio
-              ? "right-[-8px] border-b-[8px] border-b-transparent border-l-[8px] border-l-[#005c4b]"
-              : "left-[-8px] border-b-[8px] border-b-transparent border-r-[8px] border-r-[#202c33]"
+              ? `right-[-10px] border-l-[10px] ${colorColaPropia}`
+              : `left-[-10px] border-r-[10px] ${colorColaOtro}`
           }`}
         />
 
+        {/* NOMBRE DEL REMITENTE */}
         {!esPropio && (
-          <p className="text-[12.5px] font-semibold text-[#06cf9c] mb-0.5 leading-tight">
+          <p
+            className={`text-[11px] font-bold mb-1 leading-none ${colorNombre}`}
+          >
             {mensaje.remitente.usuario_detalle?.nombres}{" "}
             {mensaje.remitente.usuario_detalle?.apellidos}
           </p>
         )}
 
+        {/* CITA / RESPUESTA */}
         {mensaje.respuesta_a && (
-          <div className="bg-slate-100 dark:bg-black/20 rounded px-2 py-1 mb-1 border-l-[3px] border-[#06cf9c] cursor-pointer">
+          <div
+            className={`rounded-lg px-3 py-2 mb-2 border-l-[3px] cursor-pointer hover:opacity-90 transition-opacity ${colorRespuesta}`}
+          >
             {respuestaEliminada ? (
-              <p className="text-[12px] text-slate-500 dark:text-[#8696a0] italic flex items-center gap-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 italic flex items-center gap-1">
                 <span className="text-[10px]">🚫</span> Mensaje no disponible
               </p>
             ) : (
               <>
-                <p className="text-[12px] text-[#06cf9c] font-semibold leading-tight">
+                <p className={`text-xs leading-tight ${colorTextoRespuesta}`}>
                   {mensaje.respuesta_a.remitente.usuario_detalle?.nombres}{" "}
                   {mensaje.respuesta_a.remitente.usuario_detalle?.apellidos}
                 </p>
-                <p className="text-[12px] text-slate-500 dark:text-[#8696a0] truncate leading-tight">
+                <p className="text-xs text-gray-600 dark:text-gray-400 truncate leading-tight mt-0.5">
                   {mensaje.respuesta_a.texto ?? "📎 Archivo"}
                 </p>
               </>
@@ -231,106 +254,102 @@ export function MessageBubble({
           </div>
         )}
 
-        {mensaje.texto && (
-          <p className="whitespace-pre-wrap break-words">
-            <span
-              dangerouslySetInnerHTML={{
-                __html: parseEmoji(textoLimpio).replace(/\n/g, "<br/>"),
-              }}
-            />
-            <span className="float-right mt-[3px] ml-2 inline-flex items-center gap-1 whitespace-nowrap select-none">
-              {mensaje.editado && (
-                <span className="text-[10px] text-[#8696a0]/70 italic">
-                  editado
-                </span>
-              )}
-              {mensaje.fijado_en && (
-                <Pin className="w-2.5 h-2.5 text-yellow-500/70" />
-              )}
-              <span className="text-[10.5px] text-[#8696a0]/80">{hora}</span>
-              {esPropio && (
-                <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb]" />
-              )}
-            </span>
-          </p>
-        )}
+        {/* ✅ CONTENIDO PRINCIPAL: FLEX COLUMN PARA ALINEAR HORA ABAJO */}
+        <div className="flex flex-col gap-1">
+          {/* TEXTO DEL MENSAJE */}
+          {mensaje.texto && (
+            <p className="whitespace-pre-wrap break-words pr-14">
+              <span
+                dangerouslySetInnerHTML={{
+                  __html: parseEmoji(textoLimpio).replace(/\n/g, "<br/>"),
+                }}
+              />
+            </p>
+          )}
 
-        {(mensaje.adjuntos ?? []).map((adj) => {
-          const esImagen = adj.tipo.startsWith("image/");
-          const esAudio = adj.tipo.startsWith("audio/");
-          const infoDoc = !esImagen && !esAudio ? getIconoTipo(adj.tipo) : null;
+          {/* ADJUNTOS (IMÁGENES, AUDIOS, DOCS) */}
+          {(mensaje.adjuntos ?? []).map((adj) => {
+            const esImagen = adj.tipo.startsWith("image/");
+            const esAudio = adj.tipo.startsWith("audio/");
+            const infoDoc =
+              !esImagen && !esAudio ? getIconoTipo(adj.tipo) : null;
 
-          return (
-            <div key={adj.id} className="mt-1">
-              {esImagen ? (
-                <img
-                  src={getFullUrl(adj.url)}
-                  alt={adj.nombre}
-                  className="rounded-md max-w-[250px] cursor-pointer hover:opacity-90"
-                  onClick={() => onPreviewImage(getFullUrl(adj.url))}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      "/uploads/images/perfildefault.png";
-                  }}
-                />
-              ) : esAudio ? (
-                <AudioPlayer
-                  url={getFullUrl(adj.url)}
-                  esPropio={esPropio}
-                  fotoRemitente={fotoRemitente}
-                />
-              ) : (
-                infoDoc && (
-                  <div
-                    className="flex items-center gap-2.5 bg-slate-100 dark:bg-black/20 rounded-md p-2.5 max-w-[250px] cursor-pointer hover:bg-slate-200 dark:hover:bg-black/30 transition-colors"
-                    onClick={() => window.open(getUrlVisor(adj), "_blank")}
-                  >
-                    <div
-                      className={`w-10 h-10 flex items-center justify-center ${infoDoc.color} rounded-lg shrink-0 text-lg`}
-                    >
-                      {infoDoc.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-slate-800 dark:text-[#e9edef] truncate">
-                        {adj.nombre}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-[#8696a0]">
-                        {infoDoc.label}
-                        {adj.size ? ` · ${formatFileSize(adj.size)}` : ""}
-                      </p>
-                    </div>
-                    <button
-                      onClick={(e) => handleDescargar(e, adj)}
-                      className="shrink-0 p-1 hover:bg-white/10 rounded-full"
-                      title="Descargar"
-                    >
-                      <Download className="w-4 h-4 text-[#8696a0]" />
-                    </button>
+            return (
+              <div key={adj.id} className="mt-1 first:mt-0">
+                {esImagen ? (
+                  <div className="rounded-lg overflow-hidden border border-black/10 dark:border-white/5 shadow-sm">
+                    <img
+                      src={getFullUrl(adj.url)}
+                      alt={adj.nombre}
+                      className="w-full h-auto max-h-[400px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
+                      onClick={() => onPreviewImage(getFullUrl(adj.url))}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          "/uploads/images/perfildefault.png";
+                      }}
+                    />
                   </div>
-                )
-              )}
-            </div>
-          );
-        })}
+                ) : esAudio ? (
+                  <AudioPlayer
+                    url={getFullUrl(adj.url)}
+                    esPropio={esPropio}
+                    fotoRemitente={fotoRemitente}
+                  />
+                ) : (
+                  infoDoc && (
+                    <div
+                      className="flex items-center gap-3 bg-black/5 dark:bg-white/5 rounded-lg p-3 cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 transition-colors border border-black/5 dark:border-white/5"
+                      onClick={() => window.open(getUrlVisor(adj), "_blank")}
+                    >
+                      <div
+                        className={`w-10 h-10 flex items-center justify-center ${infoDoc.color} rounded-lg shrink-0 text-lg shadow-sm`}
+                      >
+                        {infoDoc.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                          {adj.nombre}
+                        </p>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                          {infoDoc.label}
+                          {adj.size ? ` · ${formatFileSize(adj.size)}` : ""}
+                        </p>
+                      </div>
+                      <button
+                        onClick={(e) => handleDescargar(e, adj)}
+                        className="shrink-0 p-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors"
+                        title="Descargar"
+                      >
+                        <Download className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            );
+          })}
 
-        {!mensaje.texto && (
-          <div className="flex items-center justify-end gap-1 mt-0.5">
+          {/* ✅ METADATOS: SIEMPRE ABAJO Y A LA DERECHA */}
+          <div
+            className={`flex items-center justify-end gap-1 select-none mt-0.5 ${colorMeta}`}
+          >
             {mensaje.editado && (
-              <span className="text-[10px] text-[#8696a0]/70 italic">
-                editado
-              </span>
+              <span className="text-[10px] italic opacity-70">editado</span>
             )}
             {mensaje.fijado_en && (
-              <Pin className="w-2.5 h-2.5 text-yellow-500/70" />
+              <Pin className="w-3 h-3 text-yellow-400/80" />
             )}
-            <span className="text-[10.5px] text-[#8696a0]/80">{hora}</span>
-            {esPropio && <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb]" />}
+            <span className="text-[11px] font-medium tabular-nums opacity-90">
+              {hora}
+            </span>
+            {esPropio && <CheckCheck className={`w-3.5 h-3.5 ${colorCheck}`} />}
           </div>
-        )}
+        </div>
 
+        {/* REACCIONES */}
         {Object.keys(reaccionesAgrupadas).length > 0 && (
           <div
-            className={`absolute -bottom-3 flex gap-0.5 ${esPropio ? "right-1" : "left-1"}`}
+            className={`absolute -bottom-3 flex gap-1 z-10 ${esPropio ? "right-2" : "left-2"}`}
           >
             {Object.entries(reaccionesAgrupadas).map(([emoji, ids]) => (
               <button
@@ -342,39 +361,38 @@ export function MessageBubble({
                     ids.map(Number).includes(userId),
                   )
                 }
-                className={`flex items-center gap-0.5 px-1 py-0 rounded-full text-[11px] border shadow-sm ${
+                className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border shadow-sm backdrop-blur-sm transition-all hover:scale-105 ${
                   ids.map(Number).includes(userId)
-                    ? "bg-[#06cf9c]/20 border-[#06cf9c]/40"
-                    : "bg-slate-100 dark:bg-[#2a3942] border-slate-200 dark:border-[#3b4a54]"
+                    ? "bg-[#004a99]/20 border-[#004a99]/40 text-[#004a99] dark:bg-blue-500/20 dark:border-blue-400/40 dark:text-blue-300"
+                    : "bg-white/80 dark:bg-[#1e293b]/80 border-gray-200 dark:border-[#334155] text-gray-600 dark:text-gray-300"
                 }`}
               >
                 <span>{emoji}</span>
                 {ids.length > 1 && (
-                  <span className="text-[#8696a0] text-[10px]">
-                    {ids.length}
-                  </span>
+                  <span className="text-[10px] font-bold">{ids.length}</span>
                 )}
               </button>
             ))}
           </div>
         )}
 
+        {/* MENÚ DE TRES PUNTOS */}
         <div
           ref={menuRef}
-          className={`absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity z-10 ${
-            esPropio ? "left-[-24px]" : "right-[-24px]"
+          className={`absolute top-1 opacity-0 group-hover:opacity-100 transition-opacity z-20 ${
+            esPropio ? "left-[-28px]" : "right-[-28px]"
           }`}
         >
           <button
             onClick={toggleMenu}
-            className="p-0.5 hover:bg-[#2a3942] rounded-full"
+            className="p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors"
           >
-            <ChevronDown className="w-4 h-4 text-[#8696a0]" />
+            <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           </button>
 
           {mostrarMenu && (
             <div
-              className="fixed z-50 bg-[#233138] rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.5)] border border-[#2a3942]/60 w-[240px] overflow-hidden py-1.5"
+              className="fixed z-50 bg-white dark:bg-[#1e293b] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-gray-200 dark:border-[#334155] w-[240px] overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150"
               style={menuPos}
             >
               <button
@@ -382,31 +400,34 @@ export function MessageBubble({
                   onResponder(mensaje);
                   setMostrarMenu(false);
                 }}
-                className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
               >
-                <Reply className="w-[18px] h-[18px] text-[#8696a0]" /> Responder
+                <Reply className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                Responder
               </button>
               <button
                 onClick={() => {
                   onCopiar(mensaje.texto ?? "");
                   setMostrarMenu(false);
                 }}
-                className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
               >
-                <Copy className="w-[18px] h-[18px] text-[#8696a0]" /> Copiar
+                <Copy className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                Copiar
               </button>
               <button
                 onClick={() => setMostrarMenu(false)}
-                className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
               >
-                <Smile className="w-[18px] h-[18px] text-[#8696a0]" />{" "}
+                <Smile className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
                 Reaccionar
               </button>
               <button
                 onClick={() => setMostrarMenu(false)}
-                className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
               >
-                <Share2 className="w-[18px] h-[18px] text-[#8696a0]" /> Reenviar
+                <Share2 className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                Reenviar
               </button>
 
               {(esPropio || esAdmin) && (
@@ -415,9 +436,9 @@ export function MessageBubble({
                     onFijar(mensaje.id, !mensaje.fijado_en);
                     setMostrarMenu(false);
                   }}
-                  className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
-                  <Pin className="w-[18px] h-[18px] text-[#8696a0]" />{" "}
+                  <Pin className="w-4 h-4 text-[#004a99] dark:text-blue-400" />
                   {mensaje.fijado_en ? "Desfijar" : "Fijar"}
                 </button>
               )}
@@ -428,10 +449,15 @@ export function MessageBubble({
                     onStartEdit(mensaje.id, mensaje.texto ?? "");
                     setMostrarMenu(false);
                   }}
-                  className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-[#e9edef] hover:bg-[#2a3942] w-full"
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
-                  <Pencil className="w-[18px] h-[18px] text-[#8696a0]" /> Editar
+                  <Pencil className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                  Editar
                 </button>
+              )}
+
+              {(esPropio || esAdmin) && (
+                <div className="h-px bg-gray-200 dark:bg-[#334155] my-1" />
               )}
 
               {(esPropio || esAdmin) && (
@@ -440,9 +466,9 @@ export function MessageBubble({
                     onBorrar(mensaje.id, esAdmin);
                     setMostrarMenu(false);
                   }}
-                  className="flex items-center gap-4 px-4 py-2.5 text-[16px] text-red-400 hover:bg-[#2a3942] w-full"
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 w-full transition-colors"
                 >
-                  <Trash2 className="w-[18px] h-[18px]" /> Eliminar
+                  <Trash2 className="w-4 h-4" /> Eliminar
                 </button>
               )}
             </div>

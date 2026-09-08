@@ -96,19 +96,37 @@ export function AudioPlayer({
     return `${m}:${sec.toString().padStart(2, "0")}`;
   };
 
+  // ✅ Colores heredados de la burbuja padre, sin fondo verde fijo
+  const colorBoton = esPropio
+    ? "bg-white/90 hover:bg-white text-[#004a99]"
+    : "bg-[#004a99] hover:bg-[#003a7a] text-white dark:bg-blue-500 dark:hover:bg-blue-600";
+  const colorBarraActiva = esPropio
+    ? "bg-white"
+    : "bg-[#004a99] dark:bg-blue-400";
+  const colorBarraInactiva = esPropio
+    ? "bg-white/30"
+    : "bg-gray-300 dark:bg-gray-600";
+  const colorTexto = esPropio
+    ? "text-white/70"
+    : "text-gray-500 dark:text-gray-400";
+  const colorAvatarFallback = esPropio
+    ? "bg-white/20"
+    : "bg-gray-100 dark:bg-[#2a3942]";
+  const colorMicFallback = esPropio
+    ? "text-white"
+    : "text-[#004a99] dark:text-blue-400";
+
   return (
-    <div
-      className={`flex items-center gap-2 rounded-xl px-3 py-2 min-w-[220px] max-w-[280px] ${esPropio ? "bg-emerald-700 dark:bg-[#005c4b]" : "bg-white dark:bg-[#1f2c34] border border-slate-200 dark:border-transparent"}`}
-    >
+    <div className="flex items-center gap-2 rounded-xl px-1 py-1 min-w-[220px] max-w-[280px]">
       <audio ref={audioRef} src={getFullUrl(url)} preload="metadata" />
       <button
         onClick={togglePlay}
-        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-[#06cf9c] hover:bg-[#05b389] transition-colors"
+        className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-colors ${colorBoton}`}
       >
         {reproduciendo ? (
-          <Pause className="w-4 h-4 text-slate-900 dark:text-[#111b21]" />
+          <Pause className="w-4 h-4" />
         ) : (
-          <Play className="w-4 h-4 text-slate-900 dark:text-[#111b21] ml-0.5" />
+          <Play className="w-4 h-4 ml-0.5" />
         )}
       </button>
       <div className="flex-1 flex flex-col gap-0.5">
@@ -118,17 +136,17 @@ export function AudioPlayer({
             return (
               <div
                 key={i}
-                className={`w-[3px] rounded-full transition-colors ${activo ? "bg-[#06cf9c]" : "bg-[#8696a0]/40"}`}
+                className={`w-[3px] rounded-full transition-colors ${activo ? colorBarraActiva : colorBarraInactiva}`}
                 style={{ height: `${Math.max(h * 100, 15)}%` }}
               />
             );
           })}
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-slate-500 dark:text-[#8696a0]">
+          <span className={`text-[10px] ${colorTexto}`}>
             {formatTime(tiempoActual)}
           </span>
-          <span className="text-[10px] text-slate-500 dark:text-[#8696a0]">
+          <span className={`text-[10px] ${colorTexto}`}>
             {formatTime(duracion)}
           </span>
         </div>
@@ -144,8 +162,10 @@ export function AudioPlayer({
           }}
         />
       ) : (
-        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-[#2a3942] flex items-center justify-center shrink-0">
-          <Mic className="w-3.5 h-3.5 text-[#06cf9c]" />
+        <div
+          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${colorAvatarFallback}`}
+        >
+          <Mic className={`w-3.5 h-3.5 ${colorMicFallback}`} />
         </div>
       )}
     </div>

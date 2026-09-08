@@ -71,15 +71,22 @@ export function TareaCard({
 
   const isOwner = String(tarea.asignadoA?.id) === String(currentUserId);
   const isCreator = String(tarea.idCreador) === String(currentUserId);
-  const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(
-    tarea.estado,
-  );
-  const canReview = esJefe && tarea.estado === "En Revisión";
-  const puedeCancelar =
-    tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
 
-  const puedeEditar = esJefe || (isCreator && tarea.estado !== "Completada");
-  const puedeEliminar = esJefe;
+  // Determinar si la tarea la asignó un Administrador
+  // (Asumiendo que si la tarea la creó un Admin o el creador no es el supervisor actual ni un empleado común)
+  const fueAsignadaPorAdmin = !isCreator && !esAdmin;
+
+  // Lógica de Permisos solicitada
+  const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
+  const canReview = esJefe && tarea.estado === "En Revisión" && isCreator;
+
+  // Si es Supervisor y la tarea se la asignó un Admin, actúa como un Empleado Normal:
+  // Solo puede ver (Iniciar, Entregar/Completar y Cancelar).
+  const esSupervisorComoEmpleado = esSupervisor && isOwner && fueAsignadaPorAdmin;
+
+  const puedeEditar = esAdmin || (esSupervisor && isCreator);
+  const puedeEliminar = esAdmin || (esSupervisor && isCreator);
+  const puedeCancelar = (esJefe || isOwner) && tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
 
   const accentColor = ESTADO_STYLES[tarea.estado].accent;
 
@@ -132,6 +139,7 @@ export function TareaCard({
 
         <div className="mt-auto border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex flex-wrap gap-2">
+            {/* Botón Ver */}
             <Button
               variant="outline"
               size="sm"
@@ -141,6 +149,7 @@ export function TareaCard({
               <Eye size={14} /> Ver
             </Button>
 
+            {/* Solo si es Admin o si es Supervisor creador de la tarea */}
             {puedeEditar && (
               <Button
                 variant="outline"
@@ -153,6 +162,7 @@ export function TareaCard({
               </Button>
             )}
 
+            {/* Iniciar Tarea (Empleado o Supervisor asignado) */}
             {isOwner && canWork && tarea.estado === "Pendiente" && (
               <Button
                 size="icon"
@@ -163,6 +173,8 @@ export function TareaCard({
                 <PlayCircle size={14} />
               </Button>
             )}
+
+            {/* Entregar Tarea (Empleado o Supervisor asignado) */}
             {isOwner && canWork && (
               <Button
                 size="icon"
@@ -173,6 +185,8 @@ export function TareaCard({
                 <FileUp size={14} />
               </Button>
             )}
+
+            {/* Revisar Tarea (Solo si fue creada por el supervisor/admin) */}
             {canReview && (
               <Button
                 size="icon"
@@ -184,7 +198,8 @@ export function TareaCard({
               </Button>
             )}
 
-            {(esJefe || isOwner) && puedeCancelar && (
+            {/* Cancelar Tarea */}
+            {puedeCancelar && (
               <Button
                 variant="outline"
                 size="icon"
@@ -196,6 +211,7 @@ export function TareaCard({
               </Button>
             )}
 
+            {/* Eliminar Tarea (Oculto para supervisores si la tarea es de Admin) */}
             {puedeEliminar && (
               <Button
                 variant="outline"

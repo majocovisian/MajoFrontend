@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import DOMPurify from "dompurify";
 import { format } from "date-fns";
 import twemoji from "twemoji";
@@ -64,11 +65,17 @@ export function MessageBubble({
     {},
   );
   const menuRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        !(dropdownRef.current && dropdownRef.current.contains(target))
+      ) {
         setMostrarMenu(false);
       }
     };
@@ -391,11 +398,13 @@ export function MessageBubble({
             <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           </button>
 
-          {mostrarMenu && (
-            <div
-              className="fixed z-50 bg-white dark:bg-[#1e293b] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-gray-200 dark:border-[#334155] w-[240px] overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150"
-              style={menuPos}
-            >
+          {mostrarMenu &&
+            createPortal(
+              <div
+                ref={dropdownRef}
+                className="fixed z-50 bg-white dark:bg-[#1e293b] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-gray-200 dark:border-[#334155] w-[240px] overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150"
+                style={menuPos}
+              >
               <button
                 onClick={() => {
                   onResponder(mensaje);
@@ -472,8 +481,9 @@ export function MessageBubble({
                   <Trash2 className="w-4 h-4" /> Eliminar
                 </button>
               )}
-            </div>
-          )}
+              </div>,
+              document.body,
+            )}
         </div>
       </div>
     </div>

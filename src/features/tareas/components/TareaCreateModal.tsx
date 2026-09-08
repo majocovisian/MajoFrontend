@@ -92,10 +92,12 @@ export function TareaCreateModal({
           editingTask.fechaVencimiento &&
           editingTask.fechaVencimiento !== "Sin vencimiento"
         ) {
-          const soloFecha = editingTask.fechaVencimiento.split(" ")[0];
-          const parts = soloFecha.split("/");
-          if (parts.length === 3) {
-            fechaFormateada = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          const match = editingTask.fechaVencimiento.match(
+            /(\d{2})\/(\d{2})\/(\d{4})/,
+          );
+          if (match) {
+            const [, dia, mes, anio] = match;
+            fechaFormateada = `${anio}-${mes}-${dia}`;
           }
         }
         setForm({

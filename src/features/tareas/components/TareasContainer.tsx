@@ -40,7 +40,7 @@ const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
 ];
 
 const BASE_BACKEND = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api"
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
 ).replace(/\/api$/, "");
 
 function construirUrlFoto(urlFotoPerfil?: string | null): string | null {
@@ -167,36 +167,50 @@ export function TareasContainer() {
 
   const activeBoardTasks = React.useMemo(() => {
     if (role === "supervisor" || role === "admin") {
+      // 1. Si el supervisor/admin seleccionó ver la bandeja de un empleado en específico
       if (viewingEmployee) {
         return tareas.filter(
-          (tarea) => String(tarea.asignadoA?.id) === String(viewingEmployee.id),
+          (tarea) => String(tarea.asignadoA?.id) === String(viewingEmployee.id)
         );
       }
+
       if (role === "supervisor") {
+        // 2. Vista "Mi Equipo"
         if (mainTab === "equipo") {
           if (teamSubTab === "tareas") {
             const teamIds = equipoVisible.map((e) => String(e.id));
-            return tareas.filter(
-              (tarea) =>
-                tarea.asignadoA && teamIds.includes(String(tarea.asignadoA.id)),
-            );
+
+            return tareas.filter((tarea) => {
+              const idAsignado = tarea.asignadoA?.id ? String(tarea.asignadoA.id) : null;
+              const idCreador = tarea.idCreador ? String(tarea.idCreador) : null;
+              const idUsuarioActual = String(personaActual.id);
+
+              const asignadoEnEquipo = idAsignado !== null && teamIds.includes(idAsignado);
+              const creadaPorSupervisor = idCreador === idUsuarioActual;
+              const asignadaASupervisor = idAsignado === idUsuarioActual;
+
+              // Incluye tareas asignadas al equipo, creadas por el supervisor o asignadas a él
+              return asignadoEnEquipo || creadaPorSupervisor || asignadaASupervisor;
+            });
           }
-          return [];
+          return []; // Si está en la pestaña "directorio", el tablero no muestra tarjetas
         }
+
+        // 3. Vista "Mis Tareas" (únicamente tareas donde el supervisor es el asignado)
         if (mainTab === "personal") {
           return tareas.filter(
-            (tarea) => String(tarea.asignadoA?.id) === String(personaActual.id),
+            (tarea) => String(tarea.asignadoA?.id) === String(personaActual.id)
           );
         }
       }
+
       if (role === "admin") {
-        if (adminSubTab === "todos") {
-          return tareas;
-        }
+        if (adminSubTab === "todos") return tareas;
         return [];
       }
       return [];
     }
+
     return tareasVisibles;
   }, [
     role,
@@ -209,7 +223,6 @@ export function TareasContainer() {
     equipoVisible,
     personaActual.id,
   ]);
-
   const filteredTasks = React.useMemo(
     () =>
       activeFilter === "Todas"

@@ -117,6 +117,7 @@ export function useChatSocket({
     // Crear nueva instancia siempre para evitar compartir estado entre pestañas
     const socket = io(`${SOCKET_URL}/chat`, {
       transports: ["websocket", "polling"],
+      path: "/socket.io",
       withCredentials: false,
       reconnection: true,
       reconnectionDelay: 1000,

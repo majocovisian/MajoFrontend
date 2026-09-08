@@ -40,7 +40,7 @@ const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
 ];
 
 const BASE_BACKEND = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api"
 ).replace(/\/api$/, "");
 
 function construirUrlFoto(urlFotoPerfil?: string | null): string | null {

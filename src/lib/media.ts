@@ -3,8 +3,10 @@
 // El backend sirve los archivos estáticos en el puerto 3000
 // (independiente del puerto del frontend, que corre en 3001).
 const API_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL)?.replace(/\/api\/?$/, "") ||
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/api\/?$/, "") ||
   "http://localhost:3000";
+const DEFAULT_AVATAR_PATH = "/uploads/images/perfildefault.png";
+const DEFAULT_AVATAR_URL = "/images/perfildefault.png";
 
 export function getApiOrigin(): string {
   return API_BASE_URL;
@@ -21,6 +23,7 @@ export function getAvatarUrl(path?: string | null): string | null {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
   const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (normalized === DEFAULT_AVATAR_PATH) return DEFAULT_AVATAR_URL;
   return `${API_BASE_URL}${normalized}`;
 }
 

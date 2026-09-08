@@ -19,6 +19,7 @@ import {
 import type { Mensaje, Adjunto } from "../types/chat.types";
 import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
+import { getAvatarUrl } from "@/lib/media";
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
 
@@ -285,7 +286,7 @@ export function MessageBubble({
                       onClick={() => onPreviewImage(getFullUrl(adj.url))}
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
-                          "/uploads/images/perfildefault.png";
+                          getAvatarUrl("/uploads/images/perfildefault.png") ?? "";
                       }}
                     />
                   </div>

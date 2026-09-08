@@ -10,7 +10,9 @@ export function useNotificacionNoticias(usuarioId: string | null) {
     useEffect(() => {
         if (!usuarioId) return;
 
-        const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+        const API_URL = (
+            process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:3000"
+        ).replace(/\/+$/, "");
 
         // Conectar al namespace de notificaciones
         const socket: Socket = io(`${API_URL}/notificaciones`, {

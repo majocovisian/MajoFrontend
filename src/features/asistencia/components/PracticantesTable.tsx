@@ -4,6 +4,9 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { RegistroAsistencia } from "../hooks/useAsistenciaReporte"; // Asumiendo que reutilizas el tipo o creas uno nuevo
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 interface Props {
   registros: RegistroAsistencia[]; // Debe incluir campos como horaEntrada, inicioBreak, finBreak, etc.
@@ -41,11 +44,22 @@ const fmtHM = (min: number) => {
 };
 
 export function PracticantesTable({ registros, loading }: Props) {
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const totalPages = Math.max(1, Math.ceil(registros.length / PAGE_SIZE));
+  const pageRegistros = registros.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [registros]);
+
   return (
     <Card className="shadow-md rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#0b1120] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-100 dark:border-white/5">
+          <thead className="border-b border-slate-100 bg-slate-50/50 dark:border-white/5 dark:bg-white/2">
             <tr className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="px-6 py-4 w-[30%]">PRACTICANTE</th>
               <th className="px-4 py-4 text-center w-[15%]">ESTADO</th>
@@ -81,10 +95,10 @@ export function PracticantesTable({ registros, loading }: Props) {
                 </td>
               </tr>
             ) : (
-              registros.map((r, i) => (
+              pageRegistros.map((r, i) => (
                 <tr
                   key={r.id || i}
-                  className="group hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+                  className="group transition-colors hover:bg-slate-50 dark:hover:bg-white/3"
                 >
                   {/* NOMBRE */}
                   <td className="px-6 py-4">
@@ -94,7 +108,7 @@ export function PracticantesTable({ registros, loading }: Props) {
                         {r.foto && (
                           <AvatarImage src={r.foto} alt={r.empleadoNombre} />
                         )}
-                        <AvatarFallback className="text-[10px] font-bold bg-gradient-to-br from-[#0061bd]/10 to-[#004a99]/10 dark:from-[#0061bd]/20 dark:to-[#004a99]/20 text-[#0061bd] dark:text-[#38bdf8]">
+                        <AvatarFallback className="bg-linear-to-br from-[#0061bd]/10 to-[#004a99]/10 text-[10px] font-bold text-[#0061bd] dark:from-[#0061bd]/20 dark:to-[#004a99]/20 dark:text-[#38bdf8]">
                           {/* ✅ CAMBIO: r.nombre por r.empleadoNombre */}
                           {iniciales(r.empleadoNombre)}
                         </AvatarFallback>
@@ -155,6 +169,13 @@ export function PracticantesTable({ registros, loading }: Props) {
           </tbody>
         </table>
       </div>
+      <TablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={registros.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
     </Card>
   );
 }

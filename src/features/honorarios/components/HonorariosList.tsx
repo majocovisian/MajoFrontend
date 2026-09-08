@@ -20,7 +20,7 @@ import { honorariosService } from "../services/honorariosService";
 import type { ReciboHonorarios } from "../services/honorariosService";
 
 const BACKEND_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace("/api", "") ||
   "http://localhost:3000";
 
 interface Props {

@@ -20,6 +20,9 @@ import type {
   ModoReporte,
 } from "../hooks/useAsistenciaReporte";
 import { useState } from "react";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 interface Props {
   registros: RegistroAsistencia[];
@@ -33,13 +36,13 @@ interface Props {
 const estadoBadge = (estado: RegistroAsistencia["estado"]): string => {
   switch (estado) {
     case "puntual":
-      return "bg-green-100/50 text-green-700";
+      return "bg-green-100/50 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-300";
     case "tardanza":
-      return "bg-amber-100/50 text-amber-700";
+      return "bg-amber-100/50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300";
     case "ausente":
-      return "bg-destructive/10 text-destructive";
+      return "bg-destructive/10 text-destructive dark:bg-rose-500/15 dark:text-rose-300";
     default:
-      return "bg-slate-100 text-slate-500";
+      return "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400";
   }
 };
 
@@ -76,6 +79,16 @@ export function AsistenciaTable({
   const [hora, setHora] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(registros.length / PAGE_SIZE));
+  const pageRegistros = registros.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [registros]);
 
   const abrirEdicion = (r: RegistroAsistencia) => {
     setHora(r.horaEntrada ?? "");
@@ -102,16 +115,16 @@ export function AsistenciaTable({
 
   // Baño: arranca en 20:00 y disminuye con el uso (cerrado + turno activo en vivo)
   const banoInfo = (r: RegistroAsistencia) => {
-    const activoSeg = r.banoActivo ? r.banoActivoSeg + tick : r.banoActivoSeg;
-    const usado = r.banoUsadoMin * 60 + activoSeg;
-    const total = r.banoLimiteMin * 60;
+    const activoSeg = (r.banoActivoSeg ?? 0) + (r.banoActivo ? tick : 0);
+    const usado = (r.banoUsadoMin ?? 0) * 60 + activoSeg;
+    const total = (r.banoLimiteMin ?? 0) * 60;
     return { restante: Math.max(0, total - usado), excedido: usado > total };
   };
 
   const colCount = canEdit ? 10 : 9;
 
   return (
-    <Card className="shadow-md rounded-md border border-slate-200 overflow-hidden">
+    <Card className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="bg-card border-b border-border/50 sticky top-0 z-10">
@@ -138,12 +151,12 @@ export function AsistenciaTable({
                 <tr key={i}>
                   <td className="px-8 py-3.5">
                     <div className="flex items-center gap-4">
-                      <div className="h-9 w-9 rounded-full bg-slate-200 animate-pulse" />
-                      <div className="h-4 w-40 bg-slate-200 animate-pulse rounded" />
+                      <div className="h-9 w-9 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
+                      <div className="h-4 w-40 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
                     </div>
                   </td>
                   <td colSpan={colCount - 1} className="px-4 py-3.5">
-                    <div className="h-4 w-full bg-slate-100 animate-pulse rounded" />
+                    <div className="h-4 w-full animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
                   </td>
                 </tr>
               ))
@@ -163,7 +176,7 @@ export function AsistenciaTable({
                 </td>
               </tr>
             ) : (
-              registros.map((r, i) => {
+              pageRegistros.map((r, i) => {
                 const bano = banoInfo(r);
                 return (
                   <tr
@@ -237,7 +250,7 @@ export function AsistenciaTable({
                           size="icon"
                           disabled={!r.registroId}
                           onClick={() => abrirEdicion(r)}
-                          className="h-8 w-8 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-slate-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="h-8 w-8 cursor-pointer rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sky-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-slate-800"
                           title="Editar hora de entrada"
                         >
                           <Pencil size={15} />
@@ -251,6 +264,13 @@ export function AsistenciaTable({
           </tbody>
         </table>
       </div>
+      <TablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={registros.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
 
       {/* MODAL EDITAR ENTRADA */}
       <Dialog

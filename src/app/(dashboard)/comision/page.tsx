@@ -23,9 +23,9 @@ export default function ComisionPage() {
     );
   }
   return (
-    <div className="relative w-full min-h-full bg-white">
-      <div className="absolute top-0 left-0 w-full h-75 bg-white z-0" />
-      <div className="absolute top-75 left-0 w-full h-full bg-white z-0" />
+    <div className="relative min-h-full w-full bg-white dark:bg-slate-950">
+      <div className="absolute left-0 top-0 z-0 h-75 w-full bg-white dark:bg-slate-950" />
+      <div className="absolute left-0 top-75 z-0 h-full w-full bg-white dark:bg-slate-950" />
 
       <ComisionContainer />
     </div>

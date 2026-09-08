@@ -11,6 +11,7 @@ import type { LayoutRole, LayoutUser } from "../types/layout.types";
 import type { AuthUser } from "@/types/auth.types";
 import { authService } from "@/features/auth/services/authService";
 import { withCacheBuster } from "@/lib/imageCacheBuster";
+import { getAvatarUrl } from "@/lib/media";
 import {
   DEFAULT_LAYOUT_ROLE,
   DEFAULT_LAYOUT_USER,
@@ -63,10 +64,10 @@ function buildAvatarUrl(
   photoUrl: string | undefined | null,
   photoVersion: number,
 ): string {
-  if (!photoUrl) return DEFAULT_LAYOUT_USER.avatarUrl;
-  const base = withCacheBuster(photoUrl);
-  const separator = base.includes("?") ? "&" : "?";
-  return `${base}${separator}pv=${photoVersion}`;
+  const base = getAvatarUrl(photoUrl) ?? DEFAULT_LAYOUT_USER.avatarUrl;
+  const versioned = withCacheBuster(base);
+  const separator = versioned.includes("?") ? "&" : "?";
+  return `${versioned}${separator}pv=${photoVersion}`;
 }
 
 function buildLayoutUser(

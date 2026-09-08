@@ -2,7 +2,7 @@ import { equiposService } from "@/features/equipos/services/equiposService";
 import type { Equipo } from "@/types/equipo.types";
 import type { Documento, DocumentoUploadInput } from "@/types/documento.types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api";
 const BACKEND_URL = API_URL.replace(/\/api\/?$/, "");
 
 function authHeaders(): HeadersInit {

@@ -54,15 +54,15 @@ export function AsistenciaFilters({
   }, [searchTerm, empleados]);
 
   return (
-    <Card className="border-none shadow-md rounded-md p-4 overflow-visible">
+    <Card className="overflow-visible rounded-md border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-end gap-6">
         {/* Fecha de reporte */}
         <div className="w-[220px] space-y-1.5 text-left">
           <label className="text-[10px] font-black text-slate-500 uppercase ml-1">
             Fecha de reporte
           </label>
-          <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 px-4 h-9 rounded-md text-xs font-bold text-slate-500 capitalize">
-            <CalendarIcon size={16} className="text-slate-400" />
+          <div className="flex h-9 items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 text-xs font-bold capitalize text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <CalendarIcon size={16} className="text-slate-400 dark:text-slate-500" />
             {selectedDate}
           </div>
         </div>
@@ -85,7 +85,7 @@ export function AsistenciaFilters({
               }}
               onFocus={() => setOpen(true)}
               onBlur={() => setTimeout(() => setOpen(false), 150)}
-              className="pl-12 pr-9 h-9 bg-slate-50 border-slate-200 rounded-md text-xs font-medium placeholder:text-slate-400 shadow-sm"
+              className="h-9 rounded-md border-slate-200 bg-slate-50 pl-12 pr-9 text-xs font-medium placeholder:text-slate-400 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               placeholder={`Buscar ${tipoUsuario === "practicante" ? "practicante" : "empleado"}...`}
             />
             {searchTerm && (
@@ -100,7 +100,7 @@ export function AsistenciaFilters({
               </button>
             )}
             {open && sugerencias.length > 0 && (
-              <div className="absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-md shadow-lg max-h-56 overflow-y-auto">
+              <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
                 {sugerencias.map((e) => (
                   <button
                     key={e.id}
@@ -109,7 +109,7 @@ export function AsistenciaFilters({
                       onSearchChange(e.nombre);
                       setOpen(false);
                     }}
-                    className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="w-full cursor-pointer px-4 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {e.nombre}
                   </button>
@@ -124,14 +124,14 @@ export function AsistenciaFilters({
           <label className="text-[10px] font-black text-slate-500 uppercase ml-1">
             Ver como
           </label>
-          <div className="flex items-center gap-1 bg-slate-100 rounded-md p-1 h-9">
+          <div className="flex h-9 items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => onTipoChange("empleado")}
               className={`flex items-center gap-1.5 px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
                 tipoUsuario === "empleado"
-                  ? "bg-white text-[#004a99] shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                  : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               }`}
             >
               <Users size={12} /> Empleados
@@ -141,8 +141,8 @@ export function AsistenciaFilters({
               onClick={() => onTipoChange("practicante")}
               className={`flex items-center gap-1.5 px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
                 tipoUsuario === "practicante"
-                  ? "bg-white text-[#004a99] shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                  : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               }`}
             >
               <GraduationCap size={12} /> Practicantes
@@ -155,14 +155,14 @@ export function AsistenciaFilters({
           <label className="text-[10px] font-black text-slate-500 uppercase ml-1">
             Vista
           </label>
-          <div className="flex items-center gap-1 bg-slate-100 rounded-md p-1 h-9">
+          <div className="flex h-9 items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => onModoChange("recientes")}
               className={`px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
                 modo === "recientes"
-                  ? "bg-white text-[#004a99] shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               Recientes
@@ -172,8 +172,8 @@ export function AsistenciaFilters({
               onClick={() => onModoChange("todos")}
               className={`px-3 h-7 rounded text-[10px] font-black uppercase tracking-wide transition-all cursor-pointer ${
                 modo === "todos"
-                  ? "bg-white text-[#004a99] shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               Todos
@@ -192,7 +192,7 @@ export function AsistenciaFilters({
           <Button
             variant="outline"
             onClick={onClear}
-            className="text-slate-500 font-black text-[10px] px-6 h-9 rounded-md border-slate-200 hover:bg-slate-100 shadow-sm uppercase"
+            className="h-9 rounded-md border-slate-200 px-6 text-[10px] font-black uppercase text-slate-500 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           >
             LIMPIAR
           </Button>

@@ -164,8 +164,8 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                                     setCurrentIndex(index);
                                 }}
                                 className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex
-                                        ? "w-8 bg-white"
-                                        : "w-2 bg-white/40 hover:bg-white/60"
+                                    ? "w-8 bg-white"
+                                    : "w-2 bg-white/40 hover:bg-white/60"
                                     }`}
                                 aria-label={`Ir al anuncio ${index + 1}`}
                             />

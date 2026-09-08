@@ -1,6 +1,7 @@
 import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api";
 
 function getAuthHeaders(): HeadersInit {
   if (typeof window === "undefined") {
@@ -41,8 +42,14 @@ export const noticiasService = {
     });
     if (!res.ok) {
       const errorBody = await res.text();
-      console.error("Detalle del error en getNoticias:", res.status, errorBody);
-      throw new Error(`Error al obtener noticias (${res.status})`);
+      console.error("Detalle del error en getNoticias:", {
+        status: res.status,
+        statusText: res.statusText,
+        body: errorBody,
+        url: `${API_URL}/noticias`,
+        headers: getAuthHeaders()
+      });
+      throw new Error(`Error al obtener noticias (${res.status}): ${errorBody || res.statusText}`);
     }
     return res.json();
   },

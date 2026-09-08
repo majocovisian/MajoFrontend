@@ -19,8 +19,10 @@ import type { Justificacion } from "@/types/justificacion.types";
 import { etiquetaEstado } from "@/types/justificacion.types";
 
 const API_BASE_URL =
-  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL) ||
-  "http://localhost:3000";
+  (typeof process !== "undefined"
+    ? process.env.NEXT_PUBLIC_API_BASE_URL
+    : undefined
+  )?.replace(/\/api\/?$/, "") || "http://localhost:3000";
 
 interface Props {
   isOpen: boolean;

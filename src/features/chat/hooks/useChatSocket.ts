@@ -9,8 +9,9 @@ import type {
   ActualizarMensajeDto,
 } from "../types/chat.types";
 
-const SOCKET_URL =
-  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
+const SOCKET_URL = (
+  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 // Función auxiliar para obtener el token de autenticación
 function getToken(): string | null {

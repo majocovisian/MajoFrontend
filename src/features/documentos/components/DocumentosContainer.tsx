@@ -70,20 +70,20 @@ export function DocumentosContainer() {
               <FolderOpen size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
                 Gestión documental
               </p>
-              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] dark:text-white md:text-3xl">
                 Documentos y archivos
               </h1>
-              <p className="mt-1 text-sm font-medium text-slate-500">
+              <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
                 Distribuye archivos por equipo y supervisa lo que los
                 supervisores envían a sus empleados.
               </p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums dark:text-white md:text-3xl">
               {formattedTime}
             </p>
             <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
@@ -218,14 +218,14 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           {title}
         </p>
-        <div className="text-[#004a99]">{icon}</div>
+        <div className="text-[#004a99] dark:text-blue-300">{icon}</div>
       </div>
-      <p className="mt-3 text-3xl font-black leading-none text-slate-950">
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
         {value}
       </p>
     </Card>

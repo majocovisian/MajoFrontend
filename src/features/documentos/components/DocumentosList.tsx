@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Clock, Download, Eye, FileText, Loader2, Send, Trash2, UserCircle, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Documento } from "@/types/documento.types";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 interface Props {
   documentos: Documento[];
@@ -21,6 +24,16 @@ interface Props {
 
 export function DocumentosList({ documentos, onDelete, canDelete = false }: Props) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(documentos.length / PAGE_SIZE));
+  const pageDocumentos = documentos.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [documentos]);
 
   const handleView = (doc: Documento) => {
     if (doc.url) {
@@ -62,11 +75,11 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
 
   return (
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-700">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">Repositorio operativo</p>
           <h2 className="mt-1 text-xl font-black uppercase text-slate-900 dark:text-slate-100">Archivos distribuidos</h2>
-          <p className="mt-1 text-sm font-medium text-slate-500">
+          <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
             Documentos enviados por administración y supervisores a sus equipos.
           </p>
         </div>
@@ -79,26 +92,26 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
         <Table>
           <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
             <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
-              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500">Archivo</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Destino</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Origen</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Área</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Subida</TableHead>
-              <TableHead className="pr-6 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">Acciones</TableHead>
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Archivo</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Destino</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Origen</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Área</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Subida</TableHead>
+              <TableHead className="pr-6 text-right text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {documentos.length > 0 ? (
-              documentos.map((doc) => (
-                <TableRow key={doc.id} className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/[0.03]">
+              pageDocumentos.map((doc) => (
+                <TableRow key={doc.id} className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-white/3">
                   <TableCell className="px-6 py-4">
-                    <div className="flex min-w-[260px] items-start gap-3">
+                    <div className="flex min-w-65 items-start gap-3">
                       <div className="rounded-2xl bg-[#004a99]/10 p-2.5 text-[#004a99] transition-transform group-hover:scale-105">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-black text-slate-900 dark:text-slate-100">{doc.nombre}</p>
-                        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500">{doc.descripcion}</p>
+                        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500 dark:text-slate-400">{doc.descripcion}</p>
                         <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
                           {doc.tipoArchivo} · {doc.tamano}
                         </p>
@@ -106,7 +119,7 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="min-w-[220px] space-y-2">
+                    <div className="min-w-55 space-y-2">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-9 w-9 border border-slate-200">
                           <AvatarFallback className="bg-[#004a99] text-[10px] font-black text-white">
@@ -114,18 +127,18 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="text-xs font-black uppercase text-slate-900">{doc.supervisor}</p>
+                          <p className="text-xs font-black uppercase text-slate-900 dark:text-slate-100">{doc.supervisor}</p>
                           <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{doc.equipo}</p>
                         </div>
                       </div>
-                      <Badge className="rounded-full border border-slate-200 bg-white text-[10px] font-black text-slate-600 hover:bg-white">
+                      <Badge className="rounded-full border border-slate-200 bg-white text-[10px] font-black text-slate-600 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
                         <UsersRound className="mr-1 h-3 w-3" />
                         {doc.destinatarios} empleados
                       </Badge>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 dark:border-slate-700 dark:bg-slate-800">
                       {doc.subidoPorRol === "admin" ? <Send className="h-3.5 w-3.5 text-[#004a99]" /> : <UserCircle className="h-3.5 w-3.5 text-emerald-600" />}
                       <span className={`text-[10px] font-black uppercase ${doc.subidoPorRol === "admin" ? "text-[#004a99]" : "text-emerald-700"}`}>
                         {doc.subidoPor}
@@ -137,7 +150,7 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                       {doc.area}
                     </span>
                   </TableCell>
-                  <TableCell className="text-[10px] font-bold text-slate-500">
+                  <TableCell className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     <div className="flex items-center gap-2">
                       <Clock className="h-3 w-3" />
                       {doc.fecha}
@@ -170,6 +183,13 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
           </TableBody>
         </Table>
       </div>
+      <TablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={documentos.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

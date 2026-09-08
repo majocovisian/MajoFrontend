@@ -49,7 +49,7 @@ export function AsistenciaKpis({ kpis }: Props) {
       {stats.map((s, idx) => (
         <Card
           key={idx}
-          className="border-none shadow-md rounded-md px-5 py-4 h-24 flex flex-col justify-center transition-all hover:-translate-y-0.5 hover:shadow-lg"
+          className="flex h-24 flex-col justify-center rounded-md border border-slate-200 bg-white px-5 py-4 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex justify-between items-center mb-1">
             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-none">

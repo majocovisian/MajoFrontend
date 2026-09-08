@@ -107,13 +107,13 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      <Separator className="bg-slate-200" />
+      <Separator className="bg-slate-200 dark:bg-white/10" />
 
       {/* KPI CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="border-none shadow-lg rounded-md">
+            <Card key={i} className="rounded-md border-none bg-white shadow-lg dark:bg-[#0b1120]">
               <CardContent className="p-5 space-y-3">
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-10 w-16" />
@@ -124,7 +124,7 @@ export function AdminDashboard() {
           : kpiData.map((kpi, i) => (
             <Card
               key={i}
-              className="border-none shadow-lg rounded-md hover:shadow-xl transition-all hover:-translate-y-0.5 group"
+              className="group rounded-md border-none bg-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl dark:bg-[#0b1120]"
             >
               <CardContent className="p-5">
                 <div className="flex justify-between items-start mb-3">
@@ -171,13 +171,13 @@ export function AdminDashboard() {
         <RegistrosRecientes registros={registrosRecientes} loading={loading} />
 
         {/* Top 5 Ranking */}
-        <Card className="border-none shadow-xl rounded-md overflow-hidden">
-          <CardHeader className="bg-gradient-to-b from-[#004a99]/5 to-transparent pb-3 pt-6 px-6">
-            <CardTitle className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
+        <Card className="overflow-hidden rounded-md border-none bg-white shadow-xl dark:bg-[#0b1120]">
+          <CardHeader className="bg-gradient-to-b from-[#004a99]/5 to-transparent px-6 pb-3 pt-6 dark:from-[#0061bd]/10">
+            <CardTitle className="flex items-center gap-2 text-lg font-bold uppercase tracking-tight text-slate-800 dark:text-slate-100">
               <TrendingUp size={20} className="text-amber-500" />
               Top 5 del Mes
             </CardTitle>
-            <p className="text-xs text-slate-500 font-semibold mt-1">
+            <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Mejores Asistencias
             </p>
           </CardHeader>
@@ -189,18 +189,18 @@ export function AdminDashboard() {
               : top5Mes.map((r) => (
                 <div
                   key={r.pos}
-                  className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-md hover:-translate-y-0.5 ${r.pos === 1 ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200" : "bg-slate-50 border-slate-100"}`}
+                  className={`flex items-center gap-3 rounded-2xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-md ${r.pos === 1 ? "border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 dark:border-amber-500/30 dark:from-amber-500/20 dark:to-yellow-500/10" : "border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"}`}
                 >
                   <div
-                    className={`h-9 w-9 rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500"}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-bold shadow-sm ${r.pos === 1 ? "bg-amber-400 text-white" : r.pos === 2 ? "bg-slate-300 text-slate-700 dark:bg-slate-600 dark:text-slate-100" : r.pos === 3 ? "bg-amber-700/60 text-white" : "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300"}`}
                   >
                     {r.pos}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 uppercase truncate">
+                    <p className="truncate text-sm font-semibold uppercase text-slate-800 dark:text-slate-100">
                       {r.nombre}
                     </p>
-                    <p className="text-xs font-bold text-slate-500">
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
                       {r.porcentaje}% puntualidad
                     </p>
                   </div>

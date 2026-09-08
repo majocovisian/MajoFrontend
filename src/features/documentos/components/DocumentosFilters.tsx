@@ -60,7 +60,7 @@ export function DocumentosFilters({
         <div className="space-y-2">
           <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Origen:</label>
           <Select onValueChange={setFiltroOrigen} defaultValue={filtroOrigen}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold">
+            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <SelectValue placeholder="Cualquier origen" />
             </SelectTrigger>
             <SelectContent>

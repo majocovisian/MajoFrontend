@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Play, Pause, Mic } from "lucide-react";
+import { getAvatarUrl } from "@/lib/media";
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
 
@@ -158,7 +159,7 @@ export function AudioPlayer({
           className="w-8 h-8 rounded-full object-cover shrink-0"
           onError={(e) => {
             (e.target as HTMLImageElement).src =
-              "/uploads/images/perfildefault.png";
+              getAvatarUrl("/uploads/images/perfildefault.png") ?? "";
           }}
         />
       ) : (

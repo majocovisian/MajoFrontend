@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,9 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Eye, Edit, BookOpen, Trash2, RotateCcw } from "lucide-react";
 import { getAvatarUrl, getInitials } from "@/lib/media";
 import type { Empleado } from "@/types/empleado.types";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const PAGE_SIZE = 10;
 
 interface EmpleadosTableProps {
   filteredEmployees: Empleado[];
@@ -16,6 +20,17 @@ interface EmpleadosTableProps {
 }
 
 export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDelete, onReactivate }: EmpleadosTableProps) {
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE));
+  const pageEmployees = filteredEmployees.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredEmployees]);
+
   return (
     <div className="border border-slate-200 overflow-x-auto bg-white shadow-sm mt-4 rounded-xl overflow-hidden dark:border-slate-700 dark:bg-slate-900">
       <Table>
@@ -34,7 +49,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
         </TableHeader>
         <TableBody>
           {filteredEmployees.length > 0 ? (
-            filteredEmployees.map((employee) => (
+            pageEmployees.map((employee) => (
               <EmployeeRow
                 key={employee.id}
                 employee={employee}
@@ -54,6 +69,13 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
           )}
         </TableBody>
       </Table>
+      <TablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filteredEmployees.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }
@@ -97,17 +119,17 @@ function EmployeeRow({
           {employee.origenRegistro === "auto_registro" ? "Auto-registro" : "Admin"}
         </Badge>
       </TableCell>
-      <TableCell className="text-slate-600 text-sm font-medium">
+      <TableCell className="text-sm font-medium text-slate-600 dark:text-slate-300">
         {creadoPor ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#004a99]"></span>
             {creadoPor}
           </span>
         ) : (
-          <span className="text-slate-400">—</span>
+          <span className="text-slate-400 dark:text-slate-500">—</span>
         )}
       </TableCell>
-      <TableCell className="text-slate-600 text-sm font-medium">
+      <TableCell className="text-sm font-medium text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
           {employee.horario}

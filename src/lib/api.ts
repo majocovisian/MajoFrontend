@@ -9,31 +9,41 @@ const api = axios.create({
 
 // Request Interceptor
 api.interceptors.request.use((config) => {
+  // 1. Adjuntar Token de Autenticación si existe
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${ token }`;
+    }
+  }
+
+  // 2. Manejo de FormData
   if (typeof FormData !== "undefined" && config.data instanceof FormData) {
     config.headers.delete("Content-Type");
   }
+
   return config;
 });
 
 // Response Interceptor
 api.interceptors.response.use(
-  (response) => response.data, // ✅ EXTRAER SOLO EL BODY
+  (response) => response.data, // Devuelve directamente el body
   (error) => {
     const status = error.response?.status;
 
-    // ✅ Solo redirigir en 401 (no autenticado), NO en 403 (sin permisos)
     if (status === 401) {
       if (
         typeof window !== "undefined" &&
         !window.location.pathname.startsWith("/login") &&
         !window.location.pathname.startsWith("/register")
       ) {
+        localStorage.removeItem("token"); // Limpia el token inválido
         window.location.href = "/login";
       }
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 export default api;

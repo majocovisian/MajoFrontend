@@ -11,7 +11,7 @@ export function useNotificacionNoticias(usuarioId: string | null) {
         if (!usuarioId) return;
 
         const API_URL = (
-            process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:3000"
+            process.env.NEXT_PUBLIC_SOCKET_URL ?? "https://api.majocovisian.es"
         ).replace(/\/+$/, "");
 
         // Conectar al namespace de notificaciones

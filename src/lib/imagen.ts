@@ -1,5 +1,5 @@
 const API_ROOT = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.majocovisian.es"
 ).replace(/\/api\/?$/, "");
 
 export function getUrlImagen(url: string | null | undefined): string | null {

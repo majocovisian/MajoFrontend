@@ -22,7 +22,7 @@ const API_BASE_URL =
   (typeof process !== "undefined"
     ? process.env.NEXT_PUBLIC_API_BASE_URL
     : undefined
-  )?.replace(/\/api\/?$/, "") || "http://localhost:3000";
+  )?.replace(/\/api\/?$/, "") || "https://api.majocovisian.es";
 
 interface Props {
   isOpen: boolean;

@@ -15,7 +15,7 @@ export interface PayloadNotificacion {
   tarea: Tarea;
 }
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es";
 let socket: Socket | null = null;
 
 function getToken() {

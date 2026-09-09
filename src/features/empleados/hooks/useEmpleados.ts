@@ -8,7 +8,7 @@ import type {
 } from "@/types/empleado.types";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
 const BASE_BACKEND = API_URL.replace(/\/api$/, "");
 
 export function useEmpleados() {

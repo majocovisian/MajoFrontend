@@ -24,7 +24,7 @@ const PAGE_SIZE = 10;
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace("/api", "") ||
-  "http://localhost:3000";
+  "https://api.majocovisian.es";
 
 interface Props {
   recibos: ReciboHonorarios[];

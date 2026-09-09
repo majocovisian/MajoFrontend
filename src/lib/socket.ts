@@ -3,7 +3,7 @@ import { io, Socket } from "socket.io-client";
 
 // ✅ URL normalizada (sin barra final) → evita namespaces inválidos "//banos"
 const SOCKET_URL = (
-  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"
 ).replace(/\/+$/, "");
 
 function getToken(): string | null {

@@ -1,7 +1,7 @@
 import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.majocovisian.es/api";
 
 function getAuthHeaders(): HeadersInit {
   if (typeof window === "undefined") {

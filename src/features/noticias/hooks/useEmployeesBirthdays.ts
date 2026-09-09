@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from "react";
 import { getAvatarUrl } from "@/lib/media";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
 
 export interface EmployeeBirthday {
   id: string | number;

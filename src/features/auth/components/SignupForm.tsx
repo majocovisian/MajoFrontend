@@ -29,7 +29,7 @@ import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
 
 const BACKEND_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000"
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
 ).replace(/\/api$/, "");
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
@@ -56,6 +56,7 @@ const ETIQUETA_ROL: Record<EmpleadoFormType, string> = {
   normal: "Empleado",
   practicante: "Practicante",
   supervisor: "Supervisor",
+  admin: "Administrador",
 };
 
 export function SignupForm({

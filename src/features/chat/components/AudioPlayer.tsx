@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { Play, Pause, Mic } from "lucide-react";
 import { getAvatarUrl } from "@/lib/media";
 
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
 
 const getFullUrl = (path?: string) => {
   if (!path) return "";

@@ -22,7 +22,7 @@ import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
 import { getAvatarUrl } from "@/lib/media";
 
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
 
 const parseEmoji = (text: string) =>
   twemoji.parse(text, {

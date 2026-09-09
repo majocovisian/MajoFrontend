@@ -10,7 +10,7 @@ import type {
 } from "../types/chat.types";
 
 const SOCKET_URL = (
-  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"
 ).replace(/\/+$/, "");
 
 // Función auxiliar para obtener el token de autenticación

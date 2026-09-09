@@ -291,7 +291,7 @@ export function EstadisticasCalendar({
 
   // Socket de Justificaciones
   useEffect(() => {
-    const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000"}/justificaciones`;
+    const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"}/justificaciones`;
     const socket: Socket = io(socketUrl, {
       transports: ["websocket"],
       withCredentials: true,

@@ -16,7 +16,7 @@ async function getUserRole(): Promise<string | null> {
 
   try {
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+      process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
 
     // Llamada segura al backend con headers explícitos
     const res = await fetch(`${apiUrl}/auth/me`, {

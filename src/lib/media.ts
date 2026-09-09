@@ -4,7 +4,7 @@
 // (independiente del puerto del frontend, que corre en 3001).
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/api\/?$/, "") ||
-  "http://localhost:3000";
+  "https://api.majocovisian.es";
 const DEFAULT_AVATAR_PATH = "/uploads/images/perfildefault.png";
 const DEFAULT_AVATAR_URL = "/images/perfildefault.png";
 

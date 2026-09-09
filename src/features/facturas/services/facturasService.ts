@@ -2,7 +2,7 @@ import api from "@/lib/api";
 import type { Factura } from "@/types/factura.types";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
 export const BASE_BACKEND = API_URL.replace(/\/api$/, "");
 
 export const urlFactura = (ruta?: string | null) =>

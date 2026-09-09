@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
 
 const formatearRango = (inicio: string, fin: string): string => {
   const fmt = (iso: string) => {

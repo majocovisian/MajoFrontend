@@ -17,10 +17,10 @@ import {
 
 // ✅ URL base del backend (donde se sirven los /uploads)
 const BACKEND_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000"
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
 ).replace(/\/api$/, "");
 
-// ✅ Convierte rutas relativas (/uploads/...) en absolutas (http://localhost:3000/uploads/...)
+// ✅ Convierte rutas relativas (/uploads/...) en absolutas (https://api.majocovisian.es/uploads/...)
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
 

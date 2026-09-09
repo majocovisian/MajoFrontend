@@ -39,8 +39,18 @@ function mapBackendRoleToUserRole(rol: string): UserRole {
 
 function saveToken(token: string | null): void {
   if (typeof window === "undefined") return;
-  if (token) localStorage.setItem("token", token);
-  else localStorage.removeItem("token");
+  
+  if (token) {
+    // 1. Guardar en localStorage (para el cliente)
+    localStorage.setItem("token", token);
+    
+    // 2. Guardar en cookie con dominio global para que el middleware la lea
+    document.cookie = `token=${token}; path=/; domain=.majocovisian.es; max-age=86400; SameSite=Lax`;
+  } else {
+    // Limpiar en caso de logout o error
+    localStorage.removeItem("token");
+    document.cookie = `token=; path=/; domain=.majocovisian.es; max-age=0`;
+  }
 }
 
 export const authService = {

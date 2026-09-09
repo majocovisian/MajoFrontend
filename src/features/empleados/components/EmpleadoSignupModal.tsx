@@ -32,7 +32,7 @@ import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoFor
 import type { Empleado } from "@/types/empleado.types";
 
 const BACKEND_URL = (
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000"
+    process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
 ).replace(/\/api$/, "");
 
 const abs = (u?: string | null): string | null =>

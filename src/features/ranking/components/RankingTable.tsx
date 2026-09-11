@@ -88,21 +88,21 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
         <div className="relative flex-1">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
-            placeholder="Buscar nombre, cargo o área..."
+            placeholder="Buscar por nombre, rol o tipo de empleado..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="h-11 rounded-md border-slate-200 bg-white pl-11 text-[13px] font-medium shadow-sm placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           />
         </div>
         <Select value={areaFilter} onValueChange={setAreaFilter}>
-          <SelectTrigger className="h-11 w-full rounded-md border-slate-200 bg-white text-[10px] font-black uppercase shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:w-[180px]">
+          <SelectTrigger className="h-11 w-full rounded-md border-slate-200 bg-white text-[10px] font-black uppercase shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:w-[220px]">
             <Filter size={12} className="mr-1 text-slate-400" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
             {areas.map(a => (
               <SelectItem key={a} value={a} className="text-[11px] font-bold uppercase">
-                {a === "todas" ? "Todas las Áreas" : a}
+                {a === "todas" ? "Todos los Tipos de Empleado" : a}
               </SelectItem>
             ))}
           </SelectContent>
@@ -115,9 +115,9 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
             <tr className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-tight">
               <th className="px-4 py-3 text-center w-12">#</th>
               <th className="px-3 py-3 text-left">Nombre</th>
-              <th className="px-3 py-3 text-left hidden lg:table-cell">Cargo</th>
+              <th className="px-3 py-3 text-left hidden lg:table-cell">Rol</th>
               <th className="px-3 py-3 text-center">{tipo === "ventas" ? "Ventas" : "Asistencia"}</th>
-              <th className="px-3 py-3 text-center hidden md:table-cell">Área</th>
+              <th className="px-3 py-3 text-center hidden md:table-cell">Tipo de Empleado</th>
               <th className="px-4 py-3 text-right hidden sm:table-cell">Progreso</th>
             </tr>
           </thead>

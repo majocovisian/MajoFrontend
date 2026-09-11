@@ -37,8 +37,8 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
         <TableHeader className="bg-[#d1d5db] dark:bg-slate-800">
           <TableRow className="border-b-0 hover:bg-[#d1d5db] dark:hover:bg-slate-800">
             <TableHead className="w-20 font-bold text-slate-800 dark:text-slate-200 text-xs pl-6">FOTO</TableHead>
-            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">TIPO</TableHead>
-            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">CARGO</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">ROL</TableHead>
+            <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">TIPO DE EMPLEADO</TableHead>
             <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">NOMBRE</TableHead>
             <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">ORIGEN</TableHead>
             <TableHead className="font-bold text-slate-800 dark:text-slate-200 text-xs">CREADO POR</TableHead>

@@ -118,8 +118,7 @@ export function ControlAsistencia() {
             <p className="mt-1 text-sm font-medium text-slate-500">
               {cargoEmpleado ? (
                 <>
-                  Cargo: <span className="font-black text-[#0061bd]">{cargoEmpleado}</span> · Área:{" "}
-                  <span className="font-black text-[#0061bd]">{areaEmpleado}</span>
+                  Tipo de empleado: <span className="font-black text-[#0061bd]">{cargoEmpleado}</span>
                 </>
               ) : (
                 <>

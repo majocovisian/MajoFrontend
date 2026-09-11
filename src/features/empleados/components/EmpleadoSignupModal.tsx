@@ -209,7 +209,7 @@ export function EmpleadoSignupModal({
 
     const pasos = useMemo(() => {
         const base = [
-            { label: "Tipo", subtitle: "Tipo de empleado" },
+            { label: "Tipo", subtitle: "Rol del empleado" },
             { label: "Personal", subtitle: "Datos básicos" },
             { label: "Ubicación", subtitle: "Domicilio y banco" },
         ];
@@ -240,7 +240,7 @@ export function EmpleadoSignupModal({
             req("email", formValues.email, "Email");
             req("telefono", formValues.telefono, "Teléfono");
             req("numeroDocumento", formValues.numeroDocumento, "Número de documento");
-            req("cargo", formValues.cargo, "Cargo");
+            req("cargo", formValues.cargo, "Tipo de Empleado");
             if (formValues.email && !EMAIL_RE.test(formValues.email))
                 errors.email = "Correo inválido (ej: nombre@gmail.com)";
             if (formValues.telefono && formValues.telefono.length !== 9)
@@ -262,7 +262,7 @@ export function EmpleadoSignupModal({
             if (employeeType !== "practicante") {
                 req("horario", formValues.horario, "Horario");
             }
-            req("cargo", formValues.cargo, "Cargo");
+            req("cargo", formValues.cargo, "Tipo de Empleado");
         }
         if (step === "Ubicación") {
             req("direccion", formValues.direccion, "Dirección");
@@ -525,10 +525,10 @@ export function EmpleadoSignupModal({
                         <User className="h-5 w-5 text-[#004a99]" />
                         <div>
                             <p className="font-black text-slate-900 dark:text-white">
-                                Tipo de empleado
+                                Rol del empleado
                             </p>
                             <p className="text-sm text-slate-600 dark:text-slate-300">
-                                Selecciona la modalidad que describe al empleado.
+                                Selecciona el rol que describe al empleado en el sistema.
                             </p>
                         </div>
                     </div>
@@ -785,16 +785,16 @@ export function EmpleadoSignupModal({
                             )}
                             <div>
                                 <SelectConOtro
-                                    label="Cargo"
+                                    label="Tipo de Empleado"
                                     value={formValues.cargo}
                                     onChange={(v) => setF("cargo", v)}
                                     options={opcionesCargo}
                                     placeholder={
                                         employeeType === "practicante"
                                             ? "Selecciona puesto de práctica"
-                                            : "Selecciona cargo"
+                                            : "Selecciona tipo de empleado"
                                     }
-                                    otroPlaceholder="Escribe el cargo"
+                                    otroPlaceholder="Escribe el tipo de empleado"
                                 />
                                 <Err f="cargo" />
                             </div>

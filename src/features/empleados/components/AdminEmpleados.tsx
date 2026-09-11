@@ -241,7 +241,7 @@ export function AdminEmpleados() {
               Lista de empleados
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Filtra por tipo, cargo y estado para encontrar al colaborador
+              Filtra por rol, tipo de empleado y estado para encontrar al colaborador
               correcto.
             </p>
           </div>
@@ -276,13 +276,13 @@ export function AdminEmpleados() {
         <div className="mt-6 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <SelectFilter
-              placeholder="Tipo de empleado"
+              placeholder="Rol"
               items={EMPLEADO_TIPOS}
               value={filterTipo}
               onChange={setFilterTipo}
             />
             <SelectFilter
-              placeholder="Cargo"
+              placeholder="Tipo de empleado"
               items={EMPLEADO_CARGOS}
               value={filterCargo}
               onChange={setFilterCargo}

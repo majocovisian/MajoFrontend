@@ -207,6 +207,13 @@ export function EmpleadoSignupModal({
         return formularios.ciclo.filter((c) => c.activo !== false);
     }, [formularios]);
 
+    const docIdentidadOpciones = useMemo(() => {
+        const items = formularios?.["doc-identidad"]?.filter((d) => d.activo !== false);
+        if (items?.length) return items.map((d) => d.name);
+        // Fallback mientras carga el catálogo
+        return ["DNI", "Pasaporte", "Carnet de Extranjería"];
+    }, [formularios]);
+
     const pasos = useMemo(() => {
         const base = [
             { label: "Tipo", subtitle: "Rol del empleado" },
@@ -710,11 +717,9 @@ export function EmpleadoSignupModal({
                                         <SelectValue placeholder="DNI" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="DNI">DNI</SelectItem>
-                                        <SelectItem value="Pasaporte">Pasaporte</SelectItem>
-                                        <SelectItem value="Carnet de Extranjería">
-                                            Carnet de Extranjería
-                                        </SelectItem>
+                                        {docIdentidadOpciones.map((opt) => (
+                                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>

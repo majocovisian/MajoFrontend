@@ -14,6 +14,7 @@ import type { UpdateUsuarioPayload } from "../types/perfil.types";
 import {
   UserCircle, Loader2, CheckCircle2, AlertCircle, Baby, GraduationCap, Briefcase,
 } from "lucide-react";
+import { getDocRule, limpiarDocumento } from "@/features/empleados/constants/empleados.constants";
 
 /* ─────────── sub-componentes estáticos ─────────── */
 
@@ -97,7 +98,7 @@ export function PerfilContainer() {
   const { profile, loading, error, updateProfile, uploadFoto } = usePerfil();
   const { data: catalogos } = useFormularios();
 
-  const originalIdsRef = React.useRef<{ id_distrito?: number; id_banco?: number }>({});
+  const originalIdsRef = React.useRef<{ id_distrito?: number; id_banco?: number; id_nacionalidad?: number; id_doc_identidad?: number }>({});
   const isEditingRef = React.useRef(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const [formValues, setFormValues] = React.useState<UpdateUsuarioPayload>({});
@@ -116,7 +117,9 @@ export function PerfilContainer() {
       name ? list?.find((o) => o.name.trim().toLowerCase() === name.trim().toLowerCase())?.id : undefined;
     const id_distrito = matchByName(catalogos?.distrito, profile.distrito);
     const id_banco = matchByName(catalogos?.banco, profile.banco);
-    originalIdsRef.current = { id_distrito, id_banco };
+    const id_nacionalidad = matchByName(catalogos?.nacionalidad, profile.nacionalidad);
+    const id_doc_identidad = matchByName(catalogos?.["doc-identidad"], profile.tipo_documento);
+    originalIdsRef.current = { id_distrito, id_banco, id_nacionalidad, id_doc_identidad };
     setFormValues({
       nombres: profile.nombres,
       apellidos: profile.apellidos,
@@ -132,6 +135,8 @@ export function PerfilContainer() {
       numero_cuenta: profile.numero_cuenta ?? "",
       id_distrito,
       id_banco,
+      id_nacionalidad,
+      id_doc_identidad,
     });
   }, [profile, catalogos]);
 
@@ -211,6 +216,8 @@ export function PerfilContainer() {
       numero_cuenta: profile.numero_cuenta ?? "",
       id_distrito: originalIdsRef.current.id_distrito,
       id_banco: originalIdsRef.current.id_banco,
+      id_nacionalidad: originalIdsRef.current.id_nacionalidad,
+      id_doc_identidad: originalIdsRef.current.id_doc_identidad,
     });
   }, [profile]);
 
@@ -234,6 +241,8 @@ export function PerfilContainer() {
       if (formValues.numero_cuenta !== (profile.numero_cuenta ?? "")) payload.numero_cuenta = formValues.numero_cuenta;
       if (formValues.id_distrito !== originalIdsRef.current.id_distrito) payload.id_distrito = formValues.id_distrito;
       if (formValues.id_banco !== originalIdsRef.current.id_banco) payload.id_banco = formValues.id_banco;
+      if (formValues.id_nacionalidad !== originalIdsRef.current.id_nacionalidad) payload.id_nacionalidad = formValues.id_nacionalidad;
+      if (formValues.id_doc_identidad !== originalIdsRef.current.id_doc_identidad) payload.id_doc_identidad = formValues.id_doc_identidad;
 
       if (Object.keys(payload).length === 0) {
         setSuccessMsg("No hay cambios para guardar");
@@ -346,7 +355,46 @@ export function PerfilContainer() {
                     <div className="grid gap-3">
                       <EditableField label="Nombres" name="nombres" value={formValues.nombres ?? ""} onChange={handleFieldChange} placeholder="Nombres completos" />
                       <EditableField label="Apellidos" name="apellidos" value={formValues.apellidos ?? ""} onChange={handleFieldChange} placeholder="Apellidos completos" />
-                      <EditableField label="Documento (DNI)" name="numero_documento" value={formValues.numero_documento ?? ""} onChange={handleFieldChange} placeholder="8 dígitos" />
+                      <SelectField
+                        label="Nacionalidad"
+                        name="id_nacionalidad"
+                        value={formValues.id_nacionalidad ?? ""}
+                        options={catalogos?.nacionalidad ?? []}
+                        onChange={handleSelectChange}
+                        placeholder="Seleccionar nacionalidad..."
+                      />
+                      <SelectField
+                        label="Tipo de Documento"
+                        name="id_doc_identidad"
+                        value={formValues.id_doc_identidad ?? ""}
+                        options={catalogos?.["doc-identidad"] ?? []}
+                        onChange={(name, value) => {
+                          // Al cambiar tipo, limpiar y reformatear el número según las reglas nuevas
+                          const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === value)?.name ?? "";
+                          const rule = getDocRule(tipoNombre);
+                          const numLimpio = limpiarDocumento(formValues.numero_documento ?? "", rule);
+                          setFormValues((prev) => ({ ...prev, [name]: value, numero_documento: numLimpio }));
+                        }}
+                        placeholder="Seleccionar tipo..."
+                      />
+                      <EditableField
+                        label={(() => {
+                          const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === formValues.id_doc_identidad)?.name ?? "";
+                          const rule = getDocRule(tipoNombre);
+                          return `Número de Documento (${rule.hint})`;
+                        })()}
+                        name="numero_documento"
+                        value={formValues.numero_documento ?? ""}
+                        onChange={(name, value) => {
+                          const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === formValues.id_doc_identidad)?.name ?? "";
+                          const rule = getDocRule(tipoNombre);
+                          handleFieldChange(name, limpiarDocumento(value, rule));
+                        }}
+                        placeholder={(() => {
+                          const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === formValues.id_doc_identidad)?.name ?? "";
+                          return getDocRule(tipoNombre).placeholder;
+                        })()}
+                      />
                       <EditableField label="Fecha de Nacimiento" name="fecha_nacimiento" value={formValues.fecha_nacimiento ?? ""} onChange={handleFieldChange} type="date" />
                       <EditableField label="Dirección" name="direccion" value={formValues.direccion ?? ""} onChange={handleFieldChange} placeholder="Dirección completa" />
                       <SelectField label="Distrito" name="id_distrito" value={formValues.id_distrito ?? ""} options={catalogos?.distrito ?? []} onChange={handleSelectChange} placeholder="Seleccionar distrito..." />
@@ -400,10 +448,8 @@ export function PerfilContainer() {
                   </div>
                   <div className="grid grid-cols-2 gap-4 pl-1">
                     <InfoItem label="Rol" value={profile.rol} />
-                    {profile.practicante ? (
+                    {profile.practicante && (
                       <InfoItem label="Modalidad" value="Conteo por horas" />
-                    ) : (
-                      <InfoItem label="Campaña" value={profile.campana} />
                     )}
                   </div>
                 </section>

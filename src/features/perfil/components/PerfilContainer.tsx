@@ -111,7 +111,7 @@ export function PerfilContainer() {
 
   // ✅ Inicializa el form SOLO si no estás editando (no pisa lo escrito ni tras subir foto)
   React.useEffect(() => {
-    if (!profile.id || isEditingRef.current) return;
+    if (!profile.id || isEditing) return;
     const matchByName = (list: { id: number; name: string }[] | undefined, name: string | null) =>
       name ? list?.find((o) => o.name.trim().toLowerCase() === name.trim().toLowerCase())?.id : undefined;
     const id_distrito = matchByName(catalogos?.distrito, profile.distrito);
@@ -133,7 +133,7 @@ export function PerfilContainer() {
       id_distrito,
       id_banco,
     });
-  }, [profile, catalogos]);
+  }, [profile, catalogos, isEditing]);
 
   React.useEffect(() => {
     if (!successMsg) return;
@@ -237,11 +237,13 @@ export function PerfilContainer() {
 
       if (Object.keys(payload).length === 0) {
         setSuccessMsg("No hay cambios para guardar");
+        isEditingRef.current = false;
         setIsEditing(false);
         return;
       }
-      await updateProfile(payload);
+      const updated = await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
+      isEditingRef.current = false;
       setIsEditing(false); // ✅ vuelve a la vista con los datos nuevos, sin recargar
     } catch {
       setErrorMsg("Error al guardar los cambios");

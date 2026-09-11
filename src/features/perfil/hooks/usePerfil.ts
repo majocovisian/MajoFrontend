@@ -17,20 +17,19 @@ const DEFAULT_PROFILE: UserProfile = {
   horario: null, practicante: null, hijos: [],
 };
 
-// ✅✅ Si el localStorage quedó "viejo" tras cambiar de sesión, lo alinea en silencio
+// ✅✅ Si el localStorage quedó "viejo" o se actualiza perfil, lo alinea en tiempo real
 function syncLocalSession(data: UserProfile): void {
   try {
     const stored = JSON.parse(localStorage.getItem("authUser") || "null");
     if (!stored) return;
-    const localId = Number(stored.id_empleado || stored.id);
-    if (localId === Number(data.id)) return;
-
     stored.id = data.id;
     stored.id_empleado = data.id;
-    stored.nombre = data.nombres;
-    stored.rol = (data.rol || "").toLowerCase();
+    if (data.nombres) stored.nombre = data.nombres;
+    if (data.apellidos) stored.apellidos = data.apellidos;
+    if (data.url_foto_perfil) stored.photoUrl = data.url_foto_perfil;
+    if (data.rol) stored.rol = (data.rol || "").toLowerCase();
     localStorage.setItem("authUser", JSON.stringify(stored));
-    localStorage.setItem("userRole", (data.rol || "").toLowerCase());
+    if (data.rol) localStorage.setItem("userRole", (data.rol || "").toLowerCase());
     window.dispatchEvent(new Event("majo:session-change"));
   } catch {
     /* nunca bloquear por esto */
@@ -80,6 +79,7 @@ export function usePerfil() {
           apellidos: updated.apellidos,
           url_foto_perfil: updated.url_foto_perfil,
         });
+        syncLocalSession(updated);
       } else {
         await fetchProfile();
       }

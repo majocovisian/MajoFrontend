@@ -22,23 +22,55 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
   const [areaFilter, setAreaFilter] = React.useState("todas");
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  // ✅ Memoizados: no se recalculan en cada render
-  const areas = React.useMemo(
-    () => ["todas", ...Array.from(new Set(data.map((d) => d.area)))],
-    [data],
-  );
+  // ✅ Al cambiar de pestaña (Asistencia ↔ Ventas), reiniciar los filtros
+  React.useEffect(() => {
+    setAreaFilter("todas");
+    setSearch("");
+    setCurrentPage(1);
+  }, [tipo]);
+
+  // ✅ Lista de opciones para el desplegable de filtro según la sección/tab
+  const areas = React.useMemo(() => {
+    const rawAreas = Array.from(new Set(data.map((d) => d.area).filter(Boolean)));
+
+    if (tipo === "ventas") {
+      // En sección Ventas, en el select SOLO deben figurar "Asesor" y "Asesor Vodafone"
+      const allowed = ["Asesor", "Asesor Vodafone"];
+      const matched = rawAreas.filter((a) =>
+        allowed.some((c) => c.toLowerCase() === a.trim().toLowerCase())
+      );
+      const combined = Array.from(new Set([...allowed, ...matched])).filter((c) =>
+        allowed.some((allowedItem) => allowedItem.toLowerCase() === c.trim().toLowerCase())
+      );
+      return ["todas", ...combined];
+    }
+
+    // En sección Asistencia, salen TODOS los tipos de cargos
+    return ["todas", ...rawAreas];
+  }, [data, tipo]);
 
   const filtered = React.useMemo(() => {
     const term = search.toLowerCase();
     return data.filter((item) => {
+      // En sección Ventas, incluir los que tengan cargo/área de asesor
+      if (tipo === "ventas") {
+        const areaNorm = (item.area || item.tipoEmpleado || "").trim().toLowerCase();
+        const isSalesAdvisor = areaNorm.includes("asesor");
+        if (!isSalesAdvisor) return false;
+      }
+
       const matchSearch = [item.nombre, item.cargo, item.area, item.tipoEmpleado]
         .join(" ")
         .toLowerCase()
         .includes(term);
-      const matchArea = areaFilter === "todas" || item.area === areaFilter;
+
+      const matchArea =
+        areaFilter === "todas" ||
+        item.area.trim().toLowerCase() === areaFilter.trim().toLowerCase();
+
       return matchSearch && matchArea;
     });
-  }, [data, search, areaFilter]);
+  }, [data, search, areaFilter, tipo]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageFiltered = filtered.slice(

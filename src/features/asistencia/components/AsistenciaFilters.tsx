@@ -6,6 +6,8 @@ import {
   X,
   Users,
   GraduationCap,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import type {
   EmpleadoOption,
   ModoReporte,
-  TipoUsuario, // ✅ Importar nuevo tipo
+  TipoUsuario,
 } from "../hooks/useAsistenciaReporte";
 
 interface Props {
@@ -22,11 +24,18 @@ interface Props {
   onClear: () => void;
   onSearch: () => void;
   selectedDate: string;
+  selectedFechaISO: string;
+  setSelectedFechaISO: (iso: string) => void;
+  isToday: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  goToPrevDay: () => void;
+  goToNextDay: () => void;
+  minFechaISO: string;
   modo: ModoReporte;
   onModoChange: (m: ModoReporte) => void;
   empleados: EmpleadoOption[];
 
-  // ✅ Nuevas props para el toggle
   tipoUsuario: TipoUsuario;
   onTipoChange: (t: TipoUsuario) => void;
 }
@@ -37,6 +46,14 @@ export function AsistenciaFilters({
   onClear,
   onSearch,
   selectedDate,
+  selectedFechaISO,
+  setSelectedFechaISO,
+  isToday,
+  canGoBack,
+  canGoForward,
+  goToPrevDay,
+  goToNextDay,
+  minFechaISO,
   modo,
   onModoChange,
   empleados,
@@ -53,17 +70,58 @@ export function AsistenciaFilters({
       .slice(0, 8);
   }, [searchTerm, empleados]);
 
+  const todayLimaISO = React.useMemo(() => {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  }, []);
+
   return (
     <Card className="overflow-visible rounded-md border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-end gap-6">
-        {/* Fecha de reporte */}
-        <div className="w-[220px] space-y-1.5 text-left">
-          <label className="text-[10px] font-black text-slate-500 uppercase ml-1">
-            Fecha de reporte
-          </label>
-          <div className="flex h-9 items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 text-xs font-bold capitalize text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            <CalendarIcon size={16} className="text-slate-400 dark:text-slate-500" />
-            {selectedDate}
+        {/* Fecha de reporte con navegación */}
+        <div className="w-[240px] space-y-1.5 text-left">
+          <div className="flex items-center justify-between ml-1">
+            <label className="text-[10px] font-black text-slate-500 uppercase">
+              Fecha de reporte
+            </label>
+            {isToday ? (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 uppercase">
+                Hoy
+              </span>
+            ) : (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 uppercase">
+                Histórico
+              </span>
+            )}
+          </div>
+          <div className="flex h-9 items-center gap-1">
+            <button
+              type="button"
+              onClick={goToPrevDay}
+              disabled={!canGoBack}
+              title="Día anterior"
+              className="flex h-9 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <div className="relative flex-1">
+              <Input
+                type="date"
+                value={selectedFechaISO}
+                min={minFechaISO}
+                max={todayLimaISO}
+                onChange={(e) => e.target.value && setSelectedFechaISO(e.target.value)}
+                className="h-9 w-full rounded-md border-slate-200 bg-slate-50 px-2 text-xs font-bold text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={goToNextDay}
+              disabled={!canGoForward}
+              title="Día siguiente"
+              className="flex h-9 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
         </div>
 

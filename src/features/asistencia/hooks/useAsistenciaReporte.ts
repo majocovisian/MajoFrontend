@@ -1,6 +1,6 @@
 // src/features/asistencia/hooks/useAsistenciaReporte.ts
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
 import {
   getSocketAsistencia,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/socket";
 
 export type ModoReporte = "recientes" | "todos";
-export type TipoUsuario = "empleado" | "practicante"; // ✅ NUEVO
+export type TipoUsuario = "empleado" | "practicante";
 
 export interface AsistenciaKpis {
   totalEmpleados: number;
@@ -19,14 +19,12 @@ export interface AsistenciaKpis {
   ausentes: number;
 }
 
-// ✅ Interfaz extendida para soportar ambos modelos
 export interface RegistroAsistencia {
   id: string;
   empleadoNombre: string;
   cargo?: string;
   area?: string;
 
-  // Estados unificados
   estado:
     | "puntual"
     | "tardanza"
@@ -35,9 +33,8 @@ export interface RegistroAsistencia {
     | "ASISTIÓ"
     | "EN CURSO"
     | "AUSENCIA";
-  tipoUsuario?: TipoUsuario; // ✅ Para diferenciar en UI
+  tipoUsuario?: TipoUsuario;
 
-  // Campos comunes
   horaEntrada: string | null;
   inicioBreak: string | null;
   finBreak: string | null;
@@ -45,18 +42,16 @@ export interface RegistroAsistencia {
   finAlmuerzo: string | null;
   horaSalida: string | null;
   registroId: string | null;
-  foto?: string | null; // ✅ Para avatar en PracticantesTable
+  foto?: string | null;
 
-  // Campos específicos Empleados
   minutosTardanza?: number;
   banoLimiteMin?: number;
   banoUsadoMin?: number;
   banoActivo?: boolean;
   banoActivoSeg?: number;
 
-  // Campos específicos Practicantes
-  tiempoBanoMin?: number; // ✅ Tiempo acumulado (no restante)
-  minutosTrabajados?: number; // ✅ Total trabajado hoy
+  tiempoBanoMin?: number;
+  minutosTrabajados?: number;
 }
 
 export interface EmpleadoOption {
@@ -64,10 +59,36 @@ export interface EmpleadoOption {
   nombre: string;
 }
 
+/** Devuelve hoy en Lima como YYYY-MM-DD */
+function todayPeru(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(
+    new Date()
+  );
+}
+
+/** Formatea YYYY-MM-DD a texto legible en español */
+function formatLabel(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Suma días (puede ser negativo) a una fecha YYYY-MM-DD */
+function addDays(iso: string, delta: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + delta));
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(date);
+}
+
 export function useAsistenciaReporte(
   role: string | undefined,
   userId: string | number | bigint | undefined,
-  tipoUsuario: TipoUsuario = "empleado", // ✅ Nuevo parámetro opcional
+  tipoUsuario: TipoUsuario = "empleado"
 ) {
   const [registros, setRegistros] = useState<RegistroAsistencia[]>([]);
   const [empleados, setEmpleados] = useState<EmpleadoOption[]>([]);
@@ -77,26 +98,41 @@ export function useAsistenciaReporte(
   const [loading, setLoading] = useState(true);
   const [fechaReporte, setFechaReporte] = useState("");
 
-  // Solo activo para empleados (practicantes no necesitan tick)
+  const [selectedFechaISO, setSelectedFechaISO] = useState<string>(todayPeru);
+
   const [tick, setTick] = useState(0);
 
-  const today = new Date();
-  const selectedDate = today.toLocaleDateString("es-PE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const todayISO = useMemo(() => todayPeru(), []);
+  const isToday = selectedFechaISO === todayISO;
+
+  /** Límite mínimo: 1 mes atrás (30 días) desde hoy */
+  const minFechaISO = useMemo(() => addDays(todayISO, -30), [todayISO]);
+
+  const selectedDate = useMemo(
+    () => formatLabel(selectedFechaISO),
+    [selectedFechaISO]
+  );
+
+  const canGoBack = selectedFechaISO > minFechaISO;
+  const canGoForward = !isToday;
+
+  const goToPrevDay = useCallback(() => {
+    if (canGoBack) setSelectedFechaISO((d) => addDays(d, -1));
+  }, [canGoBack]);
+
+  const goToNextDay = useCallback(() => {
+    if (canGoForward) setSelectedFechaISO((d) => addDays(d, 1));
+  }, [canGoForward]);
 
   const cargar = useCallback(
     async (silent = false) => {
       if (!silent) setLoading(true);
       try {
-        // ✅ Pasa el tipo de usuario al servicio para query correcta
         const rawData = await estadisticasService.getReporteDia(
           modo,
           searchTerm,
           tipoUsuario,
+          isToday ? undefined : selectedFechaISO
         );
 
         const data = rawData as {
@@ -117,24 +153,22 @@ export function useAsistenciaReporte(
         setLoading(false);
       }
     },
-    [modo, searchTerm, tipoUsuario],
+    [modo, searchTerm, tipoUsuario, selectedFechaISO, isToday]
   );
 
-  // Carga inicial + debounce
   useEffect(() => {
     const t = setTimeout(() => cargar(), searchTerm ? 300 : 0);
     return () => clearTimeout(t);
   }, [cargar, searchTerm]);
 
-  // ✅ Tick solo para empleados
   useEffect(() => {
-    if (tipoUsuario !== "empleado") return;
+    if (tipoUsuario !== "empleado" || !isToday) return;
     const iv = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(iv);
-  }, [tipoUsuario]);
+  }, [tipoUsuario, isToday]);
 
-  // Sockets (funcionan para ambos tipos si el backend emite eventos unificados)
   useEffect(() => {
+    if (!isToday) return;
     const sAsis = getSocketAsistencia();
     const sEst = getSocketEstadisticas();
     const sBanos = getSocketBanos();
@@ -152,7 +186,7 @@ export function useAsistenciaReporte(
       sEst?.off("estadistica:eliminada", onCambio);
       sBanos?.off("bano:actualizado", onCambio);
     };
-  }, [cargar]);
+  }, [cargar, isToday]);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);
   const setModoReporte = useCallback((m: ModoReporte) => setModo(m), []);
@@ -165,6 +199,14 @@ export function useAsistenciaReporte(
     setSearchTerm,
     clearSearch,
     selectedDate,
+    selectedFechaISO,
+    setSelectedFechaISO,
+    isToday,
+    canGoBack,
+    canGoForward,
+    goToPrevDay,
+    goToNextDay,
+    minFechaISO,
     loading,
     modo,
     setModoReporte,

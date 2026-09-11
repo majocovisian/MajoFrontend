@@ -82,17 +82,19 @@ export const estadisticasService = {
     return extraerBody(res);
   },
 
-  // ✅ ACTUALIZADO: Ahora acepta tipoUsuario para bifurcar en el backend
+  // ✅ ACTUALIZADO: Ahora acepta fecha opcional para consultar días anteriores
   getReporteDia: async (
     modo: "recientes" | "todos" = "recientes",
     search = "",
     tipoUsuario: "empleado" | "practicante" = "empleado",
+    fecha?: string, // ✅ NUEVO: YYYY-MM-DD; si es undefined, el backend usa hoy
   ) => {
     const res = await api.get(`/estadisticas/reporte-dia`, {
       params: {
         modo,
         search,
-        tipoUsuario, // ✅ Se envía como query param para que NestJS lo use
+        tipoUsuario,
+        ...(fecha ? { fecha } : {}),
       },
     });
     return extraerBody(res);

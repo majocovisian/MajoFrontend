@@ -36,7 +36,7 @@ function EditableField({ label, value, name, onChange, placeholder, disabled, ty
 }
 
 function SelectField({ label, value, name, options, onChange, placeholder = "Seleccionar...", disabled }: {
-  label: string; value: number | ""; name: keyof UpdateUsuarioPayload;
+  label: string; value: number | string | undefined | null; name: keyof UpdateUsuarioPayload;
   options: { id: number; name: string }[];
   onChange: (name: keyof UpdateUsuarioPayload, value: number | undefined) => void;
   placeholder?: string; disabled?: boolean;
@@ -45,7 +45,7 @@ function SelectField({ label, value, name, options, onChange, placeholder = "Sel
     <div className="flex flex-col space-y-1.5">
       <label className="text-[9px] font-black text-muted-foreground uppercase tracking-wider">{label}</label>
       <select
-        value={value} disabled={disabled}
+        value={value ?? ""} disabled={disabled}
         onChange={(e) => onChange(name, e.target.value ? Number(e.target.value) : undefined)}
         className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm font-medium focus:border-[#004a99] focus:outline-none focus:ring-2 focus:ring-[#004a99]/20"
       >

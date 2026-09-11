@@ -108,7 +108,7 @@ export const getSocketPerfiles = (): Socket | null =>
 export const getSocketJustificaciones = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("justificaciones", normalizedSocketUrl);
+    : conectar("justificaciones", `${normalizedSocketUrl}/justificaciones`);
 
 export const getSocketEquipos = (): Socket | null =>
   typeof window === "undefined" ? null : conectar("equipos", normalizedSocketUrl);

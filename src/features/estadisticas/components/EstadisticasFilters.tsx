@@ -170,7 +170,7 @@ export function EstadisticasFilters({
                 Estado
               </label>
               <select
-                value={filtroEstado}
+                value={filtroEstado ?? "activo"}
                 onChange={(e) => onEstadoChange(e.target.value as EstadoFiltro)}
                 className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               >
@@ -189,7 +189,7 @@ export function EstadisticasFilters({
               Tipo de Empleado
             </label>
             <select
-              value={filtroTipoEmpleado}
+              value={filtroTipoEmpleado ?? "todos"}
               onChange={(e) => handleTipoEmpleadoChange(e.target.value)}
               className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
@@ -292,7 +292,7 @@ export function EstadisticasFilters({
               Mes
             </label>
             <select
-              value={filtros.mes}
+              value={filtros.mes ?? ""}
               onChange={(e) => updateFiltro("mes", e.target.value)}
               className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
@@ -310,7 +310,7 @@ export function EstadisticasFilters({
               Año
             </label>
             <select
-              value={filtros.anio}
+              value={filtros.anio ?? ""}
               onChange={(e) => updateFiltro("anio", e.target.value)}
               className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >

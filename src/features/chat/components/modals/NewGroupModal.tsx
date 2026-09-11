@@ -18,5 +18,5 @@ interface NewGroupModalProps {
 }
 
 export function NewGroupModal(props: NewGroupModalProps) {
-  return <NewChatModal {...props} forzarGrupo={true} />;
+  return <NewChatModal {...props} />;
 }

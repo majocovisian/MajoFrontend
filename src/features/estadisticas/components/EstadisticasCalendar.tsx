@@ -35,8 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { JustificacionForm } from "./JustificacionForm";
 import type { JustificacionFormData } from "./JustificacionForm";
 import { justificacionesService } from "@/features/justificaciones/services/justificacionesService";
+import { useJustificacionesSocket } from "@/features/justificaciones/hooks/useJustificacionesSocket";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
-import { io, Socket } from "socket.io-client";
 import { SOCKET_URL } from "@/lib/config";
 import type { FeriadoInfo } from "@/types/estadisticas.types";
 
@@ -290,6 +290,12 @@ export function EstadisticasCalendar({
     Record<number, { entrada: string; salida: string }>
   >({});
 
+  // ── RANGO DE EDICIÓN EN MODO MASIVO ─────────────────────────────────────
+  const [rangoDesde, setRangoDesde] = useState<number>(1);
+  const [rangoHasta, setRangoHasta] = useState<number>(31);
+  const [rangoEntrada, setRangoEntrada] = useState<string>("");
+  const [rangoSalida, setRangoSalida] = useState<string>("");
+
   /** Entra o sale del modo masivo. Al entrar inicializa con valores actuales. */
   const handleToggleMasivo = () => {
     if (modoMasivo) {
@@ -309,7 +315,47 @@ export function EstadisticasCalendar({
       }
     });
     setHorasMasivas(inicial);
+    setRangoDesde(1);
+    setRangoHasta(daysInMonth);
+    setRangoEntrada("");
+    setRangoSalida("");
     setModoMasivo(true);
+  };
+
+  /** Aplica las horas seleccionadas a todos los días dentro del rango indicado */
+  const handleAplicarRango = () => {
+    if (!rangoEntrada && !rangoSalida) {
+      alert("Ingrese la hora de entrada y la hora de salida para aplicar al rango.");
+      return;
+    }
+    if (rangoEntrada && !rangoSalida) {
+      alert("Debe colocar la hora de salida de manera obligatoria al asignar horario por rango.");
+      return;
+    }
+    if (!rangoEntrada && rangoSalida) {
+      alert("Debe colocar la hora de entrada de manera obligatoria al asignar horario por rango.");
+      return;
+    }
+
+    const minDia = Math.min(rangoDesde, rangoHasta);
+    const maxDia = Math.max(rangoDesde, rangoHasta);
+
+    let modificados = 0;
+    setHorasMasivas((prev) => {
+      const next = { ...prev };
+      data.forEach((d) => {
+        if (d.dia >= minDia && d.dia <= maxDia && !d.esFuturo) {
+          next[d.dia] = {
+            entrada: rangoEntrada,
+            salida: rangoSalida,
+          };
+          modificados++;
+        }
+      });
+      return next;
+    });
+
+    alert(`Se aplicaron las horas (${rangoEntrada} - ${rangoSalida}) a ${modificados} días del rango (${minDia} al ${maxDia}).`);
   };
 
   /** Guarda todos los días modificados en paralelo. */
@@ -396,24 +442,8 @@ export function EstadisticasCalendar({
     }
   };
 
-  // Socket de Justificaciones
-  useEffect(() => {
-    const socketUrl = `${SOCKET_URL}/justificaciones`;
-    const socket: Socket = io(socketUrl, {
-      transports: ["websocket"],
-      withCredentials: true,
-    });
-    const handleActualizacion = () => onRegistroActualizado();
-    socket.on("justificacion:creada", handleActualizacion);
-    socket.on("justificacion:actualizada", handleActualizacion);
-    socket.on("justificacion:eliminada", handleActualizacion);
-    return () => {
-      socket.off("justificacion:creada", handleActualizacion);
-      socket.off("justificacion:actualizada", handleActualizacion);
-      socket.off("justificacion:eliminada", handleActualizacion);
-      socket.disconnect();
-    };
-  }, [onRegistroActualizado]);
+  // Socket de Justificaciones (usando instancia persistente compartida)
+  useJustificacionesSocket(onRegistroActualizado);
 
   const monthLabel = new Date(
     Number(filtros.anio),
@@ -635,6 +665,66 @@ export function EstadisticasCalendar({
           </div>
         )}
       </div>
+
+      {/* PANEL DE ASIGNACIÓN RÁPIDA POR RANGO DE DÍAS (SOLO EN MODO MASIVO) */}
+      {modoMasivo && (
+        <div className="p-3 bg-blue-50/80 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-black text-[#004a99] dark:text-blue-300 uppercase tracking-wide">
+            <CalendarClock size={16} />
+            <span>Aplicar horario a rango de días:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Desde día:</span>
+              <input
+                type="number"
+                min={1}
+                max={daysInMonth}
+                value={rangoDesde}
+                onChange={(e) => setRangoDesde(Math.max(1, Math.min(daysInMonth, Number(e.target.value) || 1)))}
+                className="w-14 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-2 py-1 text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#004a99]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Hasta día:</span>
+              <input
+                type="number"
+                min={1}
+                max={daysInMonth}
+                value={rangoHasta}
+                onChange={(e) => setRangoHasta(Math.max(1, Math.min(daysInMonth, Number(e.target.value) || 1)))}
+                className="w-14 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-2 py-1 text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#004a99]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-red-500 dark:text-red-400">Entrada:</span>
+              <input
+                type="time"
+                value={rangoEntrada}
+                onChange={(e) => setRangoEntrada(e.target.value)}
+                className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-2 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-red-500"
+                style={{ colorScheme: "light" }}
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-blue-500 dark:text-blue-400">Salida:</span>
+              <input
+                type="time"
+                value={rangoSalida}
+                onChange={(e) => setRangoSalida(e.target.value)}
+                className="rounded-lg border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-2 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-blue-500"
+                style={{ colorScheme: "light" }}
+              />
+            </div>
+            <button
+              onClick={handleAplicarRango}
+              className="bg-[#004a99] hover:bg-[#003a7a] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 uppercase tracking-wide"
+            >
+              ⚡ Aplicar Rango
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* CABECERA DE DÍAS */}
       <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">

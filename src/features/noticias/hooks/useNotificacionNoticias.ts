@@ -1,26 +1,25 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
 import type { LayoutNotification } from "@/types/notificacion.types";
-import { SOCKET_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { SOCKET_URL } from "@/lib/config";
 
 export function useNotificacionNoticias(usuarioId: string | null) {
     const { push } = useNotifications();
+    const pushRef = useRef(push);
+    pushRef.current = push;
 
     useEffect(() => {
         if (!usuarioId) return;
 
-        // ✅ Usamos SOCKET_URL importado y nos aseguramos de que no tenga barra final
         const normalizedUrl = SOCKET_URL.replace(/\/+$/, "");
 
-        // Conectar al namespace de notificaciones
         const socket: Socket = io(`${normalizedUrl}/notificaciones`, {
             query: { userId: usuarioId },
             transports: ['websocket', 'polling'],
         });
 
-        // Escuchar evento de nuevo anuncio
         socket.on('anuncio_publicado', (data: {
             titulo: string;
             descripcion: string;
@@ -29,7 +28,7 @@ export function useNotificacionNoticias(usuarioId: string | null) {
         }) => {
             console.log('📢 Nuevo anuncio recibido en tiempo real:', data);
 
-            push({
+            pushRef.current({
                 id: Date.now(),
                 kind: "noticia",
                 priority: "media",
@@ -46,16 +45,14 @@ export function useNotificacionNoticias(usuarioId: string | null) {
             } as LayoutNotification);
         });
 
-        // Unirse a la sala personal
         socket.emit('join_user_room', { userId: usuarioId });
 
         socket.on('connect', () => console.log('✅ Conectado al servidor de notificaciones'));
         socket.on('disconnect', () => console.log('❌ Desconectado del servidor de notificaciones'));
 
-        // Cleanup
         return () => {
             socket.disconnect();
             socket.off('anuncio_publicado');
         };
-    }, [usuarioId, push]);
+    }, [usuarioId]);
 }

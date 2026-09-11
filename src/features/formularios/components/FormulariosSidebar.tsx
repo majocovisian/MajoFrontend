@@ -60,7 +60,7 @@ export function FormulariosSidebar({
             </h3>
             <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               Gestiona los valores que aparecen en selects de RRHH, empleados y
-              registros.
+              registros. 
             </p>
           </div>
           <Select

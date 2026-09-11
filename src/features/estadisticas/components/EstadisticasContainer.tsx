@@ -71,6 +71,7 @@ export function EstadisticasContainer() {
             id_empleado: String(emp.id),
             nombres: nombres,
             apellidos: apellidos,
+            tipo_empleado: (emp as any).tipo_empleado || (emp as any).cargo || (emp as any).role || null,
             usuario: { estado: emp.estado?.toLowerCase() || "activo" },
           };
         });

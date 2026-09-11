@@ -478,6 +478,7 @@ export function EstadisticasCalendar({
         payload,
       );
       setIsEditModalOpen(false);
+      onRegistroActualizado();
     } catch (error: any) {
       alert(error.response?.data?.message || "Error al guardar cambios");
     } finally {

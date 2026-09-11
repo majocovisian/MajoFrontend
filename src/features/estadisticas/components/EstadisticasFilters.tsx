@@ -29,6 +29,7 @@ interface EmpleadoOption {
   nombres: string;
   apellidos: string;
   usuario?: { estado: string };
+  tipo_empleado?: string | { nombre: string } | null;
 }
 
 type EstadoFiltro = "activo" | "inactivo" | "todos";
@@ -46,7 +47,6 @@ interface Props {
 }
 
 // ✅ AÑOS DINÁMICOS: desde 2025 hasta el año actual del sistema.
-//    2026 → [2025, 2026] · 2027 → [2025, 2026, 2027] (automático, sin tocar código)
 const ANIO_INICIO = 2025;
 const ANIOS = Array.from(
   { length: Math.max(new Date().getFullYear(), ANIO_INICIO) - ANIO_INICIO + 1 },
@@ -86,6 +86,36 @@ export function EstadisticasFilters({
   role,
 }: Props) {
   const [open, setOpen] = React.useState(false);
+  const [filtroTipoEmpleado, setFiltroTipoEmpleado] = React.useState<string>("todos");
+
+  // Extraer la lista dinámica de Tipos de Empleado presentes en los colaboradores
+  const tiposEmpleadoDisponibles = React.useMemo(() => {
+    const set = new Set<string>();
+    empleados.forEach((emp) => {
+      const t = typeof emp.tipo_empleado === "object"
+        ? emp.tipo_empleado?.nombre
+        : emp.tipo_empleado;
+      if (t && t.trim() !== "" && t !== "—") {
+        set.add(t.trim());
+      }
+    });
+    return Array.from(set).sort();
+  }, [empleados]);
+
+  // Lista de empleados filtrada en CASCADA según el tipo de empleado seleccionado
+  const empleadosFiltradosPorTipo = React.useMemo(() => {
+    if (!filtroTipoEmpleado || filtroTipoEmpleado === "todos") {
+      return empleados;
+    }
+    return empleados.filter((emp) => {
+      const t = typeof emp.tipo_empleado === "object"
+        ? emp.tipo_empleado?.nombre
+        : emp.tipo_empleado;
+      return (t || "").replace(/_/g, " ").trim().toLowerCase() ===
+             filtroTipoEmpleado.replace(/_/g, " ").trim().toLowerCase();
+    });
+  }, [empleados, filtroTipoEmpleado]);
+
   const empleadoSeleccionado = empleados.find(
     (emp) => emp.id_empleado === filtros.empleadoId,
   );
@@ -98,6 +128,29 @@ export function EstadisticasFilters({
     setOpen(false);
   };
 
+  const handleTipoEmpleadoChange = (newTipo: string) => {
+    setFiltroTipoEmpleado(newTipo);
+    // Si el empleado seleccionado ya no pertenece al tipo filtrado, limpiamos el empleado seleccionado
+    if (newTipo !== "todos" && filtros.empleadoId) {
+      const pertenece = empleados.some((emp) => {
+        const t = typeof emp.tipo_empleado === "object"
+          ? emp.tipo_empleado?.nombre
+          : emp.tipo_empleado;
+        const empTipoNorm = (t || "").replace(/_/g, " ").trim().toLowerCase();
+        const selTipoNorm = newTipo.replace(/_/g, " ").trim().toLowerCase();
+        return emp.id_empleado === filtros.empleadoId && empTipoNorm === selTipoNorm;
+      });
+      if (!pertenece) {
+        updateFiltro("empleadoId", "");
+      }
+    }
+  };
+
+  const handleClear = () => {
+    setFiltroTipoEmpleado("todos");
+    onClear();
+  };
+
   // El select de estado solo lo ve el Admin; supervisor/empleado siempre activos
   const muestraFiltroEstado = role === "admin";
 
@@ -107,10 +160,10 @@ export function EstadisticasFilters({
         <div
           className={cn(
             "grid grid-cols-1 gap-4",
-            muestraFiltroEstado ? "md:grid-cols-4" : "md:grid-cols-3",
+            muestraFiltroEstado ? "md:grid-cols-5" : "md:grid-cols-4",
           )}
         >
-          {/* 2️⃣ ESTADO (SOLO ADMIN) */}
+          {/* 1️⃣ ESTADO (SOLO ADMIN) */}
           {muestraFiltroEstado && (
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
@@ -129,7 +182,27 @@ export function EstadisticasFilters({
               </select>
             </div>
           )}
-          {/* 1️⃣ EMPLEADO */}
+
+          {/* 2️⃣ TIPO DE EMPLEADO (CASCADA) */}
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+              Tipo de Empleado
+            </label>
+            <select
+              value={filtroTipoEmpleado}
+              onChange={(e) => handleTipoEmpleadoChange(e.target.value)}
+              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
+            >
+              <option value="todos">Todos los tipos</option>
+              {tiposEmpleadoDisponibles.map((tipo) => (
+                <option key={tipo} value={tipo}>
+                  {tipo}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 3️⃣ EMPLEADO (REDUCIDO EN CASCADA) */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Empleado
@@ -164,9 +237,13 @@ export function EstadisticasFilters({
                       No se encontró ningún empleado.
                     </CommandEmpty>
                     <CommandGroup>
-                      {empleados.map((emp) => {
+                      {empleadosFiltradosPorTipo.map((emp) => {
                         const nombreCompleto = `${emp.nombres} ${emp.apellidos}`;
                         const inactivo = emp.usuario?.estado === "inactivo";
+                        const tipoNombre = typeof emp.tipo_empleado === "object"
+                          ? emp.tipo_empleado?.nombre
+                          : emp.tipo_empleado;
+
                         return (
                           <CommandItem
                             key={emp.id_empleado}
@@ -174,22 +251,31 @@ export function EstadisticasFilters({
                             onSelect={() =>
                               handleSelectEmpleado(emp.id_empleado)
                             }
-                            className="text-xs font-semibold cursor-pointer py-2 px-3"
+                            className="text-xs font-semibold cursor-pointer py-2 px-3 flex items-center justify-between gap-2"
                           >
-                            <Check
-                              className={cn(
-                                "mr-2 h-3.5 w-3.5 text-[#0061bd]",
-                                filtros.empleadoId === emp.id_empleado
-                                  ? "opacity-100"
-                                  : "opacity-0",
+                            <div className="flex items-center min-w-0 truncate">
+                              <Check
+                                className={cn(
+                                  "mr-2 h-3.5 w-3.5 shrink-0 text-[#0061bd]",
+                                  filtros.empleadoId === emp.id_empleado
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              <span className="truncate">{nombreCompleto}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {tipoNombre && (
+                                <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                                  {tipoNombre}
+                                </span>
                               )}
-                            />
-                            <span className="truncate">{nombreCompleto}</span>
-                            {inactivo && (
-                              <span className="ml-auto text-[9px] font-black uppercase text-red-500 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded">
-                                Inactivo
-                              </span>
-                            )}
+                              {inactivo && (
+                                <span className="text-[9px] font-black uppercase text-red-500 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded">
+                                  Inactivo
+                                </span>
+                              )}
+                            </div>
                           </CommandItem>
                         );
                       })}
@@ -200,7 +286,7 @@ export function EstadisticasFilters({
             </Popover>
           </div>
 
-          {/* 3️⃣ MES (antes iba después del año) */}
+          {/* 4️⃣ MES */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Mes
@@ -208,7 +294,7 @@ export function EstadisticasFilters({
             <select
               value={filtros.mes}
               onChange={(e) => updateFiltro("mes", e.target.value)}
-              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
               {MESES.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -218,7 +304,7 @@ export function EstadisticasFilters({
             </select>
           </div>
 
-          {/* 4️⃣ AÑO (solo 2025 → actual, automático) */}
+          {/* 5️⃣ AÑO */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Año
@@ -226,7 +312,7 @@ export function EstadisticasFilters({
             <select
               value={filtros.anio}
               onChange={(e) => updateFiltro("anio", e.target.value)}
-              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
               {ANIOS.map((anio) => (
                 <option key={anio} value={anio}>
@@ -247,7 +333,7 @@ export function EstadisticasFilters({
             Aplicar Filtro
           </Button>
           <Button
-            onClick={onClear}
+            onClick={handleClear}
             variant="outline"
             disabled={loading}
             className="text-slate-500 dark:text-slate-200 font-black text-[10px] px-6 h-8 rounded-md border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm uppercase"

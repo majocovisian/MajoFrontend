@@ -91,9 +91,10 @@ export function useEmpleados() {
       const matchesTipo =
         filterTipo === "all" ||
         employee.type.toLowerCase() === filterTipo.toLowerCase();
+      const normRole = (employee.role || "").replace(/_/g, " ").trim().toLowerCase();
+      const normFilter = (filterCargo || "").replace(/_/g, " ").trim().toLowerCase();
       const matchesCargo =
-        filterCargo === "all" ||
-        employee.role.toLowerCase().includes(filterCargo.toLowerCase());
+        filterCargo === "all" || normRole === normFilter;
       const matchesEstado =
         filterEstado === "all" ||
         employee.status.toLowerCase() === filterEstado.toLowerCase();

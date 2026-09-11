@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Baby, Briefcase, MapPin, User, X } from "lucide-react";
+import { Baby, Briefcase, MapPin, User, X, Eye, EyeOff } from "lucide-react";
 import { useEmpleadoForm } from "@/features/empleados/hooks/useEmpleadoForm";
 import { useFormularios } from "@/features/formularios/hooks/useFormularios";
 import { empleadosService } from "@/features/empleados/services/empleadosService";
@@ -305,13 +305,30 @@ export function EmpleadoSignupModal({
         return true;
     };
 
+    const [showPassword, setShowPassword] = useState(false);
+
     useEffect(() => {
         if (!isOpen) return;
         setCurrentStep(0);
         setNotification(null);
         setFieldErrors({});
+        setShowPassword(false);
         if (empleadoAEditar) {
             const e = empleadoAEditar as any;
+
+            // ✅ Sincronizar nombres y apellidos exactos si vienen del backend
+            if (e.nombres) setField("nombres", e.nombres);
+            if (e.apellidos) setField("apellidos", e.apellidos);
+
+            // ✅ Obtener la contraseña actual del empleado al editar
+            if (e.id) {
+                empleadosService
+                    .obtenerPassword(Number(e.id))
+                    .then((res) => {
+                        if (res?.password) setField("password", res.password);
+                    })
+                    .catch(() => {});
+            }
 
             // ✅ FIX 1: sincronizar el tipo (radio buttons + paso Prácticas)
             const tipoBackend = (e.type || "").toLowerCase();
@@ -746,13 +763,23 @@ export function EmpleadoSignupModal({
                             </div>
                             <div>
                                 <Label className={lbl}>Contraseña</Label>
-                                <Input
-                                    type="password"
-                                    value={formValues.password}
-                                    onChange={(e) => setF("password", e.target.value)}
-                                    placeholder={isEditing ? "•••••••• (vacío = no cambiar)" : "••••••••"}
-                                    className={cn("mt-2", errCls("password"))}
-                                />
+                                <div className="relative mt-2">
+                                    <Input
+                                        type={showPassword ? "text" : "password"}
+                                        value={formValues.password}
+                                        onChange={(e) => setF("password", e.target.value)}
+                                        placeholder={isEditing ? "•••••••• (vacío = no cambiar)" : "••••••••"}
+                                        className={cn("pr-10", errCls("password"))}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((v) => !v)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                        title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                                    >
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
                                 {isEditing && (
                                     <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                                         Déjala en blanco si no deseas cambiarla.

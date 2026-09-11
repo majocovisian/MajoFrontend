@@ -47,9 +47,11 @@ import { EmpleadoViewModal } from "./EmpleadoViewModal";
 import { EmpleadoSignupModal } from "./EmpleadoSignupModal";
 import { EmpleadoLibretaModal } from "./EmpleadoLibretaModal";
 import { RegistrationRequestsModal } from "./RegistrationRequestsModal";
+import { useFormularios } from "@/features/formularios/hooks/useFormularios";
 import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
 
 export function AdminEmpleados() {
+  const { data: formularios } = useFormularios();
   const {
     empleados,
     filteredEmployees,
@@ -77,6 +79,16 @@ export function AdminEmpleados() {
     rejectRegistrationRequest,
     removeRegistrationRequest,
   } = useEmpleados();
+
+  const dynamicTiposEmpleado = React.useMemo(() => {
+    if (formularios?.["tipo-empleado"]?.length) {
+      return formularios["tipo-empleado"]
+        .filter((t) => t.activo !== false)
+        .map((t) => t.name);
+    }
+    const empRoles = Array.from(new Set(empleados.map((e) => e.role).filter(Boolean)));
+    return empRoles.length ? empRoles : EMPLEADO_CARGOS;
+  }, [formularios, empleados]);
 
   const { formattedTime, formattedDate } = useClock();
 
@@ -283,7 +295,7 @@ export function AdminEmpleados() {
             />
             <SelectFilter
               placeholder="Tipo de empleado"
-              items={EMPLEADO_CARGOS}
+              items={dynamicTiposEmpleado}
               value={filterCargo}
               onChange={setFilterCargo}
             />

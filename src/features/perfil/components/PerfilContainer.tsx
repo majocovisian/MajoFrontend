@@ -110,9 +110,9 @@ export function PerfilContainer() {
 
   React.useEffect(() => { isEditingRef.current = isEditing; }, [isEditing]);
 
-  // ✅ Inicializa el form SOLO si no estás editando (no pisa lo escrito ni tras subir foto)
+  // ✅ Inicializa o resincroniza el form cuando cambia el perfil o al salir del modo edición
   React.useEffect(() => {
-    if (!profile.id || isEditingRef.current) return;
+    if (!profile.id || isEditing) return;
     const matchByName = (list: { id: number; name: string }[] | undefined, name: string | null) =>
       name ? list?.find((o) => o.name.trim().toLowerCase() === name.trim().toLowerCase())?.id : undefined;
     const id_distrito = matchByName(catalogos?.distrito, profile.distrito);
@@ -138,7 +138,7 @@ export function PerfilContainer() {
       id_nacionalidad,
       id_doc_identidad,
     });
-  }, [profile, catalogos]);
+  }, [profile, catalogos, isEditing]);
 
   React.useEffect(() => {
     if (!successMsg) return;
@@ -221,10 +221,49 @@ export function PerfilContainer() {
     });
   }, [profile]);
 
-  // ✅✅ GUARDAR: sin reload — tiempo real con refetch silencioso si hace falta
+  // ✅✅ GUARDAR: con validaciones estrictas y actualización en tiempo real
   const handleSave = React.useCallback(async () => {
-    setSaving(true);
     setErrorMsg(null);
+
+    // 1. Validación de Correo Personal
+    if (formValues.correo_personal && formValues.correo_personal.trim() !== "") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formValues.correo_personal.trim())) {
+        setErrorMsg("El correo electrónico personal no ha sido llenado correctamente (ejemplo: correo@dominio.com)");
+        return;
+      }
+    }
+
+    // 2. Validación de Número de Cuenta (10 a 20 dígitos)
+    if (formValues.numero_cuenta && formValues.numero_cuenta.trim() !== "") {
+      const cuentaClean = formValues.numero_cuenta.trim();
+      if (!/^\d{10,20}$/.test(cuentaClean)) {
+        setErrorMsg("El número de cuenta no ha sido llenado correctamente. Debe contener entre 10 y 20 dígitos numéricos.");
+        return;
+      }
+    }
+
+    // 3. Validación de CCI (exactamente 20 dígitos)
+    if (formValues.cci && formValues.cci.trim() !== "") {
+      const cciClean = formValues.cci.trim();
+      if (!/^\d{20}$/.test(cciClean)) {
+        setErrorMsg("El CCI (Código de Cuenta Interbancario) no ha sido llenado correctamente. Debe contener exactamente 20 dígitos numéricos.");
+        return;
+      }
+    }
+
+    // 4. Validación de Documento de Identidad según reglas por tipo
+    if (formValues.id_doc_identidad && formValues.numero_documento && formValues.numero_documento.trim() !== "") {
+      const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === formValues.id_doc_identidad)?.name ?? "";
+      const rule = getDocRule(tipoNombre);
+      const docClean = limpiarDocumento(formValues.numero_documento, rule);
+      if (rule.soloNumeros && docClean.length !== rule.max && (tipoNombre.toUpperCase() === "DNI" || tipoNombre.toUpperCase().includes("DNI"))) {
+        setErrorMsg(`El DNI debe contener exactamente ${rule.max} dígitos numéricos.`);
+        return;
+      }
+    }
+
+    setSaving(true);
     try {
       const payload: UpdateUsuarioPayload = {};
       if (formValues.nombres !== profile.nombres) payload.nombres = formValues.nombres;
@@ -251,13 +290,13 @@ export function PerfilContainer() {
       }
       await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
-      setIsEditing(false); // ✅ vuelve a la vista con los datos nuevos, sin recargar
+      setIsEditing(false);
     } catch {
       setErrorMsg("Error al guardar los cambios");
     } finally {
       setSaving(false);
     }
-  }, [formValues, profile, updateProfile]);
+  }, [formValues, profile, updateProfile, catalogos]);
 
   const sidebarProfile = React.useMemo(
     () =>
@@ -411,10 +450,10 @@ export function PerfilContainer() {
                       <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Contacto</h3>
                     </div>
                     <div className="grid gap-3">
-                      <EditableField label="Teléfono" name="telefono" value={formValues.telefono ?? ""} onChange={handleFieldChange} placeholder="9 dígitos" />
-                      <EditableField label="WhatsApp" name="whatsapp" value={formValues.whatsapp ?? ""} onChange={handleFieldChange} placeholder="9 dígitos" />
+                      <EditableField label="Teléfono (9 dígitos)" name="telefono" value={formValues.telefono ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 9))} placeholder="9 dígitos" />
+                      <EditableField label="WhatsApp (9 dígitos)" name="whatsapp" value={formValues.whatsapp ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 9))} placeholder="9 dígitos" />
                       <EditableField label="Email Personal" name="correo_personal" value={formValues.correo_personal ?? ""} onChange={handleFieldChange} placeholder="correo@ejemplo.com" type="email" />
-                      <EditableField label="Teléfono Emergencia" name="telefono_emergencia" value={formValues.telefono_emergencia ?? ""} onChange={handleFieldChange} placeholder="9 dígitos" />
+                      <EditableField label="Teléfono Emergencia (9 dígitos)" name="telefono_emergencia" value={formValues.telefono_emergencia ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 9))} placeholder="9 dígitos" />
                       <EditableField label="Contacto Emergencia" name="contacto_emergencia" value={formValues.contacto_emergencia ?? ""} onChange={handleFieldChange} placeholder="Nombre del contacto" />
                     </div>
                   </section>
@@ -432,9 +471,8 @@ export function PerfilContainer() {
                     </div>
                     <div className="grid gap-3">
                       <SelectField label="Banco" name="id_banco" value={formValues.id_banco ?? ""} options={catalogos?.banco ?? []} onChange={handleSelectChange} placeholder="Seleccionar banco..." />
-                      {/* ✅✅ SIEMPRE editable (antes solo si ya existía) */}
-                      <EditableField label="Número de Cuenta" name="numero_cuenta" value={formValues.numero_cuenta ?? ""} onChange={handleFieldChange} placeholder="Ej: 19400123456789" />
-                      <EditableField label="CCI" name="cci" value={formValues.cci ?? ""} onChange={handleFieldChange} placeholder="Código de cuenta interbancaria" />
+                      <EditableField label="Número de Cuenta (10-20 dígitos)" name="numero_cuenta" value={formValues.numero_cuenta ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 20))} placeholder="Ej: 19400123456789" />
+                      <EditableField label="CCI (20 dígitos exactos)" name="cci" value={formValues.cci ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 20))} placeholder="20 dígitos numéricos" />
                     </div>
                   </section>
                 ) : (

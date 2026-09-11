@@ -65,7 +65,7 @@ export const PerfilQuickStats = React.memo(function PerfilQuickStats({ profile }
           icon={Briefcase}
           label="Tipo Empleado"
           value={profile.tipo_empleado ? profile.tipo_empleado.replace(/_/g, " ") : profile.rol || "—"}
-          sub={esPracticante ? "Conteo por horas · sin horario fijo" : profile.campana ? `Campaña: ${profile.campana}` : "Sin campaña asignada"}
+          sub={esPracticante ? "Conteo por horas · sin horario fijo" : "Empleado activo"}
           color="#f97316"
         />
         {esPracticante ? (

@@ -92,8 +92,26 @@ export const DOC_RULES: Record<string, DocRule> = {
   },
 };
 
-export const getDocRule = (tipo: string): DocRule =>
-  DOC_RULES[tipo] ?? DOC_RULES.DNI;
+/** Normaliza a minúsculas sin acentos para buscar la regla correcta */
+function normalizarTipo(tipo: string): string {
+  return tipo
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+export const getDocRule = (tipo: string): DocRule => {
+  if (!tipo) return DOC_RULES.DNI;
+  // Búsqueda exacta primero
+  if (DOC_RULES[tipo]) return DOC_RULES[tipo];
+  // Búsqueda normalizada
+  const norm = normalizarTipo(tipo);
+  if (norm === "dni") return DOC_RULES.DNI;
+  if (norm.includes("pasaporte")) return DOC_RULES.Pasaporte;
+  if (norm.includes("carnet") || norm.includes("extranjeri") || norm === "ce")
+    return DOC_RULES["Carnet de Extranjería"];
+  return DOC_RULES.DNI;
+};
 export function limpiarDocumento(valor: string, rule: DocRule): string {
   const limpio = rule.soloNumeros
     ? valor.replace(/\D/g, "")

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Baby, Briefcase, MapPin, User, X } from "lucide-react";
+import { Baby, Briefcase, MapPin, User, X, Eye, EyeOff } from "lucide-react";
 import { useEmpleadoForm } from "@/features/empleados/hooks/useEmpleadoForm";
 import { useFormularios } from "@/features/formularios/hooks/useFormularios";
 import { empleadosService } from "@/features/empleados/services/empleadosService";
@@ -207,9 +207,16 @@ export function EmpleadoSignupModal({
         return formularios.ciclo.filter((c) => c.activo !== false);
     }, [formularios]);
 
+    const docIdentidadOpciones = useMemo(() => {
+        const items = formularios?.["doc-identidad"]?.filter((d) => d.activo !== false);
+        if (items?.length) return items.map((d) => d.name);
+        // Fallback mientras carga el catálogo
+        return ["DNI", "Pasaporte", "Carnet de Extranjería"];
+    }, [formularios]);
+
     const pasos = useMemo(() => {
         const base = [
-            { label: "Tipo", subtitle: "Tipo de empleado" },
+            { label: "Tipo", subtitle: "Rol del empleado" },
             { label: "Personal", subtitle: "Datos básicos" },
             { label: "Ubicación", subtitle: "Domicilio y banco" },
         ];
@@ -240,7 +247,7 @@ export function EmpleadoSignupModal({
             req("email", formValues.email, "Email");
             req("telefono", formValues.telefono, "Teléfono");
             req("numeroDocumento", formValues.numeroDocumento, "Número de documento");
-            req("cargo", formValues.cargo, "Cargo");
+            req("cargo", formValues.cargo, "Tipo de Empleado");
             if (formValues.email && !EMAIL_RE.test(formValues.email))
                 errors.email = "Correo inválido (ej: nombre@gmail.com)";
             if (formValues.telefono && formValues.telefono.length !== 9)
@@ -262,7 +269,7 @@ export function EmpleadoSignupModal({
             if (employeeType !== "practicante") {
                 req("horario", formValues.horario, "Horario");
             }
-            req("cargo", formValues.cargo, "Cargo");
+            req("cargo", formValues.cargo, "Tipo de Empleado");
         }
         if (step === "Ubicación") {
             req("direccion", formValues.direccion, "Dirección");
@@ -305,13 +312,30 @@ export function EmpleadoSignupModal({
         return true;
     };
 
+    const [showPassword, setShowPassword] = useState(false);
+
     useEffect(() => {
         if (!isOpen) return;
         setCurrentStep(0);
         setNotification(null);
         setFieldErrors({});
+        setShowPassword(false);
         if (empleadoAEditar) {
             const e = empleadoAEditar as any;
+
+            // ✅ Sincronizar nombres y apellidos exactos si vienen del backend
+            if (e.nombres) setField("nombres", e.nombres);
+            if (e.apellidos) setField("apellidos", e.apellidos);
+
+            // ✅ Obtener la contraseña actual del empleado al editar
+            if (e.id) {
+                empleadosService
+                    .obtenerPassword(Number(e.id))
+                    .then((res) => {
+                        if (res?.password) setField("password", res.password);
+                    })
+                    .catch(() => {});
+            }
 
             // ✅ FIX 1: sincronizar el tipo (radio buttons + paso Prácticas)
             const tipoBackend = (e.type || "").toLowerCase();
@@ -525,10 +549,10 @@ export function EmpleadoSignupModal({
                         <User className="h-5 w-5 text-[#004a99]" />
                         <div>
                             <p className="font-black text-slate-900 dark:text-white">
-                                Tipo de empleado
+                                Rol del empleado
                             </p>
                             <p className="text-sm text-slate-600 dark:text-slate-300">
-                                Selecciona la modalidad que describe al empleado.
+                                Selecciona el rol que describe al empleado en el sistema.
                             </p>
                         </div>
                     </div>
@@ -693,11 +717,9 @@ export function EmpleadoSignupModal({
                                         <SelectValue placeholder="DNI" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="DNI">DNI</SelectItem>
-                                        <SelectItem value="Pasaporte">Pasaporte</SelectItem>
-                                        <SelectItem value="Carnet de Extranjería">
-                                            Carnet de Extranjería
-                                        </SelectItem>
+                                        {docIdentidadOpciones.map((opt) => (
+                                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -746,13 +768,23 @@ export function EmpleadoSignupModal({
                             </div>
                             <div>
                                 <Label className={lbl}>Contraseña</Label>
-                                <Input
-                                    type="password"
-                                    value={formValues.password}
-                                    onChange={(e) => setF("password", e.target.value)}
-                                    placeholder={isEditing ? "•••••••• (vacío = no cambiar)" : "••••••••"}
-                                    className={cn("mt-2", errCls("password"))}
-                                />
+                                <div className="relative mt-2">
+                                    <Input
+                                        type={showPassword ? "text" : "password"}
+                                        value={formValues.password}
+                                        onChange={(e) => setF("password", e.target.value)}
+                                        placeholder={isEditing ? "•••••••• (vacío = no cambiar)" : "••••••••"}
+                                        className={cn("pr-10", errCls("password"))}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((v) => !v)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                        title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                                    >
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
                                 {isEditing && (
                                     <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                                         Déjala en blanco si no deseas cambiarla.
@@ -785,16 +817,16 @@ export function EmpleadoSignupModal({
                             )}
                             <div>
                                 <SelectConOtro
-                                    label="Cargo"
+                                    label="Tipo de Empleado"
                                     value={formValues.cargo}
                                     onChange={(v) => setF("cargo", v)}
                                     options={opcionesCargo}
                                     placeholder={
                                         employeeType === "practicante"
                                             ? "Selecciona puesto de práctica"
-                                            : "Selecciona cargo"
+                                            : "Selecciona tipo de empleado"
                                     }
-                                    otroPlaceholder="Escribe el cargo"
+                                    otroPlaceholder="Escribe el tipo de empleado"
                                 />
                                 <Err f="cargo" />
                             </div>

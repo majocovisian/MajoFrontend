@@ -40,7 +40,7 @@ export function SelectConOtro({
         {label}
       </Label>
       <Select
-        value={modoOtro ? "__otro__" : value || undefined}
+        value={modoOtro ? "__otro__" : (value || "")}
         onValueChange={(v) => {
           if (v === "__otro__") {
             setOtroActivo(true);

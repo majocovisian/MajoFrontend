@@ -115,7 +115,7 @@ export function EmpleadoDashboard() {
         <div className="space-y-1">
           <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Módulo de Control de Asistencia</span>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white">¡Hola, Keneth David!</h1>
-          <p className="text-xs text-slate-500 font-medium">Cargo: Asesor de Ventas • Área: RRHH • Fecha: miércoles, 3 de junio de 2026</p>
+          <p className="text-xs text-slate-500 font-medium">Tipo de empleado: Asesor de Ventas • Fecha: miércoles, 3 de junio de 2026</p>
         </div>
         <div className="text-right bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 p-4 rounded-2xl min-w-[200px]">
           <p className="text-3xl font-black text-blue-600 dark:text-blue-400 font-mono">

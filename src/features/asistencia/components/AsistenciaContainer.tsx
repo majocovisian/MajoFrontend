@@ -31,6 +31,14 @@ export function AsistenciaContainer() {
     setSearchTerm,
     clearSearch,
     selectedDate,
+    selectedFechaISO,
+    setSelectedFechaISO,
+    isToday,
+    canGoBack,
+    canGoForward,
+    goToPrevDay,
+    goToNextDay,
+    minFechaISO,
     loading,
     modo,
     setModoReporte,
@@ -80,17 +88,24 @@ export function AsistenciaContainer() {
 
       <Separator className="bg-slate-200 dark:bg-white/10" />
 
-      {/* ✅ FILTERS: Ahora incluye el toggle de tipo de usuario */}
+      {/* ✅ FILTERS: Incluye toggle de tipo de usuario y navegación por fecha */}
       <AsistenciaFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onClear={clearSearch}
         onSearch={recargar}
         selectedDate={selectedDate}
+        selectedFechaISO={selectedFechaISO}
+        setSelectedFechaISO={setSelectedFechaISO}
+        isToday={isToday}
+        canGoBack={canGoBack}
+        canGoForward={canGoForward}
+        goToPrevDay={goToPrevDay}
+        goToNextDay={goToNextDay}
+        minFechaISO={minFechaISO}
         modo={modo}
         onModoChange={setModoReporte}
         empleados={empleados}
-        // Props nuevas para el toggle
         tipoUsuario={tipoUsuario}
         onTipoChange={setTipoUsuario}
       />

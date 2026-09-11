@@ -7,9 +7,20 @@ import { cn } from "@/lib/utils";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
 function Select({
+  value,
+  defaultValue,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />;
+  const isControlled = "value" in props || value !== undefined;
+  const safeValue = isControlled ? (value ?? "") : undefined;
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      value={safeValue}
+      defaultValue={defaultValue}
+      {...props}
+    />
+  );
 }
 
 function SelectGroup({

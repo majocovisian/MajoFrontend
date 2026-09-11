@@ -88,10 +88,19 @@ function normalizeEmployeeType(type?: string): EmpleadoFormType {
 }
 
 function splitName(name: string) {
-  const parts = name.trim().split(" ");
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) {
+    return { nombres: parts[0] || "", apellidos: "" };
+  }
+  if (parts.length >= 4) {
+    return {
+      nombres: parts.slice(0, parts.length - 2).join(" "),
+      apellidos: parts.slice(parts.length - 2).join(" "),
+    };
+  }
   return {
-    nombres: parts.slice(0, 1).join(" ") || "",
-    apellidos: parts.slice(1).join(" ") || "",
+    nombres: parts[0],
+    apellidos: parts.slice(1).join(" "),
   };
 }
 
@@ -99,41 +108,48 @@ export function useEmpleadoForm(
   initialEmpleado?: Empleado | null,
   defaultEmployeeType: EmpleadoFormType = "normal"
 ) {
-  const safeInitial = (initialEmpleado ?? {}) as Partial<EmpleadoFormState>;
+  const safeInitial = (initialEmpleado ?? {}) as Partial<EmpleadoFormState> & {
+    nombres?: string;
+    apellidos?: string;
+  };
   const [employeeType, setEmployeeType] = useState<EmpleadoFormType>(
     initialEmpleado
       ? normalizeEmployeeType(initialEmpleado.type)
       : defaultEmployeeType
   );
 
-  const [formValues, setFormValues] = useState<EmpleadoFormState>(() => ({
-    ...defaultValues,
-    ...splitName(initialEmpleado?.name || ""),
-    cargo: initialEmpleado?.role || "",
-    horario: initialEmpleado?.horario || "",
-    usuarioRed: safeInitial.usuarioRed || "",
-    email: safeInitial.email || "",
-    telefono: safeInitial.telefono || "",
-    direccion: safeInitial.direccion || "",
-    nacionalidad: safeInitial.nacionalidad || "",
-    distrito: safeInitial.distrito || "",
-    banco: safeInitial.banco || "",
-    cci: safeInitial.cci || "",
-    numeroCuenta: safeInitial.numeroCuenta || "", 
-    institucion: safeInitial.institucion || "",
-    carrera: safeInitial.carrera || "",
-    ciclo: safeInitial.ciclo || "",
-    practicaInicio: safeInitial.practicaInicio || "",
-    practicaFin: safeInitial.practicaFin || "",
-    photo: safeInitial.photo || "",
-    hijos: safeInitial.hijos?.length
-      ? safeInitial.hijos.map((c) => ({
-          ...c,
-          tipoDocumento: c.tipoDocumento || "DNI",
-          id: c.id || Date.now(),
-        }))
-      : defaultValues.hijos,
-  }));
+  const [formValues, setFormValues] = useState<EmpleadoFormState>(() => {
+    const split = splitName(initialEmpleado?.name || "");
+    return {
+      ...defaultValues,
+      nombres: safeInitial.nombres || split.nombres,
+      apellidos: safeInitial.apellidos || split.apellidos,
+      cargo: initialEmpleado?.role || "",
+      horario: initialEmpleado?.horario || "",
+      usuarioRed: safeInitial.usuarioRed || "",
+      email: safeInitial.email || "",
+      telefono: safeInitial.telefono || "",
+      direccion: safeInitial.direccion || "",
+      nacionalidad: safeInitial.nacionalidad || "",
+      distrito: safeInitial.distrito || "",
+      banco: safeInitial.banco || "",
+      cci: safeInitial.cci || "",
+      numeroCuenta: safeInitial.numeroCuenta || "", 
+      institucion: safeInitial.institucion || "",
+      carrera: safeInitial.carrera || "",
+      ciclo: safeInitial.ciclo || "",
+      practicaInicio: safeInitial.practicaInicio || "",
+      practicaFin: safeInitial.practicaFin || "",
+      photo: safeInitial.photo || "",
+      hijos: safeInitial.hijos?.length
+        ? safeInitial.hijos.map((c) => ({
+            ...c,
+            tipoDocumento: c.tipoDocumento || "DNI",
+            id: c.id || Date.now(),
+          }))
+        : defaultValues.hijos,
+    };
+  });
 
   const [isPadreMadre, setIsPadreMadre] = useState(
     Boolean(safeInitial.hijos?.length)

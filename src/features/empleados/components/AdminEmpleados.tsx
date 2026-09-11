@@ -47,9 +47,11 @@ import { EmpleadoViewModal } from "./EmpleadoViewModal";
 import { EmpleadoSignupModal } from "./EmpleadoSignupModal";
 import { EmpleadoLibretaModal } from "./EmpleadoLibretaModal";
 import { RegistrationRequestsModal } from "./RegistrationRequestsModal";
+import { useFormularios } from "@/features/formularios/hooks/useFormularios";
 import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
 
 export function AdminEmpleados() {
+  const { data: formularios } = useFormularios();
   const {
     empleados,
     filteredEmployees,
@@ -77,6 +79,16 @@ export function AdminEmpleados() {
     rejectRegistrationRequest,
     removeRegistrationRequest,
   } = useEmpleados();
+
+  const dynamicTiposEmpleado = React.useMemo(() => {
+    if (formularios?.["tipo-empleado"]?.length) {
+      return formularios["tipo-empleado"]
+        .filter((t) => t.activo !== false)
+        .map((t) => t.name);
+    }
+    const empRoles = Array.from(new Set(empleados.map((e) => e.role).filter(Boolean)));
+    return empRoles.length ? empRoles : EMPLEADO_CARGOS;
+  }, [formularios, empleados]);
 
   const { formattedTime, formattedDate } = useClock();
 
@@ -241,7 +253,7 @@ export function AdminEmpleados() {
               Lista de empleados
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Filtra por tipo, cargo y estado para encontrar al colaborador
+              Filtra por rol, tipo de empleado y estado para encontrar al colaborador
               correcto.
             </p>
           </div>
@@ -276,14 +288,14 @@ export function AdminEmpleados() {
         <div className="mt-6 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <SelectFilter
-              placeholder="Tipo de empleado"
+              placeholder="Rol"
               items={EMPLEADO_TIPOS}
               value={filterTipo}
               onChange={setFilterTipo}
             />
             <SelectFilter
-              placeholder="Cargo"
-              items={EMPLEADO_CARGOS}
+              placeholder="Tipo de empleado"
+              items={dynamicTiposEmpleado}
               value={filterCargo}
               onChange={setFilterCargo}
             />

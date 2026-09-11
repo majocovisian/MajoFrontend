@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getSocketJustificaciones } from "@/lib/socket";
 
 export interface JustificacionNotificationPayload {
@@ -13,24 +13,21 @@ export function useJustificacionesSocket(
   onJustificacionUpdated: () => void,
   onNotification?: (payload: JustificacionNotificationPayload) => void,
 ) {
+  const cbRef = useRef(onJustificacionUpdated);
+  cbRef.current = onJustificacionUpdated;
+
+  const notifRef = useRef(onNotification);
+  notifRef.current = onNotification;
+
   useEffect(() => {
     const socket = getSocketJustificaciones();
     if (!socket) return;
 
-    const handleCreada = () => {
-      onJustificacionUpdated();
-    };
-
-    const handleActualizada = () => {
-      onJustificacionUpdated();
-    };
-
-    const handleEliminada = () => {
-      onJustificacionUpdated();
-    };
-    const handleNotification = (payload: JustificacionNotificationPayload) => {
-      onNotification?.(payload);
-    };
+    const handleCreada = () => cbRef.current();
+    const handleActualizada = () => cbRef.current();
+    const handleEliminada = () => cbRef.current();
+    const handleNotification = (payload: JustificacionNotificationPayload) =>
+      notifRef.current?.(payload);
 
     socket.on("justificacion:creada", handleCreada);
     socket.on("justificacion:actualizada", handleActualizada);
@@ -43,5 +40,5 @@ export function useJustificacionesSocket(
       socket.off("justificacion:eliminada", handleEliminada);
       socket.off("justificacion:notificacion", handleNotification);
     };
-  }, [onJustificacionUpdated]);
+  }, []);
 }

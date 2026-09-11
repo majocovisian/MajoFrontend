@@ -242,7 +242,7 @@ export function EmpleadoViewModal({
                       </div>
                       <div>
                         <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">
-                          Cargo
+                          Tipo de Empleado
                         </p>
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                           {employee.role || "—"}

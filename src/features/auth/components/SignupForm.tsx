@@ -202,9 +202,16 @@ export function SignupForm({
     return formularios.ciclo.filter((c) => c.activo !== false);
   }, [formularios]);
 
+  const docIdentidadOpciones = useMemo(() => {
+    const items = formularios?.["doc-identidad"]?.filter((d) => d.activo !== false);
+    if (items?.length) return items.map((d) => d.name);
+    // Fallback mientras carga el catálogo
+    return ["DNI", "Pasaporte", "Carnet de Extranjería"];
+  }, [formularios]);
+
   const pasos = useMemo(() => {
     const base = [
-      { label: "Tipo", subtitle: "Tipo de empleado" },
+      { label: "Tipo", subtitle: "Rol del empleado" },
       { label: "Personal", subtitle: "Datos básicos" },
       { label: "Ubicación", subtitle: "Domicilio y banco" },
     ];
@@ -263,7 +270,7 @@ export function SignupForm({
       if (employeeType !== "practicante") {
         req("horario", formValues.horario, "Horario");
       }
-      req("cargo", formValues.cargo, "Cargo");
+      req("cargo", formValues.cargo, "Tipo de Empleado");
       if (formValues.email && !EMAIL_RE.test(formValues.email))
         errors.email = "Correo inválido (ej: nombre@gmail.com)";
       if (formValues.telefono && formValues.telefono.length !== 9)
@@ -452,7 +459,7 @@ export function SignupForm({
             <User className="h-5 w-5 text-[#004a99]" />
             <div>
               <p className="font-black text-slate-900 dark:text-white">
-                Tipo de empleado
+                Rol del empleado
               </p>
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 Selecciona la modalidad que describe al nuevo empleado.
@@ -644,11 +651,9 @@ export function SignupForm({
                     <SelectValue placeholder="DNI" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="DNI">DNI</SelectItem>
-                    <SelectItem value="Pasaporte">Pasaporte</SelectItem>
-                    <SelectItem value="Carnet de Extranjería">
-                      Carnet de Extranjería
-                    </SelectItem>
+                    {docIdentidadOpciones.map((opt) => (
+                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -756,16 +761,16 @@ export function SignupForm({
               )}
               <div className="w-full">
                 <SelectConOtro
-                  label="Cargo"
+                  label="Tipo de Empleado"
                   value={formValues.cargo}
                   onChange={(v) => setField("cargo", v)}
                   options={opcionesCargo}
                   placeholder={
                     employeeType === "practicante"
                       ? "Selecciona puesto de práctica"
-                      : "Selecciona cargo"
+                      : "Selecciona tipo de empleado"
                   }
-                  otroPlaceholder="Escribe el cargo"
+                  otroPlaceholder="Escribe el tipo de empleado"
                 />
               </div>
             </div>

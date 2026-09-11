@@ -35,8 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { JustificacionForm } from "./JustificacionForm";
 import type { JustificacionFormData } from "./JustificacionForm";
 import { justificacionesService } from "@/features/justificaciones/services/justificacionesService";
+import { useJustificacionesSocket } from "@/features/justificaciones/hooks/useJustificacionesSocket";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
-import { io, Socket } from "socket.io-client";
 import { SOCKET_URL } from "@/lib/config";
 import type { FeriadoInfo } from "@/types/estadisticas.types";
 
@@ -282,24 +282,168 @@ export function EstadisticasCalendar({
   const [justificacionData, setJustificacionData] =
     useState<JustificacionFormData | null>(null);
 
-  // Socket de Justificaciones
-  useEffect(() => {
-    const socketUrl = `${SOCKET_URL}/justificaciones`;
-    const socket: Socket = io(socketUrl, {
-      transports: ["websocket"],
-      withCredentials: true,
+  // ── MODO EDICIÓN MASIVA ──────────────────────────────────────────────────
+  const [modoMasivo, setModoMasivo] = useState(false);
+  const [savingMasivo, setSavingMasivo] = useState(false);
+  // Record<dia (number), { entrada: string; salida: string }>
+  const [horasMasivas, setHorasMasivas] = useState<
+    Record<number, { entrada: string; salida: string }>
+  >({});
+
+  // ── RANGO DE EDICIÓN EN MODO MASIVO ─────────────────────────────────────
+  const [rangoDesde, setRangoDesde] = useState<number>(1);
+  const [rangoHasta, setRangoHasta] = useState<number>(31);
+  const [rangoEntrada, setRangoEntrada] = useState<string>("");
+  const [rangoSalida, setRangoSalida] = useState<string>("");
+
+  /** Entra o sale del modo masivo. Al entrar inicializa con valores actuales. */
+  const handleToggleMasivo = () => {
+    if (modoMasivo) {
+      // Cancelar: salir sin guardar
+      setModoMasivo(false);
+      setHorasMasivas({});
+      return;
+    }
+    // Inicializar con los valores actuales de cada día no futuro (incluyendo faltas sin registro)
+    const inicial: Record<number, { entrada: string; salida: string }> = {};
+    data.forEach((d) => {
+      if (!d.esFuturo) {
+        inicial[d.dia] = {
+          entrada: toInputTime(d.entrada),
+          salida: toInputTime(d.salida),
+        };
+      }
     });
-    const handleActualizacion = () => onRegistroActualizado();
-    socket.on("justificacion:creada", handleActualizacion);
-    socket.on("justificacion:actualizada", handleActualizacion);
-    socket.on("justificacion:eliminada", handleActualizacion);
-    return () => {
-      socket.off("justificacion:creada", handleActualizacion);
-      socket.off("justificacion:actualizada", handleActualizacion);
-      socket.off("justificacion:eliminada", handleActualizacion);
-      socket.disconnect();
-    };
-  }, [onRegistroActualizado]);
+    setHorasMasivas(inicial);
+    setRangoDesde(1);
+    setRangoHasta(daysInMonth);
+    setRangoEntrada("");
+    setRangoSalida("");
+    setModoMasivo(true);
+  };
+
+  /** Aplica las horas seleccionadas a todos los días dentro del rango indicado */
+  const handleAplicarRango = () => {
+    if (!rangoEntrada && !rangoSalida) {
+      alert("Ingrese la hora de entrada y la hora de salida para aplicar al rango.");
+      return;
+    }
+    if (rangoEntrada && !rangoSalida) {
+      alert("Debe colocar la hora de salida de manera obligatoria al asignar horario por rango.");
+      return;
+    }
+    if (!rangoEntrada && rangoSalida) {
+      alert("Debe colocar la hora de entrada de manera obligatoria al asignar horario por rango.");
+      return;
+    }
+
+    const minDia = Math.min(rangoDesde, rangoHasta);
+    const maxDia = Math.max(rangoDesde, rangoHasta);
+
+    let modificados = 0;
+    setHorasMasivas((prev) => {
+      const next = { ...prev };
+      data.forEach((d) => {
+        if (d.dia >= minDia && d.dia <= maxDia && !d.esFuturo) {
+          next[d.dia] = {
+            entrada: rangoEntrada,
+            salida: rangoSalida,
+          };
+          modificados++;
+        }
+      });
+      return next;
+    });
+
+    alert(`Se aplicaron las horas (${rangoEntrada} - ${rangoSalida}) a ${modificados} días del rango (${minDia} al ${maxDia}).`);
+  };
+
+  /** Guarda todos los días modificados en paralelo. */
+  const handleSaveMasivo = async () => {
+    setSavingMasivo(true);
+    try {
+      // ✅ Validación de horas obligatorias en edición masiva
+      for (const d of data) {
+        if (d.esFuturo) continue;
+        const editado = horasMasivas[d.dia];
+        if (!editado) continue;
+
+        const entradaOrig = toInputTime(d.entrada);
+        const salidaOrig = toInputTime(d.salida);
+        const fueEditado =
+          editado.entrada !== entradaOrig || editado.salida !== salidaOrig;
+
+        if (fueEditado) {
+          const tieneEntrada = !!editado.entrada;
+          const tieneSalida = !!editado.salida;
+          if (tieneEntrada && !tieneSalida) {
+            alert(
+              `En el día ${d.dia}, debe colocar también la hora de salida de manera obligatoria.`,
+            );
+            setSavingMasivo(false);
+            return;
+          }
+          if (!tieneEntrada && tieneSalida) {
+            alert(
+              `En el día ${d.dia}, debe colocar también la hora de entrada de manera obligatoria.`,
+            );
+            setSavingMasivo(false);
+            return;
+          }
+        }
+      }
+
+      const promesas: Promise<any>[] = [];
+      data.forEach((d) => {
+        if (d.esFuturo) return;
+        const editado = horasMasivas[d.dia];
+        if (!editado) return;
+        const fechaBase = aFechaKey(filtros.anio, filtros.mes, d.dia);
+        const payload: any = {};
+        const entradaOrig = toInputTime(d.entrada);
+        const salidaOrig = toInputTime(d.salida);
+        if (editado.entrada !== entradaOrig) {
+          if (editado.entrada) {
+            payload.entrada = `${fechaBase}T${editado.entrada}:00`;
+          }
+        }
+        if (editado.salida !== salidaOrig) {
+          if (editado.salida) {
+            payload.salida = `${fechaBase}T${editado.salida}:00`;
+          }
+        }
+        if (Object.keys(payload).length > 0) {
+          if (d.registroId) {
+            promesas.push(
+              estadisticasService.actualizarRegistro(d.registroId, payload),
+            );
+          } else {
+            payload.id_empleado = filtros.empleadoId;
+            payload.fecha = fechaBase;
+            promesas.push(
+              estadisticasService.actualizarRegistro("0", payload),
+            );
+          }
+        }
+      });
+      if (promesas.length === 0) {
+        setModoMasivo(false);
+        setHorasMasivas({});
+        return;
+      }
+      await Promise.all(promesas);
+      onRegistroActualizado();
+      setModoMasivo(false);
+      setHorasMasivas({});
+    } catch (error: any) {
+      alert(error?.response?.data?.message || "Error al guardar horas masivas");
+    } finally {
+      setSavingMasivo(false);
+    }
+  };
+
+  // Socket de Justificaciones (usando instancia persistente compartida)
+  useJustificacionesSocket(onRegistroActualizado);
 
   const monthLabel = new Date(
     Number(filtros.anio),
@@ -478,6 +622,7 @@ export function EstadisticasCalendar({
         payload,
       );
       setIsEditModalOpen(false);
+      onRegistroActualizado();
     } catch (error: any) {
       alert(error.response?.data?.message || "Error al guardar cambios");
     } finally {
@@ -487,11 +632,99 @@ export function EstadisticasCalendar({
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-105">
-      <div className="p-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 capitalize">
-        <h2 className="text-lg font-black dark:text-white">
+      {/* BARRA SUPERIOR: MES + BOTÓN EDICIÓN MASIVA */}
+      <div className="p-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-black dark:text-white capitalize">
           {monthLabel} {filtros.anio}
         </h2>
+        {(role === "admin" || role === "supervisor") && (
+          <div className="flex items-center gap-2">
+            {modoMasivo && (
+              <button
+                onClick={handleToggleMasivo}
+                disabled={savingMasivo}
+                className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-700 dark:border-slate-600 px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+            )}
+            <button
+              onClick={modoMasivo ? handleSaveMasivo : handleToggleMasivo}
+              disabled={savingMasivo}
+              className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-60 ${
+                modoMasivo
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
+                  : "bg-[#004a99] hover:bg-[#0061bd] text-white"
+              }`}
+            >
+              {savingMasivo && (
+                <Loader2 size={13} className="animate-spin" />
+              )}
+              {modoMasivo ? "✓ Guardar horas masivas" : "⋮ Editar horas masivo"}
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* PANEL DE ASIGNACIÓN RÁPIDA POR RANGO DE DÍAS (SOLO EN MODO MASIVO) */}
+      {modoMasivo && (
+        <div className="p-3 bg-blue-50/80 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-black text-[#004a99] dark:text-blue-300 uppercase tracking-wide">
+            <CalendarClock size={16} />
+            <span>Aplicar horario a rango de días:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Desde día:</span>
+              <input
+                type="number"
+                min={1}
+                max={daysInMonth}
+                value={rangoDesde}
+                onChange={(e) => setRangoDesde(Math.max(1, Math.min(daysInMonth, Number(e.target.value) || 1)))}
+                className="w-14 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-2 py-1 text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#004a99]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Hasta día:</span>
+              <input
+                type="number"
+                min={1}
+                max={daysInMonth}
+                value={rangoHasta}
+                onChange={(e) => setRangoHasta(Math.max(1, Math.min(daysInMonth, Number(e.target.value) || 1)))}
+                className="w-14 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-2 py-1 text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#004a99]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-red-500 dark:text-red-400">Entrada:</span>
+              <input
+                type="time"
+                value={rangoEntrada}
+                onChange={(e) => setRangoEntrada(e.target.value)}
+                className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-2 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-red-500"
+                style={{ colorScheme: "light" }}
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase text-blue-500 dark:text-blue-400">Salida:</span>
+              <input
+                type="time"
+                value={rangoSalida}
+                onChange={(e) => setRangoSalida(e.target.value)}
+                className="rounded-lg border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-2 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-blue-500"
+                style={{ colorScheme: "light" }}
+              />
+            </div>
+            <button
+              onClick={handleAplicarRango}
+              className="bg-[#004a99] hover:bg-[#003a7a] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 uppercase tracking-wide"
+            >
+              ⚡ Aplicar Rango
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* CABECERA DE DÍAS */}
       <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
@@ -557,11 +790,11 @@ export function EstadisticasCalendar({
           return (
             <div
               key={index}
-              onClick={() => esClickeable && handleOpenDetails(dayNumber)}
+              onClick={() => !modoMasivo && esClickeable && handleOpenDetails(dayNumber)}
               style={cellStyle}
-              className={`group relative flex flex-col items-center justify-center p-2 min-h-24 transition-all ${esClickeable ? "cursor-pointer hover:brightness-95" : ""} ${!esDiaValido ? "bg-slate-50/50 dark:bg-slate-950/50" : ""}`}
+              className={`group relative flex flex-col items-center justify-center p-2 min-h-24 transition-all ${!modoMasivo && esClickeable ? "cursor-pointer hover:brightness-95" : ""} ${!esDiaValido ? "bg-slate-50/50 dark:bg-slate-950/50" : ""}`}
             >
-              {/* NÚMERO DEL DÍA (Grande, siempre negro y del mismo tamaño) */}
+              {/* NÚMERO DEL DÍA */}
               <span
                 className={`text-xl md:text-2xl font-black mb-1 ${esDiaValido ? "text-black dark:text-white" : "text-slate-300 dark:text-slate-700"}`}
               >
@@ -584,11 +817,59 @@ export function EstadisticasCalendar({
                 </span>
               )}
 
-              {/* BOTONES DE ACCIÓN (Editar/Borrar): ocultos por defecto, se
-                  muestran solo al pasar el mouse sobre la celda (group-hover).
-                  Se usa un chip blanco sólido + ícono oscuro para que tengan
-                  buen contraste sobre cualquier color de fondo de la celda. */}
-              {info?.registroId && (
+              {/* MINI-INPUTS MODO MASIVO: aparecen dentro de la celda en modo edición masiva */}
+              {modoMasivo && esDiaValido && info && !info.esFuturo && (
+                <div
+                  className="mt-1.5 w-full px-1 space-y-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Entrada (rojo) */}
+                  <div className="flex items-center gap-1">
+                    <span className="text-[8px] font-black text-red-500 uppercase w-5 shrink-0">
+                      E
+                    </span>
+                    <input
+                      type="time"
+                      value={horasMasivas[dayNumber]?.entrada ?? ""}
+                      onChange={(e) =>
+                        setHorasMasivas((prev) => ({
+                          ...prev,
+                          [dayNumber]: {
+                            ...(prev[dayNumber] ?? { entrada: "", salida: "" }),
+                            entrada: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full rounded border border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-[10px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-red-500"
+                      style={{ colorScheme: "light" }}
+                    />
+                  </div>
+                  {/* Salida (azul) */}
+                  <div className="flex items-center gap-1">
+                    <span className="text-[8px] font-black text-blue-500 uppercase w-5 shrink-0">
+                      S
+                    </span>
+                    <input
+                      type="time"
+                      value={horasMasivas[dayNumber]?.salida ?? ""}
+                      onChange={(e) =>
+                        setHorasMasivas((prev) => ({
+                          ...prev,
+                          [dayNumber]: {
+                            ...(prev[dayNumber] ?? { entrada: "", salida: "" }),
+                            salida: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full rounded border border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-[10px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      style={{ colorScheme: "light" }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* BOTONES DE ACCIÓN (Editar/Borrar): solo visibles fuera del modo masivo */}
+              {!modoMasivo && info?.registroId && (
                 <div
                   style={{ position: "absolute", top: "6px", right: "6px" }}
                   className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-10"

@@ -58,7 +58,7 @@ export const DarkSelect: React.FC<DarkSelectProps> = ({
     value: opt.value === "" ? "__EMPTY_VALUE__" : opt.value,
   }))
 
-  const selectValue = value === "" ? "__EMPTY_VALUE__" : value
+  const selectValue = (!value || value === "") ? "__EMPTY_VALUE__" : value
 
   const handleValueChange = (val: string) => {
     onValueChange(val === "__EMPTY_VALUE__" ? "" : val)

@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
+import { API_BASE_URL } from "@/lib/config";
 
 const MESES_NOMBRES = [
   "ENERO",
@@ -79,7 +79,7 @@ async function fetchAPI<T>(
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
 
-  const res = await fetch(`${API_URL}${endpoint}`, {
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",
     headers: {
@@ -159,7 +159,7 @@ export const honorariosService = {
 
   descargarRecibo: async (id: string, fileName?: string) => {
     const token = getAuthToken();
-    const response = await fetch(`${API_URL}/honorarios/descargar/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/honorarios/descargar/${id}`, {
       credentials: "include",
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -182,7 +182,7 @@ export const honorariosService = {
 
   verRecibo: async (id: string) => {
     const token = getAuthToken();
-    const response = await fetch(`${API_URL}/honorarios/ver/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/honorarios/ver/${id}`, {
       credentials: "include",
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -202,7 +202,7 @@ export const honorariosService = {
     const mesNombre = MESES_NOMBRES[mesVal - 1];
     const zipName = `HONORARIOS_${mesNombre}_${anioVal}.zip`;
 
-    const response = await fetch(`${API_URL}/honorarios/descargar-zip`, {
+    const response = await fetch(`${API_BASE_URL}/honorarios/descargar-zip`, {
       method: "POST",
       credentials: "include",
       headers: {

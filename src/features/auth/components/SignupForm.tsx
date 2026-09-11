@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { BACKEND_URL } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,9 +29,6 @@ import {
 import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
 
-const BACKEND_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
-).replace(/\/api$/, "");
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
 

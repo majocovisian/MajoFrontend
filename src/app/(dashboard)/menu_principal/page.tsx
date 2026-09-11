@@ -1,12 +1,12 @@
 // src/app/menu_principal/page.tsx
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { API_BASE_URL } from "@/lib/config";
 import { AdminDashboard } from "@/features/dashboard/components/AdminDashboard";
 import { ControlAsistencia } from "@/features/dashboard/components/ControlAsistencia";
 
 async function getUserRole(): Promise<string | null> {
   const cookieStore = await cookies();
-  
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
@@ -15,17 +15,13 @@ async function getUserRole(): Promise<string | null> {
   }
 
   try {
-    const apiUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
-
-    // Llamada segura al backend con headers explícitos
-    const res = await fetch(`${apiUrl}/auth/me`, {
+    const res = await fetch(`${API_BASE_URL}/auth/me`, {
       method: "GET",
       headers: {
         Cookie: `token=${token}`,
         "Content-Type": "application/json",
       },
-      cache: "no-store", // Evita caché obsoleta de sesiones
+      cache: "no-store",
     });
 
     if (!res.ok) {

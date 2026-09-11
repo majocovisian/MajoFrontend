@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Download, FileText, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
-const BASE_BACKEND = API_URL.replace(/\/api$/, "");
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos las URLs centralizadas
 
 export default async function FacturaPreviewPage({
   params,
@@ -14,13 +11,17 @@ export default async function FacturaPreviewPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const res = await fetch(`${API_URL}/facturas/por-empleado/${id}`, {
+
+  // ✅ Usamos API_BASE_URL para la petición fetch (incluye /api)
+  const res = await fetch(`${API_BASE_URL}/facturas/por-empleado/${id}`, {
     cache: "no-store",
   });
   const factura = res.ok ? await res.json() : null;
 
   if (!factura || !factura.fileUrl) notFound();
-  const url = `${BASE_BACKEND}${factura.fileUrl}`;
+
+  // ✅ Usamos BACKEND_URL para la URL del archivo (sin /api)
+  const url = `${BACKEND_URL}${factura.fileUrl}`;
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 font-inter dark:bg-background md:p-8">

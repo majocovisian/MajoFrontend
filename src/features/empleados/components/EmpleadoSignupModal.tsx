@@ -30,10 +30,7 @@ import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
 import type { Empleado } from "@/types/empleado.types";
-
-const BACKEND_URL = (
-    process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
-).replace(/\/api$/, "");
+import { BACKEND_URL } from "@/lib/config";
 
 const abs = (u?: string | null): string | null =>
     !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;

@@ -19,12 +19,9 @@ import {
 import { honorariosService } from "../services/honorariosService";
 import type { ReciboHonorarios } from "../services/honorariosService";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { BACKEND_URL } from "@/lib/config";
 
 const PAGE_SIZE = 10;
-
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace("/api", "") ||
-  "https://api.majocovisian.es";
 
 interface Props {
   recibos: ReciboHonorarios[];
@@ -163,27 +160,24 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                     <button
                       onClick={() => handleView(recibo)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] ${
-                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
-                      }`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] ${!recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
+                        }`}
                     >
                       <Eye size={16} />
                     </button>
                     <button
                       onClick={() => handleDownload(recibo)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 ${
-                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
-                      }`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 ${!recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
+                        }`}
                     >
                       <Download size={16} />
                     </button>
                     <button
                       onClick={() => onDelete(recibo.id)}
                       disabled={!recibo.reciboId}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 ${
-                        !recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
-                      }`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 ${!recibo.reciboId ? "cursor-not-allowed opacity-40" : ""
+                        }`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -192,11 +186,10 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                 <TableCell className="px-6 py-4 text-center">
                   <button
                     onClick={() => onUpload(recibo.empleadoId)}
-                    className={`flex h-9 items-center rounded-full px-4 text-[10px] font-black uppercase shadow-sm transition-colors ${
-                      recibo.reciboId
+                    className={`flex h-9 items-center rounded-full px-4 text-[10px] font-black uppercase shadow-sm transition-colors ${recibo.reciboId
                         ? "bg-slate-900 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
                         : "bg-[#004a99] text-white hover:bg-[#0061bd]"
-                    }`}
+                      }`}
                   >
                     {recibo.reciboId ? (
                       <Replace className="mr-2 h-3.5 w-3.5" />

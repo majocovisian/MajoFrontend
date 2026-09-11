@@ -39,17 +39,21 @@ function mapBackendRoleToUserRole(rol: string): UserRole {
 
 function saveToken(token: string | null): void {
   if (typeof window === "undefined") return;
+
+  // 1. Detectar automáticamente si estamos en localhost o en producción
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   
+  // 2. Si es localhost, no ponemos dominio. Si es producción, usamos .majocovisian.es
+  const domainConfig = isLocalhost ? '' : '; domain=.majocovisian.es';
+
   if (token) {
-    // 1. Guardar en localStorage (para el cliente)
     localStorage.setItem("token", token);
-    
-    // 2. Guardar en cookie con dominio global para que el middleware la lea
-    document.cookie = `token=${token}; path=/; domain=.majocovisian.es; max-age=86400; SameSite=Lax`;
+    document.cookie = `token=${token}; path=/${domainConfig}; max-age=86400; SameSite=Lax`;
   } else {
-    // Limpiar en caso de logout o error
     localStorage.removeItem("token");
-    document.cookie = `token=; path=/; domain=.majocovisian.es; max-age=0`;
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("authUser");
+    document.cookie = `token=; path=/${domainConfig}; max-age=0`;
   }
 }
 
@@ -78,7 +82,6 @@ export const authService = {
         };
       }
 
-      // ✅ Cookie HttpOnly → pedimos el perfil (ya normalizado)
       return await authService.me();
     } catch (error: any) {
       const msg =

@@ -1,5 +1,4 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
+import { API_BASE_URL } from "@/lib/config";
 
 export interface Empleado {
   id: string;

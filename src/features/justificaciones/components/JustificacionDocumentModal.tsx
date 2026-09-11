@@ -15,15 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BACKEND_URL } from "@/lib/config";
 import type { Justificacion } from "@/types/justificacion.types";
 import { etiquetaEstado } from "@/types/justificacion.types";
 
-const API_BASE_URL =
-  (typeof process !== "undefined"
-    ? process.env.NEXT_PUBLIC_API_BASE_URL
-    : undefined
-  )?.replace(/\/api\/?$/, "") || "https://api.majocovisian.es";
-
+// ✅ INTERFAZ Props DEFINIDA ANTES DE USARLA
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -31,7 +27,7 @@ interface Props {
 }
 
 const resolverUrlArchivo = (ruta: string | null): string | null =>
-  ruta ? `${API_BASE_URL}${ruta.startsWith("/") ? "" : "/"}${ruta}` : null;
+  ruta ? `${BACKEND_URL}${ruta.startsWith("/") ? "" : "/"}${ruta}` : null;
 
 const esImagen = (nombre: string | null): boolean =>
   !!nombre && /\.(png|jpe?g|gif|webp|bmp)$/i.test(nombre);
@@ -107,6 +103,7 @@ export function openJustificacionPdf(justificacion: Justificacion) {
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 }
 
+// ✅ AHORA Props ESTÁ DEFINIDO ANTES
 export function JustificacionDocumentModal({
   isOpen,
   onClose,
@@ -144,9 +141,10 @@ export function JustificacionDocumentModal({
                 />
                 <Info label="Tipo de solicitud" value={justificacion.tipo} />
                 <Info label="Periodo" value={justificacion.fechas} />
+                {/* ✅ TYPE CASTING EXPLÍCITO PARA EVITAR 'any' IMPLÍCITO */}
                 <Info
                   label="Estado"
-                  value={etiquetaEstado[justificacion.estado]}
+                  value={etiquetaEstado[justificacion.estado as keyof typeof etiquetaEstado]}
                 />
               </div>
               <div className="mt-6 grid gap-2">
@@ -214,7 +212,7 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
             Estado
           </p>
           <p className="mt-1 text-xs font-black uppercase text-slate-900 dark:text-white">
-            {etiquetaEstado[justificacion.estado]}
+            {etiquetaEstado[justificacion.estado as keyof typeof etiquetaEstado]}
           </p>
         </div>
       </div>

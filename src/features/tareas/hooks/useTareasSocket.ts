@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { io, Socket } from "socket.io-client";
+import { SOCKET_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Tarea } from "@/types/tarea.types";
 
 interface PayloadSocket {
@@ -15,8 +16,7 @@ export interface PayloadNotificacion {
   tarea: Tarea;
 }
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es";
-let socket: Socket | null = null;
+// ✅ ELIMINADA la definición manual hardcodeada de SOCKET_URL
 
 function getToken() {
   if (typeof window === "undefined") return null;
@@ -34,19 +34,21 @@ export function useTareasSocket(
   onTareaUpdated: (payload: PayloadSocket) => void,
   onNotificacion?: (payload: PayloadNotificacion) => void,
 ) {
+  let socketInstance: Socket | null = null;
+
   useEffect(() => {
-    if (!socket) {
-      socket = io(SOCKET_URL, {
-        transports: ["websocket", "polling"],
-        autoConnect: true,
-        reconnection: true,
-        auth: { token: getToken() },
-        query: { token: getToken() },
-      });
-      socket.on("connect_error", (error) => {
-        console.error("[socket:tareas] error de conexión:", error.message);
-      });
-    }
+    // ✅ Usamos SOCKET_URL importado
+    socketInstance = io(SOCKET_URL, {
+      transports: ["websocket", "polling"],
+      autoConnect: true,
+      reconnection: true,
+      auth: { token: getToken() },
+      query: { token: getToken() },
+    });
+
+    socketInstance.on("connect_error", (error) => {
+      console.error("[socket:tareas] error de conexión:", error.message);
+    });
 
     const handleMessage = (data: PayloadSocket) => {
       onTareaUpdated(data);
@@ -55,14 +57,15 @@ export function useTareasSocket(
       onNotificacion?.(data);
     };
 
-    socket.on("tarea_actualizada", handleMessage);
-    socket.on("tarea_notificacion", handleNotification);
+    socketInstance.on("tarea_actualizada", handleMessage);
+    socketInstance.on("tarea_notificacion", handleNotification);
 
     return () => {
-      if (socket) {
-        socket.off("tarea_actualizada", handleMessage);
-        socket.off("tarea_notificacion", handleNotification);
+      if (socketInstance) {
+        socketInstance.off("tarea_actualizada", handleMessage);
+        socketInstance.off("tarea_notificacion", handleNotification);
+        socketInstance.disconnect();
       }
     };
-  }, [onTareaUpdated]);
+  }, [onTareaUpdated, onNotificacion]);
 }

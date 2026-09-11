@@ -1,7 +1,5 @@
 import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.majocovisian.es/api";
+import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
 function getAuthHeaders(): HeadersInit {
   if (typeof window === "undefined") {
@@ -37,7 +35,8 @@ function getAuthHeaders(): HeadersInit {
 export const noticiasService = {
   // Obtiene los anuncios/noticias guardados en la BD
   getNoticias: async (): Promise<Noticia[]> => {
-    const res = await fetch(`${API_URL}/noticias`, {
+    // ✅ Usamos API_BASE_URL importado
+    const res = await fetch(`${API_BASE_URL}/noticias`, {
       headers: getAuthHeaders(),
     });
     if (!res.ok) {
@@ -46,7 +45,7 @@ export const noticiasService = {
         status: res.status,
         statusText: res.statusText,
         body: errorBody,
-        url: `${API_URL}/noticias`,
+        url: `${API_BASE_URL}/noticias`,
         headers: getAuthHeaders()
       });
       throw new Error(`Error al obtener noticias (${res.status}): ${errorBody || res.statusText}`);
@@ -55,7 +54,7 @@ export const noticiasService = {
   },
 
   getChistes: async (): Promise<Chiste[]> => {
-    const res = await fetch(`${API_URL}/noticias/chistes`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes`, {
       headers: getAuthHeaders(),
     });
     if (!res.ok) throw new Error("Error al obtener chistes");
@@ -65,7 +64,7 @@ export const noticiasService = {
   // Guarda o edita un anuncio
   saveNoticia: async (noticia: Partial<Noticia>): Promise<Noticia> => {
     const isEdit = Boolean(noticia.id);
-    const url = isEdit ? `${API_URL}/noticias/${noticia.id}` : `${API_URL}/noticias`;
+    const url = isEdit ? `${API_BASE_URL}/noticias/${noticia.id}` : `${API_BASE_URL}/noticias`;
     const method = isEdit ? "PUT" : "POST";
 
     const payload: Record<string, any> = {
@@ -94,7 +93,7 @@ export const noticiasService = {
 
   // Elimina un anuncio por ID
   deleteNoticia: async (id: number | string): Promise<void> => {
-    const res = await fetch(`${API_URL}/noticias/${id}`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -102,7 +101,7 @@ export const noticiasService = {
   },
 
   postChiste: async (text: string): Promise<Chiste> => {
-    const res = await fetch(`${API_URL}/noticias/chistes`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes`, {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({ text }),
@@ -112,7 +111,7 @@ export const noticiasService = {
   },
 
   cambiarEstadoChiste: async (id: number | string, estado: "aprobado" | "rechazado"): Promise<Chiste> => {
-    const res = await fetch(`${API_URL}/noticias/chistes/${id}/estado`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/estado`, {
       method: "PATCH",
       headers: getAuthHeaders(),
       body: JSON.stringify({ estado }),
@@ -122,7 +121,7 @@ export const noticiasService = {
   },
 
   deleteChiste: async (id: number | string): Promise<void> => {
-    const res = await fetch(`${API_URL}/noticias/chistes/${id}`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -130,7 +129,7 @@ export const noticiasService = {
   },
 
   deleteAllChistes: async (): Promise<void> => {
-    const res = await fetch(`${API_URL}/noticias/chistes/todos/borrar`, {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/todos/borrar`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });

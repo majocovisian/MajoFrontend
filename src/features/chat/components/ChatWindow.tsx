@@ -2,13 +2,15 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import { Send, Search, ChevronDown, Pin, X } from "lucide-react";
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Mensaje, Conversacion, Adjunto } from "../types/chat.types";
 import { MessageBubble } from "./MessageBubble";
 import { ChatInput } from "./ChatInput";
 import { DateSeparator } from "./DateSeparator";
 import { AttachmentPreview, AdjuntoPendiente } from "./AttachmentPreview";
 
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
+// ✅ Reemplazo seguro (sin el dominio hardcodeado)
+const API_URL = BACKEND_URL;
 
 interface ChatWindowProps {
   conversacion: Conversacion | null;
@@ -92,7 +94,7 @@ export function ChatWindow({
   }, [mensajes.length]);
 
   const handleCopiar = (t: string) => {
-    navigator.clipboard.writeText(t).catch(() => {});
+    navigator.clipboard.writeText(t).catch(() => { });
   };
 
   const scrollToMensaje = (id: number) => {
@@ -322,9 +324,8 @@ export function ChatWindow({
             />
           ) : null}
           <div
-            className={`w-10 h-10 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white font-bold text-lg ${
-              conv.url_foto ? "hidden" : ""
-            }`}
+            className={`w-10 h-10 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white font-bold text-lg ${conv.url_foto ? "hidden" : ""
+              }`}
           >
             {nombreConv[0]}
           </div>

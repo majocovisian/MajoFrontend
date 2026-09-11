@@ -14,13 +14,9 @@ import {
   ExternalLink,
   FileText,
 } from "lucide-react";
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
-// ✅ URL base del backend (donde se sirven los /uploads)
-const BACKEND_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es"
-).replace(/\/api$/, "");
-
-// ✅ Convierte rutas relativas (/uploads/...) en absolutas (https://api.majocovisian.es/uploads/...)
+// ✅ Convierte rutas relativas (/uploads/...) en absolutas
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
 

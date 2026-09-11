@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { io, Socket } from "socket.io-client";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
 import type { LayoutNotification } from "@/types/notificacion.types";
+import { SOCKET_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
 export function useNotificacionNoticias(usuarioId: string | null) {
     const { push } = useNotifications();
@@ -10,12 +11,11 @@ export function useNotificacionNoticias(usuarioId: string | null) {
     useEffect(() => {
         if (!usuarioId) return;
 
-        const API_URL = (
-            process.env.NEXT_PUBLIC_SOCKET_URL ?? "https://api.majocovisian.es"
-        ).replace(/\/+$/, "");
+        // ✅ Usamos SOCKET_URL importado y nos aseguramos de que no tenga barra final
+        const normalizedUrl = SOCKET_URL.replace(/\/+$/, "");
 
         // Conectar al namespace de notificaciones
-        const socket: Socket = io(`${API_URL}/notificaciones`, {
+        const socket: Socket = io(`${normalizedUrl}/notificaciones`, {
             query: { userId: usuarioId },
             transports: ['websocket', 'polling'],
         });

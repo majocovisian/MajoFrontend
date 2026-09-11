@@ -37,19 +37,15 @@ import type { JustificacionFormData } from "./JustificacionForm";
 import { justificacionesService } from "@/features/justificaciones/services/justificacionesService";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
 import { io, Socket } from "socket.io-client";
+import { SOCKET_URL } from "@/lib/config";
 import type { FeriadoInfo } from "@/types/estadisticas.types";
 
-// Paleta de estados: fondo suave (rgba de baja opacidad) + borde + texto de
-// la MISMA familia de color. Se define en HEX y se aplica vía estilo inline
-// (no como clase de Tailwind) para garantizar que el color se vea siempre,
-// sin depender de que el proyecto genere clases como "bg-green-200" en su
-// build de Tailwind (paletas custom / shadcn suelen no incluirlas).
 type EstiloEstado = {
-  hex: string; // color base de la familia (para fondo y borde)
-  bgOpacity: number; // opacidad leve del fondo (0 a 1)
-  borderOpacity: number; // opacidad del borde
-  bg: string; // clases de Tailwind para el fondo del estado
-  text: string; // clases de Tailwind para el texto del estado (label pequeño)
+  hex: string;
+  bgOpacity: number;
+  borderOpacity: number;
+  bg: string;
+  text: string;
 };
 
 const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
@@ -151,9 +147,6 @@ const evaluarNoLaborable = (info: any, allData: any[]): EstiloEstado => {
   return huboFalta ? ESTILO_NO_LABORABLE_FALTA : ESTILO_NO_LABORABLE_OK;
 };
 
-// Punto único de verdad para el estilo visual (fondo+borde+texto) de un día.
-// Devuelve el EstiloEstado (hex + opacidades + clases de texto); el
-// componente de la celda se encarga de convertirlo a estilo inline.
 const getEstiloDia = (
   estado: string,
   esFuturo: boolean | undefined,
@@ -177,15 +170,15 @@ interface JustificacionDetalle {
 interface DiaCalendario {
   dia: number;
   estado:
-    | "libre"
-    | "puntual"
-    | "tardanza"
-    | "falta"
-    | "justificado"
-    | "pendiente"
-    | "feriado"
-    | "no_laborable"
-    | "jornada_parcial";
+  | "libre"
+  | "puntual"
+  | "tardanza"
+  | "falta"
+  | "justificado"
+  | "pendiente"
+  | "feriado"
+  | "no_laborable"
+  | "jornada_parcial";
   registroId: string | null;
   minutosTardanza: number;
   entrada: string | null;
@@ -291,7 +284,7 @@ export function EstadisticasCalendar({
 
   // Socket de Justificaciones
   useEffect(() => {
-    const socketUrl = `${process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"}/justificaciones`;
+    const socketUrl = `${SOCKET_URL}/justificaciones`;
     const socket: Socket = io(socketUrl, {
       transports: ["websocket"],
       withCredentials: true,
@@ -920,7 +913,7 @@ export function EstadisticasCalendar({
                           10,
                         )}
                         {infoSelected.justificacionDetalle.fecha_inicio !==
-                        infoSelected.justificacionDetalle.fecha_fin
+                          infoSelected.justificacionDetalle.fecha_fin
                           ? ` al ${infoSelected.justificacionDetalle.fecha_fin.slice(0, 10)}`
                           : ""}
                       </span>
@@ -987,12 +980,12 @@ export function EstadisticasCalendar({
               value={
                 justificacionData
                   ? {
-                      tipo_justificacion: justificacionData.tipo_justificacion,
-                      fecha_inicio: justificacionData.fecha_inicio,
-                      fecha_fin: justificacionData.fecha_fin,
-                      motivo: justificacionData.motivo,
-                      archivo: justificacionData.archivo,
-                    }
+                    tipo_justificacion: justificacionData.tipo_justificacion,
+                    fecha_inicio: justificacionData.fecha_inicio,
+                    fecha_fin: justificacionData.fecha_fin,
+                    motivo: justificacionData.motivo,
+                    archivo: justificacionData.archivo,
+                  }
                   : undefined
               }
               onChange={setJustificacionData}
@@ -1040,7 +1033,7 @@ export function EstadisticasCalendar({
                 <span className="font-black text-sm text-purple-900 dark:text-purple-100">
                   {selectedJustificacionDetalle.fecha_inicio.slice(0, 10)}
                   {selectedJustificacionDetalle.fecha_inicio !==
-                  selectedJustificacionDetalle.fecha_fin
+                    selectedJustificacionDetalle.fecha_fin
                     ? ` al ${selectedJustificacionDetalle.fecha_fin.slice(0, 10)}`
                     : ""}
                 </span>

@@ -29,6 +29,7 @@ import { TareaReviewModal } from "./TareaReviewModal";
 import { TareaStatusTabs } from "./TareaStatusTabs";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter } from "next/navigation";
+import { BACKEND_URL } from "@/lib/config";
 
 const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "Todas", label: "Todas" },
@@ -39,14 +40,10 @@ const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "Completada", label: "Completadas" },
 ];
 
-const BASE_BACKEND = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.majocovisian.es/api"
-).replace(/\/api$/, "");
-
 function construirUrlFoto(urlFotoPerfil?: string | null): string | null {
   if (!urlFotoPerfil) return null;
   if (urlFotoPerfil.startsWith("http")) return urlFotoPerfil;
-  return `${BASE_BACKEND}${urlFotoPerfil}`;
+  return `${BACKEND_URL}${urlFotoPerfil}`;
 }
 
 function AvatarFoto({ url, nombre }: { url?: string | null; nombre: string }) {

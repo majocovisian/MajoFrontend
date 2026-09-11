@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config";
 
 export interface EmpleadoCumpleanos {
   id: number | string;
@@ -27,8 +25,8 @@ export function useEmployeesBirthdays() {
     async function fetchBirthdays() {
       try {
         setIsLoading(true);
-        
-        const res = await fetch(`${API_URL}/noticias/cumpleanos`);
+
+        const res = await fetch(`${API_BASE_URL}/noticias/cumpleanos`);
         if (!res.ok) throw new Error(`Status ${res.status}`);
 
         const rawData = await res.json();
@@ -69,7 +67,8 @@ export function useEmployeesBirthdays() {
           let photoUrl: string | null = null;
           const rawPhoto = item.photo || item.foto;
           if (rawPhoto) {
-            photoUrl = rawPhoto.startsWith("http") ? rawPhoto : `${API_URL}${rawPhoto}`;
+            // ✅ Usamos BACKEND_URL para la URL de la imagen (sin /api)
+            photoUrl = rawPhoto.startsWith("http") ? rawPhoto : `${BACKEND_URL}${rawPhoto}`;
           }
 
           const fullName = item.name || `${item.nombres || ""} ${item.apellidos || ""}`.trim() || "Sin Nombre";

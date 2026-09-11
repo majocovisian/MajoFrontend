@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { getSocketHorarios } from "@/lib/socket";
+import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
 export interface HorarioDia {
   id?: string;
@@ -21,9 +22,9 @@ export interface Horario {
   horario_dias: HorarioDia[];
 }
 
+// ✅ Usamos API_BASE_URL importado en lugar del hardcodeo
 const api = axios.create({
-  baseURL:
-    process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api",
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 

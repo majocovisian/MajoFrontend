@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
+import { SOCKET_URL } from "@/lib/config";
 import type {
   Mensaje,
   Reaccion,
@@ -9,11 +10,8 @@ import type {
   ActualizarMensajeDto,
 } from "../types/chat.types";
 
-const SOCKET_URL = (
-  process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"
-).replace(/\/+$/, "");
+const normalizedSocketUrl = SOCKET_URL.replace(/\/+$/, "");
 
-// Función auxiliar para obtener el token de autenticación
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -82,7 +80,6 @@ export function useChatSocket({
     onPermisoAdminActualizado,
   });
 
-  // Actualizar callbacks cuando cambian las props
   useEffect(() => {
     callbacksRef.current = {
       onNuevoMensaje,
@@ -107,7 +104,6 @@ export function useChatSocket({
     onPermisoAdminActualizado,
   ]);
 
-  // Inicializar conexión WebSocket con JWT
   useEffect(() => {
     const token = getToken();
     if (!token) {
@@ -115,8 +111,7 @@ export function useChatSocket({
       return;
     }
 
-    // Crear nueva instancia siempre para evitar compartir estado entre pestañas
-    const socket = io(`${SOCKET_URL}/chat`, {
+    const socket = io(`${normalizedSocketUrl}/chat`, {
       transports: ["websocket", "polling"],
       path: "/socket.io",
       withCredentials: false,
@@ -133,7 +128,7 @@ export function useChatSocket({
     });
 
     socket.on("connect", () => {
-      console.log("[useChatSocket] conectado al namespace /chat con JWT");
+      console.log(`[useChatSocket] conectado al namespace /chat en ${normalizedSocketUrl} con JWT`);
     });
 
     // Manejar reconexión con token actualizado

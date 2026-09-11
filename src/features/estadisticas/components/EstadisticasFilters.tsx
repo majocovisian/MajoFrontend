@@ -110,6 +110,25 @@ export function EstadisticasFilters({
             muestraFiltroEstado ? "md:grid-cols-4" : "md:grid-cols-3",
           )}
         >
+          {/* 2️⃣ ESTADO (SOLO ADMIN) */}
+          {muestraFiltroEstado && (
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+                Estado
+              </label>
+              <select
+                value={filtroEstado}
+                onChange={(e) => onEstadoChange(e.target.value as EstadoFiltro)}
+                className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              >
+                {ESTADOS.map((est) => (
+                  <option key={est.value} value={est.value}>
+                    {est.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {/* 1️⃣ EMPLEADO */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
@@ -180,26 +199,6 @@ export function EstadisticasFilters({
               </PopoverContent>
             </Popover>
           </div>
-
-          {/* 2️⃣ ESTADO (SOLO ADMIN) */}
-          {muestraFiltroEstado && (
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
-                Estado
-              </label>
-              <select
-                value={filtroEstado}
-                onChange={(e) => onEstadoChange(e.target.value as EstadoFiltro)}
-                className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              >
-                {ESTADOS.map((est) => (
-                  <option key={est.value} value={est.value}>
-                    {est.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
           {/* 3️⃣ MES (antes iba después del año) */}
           <div className="space-y-1.5">

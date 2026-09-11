@@ -1,12 +1,9 @@
 import api from "@/lib/api";
 import type { Factura } from "@/types/factura.types";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
-export const BASE_BACKEND = API_URL.replace(/\/api$/, "");
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config";
 
 export const urlFactura = (ruta?: string | null) =>
-  ruta ? `${BASE_BACKEND}${ruta}` : null;
+  ruta ? `${BACKEND_URL}${ruta}` : null;
 
 const extract = <T,>(res: any): T =>
   res?.data !== undefined ? (res.data as T) : (res as T);
@@ -15,7 +12,6 @@ export const facturasService = {
   getFacturas: async (): Promise<Factura[]> =>
     extract(await api.get("/facturas")),
 
-  // 📤 fetch nativo: SIN headers manuales → multipart correcto garantizado
   subirFactura: async (
     trabajadorId: number,
     mes: string,
@@ -28,7 +24,7 @@ export const facturasService = {
     fd.append("periodo", periodo);
     fd.append("archivo", file);
 
-    const res = await fetch(`${API_URL}/facturas`, {
+    const res = await fetch(`${API_BASE_URL}/facturas`, {
       method: "POST",
       body: fd,
     });

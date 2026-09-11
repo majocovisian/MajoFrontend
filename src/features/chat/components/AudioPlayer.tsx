@@ -3,13 +3,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Play, Pause, Mic } from "lucide-react";
 import { getAvatarUrl } from "@/lib/media";
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
-
+// ✅ Función simplificada usando BACKEND_URL (sin hardcodeo)
 const getFullUrl = (path?: string) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
-  return `${API_URL}${path}`;
+  return `${BACKEND_URL}${path}`;
 };
 
 export function AudioPlayer({

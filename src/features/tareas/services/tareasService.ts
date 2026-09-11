@@ -1,14 +1,12 @@
 import type { LayoutRole } from "@/features/layout/types/layout.types";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
 import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos las URLs centralizadas
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
-const BASE_BACKEND = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api"
-).replace(/\/api$/, "");
+// ✅ ELIMINADAS las definiciones manuales hardcodeadas de API_URL y BASE_BACKEND
 
 export const urlArchivo = (ruta?: string) =>
-  ruta ? `${BASE_BACKEND}${ruta}` : undefined;
+  ruta ? `${BACKEND_URL}${ruta}` : undefined; // ✅ Usamos BACKEND_URL importado
 
 function getAuthToken(): string {
   if (typeof window === "undefined") return "";
@@ -30,7 +28,8 @@ async function fetchAPI<T>(
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
 
-  const res = await fetch(`${API_URL}${endpoint}`, {
+  // ✅ Usamos API_BASE_URL importado
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",
     headers: {

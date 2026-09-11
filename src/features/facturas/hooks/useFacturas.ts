@@ -1,11 +1,8 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { io } from "socket.io-client";
 import { toast } from "sonner";
-import {
-  BASE_BACKEND,
-  facturasService,
-  urlFactura,
-} from "../services/facturasService";
+import { facturasService, urlFactura } from "../services/facturasService"; // ✅ Quitamos BASE_BACKEND de aquí
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Factura } from "@/types/factura.types";
 
 export function useFacturas() {
@@ -31,7 +28,8 @@ export function useFacturas() {
   // Carga inicial + tiempo real
   useEffect(() => {
     cargar();
-    const socket = io(BASE_BACKEND, { transports: ["websocket"] });
+    // ✅ Usamos BACKEND_URL en lugar de BASE_BACKEND
+    const socket = io(BACKEND_URL, { transports: ["websocket"] });
     socket.on("factura_actualizada", (payload: any) => {
       const mensaje = payload?.message || "Actualización de factura";
       toast.info(mensaje);

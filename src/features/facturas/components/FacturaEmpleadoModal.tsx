@@ -13,11 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import {
-  BASE_BACKEND,
   facturasService,
   urlFactura,
 } from "@/features/facturas/services/facturasService";
 import type { Factura } from "@/types/factura.types";
+import { BACKEND_URL } from "@/lib/config";
 
 interface Props {
   open: boolean;
@@ -43,7 +43,7 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
 
   // 🔔 Tiempo real: cuando el admin sube/reemplaza/elimina MI factura
   React.useEffect(() => {
-    const socket = io(BASE_BACKEND, { transports: ["websocket"] });
+    const socket = io(BACKEND_URL, { transports: ["websocket"] });
     socket.on("factura_actualizada", (p: any) => {
       if (String(p?.idEmpleado) !== String(user?.id)) return;
       if (p?.action === "ELIMINADA") {

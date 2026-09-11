@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
+import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
 const formatearRango = (inicio: string, fin: string): string => {
   const fmt = (iso: string) => {
@@ -66,7 +66,9 @@ async function fetchAPI<T>(
   const token = getAuthToken();
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
-  const res = await fetch(`${API_URL}${endpoint}`, {
+
+  // ✅ Usamos API_BASE_URL importado
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",
     headers: {

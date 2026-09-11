@@ -1,15 +1,12 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { io } from "socket.io-client";
 import { empleadosService } from "../services/empleadosService";
+import { SOCKET_URL } from "@/lib/config";
 import type {
   CodigoRegistroDiario,
   Empleado,
   SolicitudRegistroEmpleado,
 } from "@/types/empleado.types";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api";
-const BASE_BACKEND = API_URL.replace(/\/api$/, "");
 
 export function useEmpleados() {
   const [empleados, setEmpleados] = useState<Empleado[]>([]);
@@ -68,20 +65,20 @@ export function useEmpleados() {
     cargarTodo();
   }, [cargarTodo]);
 
-  // 🔔 Tiempo real: se refresca cuando el backend emite cambios
   useEffect(() => {
-    const socket = io(BASE_BACKEND, { transports: ["websocket"] });
+    const socket = io(SOCKET_URL, { transports: ["websocket"] });
+    
     socket.on("empleados_cambio", () => cargarEmpleados());
     socket.on("solicitudes_cambio", () => {
       cargarSolicitudes();
       cargarCodigo();
     });
+    
     return () => {
       socket.disconnect();
     };
   }, [cargarEmpleados, cargarSolicitudes, cargarCodigo]);
 
-  // ✅ Filtros + ORDEN: activos primero (A→Z) e inactivos al final (A→Z)
   const filteredEmployees = useMemo(() => {
     const list = empleados.filter((employee) => {
       const search = searchTerm.toLowerCase();
@@ -182,7 +179,7 @@ export function useEmpleados() {
       const solicitud = registrationRequests.find((r) => r.id === requestId);
       await empleadosService.aprobarSolicitud(requestId);
       if (solicitud?.email) {
-        await empleadosService.marcarCreadoPor(solicitud.email).catch(() => { });
+        await empleadosService.marcarCreadoPor(solicitud.email).catch(() => {});
       }
       await Promise.all([
         cargarSolicitudes(),

@@ -21,8 +21,7 @@ import type { Mensaje, Adjunto } from "../types/chat.types";
 import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
 import { getAvatarUrl } from "@/lib/media";
-
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 
 const parseEmoji = (text: string) =>
   twemoji.parse(text, {
@@ -133,10 +132,11 @@ export function MessageBubble({
     setMostrarMenu(!mostrarMenu);
   };
 
+  // ✅ Función simplificada usando BACKEND_URL (sin hardcodeo)
   const getFullUrl = (path: string) => {
     if (!path) return "";
     if (path.startsWith("http")) return path;
-    return `${API_URL}${path}`;
+    return `${BACKEND_URL}${path}`;
   };
 
   const esDocumentoOffice = (tipo: string) =>
@@ -199,11 +199,10 @@ export function MessageBubble({
         className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-2`}
       >
         <div
-          className={`rounded-lg px-4 py-2 max-w-[70%] text-base italic flex items-center gap-2 ${
-            esPropio
+          className={`rounded-lg px-4 py-2 max-w-[70%] text-base italic flex items-center gap-2 ${esPropio
               ? "bg-gray-300/50 dark:bg-[#1e293b]/50 text-gray-500"
               : "bg-gray-100 dark:bg-[#1e293b]/30 text-gray-500"
-          }`}
+            }`}
         >
           <span className="text-sm">🚫</span>
           <span>Mensaje no disponible</span>
@@ -222,11 +221,10 @@ export function MessageBubble({
       >
         {/* COLA DE LA BURBUJA */}
         <span
-          className={`absolute top-0 w-0 h-0 border-b-[10px] border-b-transparent ${
-            esPropio
+          className={`absolute top-0 w-0 h-0 border-b-[10px] border-b-transparent ${esPropio
               ? `right-[-10px] border-l-[10px] ${colorColaPropia}`
               : `left-[-10px] border-r-[10px] ${colorColaOtro}`
-          }`}
+            }`}
         />
 
         {/* NOMBRE DEL REMITENTE */}
@@ -369,11 +367,10 @@ export function MessageBubble({
                     ids.map(Number).includes(userId),
                   )
                 }
-                className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border shadow-sm backdrop-blur-sm transition-all hover:scale-105 ${
-                  ids.map(Number).includes(userId)
+                className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border shadow-sm backdrop-blur-sm transition-all hover:scale-105 ${ids.map(Number).includes(userId)
                     ? "bg-[#004a99]/20 border-[#004a99]/40 text-[#004a99] dark:bg-blue-500/20 dark:border-blue-400/40 dark:text-blue-300"
                     : "bg-white/80 dark:bg-[#1e293b]/80 border-gray-200 dark:border-[#334155] text-gray-600 dark:text-gray-300"
-                }`}
+                  }`}
               >
                 <span>{emoji}</span>
                 {ids.length > 1 && (
@@ -387,9 +384,8 @@ export function MessageBubble({
         {/* MENÚ DE TRES PUNTOS */}
         <div
           ref={menuRef}
-          className={`absolute top-1 opacity-0 group-hover:opacity-100 transition-opacity z-20 ${
-            esPropio ? "left-[-28px]" : "right-[-28px]"
-          }`}
+          className={`absolute top-1 opacity-0 group-hover:opacity-100 transition-opacity z-20 ${esPropio ? "left-[-28px]" : "right-[-28px]"
+            }`}
         >
           <button
             onClick={toggleMenu}
@@ -405,82 +401,82 @@ export function MessageBubble({
                 className="fixed z-50 bg-white dark:bg-[#1e293b] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-gray-200 dark:border-[#334155] w-[240px] overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150"
                 style={menuPos}
               >
-              <button
-                onClick={() => {
-                  onResponder(mensaje);
-                  setMostrarMenu(false);
-                }}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
-              >
-                <Reply className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                Responder
-              </button>
-              <button
-                onClick={() => {
-                  onCopiar(mensaje.texto ?? "");
-                  setMostrarMenu(false);
-                }}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
-              >
-                <Copy className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                Copiar
-              </button>
-              <button
-                onClick={() => setMostrarMenu(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
-              >
-                <Smile className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                Reaccionar
-              </button>
-              <button
-                onClick={() => setMostrarMenu(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
-              >
-                <Share2 className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                Reenviar
-              </button>
-
-              {(esPropio || esAdmin) && (
                 <button
                   onClick={() => {
-                    onFijar(mensaje.id, !mensaje.fijado_en);
+                    onResponder(mensaje);
                     setMostrarMenu(false);
                   }}
                   className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
-                  <Pin className="w-4 h-4 text-[#004a99] dark:text-blue-400" />
-                  {mensaje.fijado_en ? "Desfijar" : "Fijar"}
+                  <Reply className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                  Responder
                 </button>
-              )}
-
-              {esPropio && (
                 <button
                   onClick={() => {
-                    onStartEdit(mensaje.id, mensaje.texto ?? "");
+                    onCopiar(mensaje.texto ?? "");
                     setMostrarMenu(false);
                   }}
                   className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
-                  <Pencil className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                  Editar
+                  <Copy className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                  Copiar
                 </button>
-              )}
-
-              {(esPropio || esAdmin) && (
-                <div className="h-px bg-gray-200 dark:bg-[#334155] my-1" />
-              )}
-
-              {(esPropio || esAdmin) && (
                 <button
-                  onClick={() => {
-                    onBorrar(mensaje.id, esAdmin);
-                    setMostrarMenu(false);
-                  }}
-                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 w-full transition-colors"
+                  onClick={() => setMostrarMenu(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
-                  <Trash2 className="w-4 h-4" /> Eliminar
+                  <Smile className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                  Reaccionar
                 </button>
-              )}
+                <button
+                  onClick={() => setMostrarMenu(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
+                >
+                  <Share2 className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                  Reenviar
+                </button>
+
+                {(esPropio || esAdmin) && (
+                  <button
+                    onClick={() => {
+                      onFijar(mensaje.id, !mensaje.fijado_en);
+                      setMostrarMenu(false);
+                    }}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
+                  >
+                    <Pin className="w-4 h-4 text-[#004a99] dark:text-blue-400" />
+                    {mensaje.fijado_en ? "Desfijar" : "Fijar"}
+                  </button>
+                )}
+
+                {esPropio && (
+                  <button
+                    onClick={() => {
+                      onStartEdit(mensaje.id, mensaje.texto ?? "");
+                      setMostrarMenu(false);
+                    }}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
+                  >
+                    <Pencil className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
+                    Editar
+                  </button>
+                )}
+
+                {(esPropio || esAdmin) && (
+                  <div className="h-px bg-gray-200 dark:bg-[#334155] my-1" />
+                )}
+
+                {(esPropio || esAdmin) && (
+                  <button
+                    onClick={() => {
+                      onBorrar(mensaje.id, esAdmin);
+                      setMostrarMenu(false);
+                    }}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 w-full transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" /> Eliminar
+                  </button>
+                )}
               </div>,
               document.body,
             )}

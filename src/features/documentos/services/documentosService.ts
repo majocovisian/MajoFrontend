@@ -1,9 +1,7 @@
 import { equiposService } from "@/features/equipos/services/equiposService";
 import type { Equipo } from "@/types/equipo.types";
 import type { Documento, DocumentoUploadInput } from "@/types/documento.types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.majocovisian.es/api";
-const BACKEND_URL = API_URL.replace(/\/api\/?$/, "");
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config";
 
 function authHeaders(): HeadersInit {
   let token: string | null = null;
@@ -35,7 +33,7 @@ function mapDocumento(raw: any): Documento {
 export const documentosService = {
   async descargarZip(empleadoId?: string): Promise<void> {
     const query = empleadoId && empleadoId !== "todos" ? `?empleadoId=${encodeURIComponent(empleadoId)}` : "";
-    const response = await fetch(`${API_URL}/documentos/descargar-zip${query}`, {
+    const response = await fetch(`${API_BASE_URL}/documentos/descargar-zip${query}`, {
       headers: authHeaders(),
       credentials: "include",
     });
@@ -55,8 +53,9 @@ export const documentosService = {
       try { currentUser = JSON.parse(localStorage.getItem("authUser") ?? "null"); } catch { currentUser = null; }
     }
     const endpoint = (currentUser?.rol === "empleado" || currentUser?.rol === "practicante") && currentUser?.id
-      ? `${API_URL}/documentos/empleado/${currentUser.id_empleado ?? currentUser.id}`
-      : `${API_URL}/documentos`;
+      ? `${API_BASE_URL}/documentos/empleado/${currentUser.id_empleado ?? currentUser.id}`
+      : `${API_BASE_URL}/documentos`;
+
     const response = await fetch(endpoint, { headers: authHeaders(), cache: "no-store" });
     if (!response.ok) throw new Error(`No se pudieron cargar los documentos (${response.status})`);
     const data = await response.json();
@@ -64,18 +63,19 @@ export const documentosService = {
   },
 
   async getDocumentosPorEmpleado(idEmpleado: string | number): Promise<Documento[]> {
-    const response = await fetch(`${API_URL}/documentos/empleado/${idEmpleado}`, { headers: authHeaders(), cache: "no-store" });
+    const response = await fetch(`${API_BASE_URL}/documentos/empleado/${idEmpleado}`, { headers: authHeaders(), cache: "no-store" });
     if (!response.ok) throw new Error(`No se pudieron cargar los documentos del empleado (${response.status})`);
     const data = await response.json();
     return Array.isArray(data) ? data.map(mapDocumento) : [];
   },
+
   getEquiposDestino: (): Promise<Equipo[]> => equiposService.getEquipos(),
 
   async uploadDocumento(input: DocumentoUploadInput): Promise<Documento> {
     const formData = new FormData();
     formData.append("archivo", input.file);
     formData.append("categoria", input.area || "General");
-    const response = await fetch(`${API_URL}/documentos`, { method: "POST", headers: authHeaders(), body: formData });
+    const response = await fetch(`${API_BASE_URL}/documentos`, { method: "POST", headers: authHeaders(), body: formData });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw new Error(body.message ?? `No se pudo subir el documento (${response.status})`);
@@ -84,7 +84,7 @@ export const documentosService = {
   },
 
   async deleteDocumento(id: string): Promise<void> {
-    const response = await fetch(`${API_URL}/documentos/${id}`, { method: "DELETE", headers: authHeaders() });
+    const response = await fetch(`${API_BASE_URL}/documentos/${id}`, { method: "DELETE", headers: authHeaders() });
     if (!response.ok) throw new Error(`No se pudo eliminar el documento (${response.status})`);
   }
 };

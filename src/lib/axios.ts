@@ -1,8 +1,9 @@
 // src/lib/axios.ts
 import axios from "axios";
+import { API_BASE_URL } from "@/lib/config";
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.majocovisian.es/api",
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 

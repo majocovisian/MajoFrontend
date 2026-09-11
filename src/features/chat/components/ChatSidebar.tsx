@@ -17,9 +17,8 @@ import {
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
+import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Conversacion } from "../types/chat.types";
-
-const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://api.majocovisian.es").replace(/\/+$/, "");
 
 interface ChatSidebarProps {
   conversaciones: Conversacion[];
@@ -191,11 +190,10 @@ export function ChatSidebar({
                 onSelectConversacion(c);
                 setMenuAbierto(null);
               }}
-              className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-gray-100 dark:border-[#1e293b] relative group ${
-                conversacionActivaId === c.id
+              className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-gray-100 dark:border-[#1e293b] relative group ${conversacionActivaId === c.id
                   ? "bg-blue-50 dark:bg-[#1e293b] border-l-4 border-l-[#004a99]"
                   : "hover:bg-slate-50 dark:hover:bg-[#1e293b]/50 border-l-4 border-l-transparent"
-              }`}
+                }`}
             >
               <div className="relative shrink-0">
                 {c.url_foto ? (
@@ -203,7 +201,7 @@ export function ChatSidebar({
                     src={
                       c.url_foto.startsWith("http")
                         ? c.url_foto
-                        : `${API_URL}${c.url_foto}`
+                        : `${BACKEND_URL}${c.url_foto}` // ✅ Usamos BACKEND_URL en lugar de API_URL
                     }
                     alt=""
                     className="w-12 h-12 rounded-full object-cover bg-gray-200 dark:bg-[#334155]"
@@ -216,9 +214,8 @@ export function ChatSidebar({
                   />
                 ) : null}
                 <div
-                  className={`w-12 h-12 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white text-lg font-semibold ${
-                    c.url_foto ? "hidden" : ""
-                  }`}
+                  className={`w-12 h-12 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white text-lg font-semibold ${c.url_foto ? "hidden" : ""
+                    }`}
                 >
                   {obtenerNombre(c)[0].toUpperCase()}
                 </div>
@@ -236,11 +233,10 @@ export function ChatSidebar({
                     )}
                   </span>
                   <span
-                    className={`text-xs shrink-0 ml-2 ${
-                      c.no_leidos > 0
+                    className={`text-xs shrink-0 ml-2 ${c.no_leidos > 0
                         ? "text-[#004a99] dark:text-blue-400 font-bold"
                         : "text-gray-500 dark:text-gray-400"
-                    }`}
+                      }`}
                   >
                     {obtenerHora(c)}
                   </span>
@@ -255,11 +251,10 @@ export function ChatSidebar({
                         <Check className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />
                       ))}
                     <span
-                      className={`text-sm truncate ${
-                        escribiendoEnConv(c)
+                      className={`text-sm truncate ${escribiendoEnConv(c)
                           ? "text-emerald-600 dark:text-emerald-400 italic"
                           : "text-gray-500 dark:text-gray-400"
-                      }`}
+                        }`}
                     >
                       {obtenerPreview(c)}
                     </span>

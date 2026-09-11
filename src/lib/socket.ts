@@ -1,10 +1,9 @@
 // src/lib/socket.ts
 import { io, Socket } from "socket.io-client";
+import { SOCKET_URL } from './config';  // ✅ NUEVO: Importar desde config
 
 // ✅ URL normalizada (sin barra final) → evita namespaces inválidos "//banos"
-const SOCKET_URL = (
-  process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.majocovisian.es"
-).replace(/\/+$/, "");
+const normalizedSocketUrl = SOCKET_URL.replace(/\/+$/, "");
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -21,7 +20,7 @@ function getToken(): string | null {
   }
 }
 
-// ✅ Opciones con token FRESCO: se lee al conectar, no al importar el módulo
+// ✅ Opciones con token FRESCO
 const buildOptions = () => ({
   transports: ["websocket", "polling"],
   withCredentials: false,
@@ -33,8 +32,7 @@ const buildOptions = () => ({
   query: { token: getToken() },
 });
 
-// ✅ Cache por socket: si cambia el usuario (token distinto),
-// mata el socket viejo y crea uno nuevo con la identidad correcta.
+// ✅ Cache por socket
 const cache = new Map<string, { socket: Socket; token: string | null }>();
 
 function conectar(
@@ -60,66 +58,62 @@ function conectar(
 }
 
 // ─── Getters (SOLO para módulos NO-CHAT) ──
-
 export const getSocket = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("asistencia", `${SOCKET_URL}/asistencia`);
+    : conectar("asistencia", `${normalizedSocketUrl}/asistencia`);
 
 export const getSocketAsistencia = (): Socket | null => getSocket();
 
 export const getSocketHorarios = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("horarios", `${SOCKET_URL}/horarios`);
+    : conectar("horarios", `${normalizedSocketUrl}/horarios`);
 
 export const getSocketFeriados = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("feriados", `${SOCKET_URL}/feriados`);
+    : conectar("feriados", `${normalizedSocketUrl}/feriados`);
 
 export const getSocketEstadisticas = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("estadisticas", `${SOCKET_URL}/estadisticas`);
+    : conectar("estadisticas", `${normalizedSocketUrl}/estadisticas`);
 
 export const getSocketBanos = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("banos", `${SOCKET_URL}/banos`);
+    : conectar("banos", `${normalizedSocketUrl}/banos`);
 
 export const getSocketCatalogos = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("catalogos", `${SOCKET_URL}/catalogos`);
+    : conectar("catalogos", `${normalizedSocketUrl}/catalogos`);
 
 export const getSocketComisiones = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("comisiones", SOCKET_URL);
+  typeof window === "undefined" ? null : conectar("comisiones", normalizedSocketUrl);
 
 export const getSocketHonorarios = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("honorarios", SOCKET_URL);
+  typeof window === "undefined" ? null : conectar("honorarios", normalizedSocketUrl);
 
 export const getSocketPerfiles = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("perfiles", SOCKET_URL, (s) =>
-        s.on("perfil_actualizado", (data) =>
-          console.log("[socket:perfiles] perfil actualizado:", data),
-        ),
-      );
+    : conectar("perfiles", normalizedSocketUrl, (s) =>
+      s.on("perfil_actualizado", (data) =>
+        console.log("[socket:perfiles] perfil actualizado:", data),
+      ),
+    );
 
 export const getSocketJustificaciones = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("justificaciones", SOCKET_URL);
+    : conectar("justificaciones", normalizedSocketUrl);
 
 export const getSocketEquipos = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("equipos", SOCKET_URL);
+  typeof window === "undefined" ? null : conectar("equipos", normalizedSocketUrl);
 
-// ❌ ELIMINADO: getSocketChat() - El chat ahora usa useChatSocket.ts directamente
-
-// ─── Desconexión (llámalo también en CERRAR SESIÓN) ───
-
+// ── Desconexión (llámalo también en CERRAR SESIÓN) ───
 export const disconnectSockets = () => {
   cache.forEach(({ socket }) => {
     socket.removeAllListeners();
@@ -167,6 +161,5 @@ if (typeof window !== "undefined") {
     get equipos() {
       return cache.get("equipos")?.socket ?? null;
     },
-    // ❌ ELIMINADO: get chat() del objeto global __sockets
   };
 }

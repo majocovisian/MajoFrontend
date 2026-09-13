@@ -3,6 +3,7 @@ import { Crown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EntradaRanking } from "@/types/ranking.types";
+import { getInitials } from "@/lib/media";
 
 interface PodioCardProps {
   pos: number;
@@ -72,7 +73,7 @@ function PodioCard({
                   className="text-base font-black"
                   style={{ background: badgeBg, color: textColor }}
                 >
-                  {avatar}
+                  {avatar || getInitials(nombre)}
                 </AvatarFallback>
               </Avatar>
               <div
@@ -84,14 +85,14 @@ function PodioCard({
             </div>
 
             <p
-              className="text-[10px] font-black uppercase tracking-wide text-center leading-tight mt-2"
+              className="text-[10px] font-black uppercase tracking-wide text-center leading-tight mt-2 truncate w-full"
               style={{ color: textColor }}
             >
               {nombre}
             </p>
 
             {cargo && (
-              <p className="text-[9px] text-center opacity-60" style={{ color: textColor }}>
+              <p className="text-[9px] text-center opacity-60 truncate w-full" style={{ color: textColor }}>
                 {cargo}
               </p>
             )}
@@ -107,7 +108,7 @@ function PodioCard({
         className={`w-48 ${baseHeight} rounded-t-none rounded-b-none flex items-center justify-center`}
         style={{ background: "transparent", borderRadius: "0 0 0 0" }}
       >
-        <span className="text-slate-200 font-black text-lg drop-shadow-[0_0_10px_rgba(148,163,184,0.6)]">#{pos}</span>
+        <span className="text-slate-400 dark:text-slate-300 font-black text-lg drop-shadow-[0_0_10px_rgba(148,163,184,0.6)]">#{pos}</span>
       </div>
     </div>
   );
@@ -142,10 +143,10 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
     return () => observer.disconnect();
   }, []);
 
-  if (top3.length === 0) {
+  if (!top3 || top3.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-10 text-center text-sm font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
-        Aún no hay ventas registradas este mes.
+        Aún no hay suficientes registros de ranking para este periodo.
       </div>
     );
   }
@@ -157,7 +158,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 2,
           data: top3[1],
-          cardHeight: "h-55",
+          cardHeight: "h-56",
           baseHeight: "h-10",
           delay: "0.3s",
           borderColor: "rgba(148, 163, 184, 0.9)",
@@ -169,7 +170,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 1,
           data: top3[0],
-          cardHeight: "h-70",
+          cardHeight: "h-64",
           baseHeight: "h-10",
           delay: "0s",
           borderColor: "rgba(251, 191, 36, 0.95)",
@@ -182,7 +183,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 3,
           data: top3[2],
-          cardHeight: "h-45",
+          cardHeight: "h-48",
           baseHeight: "h-10",
           delay: "0.6s",
           borderColor: "rgba(251, 146, 60, 0.9)",
@@ -196,7 +197,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 2,
           data: top3[1],
-          cardHeight: "h-55",
+          cardHeight: "h-56",
           baseHeight: "h-10",
           delay: "0.3s",
           borderColor: "#cbd5e1",
@@ -208,7 +209,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 1,
           data: top3[0],
-          cardHeight: "h-70",
+          cardHeight: "h-64",
           baseHeight: "h-10",
           delay: "0s",
           borderColor: "#fbbf24",
@@ -221,11 +222,11 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
         {
           pos: 3,
           data: top3[2],
-          cardHeight: "h-45",
+          cardHeight: "h-48",
           baseHeight: "h-10",
           delay: "0.6s",
           borderColor: "#d97706",
-          cardBg: "linear-gradient(180deg, #fff7ed 0%, #fdba74 45%, #c084fc 100%)",
+          cardBg: "linear-gradient(180deg, #fff7ed 0%, #fdba74 45%, #ea580c 100%)",
           badgeBg: "#a16207",
           textColor: "#3f2d00",
           baseColor: "linear-gradient(to bottom, #d97706, #a16207)",

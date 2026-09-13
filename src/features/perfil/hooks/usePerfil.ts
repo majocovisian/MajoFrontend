@@ -29,8 +29,7 @@ function syncLocalSession(data: UserProfile): void {
     if (data.url_foto_perfil) stored.photoUrl = data.url_foto_perfil;
     if (data.rol) stored.rol = (data.rol || "").toLowerCase();
     localStorage.setItem("authUser", JSON.stringify(stored));
-    if (data.rol) localStorage.setItem("userRole", (data.rol || "").toLowerCase());
-    window.dispatchEvent(new Event("majo:session-change"));
+    localStorage.setItem("userRole", (data.rol || "").toLowerCase());
   } catch {
     /* nunca bloquear por esto */
   }

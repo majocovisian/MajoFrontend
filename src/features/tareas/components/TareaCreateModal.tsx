@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardPlus, Edit3, X, Check, UserRound } from "lucide-react";
+import { ClipboardPlus, Edit3, X, Check, UserRound, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -83,6 +83,13 @@ export function TareaCreateModal({
   });
 
   const [form, setForm] = React.useState<NuevoCrearTareaInput>(getInitialForm);
+  const [searchAsignado, setSearchAsignado] = React.useState("");
+
+  const filteredAsignables = React.useMemo(() => {
+    if (!searchAsignado.trim()) return fallbackAsignables;
+    const term = searchAsignado.toLowerCase();
+    return fallbackAsignables.filter((p) => p.nombre.toLowerCase().includes(term));
+  }, [fallbackAsignables, searchAsignado]);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -199,26 +206,46 @@ export function TareaCreateModal({
                     side="bottom"
                     align="start"
                     sideOffset={6}
-                    className="max-h-56 w-[var(--radix-select-trigger-width)]"
+                    className="max-h-64 w-[var(--radix-select-trigger-width)] p-1 overflow-y-auto"
                   >
-                    {fallbackAsignables.map((persona) => {
-                      const personaId = String(persona.id);
-                      const isSelected = form.asignadosIds.includes(personaId);
-                      return (
-                        <SelectItem
-                          key={personaId}
-                          value={personaId}
-                          className="cursor-pointer"
-                        >
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span className="truncate">{persona.nombre}</span>
-                            {isSelected && (
-                              <Check size={14} className="shrink-0 text-[#004a99]" />
-                            )}
-                          </div>
-                        </SelectItem>
-                      );
-                    })}
+                    <div className="p-1.5 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800">
+                      <div className="relative">
+                        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          placeholder="Buscar empleado por nombre..."
+                          value={searchAsignado}
+                          onChange={(e) => setSearchAsignado(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="w-full h-8 pl-8 pr-2 text-xs rounded-md border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#004a99]"
+                        />
+                      </div>
+                    </div>
+                    {filteredAsignables.length === 0 ? (
+                      <div className="p-3 text-center text-xs text-slate-400 font-medium">
+                        No se encontraron empleados
+                      </div>
+                    ) : (
+                      filteredAsignables.map((persona) => {
+                        const personaId = String(persona.id);
+                        const isSelected = form.asignadosIds.includes(personaId);
+                        return (
+                          <SelectItem
+                            key={personaId}
+                            value={personaId}
+                            className="cursor-pointer"
+                          >
+                            <div className="flex w-full items-center justify-between gap-2">
+                              <span className="truncate">{persona.nombre}</span>
+                              {isSelected && (
+                                <Check size={14} className="shrink-0 text-[#004a99]" />
+                              )}
+                            </div>
+                          </SelectItem>
+                        );
+                      })
+                    )}
                   </SelectContent>
                 </Select>
 

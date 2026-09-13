@@ -31,7 +31,6 @@ function syncLocalSession(data: UserProfile): void {
     stored.rol = (data.rol || "").toLowerCase();
     localStorage.setItem("authUser", JSON.stringify(stored));
     localStorage.setItem("userRole", (data.rol || "").toLowerCase());
-    window.dispatchEvent(new Event("majo:session-change"));
   } catch {
     /* nunca bloquear por esto */
   }

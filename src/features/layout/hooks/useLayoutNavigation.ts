@@ -10,9 +10,8 @@ export function puedeVerComisiones(
   cargo?: string | null,
 ): boolean {
   const r = (role ?? "").toLowerCase();
-  if (r.includes("admin") || r.includes("supervisor")) return true;
-  const c = (cargo ?? "").toLowerCase();
-  return r.includes("empleado") && c.includes("asesor");
+  if (r.includes("admin") || r.includes("supervisor") || r.includes("empleado")) return true;
+  return false;
 }
 
 function filterSectionsByRole(

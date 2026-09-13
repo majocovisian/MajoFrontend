@@ -129,10 +129,27 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                 </td>
               </tr>
             ) : pageFiltered.map((item) => (
-              <tr key={`${item.pos}-${item.nombre}`} className="group text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <tr
+                key={`${item.pos}-${item.nombre}`}
+                className={`group text-left transition-all hover:bg-slate-100/70 dark:hover:bg-slate-800/80 ${
+                  item.pos === 1
+                    ? "bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-l-4 border-l-amber-400 dark:from-amber-400/15 dark:via-amber-400/5"
+                    : item.pos === 2
+                    ? "bg-gradient-to-r from-slate-400/10 via-slate-400/5 to-transparent border-l-4 border-l-slate-400 dark:from-slate-400/15 dark:via-slate-400/5"
+                    : item.pos === 3
+                    ? "bg-gradient-to-r from-amber-700/10 via-amber-700/5 to-transparent border-l-4 border-l-amber-700 dark:from-amber-700/15 dark:via-amber-700/5"
+                    : ""
+                }`}
+              >
                 <td className="px-4 py-3 text-center">
-                  <div className={`h-7 w-7 rounded-lg mx-auto flex items-center justify-center font-black text-[11px] shadow-sm
-                    ${item.pos === 1 ? "bg-yellow-400 text-white drop-shadow-md" : item.pos === 2 ? "bg-slate-300 text-slate-800" : item.pos === 3 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400 dark:bg-slate-700 dark:text-slate-300"}`}>
+                  <div className={`h-7 w-7 rounded-xl mx-auto flex items-center justify-center font-black text-[11px] shadow-sm transition-transform group-hover:scale-110
+                    ${item.pos === 1 
+                      ? "bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black shadow-amber-400/30 shadow-md" 
+                      : item.pos === 2 
+                      ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900 font-black shadow-slate-400/30 shadow-md" 
+                      : item.pos === 3 
+                      ? "bg-gradient-to-br from-amber-700 to-amber-900 text-amber-100 font-black shadow-amber-900/30 shadow-md" 
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"}`}>
                     {item.pos}
                   </div>
                 </td>

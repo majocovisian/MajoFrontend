@@ -810,8 +810,15 @@ export function EstadisticasCalendar({
                 </span>
               )}
 
+              {/* NOMBRE Y DETALLE DEL FERIADO / JORNADA PARCIAL */}
+              {esDiaValido && info?.feriado && (
+                <span className="mt-0.5 max-w-[90%] truncate rounded bg-sky-100/80 px-1 py-0.5 text-[9px] font-black text-sky-800 dark:bg-sky-950/60 dark:text-sky-300" title={info.feriado.nombre}>
+                  {info.feriado.nombre} {info.feriado.tipo === "jornada_parcial" ? "(½ Día)" : ""}
+                </span>
+              )}
+
               {/* INDICADOR EXTRA PARA NO LABORABLE */}
-              {info?.estado === "no_laborable" && !info.registroId && (
+              {info?.estado === "no_laborable" && !info.registroId && !info?.feriado && (
                 <span className="text-[9px] font-bold mt-1 opacity-75">
                   DESCANSO
                 </span>

@@ -54,14 +54,17 @@ export function useHorarios() {
 
     // tiempo real: merge sin refetch → sin parpadeo
     const s = getSocketHorarios();
-    const onCambio = ({ horario }: any) => {
+    const onCambio = ({ tipo, horario }: any) => {
       setHorarios((prev) => {
+        if (tipo === "eliminado") {
+          return prev.filter((p) => String(p.id) !== String(horario.id));
+        }
         const existe = prev.some((p) => String(p.id) === String(horario.id));
         return existe
           ? prev.map((p) => (String(p.id) === String(horario.id) ? horario : p))
           : [horario, ...prev];
       });
-      marcarFlash(String(horario.id));
+      if (tipo !== "eliminado") marcarFlash(String(horario.id));
     };
 
     s?.on("horarios:actualizado", onCambio);
@@ -86,5 +89,10 @@ export function useHorarios() {
     return r.data;
   };
 
-  return { horarios, cargando, flashId, crear, actualizar, toggleEstado };
+  const eliminar = async (id: string) => {
+    const r = await api.delete(`/horarios/${id}`);
+    return r.data;
+  };
+
+  return { horarios, cargando, flashId, crear, actualizar, toggleEstado, eliminar };
 }

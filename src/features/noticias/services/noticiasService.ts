@@ -67,15 +67,22 @@ export const noticiasService = {
     const url = isEdit ? `${API_BASE_URL}/noticias/${noticia.id}` : `${API_BASE_URL}/noticias`;
     const method = isEdit ? "PUT" : "POST";
 
+    let fechaVencimientoIso: string | null = null;
+    if (noticia.fechaVencimiento) {
+      if (noticia.fechaVencimiento.includes("T")) {
+        fechaVencimientoIso = noticia.fechaVencimiento;
+      } else {
+        fechaVencimientoIso = new Date(`${noticia.fechaVencimiento}T23:59:59.999`).toISOString();
+      }
+    }
+
     const payload: Record<string, any> = {
-      titulo: noticia.titulo,
-      descripcion: noticia.descripcion,
+      titulo: noticia.titulo?.trim(),
+      descripcion: noticia.descripcion?.trim(),
       importancia: noticia.importancia ?? "Media",
       posicion: Number(noticia.posicion) || 1,
       imageUrl: noticia.imageUrl ?? "",
-      fechaVencimiento: noticia.fechaVencimiento
-        ? new Date(noticia.fechaVencimiento).toISOString()
-        : null,
+      fechaVencimiento: fechaVencimientoIso,
     };
 
     const res = await fetch(url, {
@@ -86,7 +93,10 @@ export const noticiasService = {
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || "Error al guardar el anuncio en la base de datos");
+      const message = Array.isArray(errorData.message)
+        ? errorData.message.join(", ")
+        : errorData.message || `Error (${res.status}) al guardar el anuncio`;
+      throw new Error(message);
     }
     return res.json();
   },

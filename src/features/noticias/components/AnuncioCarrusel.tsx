@@ -17,16 +17,24 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
     const [isPaused, setIsPaused] = React.useState(false);
 
     const anunciosOrdenados = React.useMemo(() => {
-        if (!anuncios || anuncios.length === 0) return [];
-        const hoy = new Date().toISOString().split("T")[0];
+        if (!anuncios || !Array.isArray(anuncios) || anuncios.length === 0) return [];
+        const hoyStr = new Date().toISOString().split("T")[0];
         return anuncios
-            .filter((n) => n.activa !== false && (!n.fechaVencimiento || n.fechaVencimiento >= hoy))
+            .filter((n) => {
+                if (n.activa === false) return false;
+                if (!n.fechaVencimiento) return true;
+                const fVencStr = new Date(n.fechaVencimiento).toISOString().split("T")[0];
+                return fVencStr >= hoyStr;
+            })
             .sort((a, b) => {
+                const prioMap: Record<string, number> = { Alta: 1, Media: 2, Baja: 3 };
+                const prioA = prioMap[a.importancia] ?? 2;
+                const prioB = prioMap[b.importancia] ?? 2;
+                if (prioA !== prioB) return prioA - prioB;
+
                 if (a.fechaVencimiento && b.fechaVencimiento) {
                     return new Date(a.fechaVencimiento).getTime() - new Date(b.fechaVencimiento).getTime();
                 }
-                if (a.fechaVencimiento) return -1;
-                if (b.fechaVencimiento) return 1;
                 return 0;
             });
     }, [anuncios]);

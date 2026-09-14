@@ -33,7 +33,19 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
         if (!file) return;
         const reader = new FileReader();
         reader.onloadend = () => {
-            setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
+            const img = new window.Image();
+            img.src = reader.result as string;
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const MAX_WIDTH = 1200;
+                const scaleFactor = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+                canvas.width = img.width * scaleFactor;
+                canvas.height = img.height * scaleFactor;
+                const ctx = canvas.getContext("2d");
+                ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const compressedBase64 = canvas.toDataURL("image/jpeg", 0.75);
+                setForm((prev) => ({ ...prev, imageUrl: compressedBase64 }));
+            };
         };
         reader.readAsDataURL(file);
     };

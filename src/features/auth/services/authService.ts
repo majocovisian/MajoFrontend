@@ -42,7 +42,7 @@ function saveToken(token: string | null): void {
 
   // 1. Detectar automáticamente si estamos en localhost o en producción
   const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  
+
   // 2. Si es localhost, no ponemos dominio. Si es producción, usamos .majocovisian.es
   const domainConfig = isLocalhost ? '' : '; domain=.majocovisian.es';
 

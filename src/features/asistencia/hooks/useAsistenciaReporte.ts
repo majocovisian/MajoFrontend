@@ -26,13 +26,13 @@ export interface RegistroAsistencia {
   area?: string;
 
   estado:
-    | "puntual"
-    | "tardanza"
-    | "ausente"
-    | "sin_marcar"
-    | "ASISTIÓ"
-    | "EN CURSO"
-    | "AUSENCIA";
+  | "puntual"
+  | "tardanza"
+  | "ausente"
+  | "sin_marcar"
+  | "ASISTIÓ"
+  | "EN CURSO"
+  | "AUSENCIA";
   tipoUsuario?: TipoUsuario;
 
   horaEntrada: string | null;

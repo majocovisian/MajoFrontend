@@ -80,6 +80,7 @@ export function useNoticias() {
       await cargarDatos();
     } catch (error) {
       console.error("Error al crear la noticia:", error);
+      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -92,6 +93,7 @@ export function useNoticias() {
       await cargarDatos();
     } catch (error) {
       console.error("Error al actualizar la noticia:", error);
+      throw error;
     } finally {
       setIsLoading(false);
     }

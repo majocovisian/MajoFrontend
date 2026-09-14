@@ -63,20 +63,26 @@ export function NoticiaContainer() {
   const [showBirthdaysModal, setShowBirthdaysModal] = React.useState(false);
 
 
-  const handleCreateAnuncio = (data: {
+  const handleCreateAnuncio = async (data: {
     titulo: string;
     descripcion: string;
     importancia: ImportanciaNoticia;
     fechaVencimiento: string;
     imageUrl?: string;
   }) => {
-    addNoticia({
-      ...data,
-      categoria: "Comunicado RRHH",
-      activa: true,
-      posicion: 1,
-    } as Omit<Noticia, "id" | "createdAt">);
-    setShowCreateModal(false);
+    try {
+      await addNoticia({
+        titulo: data.titulo,
+        descripcion: data.descripcion,
+        importancia: data.importancia,
+        fechaVencimiento: data.fechaVencimiento,
+        imageUrl: data.imageUrl,
+        posicion: 1,
+      } as any);
+      setShowCreateModal(false);
+    } catch (err: any) {
+      alert(`Error al crear anuncio: ${err?.message || "No se pudo conectar con el servidor"}`);
+    }
   };
 
   const handleEditClick = (noticia: Noticia) => {

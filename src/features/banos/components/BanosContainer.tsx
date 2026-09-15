@@ -30,9 +30,19 @@ export function BanosContainer() {
     }
   };
 
-  const handleLiberar = async (_banoId: string) => {
+  const handleLiberar = async (banoId: string) => {
     try {
-      await liberar();
+      const bano = banos.find((b) => b.id === banoId);
+      const esMiPropioBano = bano?.ocupado_por?.id === user?.id?.toString();
+
+      // ✅ Admin/Supervisor liberando el baño de OTRO empleado usa el
+      // endpoint por id (antes esto llamaba siempre a liberar() propio,
+      // que solo libera el baño del usuario logueado - nunca el ajeno).
+      if ((role === "admin" || role === "supervisor") && !esMiPropioBano && bano?.ocupado_por?.id) {
+        await banosService.liberarPorAdmin(banoId, bano.ocupado_por.id);
+      } else {
+        await liberar();
+      }
       toast.success("Baño liberado correctamente");
     } catch (error: any) {
       console.error("Error al liberar:", error);

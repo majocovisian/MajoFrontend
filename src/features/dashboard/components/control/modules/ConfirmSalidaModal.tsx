@@ -86,7 +86,7 @@ export function ConfirmSalidaModal({
                             <>
                                 Estás por iniciar tu{" "}
                                 <strong>{tone === "break" ? "break" : "almuerzo"}</strong> de{" "}
-                                <strong>{limiteMin ?? (tone === "break" ? 15 : 45)} minutos</strong>.
+                                <strong>{limiteMin ?? (tone === "break" ? 15 : 40)} minutos</strong>.
                                 Es de <strong>uso único en el día</strong>: si lo inicias por
                                 error, quedará consumido. ¿Deseas continuar?
                             </>

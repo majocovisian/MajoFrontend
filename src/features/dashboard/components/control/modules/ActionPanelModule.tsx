@@ -175,7 +175,7 @@ export function ActionPanelModule({
 
   // Límites reales del backend
   const breakLimite = logic.limitesBreakAlmuerzo?.break_min ?? 15;
-  const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 45;
+  const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 40;
   const breakDur = minutosEntreISO(reg?.inicio_break, reg?.fin_break);
   const breakATiempo = breakDur !== null && breakDur <= breakLimite;
   const almuerzoDur = minutosEntreISO(reg?.inicio_almuerzo, reg?.fin_almuerzo);

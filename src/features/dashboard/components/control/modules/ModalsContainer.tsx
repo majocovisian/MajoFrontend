@@ -365,7 +365,7 @@ export function ModalsContainer({
                 !!entrada && !!salida && (breakSinUso || almuerzoSinUso || banoSinUso);
 
               const breakLimite = logic.limitesBreakAlmuerzo?.break_min ?? 15;
-              const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 45;
+              const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 40;
               const breakDur = minutosEntreISO(inicioBreak, finBreak);
               const breakATiempo = breakDur !== null && breakDur <= breakLimite;
               const almuerzoDur = minutosEntreISO(inicioAlmuerzo, finAlmuerzo);

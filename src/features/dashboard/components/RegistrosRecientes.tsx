@@ -79,7 +79,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
               Registros Recientes
             </CardTitle>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-2 ml-10">
-              Últimos ingresos detectados hoy
+              Todos los ingresos detectados hoy
             </p>
           </div>
         </div>

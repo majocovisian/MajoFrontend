@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { io } from "socket.io-client";
+import { getSocketFacturas, offReconnect } from "@/lib/socket";
 import { toast } from "sonner";
 import { Download, FileText, Loader2, ReceiptText } from "lucide-react";
 import {
@@ -17,7 +17,6 @@ import {
   urlFactura,
 } from "@/features/facturas/services/facturasService";
 import type { Factura } from "@/types/factura.types";
-import { BACKEND_URL } from "@/lib/config";
 
 interface Props {
   open: boolean;
@@ -42,9 +41,14 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
   }, [user?.id]);
 
   // 🔔 Tiempo real: cuando el admin sube/reemplaza/elimina MI factura
+  // ✅ Usa el pool central (src/lib/socket.ts) - comparte conexión con
+  // useFacturas.ts (misma clave "facturas") en vez de abrir una segunda
+  // conexión io() propia, y reconecta solo sin límite de intentos.
   React.useEffect(() => {
-    const socket = io(BACKEND_URL, { transports: ["websocket"] });
-    socket.on("factura_actualizada", (p: any) => {
+    const onReconnect = () => cargar();
+    const socket = getSocketFacturas(onReconnect);
+    if (!socket) return;
+    const onFacturaActualizada = (p: any) => {
       if (String(p?.idEmpleado) !== String(user?.id)) return;
       if (p?.action === "ELIMINADA") {
         toast.info("📄 Se eliminó tu factura del sistema.");
@@ -52,9 +56,11 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
       }
       toast.success(`📄 ${p?.message || `Tu factura de ${p?.periodo} ya está disponible`}`);
       cargar();
-    });
+    };
+    socket.on("factura_actualizada", onFacturaActualizada);
     return () => {
-      socket.disconnect();
+      socket.off("factura_actualizada", onFacturaActualizada);
+      offReconnect("facturas", onReconnect);
     };
   }, [cargar, user?.id]);
 

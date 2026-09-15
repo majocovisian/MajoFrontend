@@ -54,6 +54,10 @@ interface UseChatSocketProps {
     idEmpleado: number;
     permitido: boolean;
   }) => void;
+  /** Se dispara solo tras una RECONEXIÓN exitosa (no en la conexión inicial).
+   * Úsalo para volver a pedir el estado actual una sola vez (ej. GET /api/chat/...)
+   * y así no perder mensajes que llegaron mientras el socket estuvo caído. */
+  onReconectado?: () => void;
 }
 
 export function useChatSocket({
@@ -66,6 +70,7 @@ export function useChatSocket({
   onConversacionEliminada,
   onSonidoNotificacion,
   onPermisoAdminActualizado,
+  onReconectado,
 }: UseChatSocketProps) {
   const socketRef = useRef<Socket | null>(null);
   const callbacksRef = useRef({
@@ -78,6 +83,7 @@ export function useChatSocket({
     onConversacionEliminada,
     onSonidoNotificacion,
     onPermisoAdminActualizado,
+    onReconectado,
   });
 
   useEffect(() => {
@@ -91,6 +97,7 @@ export function useChatSocket({
       onConversacionEliminada,
       onSonidoNotificacion,
       onPermisoAdminActualizado,
+      onReconectado,
     };
   }, [
     onNuevoMensaje,
@@ -102,6 +109,7 @@ export function useChatSocket({
     onConversacionEliminada,
     onSonidoNotificacion,
     onPermisoAdminActualizado,
+    onReconectado,
   ]);
 
   useEffect(() => {
@@ -117,8 +125,10 @@ export function useChatSocket({
       withCredentials: false,
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionDelayMax: 10_000,
-      reconnectionAttempts: 10,
+      reconnectionDelayMax: 30_000,
+      // Infinity: el socket de chat nunca deja de reintentar por sí solo -
+      // no depende de que el usuario recargue la página.
+      reconnectionAttempts: Infinity,
       auth: { token }, // ✅ Pasar token JWT aquí
       query: { token }, // Fallback para algunos servidores
     });
@@ -141,6 +151,15 @@ export function useChatSocket({
       } else {
         console.warn("[useChatSocket] No hay token para reconectar");
       }
+    });
+
+    // "reconnect" (nivel manager) solo dispara tras una RECONEXIÓN exitosa,
+    // nunca en la conexión inicial. Es el punto correcto para re-sincronizar
+    // los mensajes/estado que se hayan perdido mientras el socket estuvo
+    // caído - una sola llamada, no un polling recurrente.
+    socket.io.on("reconnect", () => {
+      console.log("[useChatSocket] reconectado - resincronizando estado");
+      callbacksRef.current.onReconectado?.();
     });
 
     socketRef.current = socket;
@@ -184,6 +203,7 @@ export function useChatSocket({
       socket.off("conversacion_eliminada");
       socket.off("sonido_notificacion");
       socket.off("permiso_admin_actualizado");
+      socket.io.off("reconnect");
       socket.disconnect();
     };
   }, []);

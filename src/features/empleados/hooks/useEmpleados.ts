@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { io } from "socket.io-client";
+import { getSocketEmpleados, offReconnect } from "@/lib/socket";
 import { empleadosService } from "../services/empleadosService";
-import { SOCKET_URL } from "@/lib/config";
 import type {
   CodigoRegistroDiario,
   Empleado,
@@ -66,18 +65,26 @@ export function useEmpleados() {
   }, [cargarTodo]);
 
   useEffect(() => {
-    const socket = io(SOCKET_URL, { transports: ["websocket"] });
-    
+    // ✅ Usa el pool central (src/lib/socket.ts) en vez de abrir un io() propio:
+    // hereda reconnectionAttempts: Infinity y evita conexiones sin gestionar.
+    // Reconexión exitosa tras un corte - resincroniza una sola vez lo que
+    // se haya perdido mientras el socket estuvo caído.
+    const onReconnect = () => cargarTodo();
+    const socket = getSocketEmpleados(onReconnect);
+    if (!socket) return;
+
     socket.on("empleados_cambio", () => cargarEmpleados());
     socket.on("solicitudes_cambio", () => {
       cargarSolicitudes();
       cargarCodigo();
     });
-    
+
     return () => {
-      socket.disconnect();
+      socket.off("empleados_cambio");
+      socket.off("solicitudes_cambio");
+      offReconnect("empleados", onReconnect);
     };
-  }, [cargarEmpleados, cargarSolicitudes, cargarCodigo]);
+  }, [cargarEmpleados, cargarSolicitudes, cargarCodigo, cargarTodo]);
 
   const filteredEmployees = useMemo(() => {
     const list = empleados.filter((employee) => {

@@ -39,7 +39,7 @@ export function LoginForm({ className }: { className?: string }) {
             />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">INICIO DE SESIÓN</h1>
-          <p className="text-sm text-muted-foreground">Bienvenido a MajoCovisians</p>
+          <p className="text-sm text-muted-foreground">¡Bienvenido, hoy los límites los pones tú, BUENAS VENTAS!</p>
         </div>
 
         <div className="space-y-4">
@@ -147,7 +147,7 @@ export function LoginForm({ className }: { className?: string }) {
           </div>
           <div className="text-center mt-[-10px]">
             <p className="text-[10px] text-muted-foreground/60 leading-tight">
-              © 2021 - 2026 MajoCovisians<br />
+              © 2026 Majo Covisian<br />
             </p>
           </div>
         </div>

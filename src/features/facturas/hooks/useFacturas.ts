@@ -1,8 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { io } from "socket.io-client";
+import { getSocketFacturas, offReconnect } from "@/lib/socket";
 import { toast } from "sonner";
 import { facturasService, urlFactura } from "../services/facturasService"; // ✅ Quitamos BASE_BACKEND de aquí
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Factura } from "@/types/factura.types";
 
 export function useFacturas() {
@@ -28,15 +27,20 @@ export function useFacturas() {
   // Carga inicial + tiempo real
   useEffect(() => {
     cargar();
-    // ✅ Usamos BACKEND_URL en lugar de BASE_BACKEND
-    const socket = io(BACKEND_URL, { transports: ["websocket"] });
-    socket.on("factura_actualizada", (payload: any) => {
+    // ✅ Usa el pool central (src/lib/socket.ts): reconexión infinita y sin
+    // abrir una conexión io() suelta por fuera del cache.
+    const onReconnect = () => cargar();
+    const socket = getSocketFacturas(onReconnect);
+    if (!socket) return;
+    const onFacturaActualizada = (payload: any) => {
       const mensaje = payload?.message || "Actualización de factura";
       toast.info(mensaje);
       cargar();
-    });
+    };
+    socket.on("factura_actualizada", onFacturaActualizada);
     return () => {
-      socket.disconnect();
+      socket.off("factura_actualizada", onFacturaActualizada);
+      offReconnect("facturas", onReconnect);
     };
   }, [cargar]);
 

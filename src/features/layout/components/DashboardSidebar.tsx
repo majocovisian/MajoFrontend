@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useLayoutNavigation } from "../hooks/useLayoutNavigation";
 import { useLayoutSession } from "../hooks/useLayoutSession";
+import { cn } from "@/lib/utils";
 import { DashboardSidebarAccount } from "./DashboardSidebarAccount";
 import { DashboardSidebarBrand } from "./DashboardSidebarBrand";
 import { DashboardSidebarNavSection } from "./DashboardSidebarNav";
@@ -82,7 +83,7 @@ export function DashboardSidebar() {
           ))}
         </div>
       </SidebarContent>
-      <SidebarFooter className="mt-auto p-4">
+      <SidebarFooter className={cn("mt-auto transition-all", isCollapsed ? "p-2" : "p-4")}>
         <DashboardSidebarAccount
           isCollapsed={isCollapsed}
           onProfile={goToProfile}

@@ -10,7 +10,7 @@ export function getApiOrigin(): string {
 
 export function getAvatarUrl(path?: string | null): string | null {
   if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^(https?|blob|data):/i.test(path)) return path;
   const normalized = path.startsWith("/") ? path : `/${path}`;
   if (normalized === DEFAULT_AVATAR_PATH) return DEFAULT_AVATAR_URL;
   return `${API_BASE_URL}${normalized}`;

@@ -44,6 +44,7 @@ import {
 } from "../constants/empleados.constants";
 import { SelectConOtro } from "src/features/empleados/components/SelectConOtro"
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { getAvatarUrl } from "@/lib/media";
 
 interface EmpleadoFormModalProps {
   isOpen: boolean;
@@ -365,7 +366,7 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
                     <div className="relative inline-flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-slate-200 bg-white">
                       {formValues.photo ? (
                         <Image
-                          src={formValues.photo}
+                          src={getAvatarUrl(formValues.photo) || formValues.photo}
                           alt="Foto empleado"
                           width={112}
                           height={112}

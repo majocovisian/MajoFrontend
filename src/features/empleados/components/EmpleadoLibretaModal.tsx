@@ -3,6 +3,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { X, ChevronLeft, ChevronRight, UserCheck, Clock, UserX, Loader2 } from "lucide-react";
 import type { Empleado } from "@/types/empleado.types";
+import { getAvatarUrl, getInitials } from "@/lib/media";
 import type {
   DiaCalendarioMensual,
   MetricasCalendarioMensual,
@@ -133,9 +134,9 @@ export function EmpleadoLibretaModal({
             <div className="flex items-center gap-4">
               <div className="relative">
                 <Avatar className="h-12 w-12 rounded-xl shadow-sm border border-slate-100 dark:border-white/10">
-                  <AvatarImage src={employee.photo} alt={employee.name} className="object-cover" />
+                  <AvatarImage src={getAvatarUrl(employee.photo) ?? undefined} alt={employee.name} className="object-cover" />
                   <AvatarFallback className="bg-amber-100 text-amber-800 font-bold rounded-xl dark:bg-amber-500/20 dark:text-amber-300">
-                    {employee.name.substring(0, 2).toUpperCase()}
+                    {getInitials(employee.name)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-[#0b1120] rounded-full"></div>

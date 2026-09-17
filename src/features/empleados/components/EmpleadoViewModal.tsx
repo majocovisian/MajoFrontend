@@ -26,6 +26,7 @@ import type { Empleado } from "@/types/empleado.types";
 import { HijosEmpleadoModal } from "@/features/empleados/components/HijosEmpleadoModal";
 import { empleadosService } from "../services/empleadosService";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { getAvatarUrl, getInitials } from "@/lib/media";
 
 interface EmpleadoViewModalProps {
   employee: Empleado | null;
@@ -103,6 +104,8 @@ export function EmpleadoViewModal({
     .filter(Boolean)
     .join(", ");
 
+  const avatarSrc = getAvatarUrl(employee.photo) ?? undefined;
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
@@ -114,12 +117,12 @@ export function EmpleadoViewModal({
               <div className="flex items-center gap-6">
                 <Avatar className="h-28 w-28 rounded-2xl shadow-md border border-slate-100 dark:border-white/10">
                   <AvatarImage
-                    src={employee.photo}
+                    src={avatarSrc}
                     alt={employee.name}
                     className="object-cover"
                   />
                   <AvatarFallback className="text-3xl bg-amber-100 text-amber-800 font-bold rounded-2xl dark:bg-amber-500/20 dark:text-amber-300">
-                    {employee.name.substring(0, 2).toUpperCase()}
+                    {getInitials(employee.name)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="space-y-2">

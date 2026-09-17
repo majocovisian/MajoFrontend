@@ -68,17 +68,14 @@ export function ChatContainer() {
   );
 
   const handleCrearChat = useCallback(
-    async (participantes: number[], nombre?: string, url_avatar?: string) => {
+    async (participantes: number[]) => {
       try {
         const conv = await chat.crearConversacion({
-          tipo: participantes.length > 1 ? "grupo" : "directo",
-          nombre,
+          tipo: "directo",
           participantes,
-          url_avatar,
         });
         if (conv) {
           setModalNuevoChat(false);
-          setModalNuevoGrupo(false);
           chat.seleccionarConversacion(conv);
         }
       } catch (error) {
@@ -88,35 +85,26 @@ export function ChatContainer() {
     [chat],
   );
 
-  const handleChatAdmin = useCallback(async () => {
-    try {
-      const todosUsuarios = await chatService.obtenerUsuarios();
-      const admins = todosUsuarios.filter(
-        (u: any) =>
-          u.rol?.toUpperCase() === "ADMIN" ||
-          u.rol?.toUpperCase() === "SUPERVISOR",
-      );
-
-      if (admins.length === 0) {
-        alert("No se encontraron administradores o supervisores");
-        return;
+  const handleCrearGrupo = useCallback(
+    async (participantes: number[], nombre?: string, url_avatar?: string) => {
+      try {
+        const conv = await chat.crearConversacion({
+          tipo: "grupo",
+          nombre,
+          participantes,
+          url_avatar,
+        });
+        if (conv) {
+          setModalNuevoGrupo(false);
+          chat.seleccionarConversacion(conv);
+        }
+      } catch (error) {
+        console.error("Error creando grupo:", error);
+        throw error;
       }
-
-      const adminIds = admins.map((a: any) => a.id);
-      const conv = await chat.crearConversacion({
-        tipo: adminIds.length > 1 ? "grupo" : "directo",
-        nombre:
-          adminIds.length > 1 ? "Comunicación con Administración" : undefined,
-        participantes: adminIds,
-      });
-
-      if (conv) {
-        chat.seleccionarConversacion(conv);
-      }
-    } catch (error) {
-      console.error("Error creando chat con admin:", error);
-    }
-  }, [chat]);
+    },
+    [chat],
+  );
 
   const handleToggleFijar = useCallback(
     (idConversacion: number, fijado: boolean) => {
@@ -262,16 +250,16 @@ export function ChatContainer() {
         onCerrar={() => setModalNuevoChat(false)}
         userId={chat.userId}
         esAdminGlobal={esAdminGlobal}
+        tienePermisoAdmin={tienePermisoAdmin}
       />
 
       <NewGroupModal
         abierto={modalNuevoGrupo}
         usuarios={usuarios}
         usuariosEnLinea={chat.usuariosEnLinea}
-        onCrear={handleCrearChat}
+        onCrear={handleCrearGrupo}
         onCerrar={() => setModalNuevoGrupo(false)}
         userId={chat.userId}
-        esAdminGlobal={esAdminGlobal}
       />
 
       <GroupSettingsModal

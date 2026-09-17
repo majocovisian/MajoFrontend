@@ -285,8 +285,8 @@ export function AdminEmpleados() {
           </div>
         </div>
 
-        <div className="mt-6 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 items-center">
             <SelectFilter
               placeholder="Rol"
               items={EMPLEADO_TIPOS}
@@ -305,38 +305,22 @@ export function AdminEmpleados() {
               value={filterEstado}
               onChange={setFilterEstado}
             />
-          </div>
-          <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(280px,320px)]">
-            <div className="flex min-h-20 min-w-0 flex-nowrap items-center gap-3 overflow-x-auto rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              <span className="font-bold uppercase tracking-[0.2em] text-slate-500">
-                Rango
-              </span>
-              <span>Desde</span>
-              <DatePicker date={dateDesde} setDate={setDateDesde} />
-              <span>hasta</span>
-              <DatePicker date={dateHasta} setDate={setDateHasta} />
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Nombre del empleado"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white pl-10 text-sm text-slate-700 focus:border-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              />
             </div>
             <Button
               onClick={resetFilters}
               variant="outline"
-              className="h-11 self-center rounded-full border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="h-11 w-full sm:w-auto rounded-2xl border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 shrink-0 whitespace-nowrap"
             >
               <RotateCcw className="mr-2 h-4 w-4" /> Limpiar filtros
             </Button>
-            <div className="min-h-20 rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-400">
-                Buscar empleado
-              </p>
-              <div className="relative mt-3">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <Input
-                  placeholder="Nombre del empleado"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-11 w-full rounded-3xl border border-slate-200 bg-white pl-10 text-sm text-slate-700 focus:border-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                />
-              </div>
-            </div>
           </div>
         </div>
 

@@ -77,7 +77,7 @@ export function GroupSettingsModal({
               Nombre del grupo
             </label>
             <input
-              value={nombre}
+              value={nombre ?? ""}
               onChange={(e) => setNombre(e.target.value)}
               disabled={!esAdminDeGrupo}
               className="w-full bg-slate-100 dark:bg-[#2a3942] text-slate-800 dark:text-[#e9edef] rounded-lg px-3 py-2 text-sm outline-none placeholder:text-slate-500 dark:placeholder:text-[#8696a0] disabled:opacity-50"

@@ -20,6 +20,22 @@ import type { Noticia, ImportanciaNoticia } from "@/types/noticia.types";
 import { useClientRole } from "@/features/layout/hooks/useClientRole";
 import { SolicitudesChistesModal } from "./SolicitudesChistesModal";
 
+// ✅ Piecitas de confeti que salen del contorno del avatar en la tarjeta de
+// "cumpleaños hoy". Repartidas en círculo (8 direcciones) con colores y
+// retrasos distintos para que no se vean todas sincronizadas.
+const CONFETTI_COLORS = ["#f472b6", "#fbbf24", "#34d399", "#60a5fa", "#c084fc", "#fb7185", "#facc15", "#38bdf8"];
+const CONFETTI_PIECES = Array.from({ length: 8 }).map((_, i) => {
+  const angle = (i / 8) * 2 * Math.PI;
+  const distancia = 32;
+  return {
+    tx: Math.cos(angle) * distancia,
+    ty: Math.sin(angle) * distancia,
+    rot: (i % 2 === 0 ? 1 : -1) * (180 + i * 25),
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    delay: i * 0.15,
+  };
+});
+
 export function NoticiaContainer() {
   const {
     noticias,
@@ -377,29 +393,96 @@ export function NoticiaContainer() {
               <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
                 Todos los cumpleaños del equipo ({birthdaysList.length})
               </p>
-              {birthdaysList.map((item: any) => (
-                <div key={item.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl flex items-center justify-between border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
-                  <div className="flex items-center gap-3">
-                    {item.photo ? (
-                      <img src={item.photo} alt={item.name} className="h-10 w-10 rounded-full object-cover" />
-                    ) : (
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-pink-100 to-rose-100 text-pink-600 dark:from-pink-950/40 dark:to-rose-950/40 dark:text-pink-400 flex items-center justify-center font-black text-sm uppercase">
-                        {item.name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
+              {[...birthdaysList]
+                .sort((a: any, b: any) =>
+                  a.diffDays === 0 && b.diffDays !== 0
+                    ? -1
+                    : b.diffDays === 0 && a.diffDays !== 0
+                      ? 1
+                      : 0,
+                )
+                .map((item: any) => {
+                  const esHoy = item.diffDays === 0;
+
+                  // ✅ Fila especial para cumpleaños de HOY: texto siempre blanco
+                  // sobre un degradado sólido (no depende de dark:/light:), así
+                  // el contraste queda garantizado en ambos modos sin excepciones.
+                  if (esHoy) {
+                    return (
+                      <div
+                        key={item.id}
+                        className="relative overflow-hidden bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 dark:from-pink-600 dark:via-rose-600 dark:to-amber-500 p-5 rounded-2xl flex items-center justify-between border-2 border-white/40 shadow-lg shadow-pink-500/30 dark:shadow-black/40"
+                      >
+                        <div className="pointer-events-none absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                        <div className="relative flex items-center gap-3.5">
+                          <div className="relative shrink-0">
+                            <span className="absolute inset-0 rounded-full bg-white/50 animate-ping" />
+                            {/* ✅ Confeti saliendo del contorno (ring) del avatar */}
+                            {CONFETTI_PIECES.map((c, i) => (
+                              <span
+                                key={i}
+                                className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-sm animate-confetti-burst"
+                                style={{
+                                  backgroundColor: c.color,
+                                  ["--tx" as any]: `${c.tx}px`,
+                                  ["--ty" as any]: `${c.ty}px`,
+                                  ["--rot" as any]: `${c.rot}deg`,
+                                  animationDelay: `${c.delay}s`,
+                                }}
+                              />
+                            ))}
+                            {item.photo ? (
+                              <img
+                                src={item.photo}
+                                alt={item.name}
+                                className="relative h-14 w-14 rounded-full object-cover ring-4 ring-white/80"
+                              />
+                            ) : (
+                              <div className="relative h-14 w-14 rounded-full bg-white/25 text-white ring-4 ring-white/80 flex items-center justify-center font-black text-base uppercase backdrop-blur-sm">
+                                {item.name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-sm font-black text-white uppercase leading-none drop-shadow-sm">
+                              {item.name}
+                            </p>
+                            <p className="text-[10px] font-bold text-white/90 uppercase mt-1.5">
+                              {item.area}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="relative inline-flex items-center gap-1.5 bg-white/25 backdrop-blur-sm text-white text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-full animate-bounce">
+                          🎉 ¡Hoy!
+                        </span>
                       </div>
-                    )}
-                    <div>
-                      <p className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{item.name}</p>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">{item.area}</p>
+                    );
+                  }
+
+                  return (
+                    <div key={item.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl flex items-center justify-between border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
+                      <div className="flex items-center gap-3">
+                        {item.photo ? (
+                          <img src={item.photo} alt={item.name} className="h-10 w-10 rounded-full object-cover" />
+                        ) : (
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-pink-100 to-rose-100 text-pink-600 dark:from-pink-950/40 dark:to-rose-950/40 dark:text-pink-400 flex items-center justify-center font-black text-sm uppercase">
+                            {item.name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{item.name}</p>
+                          <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">{item.area}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-xs font-black text-pink-600 dark:text-pink-400 uppercase tracking-wider">{item.birthdayStr}</span>
+                        <p className="text-[9px] font-bold text-slate-400 mt-0.5">
+                          {item.diffDays === 1 ? "Mañana ⏳" : `En ${item.diffDays} días`}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-black text-pink-600 dark:text-pink-400 uppercase tracking-wider">{item.birthdayStr}</span>
-                    <p className="text-[9px] font-bold text-slate-400 mt-0.5">
-                      {item.diffDays === 0 ? "¡Es hoy! 🎉" : item.diffDays === 1 ? "Mañana ⏳" : `En ${item.diffDays} días`}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
             </div>
           </div>
         </div>

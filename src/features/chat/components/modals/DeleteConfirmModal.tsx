@@ -36,8 +36,9 @@ export function DeleteConfirmModal({
         </div>
         <p className="text-slate-600 dark:text-[#8696a0] text-sm mb-6">
           ¿Estás seguro de que deseas eliminar{" "}
-          <strong>{nombreConversacion}</strong>? Esta acción no se puede
-          deshacer.
+          <strong>{nombreConversacion}</strong>? Se ocultará de la lista de
+          chats, pero los mensajes se conservan: si vuelves a escribir ahí,
+          aparecerán de nuevo.
         </p>
         <div className="flex flex-col gap-2">
           <button

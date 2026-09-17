@@ -20,6 +20,27 @@ module.exports = {
           }
         }
       },
+      keyframes: {
+        shimmer: {
+          "0%": { transform: "translateX(-150%)" },
+          "100%": { transform: "translateX(150%)" },
+        },
+        "confetti-burst": {
+          "0%": {
+            transform: "translate(-50%, -50%) scale(1) rotate(0deg)",
+            opacity: "1",
+          },
+          "100%": {
+            transform:
+              "translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.25) rotate(var(--rot))",
+            opacity: "0",
+          },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 2.5s ease-in-out infinite",
+        "confetti-burst": "confetti-burst 1.6s ease-out infinite",
+      },
     },
   },
   plugins: [],

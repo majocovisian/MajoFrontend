@@ -16,6 +16,12 @@ interface NewChatModalProps {
   onCerrar: () => void;
   userId?: number;
   esAdminGlobal?: boolean;
+  /** Permiso del usuario ACTUAL para hablarle al admin. Se pasa como prop
+   * (en vez de leerlo del snapshot de `usuarios`) porque viene de
+   * chat.tienePermisoAdmin, que useChat mantiene sincronizado en vivo por
+   * socket (evento permiso_admin_actualizado) - así si te lo otorgan/quitan
+   * mientras la modal está abierta, se refleja al toque. */
+  tienePermisoAdmin?: boolean;
 }
 
 export function NewChatModal({
@@ -26,6 +32,7 @@ export function NewChatModal({
   onCerrar,
   userId = 0,
   esAdminGlobal = false,
+  tienePermisoAdmin = false,
 }: NewChatModalProps) {
   // ✅ SELECCIÓN ÚNICA: Usamos un solo ID en lugar de un array
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
@@ -50,9 +57,7 @@ export function NewChatModal({
     [listaUsuarios, busqueda],
   );
 
-  const usuarioActual = listaUsuarios.find((u) => u.id === userId);
-  const permisoActual = usuarioActual?.permiso_chat_admin ?? false;
-  const mostrarAdmins = esAdminGlobal || permisoActual;
+  const mostrarAdmins = esAdminGlobal || tienePermisoAdmin;
 
   // Filtramos admins si no tenemos permiso y excluimos al usuario actual
   const usuariosDisponibles = useMemo(
@@ -112,7 +117,7 @@ export function NewChatModal({
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
-              value={busqueda}
+              value={busqueda ?? ""}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar usuario..."
               className="w-full bg-gray-50 dark:bg-[#1e293b] border border-gray-200 dark:border-[#334155] rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#004a99] dark:focus:border-blue-500 focus:ring-2 focus:ring-[#004a99]/10 placeholder:text-gray-400 transition-all"

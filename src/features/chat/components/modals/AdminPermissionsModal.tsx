@@ -103,7 +103,7 @@ export function AdminPermissionsModal({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              value={busqueda}
+              value={busqueda ?? ""}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar empleado o practicante..."
               className="w-full bg-gray-50 dark:bg-[#1e293b] border border-gray-200 dark:border-[#334155] rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-[#004a99] dark:focus:border-blue-500 focus:ring-2 focus:ring-[#004a99]/10 dark:focus:ring-blue-500/10 placeholder:text-gray-400 transition-all"

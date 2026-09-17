@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { Send, Search, ChevronDown, Pin, X } from "lucide-react";
+import { Send, ChevronDown, Pin, X, Settings, Trash2 } from "lucide-react";
 import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Mensaje, Conversacion, Adjunto } from "../types/chat.types";
 import { MessageBubble } from "./MessageBubble";
@@ -31,10 +31,12 @@ interface ChatWindowProps {
   onBorrarMensaje: (id: number, paraTodos: boolean) => void;
   onFijarMensaje: (id: number, fijar: boolean) => void;
   onToggleReaccion: (id: number, emoji: string, yaReacciono: boolean) => void;
+  onReenviarMensaje: (m: Mensaje) => void;
   onCargarMas: () => void;
   onNotificarEscribiendo: (id: number) => void;
-  onEliminarConversacion: () => void;
   onAbrirConfiguracionGrupo: () => void;
+  onAbrirEliminarGrupo: () => void;
+  esCreadorDeGrupo: boolean;
   grabandoAudio: boolean;
   onSetGrabandoAudio: (grabando: boolean) => void;
   onCerrarPreviews: () => void;
@@ -60,10 +62,12 @@ export function ChatWindow({
   onBorrarMensaje,
   onFijarMensaje,
   onToggleReaccion,
+  onReenviarMensaje,
   onCargarMas,
   onNotificarEscribiendo,
-  onEliminarConversacion,
   onAbrirConfiguracionGrupo,
+  onAbrirEliminarGrupo,
+  esCreadorDeGrupo,
   grabandoAudio,
   onSetGrabandoAudio,
   onCerrarPreviews,
@@ -375,15 +379,24 @@ export function ChatWindow({
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400">
-            <Search className="w-5 h-5" />
-          </button>
-          <button
-            onClick={onEliminarConversacion}
-            className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
-          >
-            <ChevronDown className="w-5 h-5 rotate-90" />
-          </button>
+          {conv.tipo === "grupo" && (
+            <button
+              onClick={onAbrirConfiguracionGrupo}
+              title="Editar grupo"
+              className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          )}
+          {conv.tipo === "grupo" && esCreadorDeGrupo && (
+            <button
+              onClick={onAbrirEliminarGrupo}
+              title="Eliminar grupo"
+              className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors text-red-500 dark:text-red-400"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -461,6 +474,8 @@ export function ChatWindow({
                   onPreviewImage={onSetImagenPreview}
                   onPreviewFile={onSetArchivoPreview}
                   onCopiar={handleCopiar}
+                  onReenviar={onReenviarMensaje}
+                  onIrAMensajeOriginal={scrollToMensaje}
                 />
               ))}
             </div>

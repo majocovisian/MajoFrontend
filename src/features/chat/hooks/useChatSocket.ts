@@ -58,6 +58,8 @@ interface UseChatSocketProps {
    * Úsalo para volver a pedir el estado actual una sola vez (ej. GET /api/chat/...)
    * y así no perder mensajes que llegaron mientras el socket estuvo caído. */
   onReconectado?: () => void;
+  /** Alguien te agregó a una conversación (grupo nuevo o existente). */
+  onAgregadoAConversacion?: (data: { id_conversacion: number }) => void;
 }
 
 export function useChatSocket({
@@ -71,6 +73,7 @@ export function useChatSocket({
   onSonidoNotificacion,
   onPermisoAdminActualizado,
   onReconectado,
+  onAgregadoAConversacion,
 }: UseChatSocketProps) {
   const socketRef = useRef<Socket | null>(null);
   const callbacksRef = useRef({
@@ -84,6 +87,7 @@ export function useChatSocket({
     onSonidoNotificacion,
     onPermisoAdminActualizado,
     onReconectado,
+    onAgregadoAConversacion,
   });
 
   useEffect(() => {
@@ -98,6 +102,7 @@ export function useChatSocket({
       onSonidoNotificacion,
       onPermisoAdminActualizado,
       onReconectado,
+      onAgregadoAConversacion,
     };
   }, [
     onNuevoMensaje,
@@ -110,6 +115,7 @@ export function useChatSocket({
     onSonidoNotificacion,
     onPermisoAdminActualizado,
     onReconectado,
+    onAgregadoAConversacion,
   ]);
 
   useEffect(() => {
@@ -192,6 +198,9 @@ export function useChatSocket({
     socket.on("permiso_admin_actualizado", (data) =>
       callbacksRef.current.onPermisoAdminActualizado(data),
     );
+    socket.on("agregado_a_conversacion", (data) =>
+      callbacksRef.current.onAgregadoAConversacion?.(data),
+    );
 
     return () => {
       socket.off("nuevo_mensaje");
@@ -203,6 +212,7 @@ export function useChatSocket({
       socket.off("conversacion_eliminada");
       socket.off("sonido_notificacion");
       socket.off("permiso_admin_actualizado");
+      socket.off("agregado_a_conversacion");
       socket.io.off("reconnect");
       socket.disconnect();
     };

@@ -18,5 +18,9 @@ export function useLayoutSession() {
     router.push("/perfil");
   }, [router]);
 
-  return { role, user, logout, goToProfile };
+  const goToChat = useCallback(() => {
+    router.push("/chat");
+  }, [router]);
+
+  return { role, user, logout, goToProfile, goToChat };
 }

@@ -19,6 +19,7 @@ import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Conversacion } from "../types/chat.types";
+import { esRolAdminOSupervisor } from "../utils/rolOrder";
 
 interface ChatSidebarProps {
   conversaciones: Conversacion[];
@@ -59,8 +60,7 @@ export function ChatSidebar({
   const { getRole } = useSession();
   const rol = getRole();
 
-  const esSupervisorOAdmin =
-    rol?.toUpperCase() === "SUPERVISOR" || rol?.toUpperCase() === "ADMIN";
+  const esSupervisorOAdmin = esRolAdminOSupervisor(rol);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Check, Search, Users, Camera, ArrowLeft } from "lucide-react";
-import { getAvatarUrl } from "@/lib/media";
+import { getAvatarUrl, getInitialsFromNombreApellido } from "@/lib/media";
+import { ordenarPorRol } from "../../utils/rolOrder";
 
 interface NewGroupModalProps {
   abierto: boolean;
@@ -56,13 +57,15 @@ export function NewGroupModal({
 
   const filtrados = useMemo(
     () =>
-      listaUsuarios
-        .filter((u) => u.id !== userId)
-        .filter((u) =>
-          `${u.nombres || ""} ${u.apellidos || ""}`
-            .toLowerCase()
-            .includes(busqueda.toLowerCase()),
-        ),
+      ordenarPorRol(
+        listaUsuarios
+          .filter((u) => u.id !== userId)
+          .filter((u) =>
+            `${u.nombres || ""} ${u.apellidos || ""}`
+              .toLowerCase()
+              .includes(busqueda.toLowerCase()),
+          ),
+      ),
     [listaUsuarios, busqueda, userId],
   );
 
@@ -192,20 +195,27 @@ export function NewGroupModal({
                         }`}
                       >
                         <div className="relative shrink-0">
-                          {u.url_foto_perfil ? (
+                          {u.url_foto_perfil && (
                             <img
                               src={getAvatarUrl(u.url_foto_perfil) ?? undefined}
                               alt=""
                               className="w-10 h-10 rounded-full object-cover bg-gray-200 dark:bg-[#334155]"
-                              onError={(e) =>
-                                (e.currentTarget.style.display = "none")
-                              }
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                                e.currentTarget.nextElementSibling?.classList.remove(
+                                  "hidden",
+                                );
+                              }}
                             />
-                          ) : (
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 dark:bg-[#334155] text-gray-500 dark:text-gray-400">
-                              {u.nombres?.charAt(0)?.toUpperCase() || "?"}
-                            </div>
                           )}
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 dark:bg-[#334155] text-gray-500 dark:text-gray-400 ${u.url_foto_perfil ? "hidden" : ""}`}
+                          >
+                            {getInitialsFromNombreApellido(
+                              u.nombres,
+                              u.apellidos,
+                            )}
+                          </div>
                           {usuariosEnLinea.has(u.id) && (
                             <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-[#0f172a]" />
                           )}
@@ -300,17 +310,24 @@ export function NewGroupModal({
                     key={u.id}
                     className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/20 text-[#004a99] dark:text-blue-300 text-xs font-medium pl-1 pr-2 py-1 rounded-full"
                   >
-                    {u.url_foto_perfil ? (
+                    {u.url_foto_perfil && (
                       <img
                         src={getAvatarUrl(u.url_foto_perfil) ?? undefined}
                         alt=""
                         className="w-5 h-5 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          e.currentTarget.nextElementSibling?.classList.remove(
+                            "hidden",
+                          );
+                        }}
                       />
-                    ) : (
-                      <span className="w-5 h-5 rounded-full bg-[#004a99] dark:bg-blue-700 text-white flex items-center justify-center text-[10px] font-bold">
-                        {u.nombres?.charAt(0)?.toUpperCase() || "?"}
-                      </span>
                     )}
+                    <span
+                      className={`w-5 h-5 rounded-full bg-[#004a99] dark:bg-blue-700 text-white flex items-center justify-center text-[10px] font-bold ${u.url_foto_perfil ? "hidden" : ""}`}
+                    >
+                      {getInitialsFromNombreApellido(u.nombres, u.apellidos)}
+                    </span>
                     {u.nombres || u.apellidos
                       ? `${u.nombres || ""} ${u.apellidos || ""}`.trim()
                       : "Usuario"}

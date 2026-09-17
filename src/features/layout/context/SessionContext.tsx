@@ -148,16 +148,42 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setAuthUser(readStoredAuthUser());
     setRole(readStoredRole());
     refreshUser();
-    const handleChange = () => {
+
+    // Cambios disparados por ESTA misma pestaña (login propio, actualizar
+    // foto de perfil, etc.) - solo hay que releer el estado, nunca recargar.
+    const handleLocalChange = () => {
       setAuthUser(readStoredAuthUser());
       setRole(readStoredRole());
       refreshUser();
     };
-    window.addEventListener("storage", handleChange);
-    window.addEventListener("majo:session-change", handleChange);
+
+    // El evento nativo "storage" SOLO se dispara en OTRAS pestañas del
+    // mismo origen (nunca en la que escribió el cambio) - es la única señal
+    // que tenemos de que otra pestaña inició sesión con una cuenta
+    // DISTINTA acá. Sin esto, esta pestaña sigue con el usuario viejo en su
+    // estado de React mientras cosas como el socket del chat (que sí relee
+    // el token al reconectar) pueden terminar autenticadas como el usuario
+    // nuevo - la desincronización que hacía que un mensaje propio apareciera
+    // del lado equivocado al probar con dos pestañas del mismo navegador.
+    // Recargar es la única forma segura de no quedar en ese estado mixto.
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key && e.key !== USER_KEY && e.key !== ROLE_KEY) return;
+      const usuarioNuevo = readStoredAuthUser();
+      setAuthUser((prev) => {
+        if (prev?.id && usuarioNuevo?.id && prev.id !== usuarioNuevo.id) {
+          window.location.reload();
+        }
+        return usuarioNuevo;
+      });
+      setRole(readStoredRole());
+      refreshUser();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("majo:session-change", handleLocalChange);
     return () => {
-      window.removeEventListener("storage", handleChange);
-      window.removeEventListener("majo:session-change", handleChange);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("majo:session-change", handleLocalChange);
     };
   }, [refreshUser]);
 

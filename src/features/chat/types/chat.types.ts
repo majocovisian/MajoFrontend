@@ -79,6 +79,17 @@ export interface Conversacion {
    * el input, sin depender de listas cargadas lateralmente.
    */
   tiene_admin_en_chat?: boolean;
+  /** true si el usuario actual puede GESTIONAR este grupo (es su creador o
+   * un admin que el creador promovió): editar nombre/foto, agregar y
+   * expulsar miembros. Siempre false en chats directos. */
+  es_admin_grupo?: boolean;
+  /** true SOLO si el usuario actual es quien creó el grupo. Único que puede
+   * otorgar/quitar el rol admin a otros y borrar el grupo por completo. */
+  es_creador_grupo?: boolean;
+  /** id del creador del grupo (null si es chat directo). */
+  id_creador_grupo?: number | null;
+  /** ids de los miembros promovidos a admin (no incluye al creador). */
+  admins_grupo?: number[];
 }
 
 export interface CrearMensajeDto {

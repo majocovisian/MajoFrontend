@@ -8,6 +8,7 @@ import { MessageBubble } from "./MessageBubble";
 import { ChatInput } from "./ChatInput";
 import { DateSeparator } from "./DateSeparator";
 import { AttachmentPreview, AdjuntoPendiente } from "./AttachmentPreview";
+import { fechaPeruKey } from "../utils/fecha";
 
 // ✅ Reemplazo seguro (sin el dominio hardcodeado)
 const API_URL = BACKEND_URL;
@@ -89,9 +90,38 @@ export function ChatWindow({
   const contenedorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Se marca cuando cambia la conversación activa (o se abre una por
+  // primera vez), para saltar al final una vez lleguen sus mensajes.
+  const cambioConversacionRef = useRef(true);
+  const ultimoMensajeIdRef = useRef<number | null>(null);
+
   useEffect(() => {
-    mensajesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [mensajes.length]);
+    cambioConversacionRef.current = true;
+  }, [conversacion?.id]);
+
+  useEffect(() => {
+    if (mensajes.length === 0) return;
+    const ultimoMensaje = mensajes[mensajes.length - 1];
+    const esMensajeNuevoAlFinal = ultimoMensaje.id !== ultimoMensajeIdRef.current;
+
+    if (cambioConversacionRef.current) {
+      // Apertura de conversación / carga inicial: ir al final sin animar.
+      mensajesEndRef.current?.scrollIntoView({ behavior: "auto" });
+      cambioConversacionRef.current = false;
+    } else if (esMensajeNuevoAlFinal) {
+      // "cargarMasMensajes" antepone mensajes viejos y no cambia el último,
+      // así que solo entra aquí cuando el mensaje del final es realmente
+      // nuevo (enviado o recibido en tiempo real).
+      const esPropio = Number(ultimoMensaje.id_remitente) === userId;
+      if (esPropio) {
+        mensajesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }
+      // Si es de otro usuario, no forzamos el scroll: se queda donde el
+      // usuario estaba leyendo.
+    }
+
+    ultimoMensajeIdRef.current = ultimoMensaje.id;
+  }, [mensajes, userId]);
 
   const handleCopiar = (t: string) => {
     navigator.clipboard.writeText(t).catch(() => { });
@@ -277,7 +307,7 @@ export function ChatWindow({
 
   const mensajesPorFecha: Record<string, Mensaje[]> = {};
   mensajes.forEach((m) => {
-    const key = new Date(m.creado_en).toISOString().split("T")[0];
+    const key = fechaPeruKey(m.creado_en);
     if (!mensajesPorFecha[key]) mensajesPorFecha[key] = [];
     mensajesPorFecha[key].push(m);
   });

@@ -16,6 +16,12 @@ interface NewChatModalProps {
   onCerrar: () => void;
   userId?: number;
   esAdminGlobal?: boolean;
+  /** Permiso del usuario ACTUAL para hablarle al admin. Se pasa como prop
+   * (en vez de leerlo del snapshot de `usuarios`) porque viene de
+   * chat.tienePermisoAdmin, que useChat mantiene sincronizado en vivo por
+   * socket (evento permiso_admin_actualizado) - así si te lo otorgan/quitan
+   * mientras la modal está abierta, se refleja al toque. */
+  tienePermisoAdmin?: boolean;
 }
 
 export function NewChatModal({
@@ -26,6 +32,7 @@ export function NewChatModal({
   onCerrar,
   userId = 0,
   esAdminGlobal = false,
+  tienePermisoAdmin = false,
 }: NewChatModalProps) {
   // ✅ SELECCIÓN ÚNICA: Usamos un solo ID en lugar de un array
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
@@ -50,9 +57,7 @@ export function NewChatModal({
     [listaUsuarios, busqueda],
   );
 
-  const usuarioActual = listaUsuarios.find((u) => u.id === userId);
-  const permisoActual = usuarioActual?.permiso_chat_admin ?? false;
-  const mostrarAdmins = esAdminGlobal || permisoActual;
+  const mostrarAdmins = esAdminGlobal || tienePermisoAdmin;
 
   // Filtramos admins si no tenemos permiso y excluimos al usuario actual
   const usuariosDisponibles = useMemo(

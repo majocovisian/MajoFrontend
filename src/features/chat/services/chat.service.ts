@@ -17,14 +17,16 @@ export const chatService = {
     return api.get("/chat/conversaciones");
   },
 
-  // ✅ Solo necesita idConversacion; el permiso se valida por token
+  // ✅ Solo necesita idConversacion; el permiso se valida por token.
+  // Paginación por cursor: antesDeId trae mensajes anteriores a ese id (sin
+  // cursor, trae la página más reciente).
   async obtenerMensajes(
     idConversacion: number,
-    page = 1,
+    antesDeId?: number,
     limit = 50,
   ): Promise<Mensaje[]> {
     return api.get(`/chat/conversaciones/${idConversacion}/mensajes`, {
-      params: { page, limit },
+      params: { antesDeId, limit },
     });
   },
 
@@ -84,14 +86,6 @@ export const chatService = {
     permitido: boolean,
   ): Promise<any> {
     return api.put(`/chat/admin/permiso/${idEmpleado}`, { valor: permitido });
-  },
-
-  async otorgarPermisoAdmin(idEmpleado: number): Promise<void> {
-    return api.post("/chat/admin/otorgar", { id_empleado: idEmpleado });
-  },
-
-  async revocarPermisoAdmin(idEmpleado: number): Promise<void> {
-    return api.post("/chat/admin/revocar", { id_empleado: idEmpleado });
   },
 
   // Verificar admin propio: el backend usa request.user

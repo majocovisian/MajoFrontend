@@ -38,7 +38,6 @@ export function useChat() {
     usuarioActual?.permiso_chat_admin ?? false,
   );
 
-  const paginaRef = useRef(1);
   const conversacionActivaIdRef = useRef<number | null>(null);
 
   const {
@@ -310,10 +309,13 @@ export function useChat() {
 
       setConversacionActiva(convConNombre);
       setCargandoMensajes(true);
-      paginaRef.current = 1;
 
       try {
-        const data = await chatService.obtenerMensajes(convConNombre.id, 1, 50);
+        const data = await chatService.obtenerMensajes(
+          convConNombre.id,
+          undefined,
+          50,
+        );
         setMensajes(data);
 
         if (
@@ -351,25 +353,31 @@ export function useChat() {
   );
 
   const cargarMasMensajes = useCallback(async () => {
-    if (!conversacionActiva || cargandoMensajes) return;
+    if (!conversacionActiva || cargandoMensajes || mensajes.length === 0) return;
     setCargandoMensajes(true);
-    paginaRef.current += 1;
+    const cursorId = mensajes[0].id;
 
     try {
       const data = await chatService.obtenerMensajes(
         conversacionActiva.id,
-        paginaRef.current,
+        cursorId,
         50,
       );
       if (data.length > 0) {
-        setMensajes((prev) => [...data, ...prev]);
+        // Dedupe por id: si algo llegó por socket en el medio y se
+        // solapa con esta página, no lo duplicamos en pantalla.
+        setMensajes((prev) => {
+          const idsExistentes = new Set(prev.map((m) => m.id));
+          const nuevos = data.filter((m) => !idsExistentes.has(m.id));
+          return [...nuevos, ...prev];
+        });
       }
     } catch (error) {
       console.error("Error cargando más mensajes:", error);
     } finally {
       setCargandoMensajes(false);
     }
-  }, [conversacionActiva, cargandoMensajes]);
+  }, [conversacionActiva, cargandoMensajes, mensajes]);
 
   const enviarMensaje = useCallback(
     (

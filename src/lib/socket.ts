@@ -124,15 +124,19 @@ export const getSocketCatalogos = (): Socket | null =>
     : conectar("catalogos", `${normalizedSocketUrl}/catalogos`);
 
 export const getSocketComisiones = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("comisiones", normalizedSocketUrl);
+  typeof window === "undefined"
+    ? null
+    : conectar("comisiones", `${normalizedSocketUrl}/comision`);
 
 export const getSocketHonorarios = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("honorarios", normalizedSocketUrl);
+  typeof window === "undefined"
+    ? null
+    : conectar("honorarios", `${normalizedSocketUrl}/honorarios`);
 
 export const getSocketPerfiles = (): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("perfiles", normalizedSocketUrl, (s) =>
+    : conectar("perfiles", `${normalizedSocketUrl}/register`, (s) =>
       s.on("perfil_actualizado", (data) =>
         console.log("[socket:perfiles] perfil actualizado:", data),
       ),
@@ -144,21 +148,20 @@ export const getSocketJustificaciones = (): Socket | null =>
     : conectar("justificaciones", `${normalizedSocketUrl}/justificaciones`);
 
 export const getSocketEquipos = (): Socket | null =>
-  typeof window === "undefined" ? null : conectar("equipos", normalizedSocketUrl);
+  typeof window === "undefined"
+    ? null
+    : conectar("equipos", `${normalizedSocketUrl}/equipos`);
 
-// ✅ NUEVO: antes useEmpleados.ts y useFacturas.ts/FacturaEmpleadoModal.tsx
-// abrían su propio io() sin pasar por el cache central → conexiones sin
-// gestionar y sin los reintentos infinitos configurados arriba. Ahora usan
-// el mismo pool que el resto de la app.
+// ✅ Corrige los namespaces para que coincidan exactamente con la pasarela NestJS (ej. /empleados, /facturas)
 export const getSocketEmpleados = (onReconnect?: (s: Socket) => void): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("empleados", normalizedSocketUrl, undefined, onReconnect);
+    : conectar("empleados", `${normalizedSocketUrl}/empleados`, undefined, onReconnect);
 
 export const getSocketFacturas = (onReconnect?: (s: Socket) => void): Socket | null =>
   typeof window === "undefined"
     ? null
-    : conectar("facturas", normalizedSocketUrl, undefined, onReconnect);
+    : conectar("facturas", `${normalizedSocketUrl}/facturas`, undefined, onReconnect);
 
 // ── Desconexión (llámalo también en CERRAR SESIÓN) ───
 export const disconnectSockets = () => {

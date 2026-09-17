@@ -36,6 +36,7 @@ export default function LoginPage() {
           src="/images/fondoLogin.webp"
           alt="Fondo de Login"
           fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 55vw, 65vw"
           priority
           draggable={false}
           onDragStart={(e) => e.preventDefault()}

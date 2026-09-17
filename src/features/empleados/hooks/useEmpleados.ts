@@ -73,15 +73,19 @@ export function useEmpleados() {
     const socket = getSocketEmpleados(onReconnect);
     if (!socket) return;
 
-    socket.on("empleados_cambio", () => cargarEmpleados());
-    socket.on("solicitudes_cambio", () => {
+    const handleSolicitudCambio = () => {
       cargarSolicitudes();
       cargarCodigo();
-    });
+    };
+
+    socket.on("empleados_cambio", () => cargarEmpleados());
+    socket.on("solicitudes_cambio", handleSolicitudCambio);
+    socket.on("solicitud_nueva", handleSolicitudCambio);
 
     return () => {
       socket.off("empleados_cambio");
-      socket.off("solicitudes_cambio");
+      socket.off("solicitudes_cambio", handleSolicitudCambio);
+      socket.off("solicitud_nueva", handleSolicitudCambio);
       offReconnect("empleados", onReconnect);
     };
   }, [cargarEmpleados, cargarSolicitudes, cargarCodigo, cargarTodo]);

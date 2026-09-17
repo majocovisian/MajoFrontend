@@ -91,6 +91,7 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                         src={anuncioActual.imageUrl}
                         alt={anuncioActual.titulo}
                         fill
+                        sizes="100vw"
                         className="object-cover transition-transform duration-700"
                         unoptimized
                         priority={currentIndex === 0}

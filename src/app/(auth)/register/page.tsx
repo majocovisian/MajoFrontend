@@ -19,6 +19,7 @@ export default function SignupPage() {
           src="/images/fondoLogin.webp"
           alt="Fondo"
           fill
+          sizes="(max-width: 1024px) 100vw, 45vw"
           className="object-cover dark:brightness-[0.3]"
           priority
         />

@@ -267,7 +267,7 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     if (!m)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };
     const minsEntrada = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-    const ventana = limites?.ventana_entrada_min ?? 5;
+    const ventana = limites?.ventana_entrada_min ?? 10;
     const desde = Math.max(0, minsEntrada - ventana);
     const ahora = new Date();
     const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();

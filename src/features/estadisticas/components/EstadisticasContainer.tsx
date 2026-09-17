@@ -60,6 +60,13 @@ export function EstadisticasContainer() {
         }
       }
 
+      const idsVisiblesSet = new Set(idsVisibles.map((id) => String(id)));
+      const deBackend = empleados.filter((emp) =>
+        idsVisiblesSet.has(String(emp.id_empleado)),
+      );
+
+      if (deBackend.length > 0) return deBackend;
+
       return empleadosPool
         .filter((emp) => idsVisibles.includes(emp.id))
         .map((emp) => {

@@ -270,9 +270,14 @@ async function getAsistenciaRanking(scope?: RankingScope): Promise<EntradaRankin
         const porcentaje = Number.isFinite(porcentajeBase)
           ? Number(porcentajeBase)
           : 0;
+        const puntosTotal = Number(row?.puntosTotal ?? attendanceStats?.puntosTotal ?? 0);
+        const rachaBadge = (row?.rachaBadge as "diamante" | "oro" | "plata" | null) ?? null;
+        const rachaTexto = row?.rachaTexto ?? null;
         const detalle =
           row?.detalle ??
-          `${puntuales} PUNTUALES • ${tardanzas} TARDANZAS • ${faltas} FALTAS`;
+          (puntosTotal > 0
+            ? `${puntosTotal.toLocaleString("es-PE")} PTS • ${puntuales} PUNTUALES • ${tardanzas} TARDANZAS`
+            : `${puntuales} PUNTUALES • ${tardanzas} TARDANZAS • ${faltas} FALTAS`);
         const photoValue =
           row?.foto ??
           row?.photo ??
@@ -297,6 +302,10 @@ async function getAsistenciaRanking(scope?: RankingScope): Promise<EntradaRankin
           row?.campana?.nombre ??
           "General";
 
+        const valorTexto = puntosTotal > 0
+          ? `${puntosTotal.toLocaleString("es-PE")} pts`
+          : `${Math.round(porcentaje)}%`;
+
         return {
           pos: index + 1,
           empleadoId: Number(row?.idEmpleado ?? row?.id_empleado ?? row?.empleadoId ?? 0),
@@ -308,7 +317,10 @@ async function getAsistenciaRanking(scope?: RankingScope): Promise<EntradaRankin
           faltas,
           porcentajeAsistencia: porcentaje,
           diasLaborables: Number(row?.diasLaborables ?? attendanceStats?.diasLaborables ?? 0),
-          valor: `${Math.round(porcentaje)}%`,
+          puntosTotal,
+          rachaBadge,
+          rachaTexto,
+          valor: valorTexto,
           pct: Math.max(0, Math.min(100, Math.round(porcentaje))),
           avatar: getInitials(row?.nombre ?? "Empleado"),
           tipoEmpleado: area,
@@ -316,7 +328,7 @@ async function getAsistenciaRanking(scope?: RankingScope): Promise<EntradaRankin
           avatarUrl,
         };
       })
-      .sort((a, b) => Number(b.pct) - Number(a.pct));
+      .sort((a, b) => (Number(b.puntosTotal ?? 0) - Number(a.puntosTotal ?? 0)) || (Number(b.pct) - Number(a.pct)));
   } catch {
     return [];
   }

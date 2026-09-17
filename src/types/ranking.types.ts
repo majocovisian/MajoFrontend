@@ -15,6 +15,7 @@ export interface RankingAttendanceStatsDto {
   faltas?: number;
   diasLaborables?: number;
   porcentajeAsistencia?: number;
+  puntosTotal?: number;
 }
 
 export interface RankingAsistenciaDto {
@@ -32,6 +33,11 @@ export interface RankingAsistenciaDto {
   totalFaltas?: number;
   diasLaborables?: number;
   porcentajeAsistencia?: number;
+  puntosTotal?: number;
+  puntosBaseMes?: number;
+  bonusRachas?: number;
+  rachaBadge?: "diamante" | "oro" | "plata" | null;
+  rachaTexto?: string | null;
   detalle?: string;
 }
 
@@ -46,6 +52,9 @@ export interface EntradaRanking {
   faltas: number;
   porcentajeAsistencia: number;
   diasLaborables: number;
+  puntosTotal?: number;
+  rachaBadge?: "diamante" | "oro" | "plata" | null;
+  rachaTexto?: string | null;
   valor: string;
   pct: number;
   avatar: string;

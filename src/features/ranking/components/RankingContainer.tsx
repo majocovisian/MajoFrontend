@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Users, ShoppingCart, Medal, Trophy, Target } from "lucide-react";
+import { Users, ShoppingCart, Medal, Trophy, Target, Flame } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TipoRanking } from "@/types/ranking.types";
@@ -8,6 +8,7 @@ import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useRanking } from "../hooks/useRanking";
 import { useMetaMensual } from "../hooks/useMetaMensual";
 import { MetaMensualModal } from "./MetaMensualModal";
+import { ReglasRankingModal } from "./ReglasRankingModal";
 import { RankingKpis } from "./RankingKpis";
 import { RankingPodio } from "./RankingPodio";
 import { RankingTable } from "./RankingTable";
@@ -52,6 +53,7 @@ export function RankingContainer() {
   const anio = ahora.getFullYear();
   const { meta, reload: reloadMeta } = useMetaMensual(mes, anio);
   const [modalMeta, setModalMeta] = React.useState(false);
+  const [modalReglas, setModalReglas] = React.useState(false);
 
   // ✅ Solo admin ve el botón
   const esAdmin = String(role ?? "").toLowerCase().includes("admin");
@@ -83,7 +85,7 @@ export function RankingContainer() {
         <RelojRanking />
       </header>
 
-      {/* ✅✅ TABS + BOTÓN META (solo admin) */}
+      {/* ✅✅ TABS + BOTONES ACCIÓN */}
       <div className="flex flex-wrap items-center gap-2">
         {[
           { key: "asistencia", label: "Mejor Asistencia", icon: Users },
@@ -103,12 +105,22 @@ export function RankingContainer() {
           </button>
         ))}
 
+        {/* ✅ BOTÓN REGLAS Y PUNTOS (para todos los roles) */}
+        <button
+          type="button"
+          onClick={() => setModalReglas(true)}
+          className="ml-auto flex items-center gap-2 h-10 px-4 rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-[11px] font-black uppercase tracking-tight text-amber-600 dark:text-amber-400 transition-all hover:scale-105 hover:bg-amber-500/20 cursor-pointer dark:border-amber-500/30 dark:bg-amber-950/30"
+        >
+          <Flame size={15} className="text-amber-500 animate-pulse" />
+          Ver Reglas & Puntos
+        </button>
+
         {/* ✅ BOTÓN ADMIN: Colocar meta mensual */}
         {esAdmin && (
           <button
             type="button"
             onClick={() => setModalMeta(true)}
-            className="ml-auto flex items-center gap-2 h-10 px-5 rounded-xl border border-[#004a99]/30 bg-white text-[11px] font-black uppercase tracking-tight text-[#004a99] transition-all hover:bg-[#004a99]/5 hover:scale-105 cursor-pointer dark:border-white/20 dark:bg-[#0b1220] dark:text-white dark:hover:bg-white/10"
+            className="flex items-center gap-2 h-10 px-5 rounded-xl border border-[#004a99]/30 bg-white text-[11px] font-black uppercase tracking-tight text-[#004a99] transition-all hover:bg-[#004a99]/5 hover:scale-105 cursor-pointer dark:border-white/20 dark:bg-[#0b1220] dark:text-white dark:hover:bg-white/10"
           >
             <Target size={14} /> Colocar meta mensual
           </button>
@@ -150,6 +162,9 @@ export function RankingContainer() {
           <RankingTable data={data} tipo={activeTab} />
         )}
       </div>
+
+      {/* ✅✅ MODAL REGLAS & PUNTOS */}
+      <ReglasRankingModal open={modalReglas} onOpenChange={setModalReglas} />
 
       {/* ✅✅ MODAL META MENSUAL (solo admin) */}
       {esAdmin && (

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Gem, Trophy, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -164,7 +164,24 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                      <span className="block truncate text-[13px] font-black text-slate-900 tracking-tight dark:text-white">{item.nombre}</span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="block truncate text-[13px] font-black text-slate-900 tracking-tight dark:text-white">{item.nombre}</span>
+                        {tipo === "asistencia" && item.rachaBadge === "diamante" && (
+                          <Badge className="bg-cyan-500/10 text-cyan-600 border border-cyan-400/30 text-[9px] font-black px-1.5 py-0 dark:bg-cyan-950/40 dark:text-cyan-300 flex items-center gap-1">
+                            <Gem size={10} /> Diamante
+                          </Badge>
+                        )}
+                        {tipo === "asistencia" && item.rachaBadge === "oro" && (
+                          <Badge className="bg-amber-500/10 text-amber-600 border border-amber-400/30 text-[9px] font-black px-1.5 py-0 dark:bg-amber-950/40 dark:text-amber-300 flex items-center gap-1">
+                            <Trophy size={10} /> Oro
+                          </Badge>
+                        )}
+                        {tipo === "asistencia" && item.rachaBadge === "plata" && (
+                          <Badge className="bg-slate-500/10 text-slate-600 border border-slate-400/30 text-[9px] font-black px-1.5 py-0 dark:bg-slate-800 dark:text-slate-300 flex items-center gap-1">
+                            <Zap size={10} /> Plata
+                          </Badge>
+                        )}
+                      </div>
                       <span className="mt-0.5 block truncate text-[10px] font-bold uppercase text-slate-400 lg:hidden">{item.cargo}</span>
                     </div>
                   </div>
@@ -184,11 +201,11 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                     <span className={`text-[14px] font-black tabular-nums tracking-tight ${tipo === "ventas" ? "text-emerald-600 dark:text-emerald-300" : "text-amber-600 dark:text-amber-300"}`}>
                       {item.valor || "0%"}
                     </span>
-                    {tipo === "asistencia" && item.detalle ? (
+                    {tipo === "asistencia" && (
                       <span className="text-[10px] font-bold uppercase tracking-tight text-slate-400">
-                        {item.detalle}
+                        {item.porcentajeAsistencia}% asistencia
                       </span>
-                    ) : null}
+                    )}
                   </div>
                 </td>
                 <td className="px-3 py-3 text-center hidden md:table-cell">

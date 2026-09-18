@@ -163,6 +163,11 @@ export const getSocketFacturas = (onReconnect?: (s: Socket) => void): Socket | n
     ? null
     : conectar("facturas", `${normalizedSocketUrl}/facturas`, undefined, onReconnect);
 
+export const getSocketNotificaciones = (onReconnect?: (s: Socket) => void): Socket | null =>
+  typeof window === "undefined"
+    ? null
+    : conectar("notificaciones", `${normalizedSocketUrl}/notificaciones`, undefined, onReconnect);
+
 // ── Desconexión (llámalo también en CERRAR SESIÓN) ───
 export const disconnectSockets = () => {
   cache.forEach(({ socket }) => {

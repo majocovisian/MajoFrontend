@@ -30,19 +30,35 @@ export interface Noticia {
   createdAt: string;
 }
 
-export type EstadoChiste = "aprobado" | "pendiente" | "rechazado";
+export type EstadoChiste = "aprobado" | "pendiente" | "rechazado" | "oculto";
+
+export interface ChisteComentario {
+  id: number | string;
+  id_chiste: number | string;
+  id_empleado: number | string;
+  comentario: string;
+  createdAt: string;
+  author?: string;
+  photo?: string | null;
+}
 
 export interface Chiste {
-  id: number;
+  id: number | string;
   author: string;
-  initials: string;
-  ago: string;
+  initials?: string;
+  photo?: string | null;
+  ago?: string;
   text: string;
   likes?: number;
   dislikes?: number;
-  rolAutor: "admin" | "supervisor" | "empleado";
-  estado: EstadoChiste;
+  totalComentarios?: number;
+  cantComentarios?: number;
+  miReaccion?: "like" | "dislike" | null;
+  rolAutor?: string;
+  estado?: EstadoChiste;
   motivoRevision?: string | null;
+  createdAt?: string;
+  oculto?: boolean;
 }
 export interface BannerPrincipal {
   title: string;

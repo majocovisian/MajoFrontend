@@ -9,16 +9,22 @@ interface Props {
     open: boolean;
     onClose: () => void;
     chistes: Chiste[];
-    onApprove: (id: number) => void;
-    onReject: (id: number) => void;
+    onApprove: (id: number | string) => void;
+    onReject: (id: number | string) => void;
 }
 
 export function ChistesPendientesModal({ open, onClose, chistes, onApprove, onReject }: Props) {
     if (!open) return null;
 
     return (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+        <div
+            onClick={onClose}
+            className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col"
+            >
                 {/* Header */}
                 <div className="bg-amber-500 p-6 text-white flex items-center justify-between">
                     <div className="flex items-center gap-3">

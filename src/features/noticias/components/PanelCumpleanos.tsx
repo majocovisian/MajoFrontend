@@ -90,53 +90,82 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
         `}</style>
 
                 {upcomingBirthdays.length > 0 ? (
-                    upcomingBirthdays.map((item) => (
-                        <div
-                            key={item.id}
-                            className="flex items-center gap-4 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50 hover:scale-[1.02] transition-transform duration-300"
-                        >
-                            {item.photo ? (
-                                <img
-                                    src={item.photo}
-                                    alt={item.name}
-                                    className="h-11 w-11 rounded-full object-cover shadow-sm"
-                                />
-                            ) : (
-                                <div
-                                    className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${item.diffDays === 0
-                                            ? "bg-gradient-to-tr from-pink-500 to-rose-500 text-white animate-pulse"
-                                            : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                    upcomingBirthdays.map((item) => {
+                        const isHoy = item.diffDays === 0;
+
+                        return (
+                            <div
+                                key={item.id}
+                                className={`flex items-center gap-3.5 p-3.5 rounded-2xl transition-all duration-300 ${
+                                    isHoy
+                                        ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 border-2 border-amber-300 dark:border-yellow-400 shadow-lg shadow-amber-500/25 scale-[1.02]"
+                                        : "bg-slate-50/70 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:scale-[1.02]"
+                                }`}
+                            >
+                                {item.photo ? (
+                                    <img
+                                        src={item.photo}
+                                        alt={item.name}
+                                        className={`h-11 w-11 rounded-full object-cover shadow-sm ${
+                                            isHoy ? "ring-2 ring-slate-950" : ""
                                         }`}
-                                >
-                                    {item.name
-                                        .split(" ")
-                                        .map((n) => n[0])
-                                        .join("")
-                                        .slice(0, 2)}
+                                    />
+                                ) : (
+                                    <div
+                                        className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${
+                                            isHoy
+                                                ? "bg-slate-950 text-amber-400 ring-2 ring-amber-200"
+                                                : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                                        }`}
+                                    >
+                                        {item.name
+                                            .split(" ")
+                                            .map((n) => n[0])
+                                            .join("")
+                                            .slice(0, 2)}
+                                    </div>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                    <p
+                                        className={`text-[11px] font-black uppercase truncate ${
+                                            isHoy ? "text-slate-950" : "text-slate-900 dark:text-white"
+                                        }`}
+                                    >
+                                        {item.name}
+                                    </p>
+                                    <p
+                                        className={`text-[9px] font-bold uppercase truncate ${
+                                            isHoy ? "text-amber-950/80" : "text-slate-400 dark:text-slate-500"
+                                        }`}
+                                    >
+                                        {item.area}
+                                    </p>
                                 </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                                <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">
-                                    {item.name}
-                                </p>
-                                <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate">
-                                    {item.area}
-                                </p>
+                                <div className="text-right shrink-0">
+                                    <span
+                                        className={`text-[10px] font-black block ${
+                                            isHoy ? "text-slate-950" : "text-pink-600 dark:text-pink-400"
+                                        }`}
+                                    >
+                                        {item.birthdayStr}
+                                    </span>
+                                    <span
+                                        className={`text-[8px] font-black uppercase tracking-wider ${
+                                            isHoy
+                                                ? "bg-slate-950 text-amber-300 px-2 py-0.5 rounded-full inline-block mt-0.5"
+                                                : "text-slate-400 dark:text-slate-500"
+                                        }`}
+                                    >
+                                        {isHoy
+                                            ? "¡Hoy! 🎉"
+                                            : item.diffDays === 1
+                                                ? "Mañana"
+                                                : `En ${item.diffDays} días`}
+                                    </span>
+                                </div>
                             </div>
-                            <div className="text-right shrink-0">
-                                <span className="text-[10px] font-black text-pink-600 dark:text-pink-400 block">
-                                    {item.birthdayStr}
-                                </span>
-                                <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
-                                    {item.diffDays === 0
-                                        ? "¡Hoy! 🎉"
-                                        : item.diffDays === 1
-                                            ? "Mañana"
-                                            : `En ${item.diffDays} días`}
-                                </span>
-                            </div>
-                        </div>
-                    ))
+                        );
+                    })
                 ) : (
                     <p className="text-xs text-center font-bold text-slate-400 py-8">
                         No hay cumpleaños registrados
@@ -145,13 +174,16 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
             </div>
 
             {/* Footer */}
-            <Button
-                onClick={onViewAll}
-                variant="ghost"
-                className="w-full mt-4 text-pink-600 dark:text-pink-400 font-black text-[11px] uppercase border-t border-slate-100 dark:border-slate-800 pt-4 hover:bg-pink-50 dark:hover:bg-pink-950/20 transition-all rounded-xl"
-            >
-                Ver cumpleaños completos <ChevronRight size={16} className="ml-1" />
-            </Button>
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0 mt-auto">
+                <button
+                    type="button"
+                    onClick={onViewAll}
+                    className="w-full py-2 px-3 flex items-center justify-center gap-1.5 text-pink-600 dark:text-pink-400 hover:text-pink-700 dark:hover:text-pink-300 font-black text-[11px] uppercase tracking-wider rounded-xl hover:bg-pink-50 dark:hover:bg-pink-950/20 transition-colors"
+                >
+                    <span>Ver cumpleaños completos</span>
+                    <ChevronRight size={15} className="stroke-[2.5]" />
+                </button>
+            </div>
         </div>
     );
 }

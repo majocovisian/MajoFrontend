@@ -3,6 +3,7 @@ import * as React from "react";
 import { Calendar as CalendarIcon, ListFilter, Plus, X, Newspaper, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
 import { useNoticias } from "../hooks/useNoticias";
 import { useSpainHolidays } from "../hooks/useSpainHolidays";
 import { useEmployeesBirthdays } from "../hooks/useEmployeesBirthdays";
@@ -14,11 +15,12 @@ import { SeccionChistes } from "./SeccionChistes";
 import { ModalCrearAnuncio } from "./ModalCrearAnuncio";
 import { GestionAnunciosModal } from "./GestionAnunciosModal";
 import { GestionChistesModal } from "./GestionChistesModal";
-import { ChistesPendientesModal } from "./ChistesPendientesModal";
 import { AdminNoticiasModal } from "./NoticiaModals";
-import type { Noticia, ImportanciaNoticia } from "@/types/noticia.types";
+import type { Noticia, ImportanciaNoticia, Chiste } from "@/types/noticia.types";
 import { useClientRole } from "@/features/layout/hooks/useClientRole";
 import { SolicitudesChistesModal } from "./SolicitudesChistesModal";
+import { SubirChisteModal } from "./SubirChisteModal";
+import { ComentariosChisteModal } from "./ComentariosChisteModal";
 
 // ✅ Piecitas de confeti que salen del contorno del avatar en la tarjeta de
 // "cumpleaños hoy". Repartidas en círculo (8 direcciones) con colores y
@@ -40,11 +42,18 @@ export function NoticiaContainer() {
   const {
     noticias,
     jokes,
-    pendingJokes,
+    miChistePendiente,
+    solicitudes,
+    solicitudesCount,
     isLoading: loadingNoticias,
+    cargarSolicitudes,
     handlePostJoke,
+    handleCancelMyJoke,
     approveJoke,
     rejectJoke,
+    handleReaction,
+    handleHideJoke,
+    handleUnhideJoke,
     addNoticia,
     updateNoticia,
     handleDeleteNoticia,
@@ -71,13 +80,30 @@ export function NoticiaContainer() {
   const [showCreateModal, setShowCreateModal] = React.useState(false);
   const [showGestionModal, setShowGestionModal] = React.useState(false);
   const [showGestionChistesModal, setShowGestionChistesModal] = React.useState(false);
-  const [showPendientesModal, setShowPendientesModal] = React.useState(false);
+  const [showSubirChisteModal, setShowSubirChisteModal] = React.useState(false);
+  const [showSolicitudesModal, setShowSolicitudesModal] = React.useState(false);
+  const [selectedCommentsChiste, setSelectedCommentsChiste] = React.useState<Chiste | null>(null);
   const [editingNews, setEditingNews] = React.useState<Noticia | null>(null);
   const [selectedAnuncio, setSelectedAnuncio] = React.useState<Noticia | null>(null);
   const [showFullImage, setShowFullImage] = React.useState(false);
-  const [showSolicitudesModal, setShowSolicitudesModal] = React.useState(false);
   const [showBirthdaysModal, setShowBirthdaysModal] = React.useState(false);
 
+  React.useEffect(() => {
+    if (birthdaysList && birthdaysList.length > 0) {
+      const hoyCumple = birthdaysList.filter((b) => b.diffDays === 0);
+      hoyCumple.forEach((cumple) => {
+        const todayStr = new Date().toISOString().split("T")[0];
+        const sessionKey = `notified_bday_${cumple.id}_${todayStr}`;
+        if (typeof window !== "undefined" && !sessionStorage.getItem(sessionKey)) {
+          sessionStorage.setItem(sessionKey, "true");
+          toast.info(`🎂 ¡Hoy es el cumpleaños de ${cumple.name}! 🎉`, {
+            description: `¡Dejale un saludo especial para celebrar su día! (${cumple.area || "General"})`,
+            duration: 10000,
+          });
+        }
+      });
+    }
+  }, [birthdaysList]);
 
   const handleCreateAnuncio = async (data: {
     titulo: string;
@@ -196,14 +222,19 @@ export function NoticiaContainer() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
         <SeccionChistes
           jokes={jokes}
-          pendingJokes={pendingJokes}
-          onPostJoke={(text: string) => handlePostJoke(text)}
-          onApproveJoke={approveJoke}
-          onRejectJoke={rejectJoke}
-          onDeleteJoke={isAdmin ? handleDeleteJoke : undefined}
-          onOpenGestion={() => setShowGestionChistesModal(true)}
-          onOpenSolicitudes={() => setShowSolicitudesModal(true)}
+          miChistePendiente={miChistePendiente}
+          solicitudesCount={solicitudesCount}
           userRole={userRole ?? "empleado"}
+          onOpenSubirModal={() => setShowSubirChisteModal(true)}
+          onOpenSolicitudesModal={() => {
+            cargarSolicitudes();
+            setShowSolicitudesModal(true);
+          }}
+          onOpenGestionModal={() => setShowGestionChistesModal(true)}
+          onCancelMyJoke={handleCancelMyJoke}
+          onLike={(id) => handleReaction(id, "like")}
+          onDislike={(id) => handleReaction(id, "dislike")}
+          onOpenComments={(chiste) => setSelectedCommentsChiste(chiste)}
         />
         <PanelFeriados
           todayHoliday={todayHoliday}
@@ -247,29 +278,37 @@ export function NoticiaContainer() {
         />
       )}
 
+      {/* Modal Subir Chiste */}
+      <SubirChisteModal
+        open={showSubirChisteModal}
+        onClose={() => setShowSubirChisteModal(false)}
+        onSubmit={handlePostJoke}
+      />
+
       {/* Modal Gestión de Chistes */}
       <GestionChistesModal
         open={showGestionChistesModal}
         onClose={() => setShowGestionChistesModal(false)}
         chistes={jokes}
         onDelete={handleDeleteJoke}
+        onHide={handleHideJoke}
+        onUnhide={handleUnhideJoke}
       />
 
-      {/* Modal Chistes Pendientes */}
-      <ChistesPendientesModal
-        open={showPendientesModal}
-        onClose={() => setShowPendientesModal(false)}
-        chistes={pendingJokes}
-        onApprove={approveJoke}
-        onReject={rejectJoke}
-      />
-
+      {/* Modal Solicitudes de Chistes */}
       <SolicitudesChistesModal
         open={showSolicitudesModal}
         onClose={() => setShowSolicitudesModal(false)}
-        chistes={pendingJokes}
+        chistes={solicitudes}
         onApprove={approveJoke}
         onReject={rejectJoke}
+      />
+
+      {/* Modal Comentarios de Chiste */}
+      <ComentariosChisteModal
+        open={Boolean(selectedCommentsChiste)}
+        onClose={() => setSelectedCommentsChiste(null)}
+        chiste={selectedCommentsChiste}
       />
 
       {/* Modal Detalle de Anuncio */}

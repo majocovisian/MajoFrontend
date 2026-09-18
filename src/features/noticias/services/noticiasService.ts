@@ -53,14 +53,6 @@ export const noticiasService = {
     return res.json();
   },
 
-  getChistes: async (): Promise<Chiste[]> => {
-    const res = await fetch(`${API_BASE_URL}/noticias/chistes`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error("Error al obtener chistes");
-    return res.json();
-  },
-
   // Guarda o edita un anuncio
   saveNoticia: async (noticia: Partial<Noticia>): Promise<Noticia> => {
     const isEdit = Boolean(noticia.id);
@@ -110,6 +102,30 @@ export const noticiasService = {
     if (!res.ok) throw new Error("Error al eliminar el anuncio");
   },
 
+  getChistes: async (): Promise<{ chistes: Chiste[]; miChistePendiente: Chiste | null; solicitudesPendientesCount: number }> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al obtener chistes");
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      return { chistes: data, miChistePendiente: null, solicitudesPendientesCount: 0 };
+    }
+    return {
+      chistes: data.chistes || [],
+      miChistePendiente: data.miChistePendiente || null,
+      solicitudesPendientesCount: data.solicitudesPendientesCount || 0,
+    };
+  },
+
+  getSolicitudesChistes: async (): Promise<{ solicitudes: Chiste[]; total: number }> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/solicitudes`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al obtener solicitudes de chistes");
+    return res.json();
+  },
+
   postChiste: async (text: string): Promise<Chiste> => {
     const res = await fetch(`${API_BASE_URL}/noticias/chistes`, {
       method: "POST",
@@ -120,13 +136,49 @@ export const noticiasService = {
     return res.json();
   },
 
-  cambiarEstadoChiste: async (id: number | string, estado: "aprobado" | "rechazado"): Promise<Chiste> => {
+  cancelarChistePropio: async (id: number | string): Promise<void> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/cancelar`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al cancelar el chiste");
+  },
+
+  cambiarEstadoChiste: async (id: number | string, estado: "aprobado" | "rechazado" | "oculto"): Promise<Chiste> => {
     const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/estado`, {
       method: "PATCH",
       headers: getAuthHeaders(),
       body: JSON.stringify({ estado }),
     });
     if (!res.ok) throw new Error("Error al cambiar estado del chiste");
+    return res.json();
+  },
+
+  reaccionarChiste: async (id: number | string, tipo: "like" | "dislike"): Promise<{ id: string; likes: number; dislikes: number; miReaccion: "like" | "dislike" | null }> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/reaccion`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ tipo }),
+    });
+    if (!res.ok) throw new Error("Error al reaccionar al chiste");
+    return res.json();
+  },
+
+  getComentariosChiste: async (id: number | string): Promise<any[]> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/comentarios`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error("Error al obtener comentarios");
+    return res.json();
+  },
+
+  agregarComentarioChiste: async (id: number | string, comentario: string): Promise<any> => {
+    const res = await fetch(`${API_BASE_URL}/noticias/chistes/${id}/comentarios`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ comentario }),
+    });
+    if (!res.ok) throw new Error("Error al publicar comentario");
     return res.json();
   },
 

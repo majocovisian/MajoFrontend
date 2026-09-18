@@ -220,7 +220,7 @@ export function AdminDashboard() {
             color: "bg-[#0b61ab]",
           },
           {
-            label: "Historial",
+            label: "Estadísticas",
             icon: BarChart3,
             href: "/estadisticas",
             color: "bg-[#9120c8]",

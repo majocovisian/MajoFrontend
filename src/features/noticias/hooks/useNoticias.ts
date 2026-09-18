@@ -39,10 +39,13 @@ export function useNoticias() {
       const onChisteEstadoCambiado = () => {
         cargarDatos();
       };
-      const onChisteReaccionado = (payload: { id_chiste: string; likes: number; dislikes: number }) => {
+      const onChisteReaccionado = (payload: { id?: string; id_chiste?: string; likes: number; dislikes: number }) => {
+        const targetId = payload.id || payload.id_chiste;
+        if (!targetId) return;
+
         setJokes((prev) =>
           prev.map((joke) =>
-            String(joke.id) === String(payload.id_chiste)
+            String(joke.id) === String(targetId)
               ? {
                   ...joke,
                   likes: payload.likes,
@@ -138,6 +141,7 @@ export function useNoticias() {
   const handleReaction = async (id: number | string, tipo: "like" | "dislike") => {
     try {
       const updated = await noticiasService.reaccionarChiste(id, tipo);
+      const nuevaReaccion = updated.miReaccion !== undefined ? updated.miReaccion : (updated as any).tipo;
       setJokes((prev) =>
         prev.map((joke) =>
           String(joke.id) === String(id)
@@ -145,7 +149,7 @@ export function useNoticias() {
                 ...joke,
                 likes: updated.likes,
                 dislikes: updated.dislikes,
-                miReaccion: updated.miReaccion,
+                miReaccion: nuevaReaccion,
               }
             : joke
         )

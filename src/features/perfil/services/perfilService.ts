@@ -95,4 +95,12 @@ export const perfilService = {
     // ✅ Caso B: el backend devuelve solo { url }
     return { profile: null, url: res?.url ?? res?.url_foto_perfil ?? null };
   },
+
+  deleteFoto: async (): Promise<UserProfile> => {
+    const id = await getSessionEmployeeId();
+    const res = unwrap(
+      await api.patch(`/usuarios/${id}`, { url_foto_perfil: null }),
+    );
+    return mapResponse(res);
+  },
 };

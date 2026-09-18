@@ -90,6 +90,10 @@ export interface Conversacion {
   id_creador_grupo?: number | null;
   /** ids de los miembros promovidos a admin (no incluye al creador). */
   admins_grupo?: number[];
+  /** Solo en directos: ISO de la última vez que el otro participante se
+   * desconectó (o su ultimo_login si nunca lo vimos conectado). null si
+   * está en línea ahora mismo o si nunca se conectó. undefined en grupos. */
+  otro_participante_ultimo_login?: string | null;
 }
 
 export interface CrearMensajeDto {
@@ -175,5 +179,11 @@ export interface SocketEvents {
   permiso_admin_actualizado: (data: {
     idEmpleado: number;
     permitido: boolean;
+  }) => void;
+  usuarios_en_linea_inicial: (data: { ids: number[] }) => void;
+  usuario_conectado: (data: { idEmpleado: number }) => void;
+  usuario_desconectado: (data: {
+    idEmpleado: number;
+    ultimaConexion: string;
   }) => void;
 }

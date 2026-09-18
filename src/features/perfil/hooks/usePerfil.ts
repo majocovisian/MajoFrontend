@@ -109,5 +109,18 @@ export function usePerfil() {
     [applyProfileUpdate, fetchProfile],
   );
 
-  return { profile, loading, error, updateProfile, uploadFoto, refetch: fetchProfile };
+  // ✅✅ Eliminar foto: vuelve al perfildefault.png, sin reload
+  const deleteFoto = useCallback(async () => {
+    const updated = await perfilService.deleteFoto();
+    if (updated?.id) {
+      setProfile(updated);
+      applyProfileUpdate({ url_foto_perfil: updated.url_foto_perfil });
+      syncLocalSession(updated);
+    } else {
+      await fetchProfile();
+    }
+    return updated;
+  }, [applyProfileUpdate, fetchProfile]);
+
+  return { profile, loading, error, updateProfile, uploadFoto, deleteFoto, refetch: fetchProfile };
 }

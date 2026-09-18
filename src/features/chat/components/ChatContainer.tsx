@@ -288,6 +288,8 @@ export function ChatContainer() {
         tienePermisoAdmin={tienePermisoAdmin}
         esConversacionConAdmin={esConversacionConAdmin}
         usuariosEscribiendo={chat.usuariosEscribiendo}
+        usuariosEnLinea={chat.usuariosEnLinea}
+        ultimasConexiones={chat.ultimasConexiones}
         onEnviarMensaje={chat.enviarMensaje}
         onEditarMensaje={chat.editarMensaje}
         onBorrarMensaje={chat.borrarMensaje}

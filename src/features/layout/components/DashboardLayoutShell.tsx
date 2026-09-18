@@ -14,6 +14,7 @@ import { useLayoutSession } from "../hooks/useLayoutSession";
 import { DashboardNavbar } from "./DashboardNavbar";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { useNotificacionNoticias } from "@/features/noticias/hooks/useNotificacionNoticias";
+import { useChatPresence } from "@/features/chat/hooks/useChatPresence";
 
 export function DashboardLayoutShell({ children }: { children: ReactNode }) {
   return (
@@ -29,6 +30,7 @@ function ShellContent({ children }: { children: ReactNode }) {
   useNotificacionTareas(user?.id);
   useNotificacionJustificaciones(user?.id);
   useNotificacionNoticias(user?.id ? String(user.id) : null);
+  useChatPresence(user?.id ?? null);
 
   return (
     <SidebarProvider

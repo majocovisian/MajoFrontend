@@ -3,6 +3,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { chatService } from "../services/chat.service";
 import { useChatSocket } from "./useChatSocket";
+import {
+  getUsuariosEnLinea,
+  getUltimasConexiones,
+  subscribePresencia,
+} from "../services/chatSocket";
 import { useChatNotifications } from "./useChatNotifications";
 import { useSession } from "@/features/auth/hooks/useSession";
 import type {
@@ -31,6 +36,12 @@ export function useChat() {
   const [usuariosEnLinea, setUsuariosEnLinea] = useState<Set<number>>(
     new Set(),
   );
+  // idEmpleado -> ISO de su última conexión conocida (undefined = todavía
+  // no sabemos nada de él). Solo tiene sentido para usuarios que NO están
+  // en usuariosEnLinea.
+  const [ultimasConexiones, setUltimasConexiones] = useState<
+    Record<number, string | null>
+  >({});
 
   // Estado reactivo del permiso propio, independiente de localStorage.
   // Se actualiza al instante cuando llega el evento por socket.
@@ -282,6 +293,25 @@ export function useChat() {
     cargarConversaciones();
   }, [cargarConversaciones]);
 
+  // La presencia (usuariosEnLinea / ultimasConexiones) vive en el socket
+  // singleton (services/chatSocket.ts), no en un listener montado solo
+  // mientras /chat está abierto: la conexión arranca desde el login
+  // (useChatPresence, en el layout) y el snapshot inicial puede llegar
+  // mucho antes de que este hook exista. Acá solo leemos ese estado ya
+  // acumulado y nos suscribimos a sus cambios.
+  useEffect(() => {
+    const sincronizar = () => {
+      setUsuariosEnLinea(new Set(getUsuariosEnLinea()));
+      setUltimasConexiones((prev) => {
+        const desdeSocket = getUltimasConexiones();
+        if (desdeSocket.size === 0) return prev;
+        return { ...prev, ...Object.fromEntries(desdeSocket) };
+      });
+    };
+    sincronizar(); // estado ya acumulado antes de este mount
+    return subscribePresencia(sincronizar);
+  }, []);
+
   const socket = useChatSocket({
     onNuevoMensaje: handleNuevoMensaje,
     onMensajeActualizado: handleMensajeActualizado,
@@ -294,6 +324,28 @@ export function useChat() {
     onPermisoAdminActualizado: handlePermisoAdminActualizado,
     onAgregadoAConversacion: handleAgregadoAConversacion,
   });
+
+  // Semilla desde REST: mientras el snapshot del socket no llegue (o para
+  // usuarios que nunca se desconectaron/conectaron durante esta sesión del
+  // navegador), usamos el `otro_participante_ultimo_login` que ya calculó
+  // el backend con su propio fallback a ultimo_login. Nunca pisamos un
+  // valor que ya tengamos por socket (más reciente y confiable).
+  useEffect(() => {
+    setUltimasConexiones((prev) => {
+      let cambio = false;
+      const next = { ...prev };
+      conversaciones.forEach((c) => {
+        if (c.tipo !== "directo") return;
+        const otroId = c.participantes?.find((id) => id !== userId);
+        if (!otroId || otroId in next) return;
+        if (c.otro_participante_ultimo_login !== undefined) {
+          next[otroId] = c.otro_participante_ultimo_login;
+          cambio = true;
+        }
+      });
+      return cambio ? next : prev;
+    });
+  }, [conversaciones, userId]);
 
   const seleccionarConversacion = useCallback(
     async (conversacion: Conversacion) => {
@@ -755,6 +807,7 @@ export function useChat() {
     tienePermisoAdmin: permisoChatAdminLocal,
     usuariosEscribiendo,
     usuariosEnLinea,
+    ultimasConexiones,
     userId,
     seleccionarConversacion,
     cargarMasMensajes,

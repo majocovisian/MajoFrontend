@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "./useSession";
 import { authService } from "../services/authService";
 import { disconnectSockets } from "@/lib/socket";
+import { disconnectChatSocket } from "@/features/chat/services/chatSocket";
 
 export function useAuth() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function useAuth() {
       console.warn("[logout] Error:", error);
     } finally {
       disconnectSockets();
+      disconnectChatSocket();
       clearSession();
       router.push("/login");
     }

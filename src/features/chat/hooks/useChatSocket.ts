@@ -1,30 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import { io, Socket } from "socket.io-client";
-import { SOCKET_URL } from "@/lib/config";
+import { getChatSocket } from "../services/chatSocket";
 import type {
   Mensaje,
   Reaccion,
   CrearMensajeDto,
   ActualizarMensajeDto,
 } from "../types/chat.types";
-
-const normalizedSocketUrl = SOCKET_URL.replace(/\/+$/, "");
-
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return (
-      localStorage.getItem("token") ||
-      localStorage.getItem("accessToken") ||
-      JSON.parse(localStorage.getItem("authUser") || "null")?.token ||
-      null
-    );
-  } catch {
-    return null;
-  }
-}
 
 interface UseChatSocketProps {
   onNuevoMensaje: (mensaje: Mensaje) => void;
@@ -75,7 +58,6 @@ export function useChatSocket({
   onReconectado,
   onAgregadoAConversacion,
 }: UseChatSocketProps) {
-  const socketRef = useRef<Socket | null>(null);
   const callbacksRef = useRef({
     onNuevoMensaje,
     onMensajeActualizado,
@@ -119,45 +101,15 @@ export function useChatSocket({
   ]);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
+    // ✅ El socket es un singleton compartido (ver services/chatSocket.ts):
+    // useChatPresence ya lo conecta apenas hay sesión, desde el layout. Acá
+    // solo lo reutilizamos y colgamos los listeners de la página de chat -
+    // nunca creamos una segunda conexión al namespace /chat.
+    const socket = getChatSocket();
+    if (!socket) {
       console.warn("[useChatSocket] No hay token disponible, no se conectará");
       return;
     }
-
-    const socket = io(`${normalizedSocketUrl}/chat`, {
-      transports: ["websocket", "polling"],
-      path: "/socket.io",
-      withCredentials: false,
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionDelayMax: 30_000,
-      // Infinity: el socket de chat nunca deja de reintentar por sí solo -
-      // no depende de que el usuario recargue la página.
-      reconnectionAttempts: Infinity,
-      auth: { token }, // ✅ Pasar token JWT aquí
-      query: { token }, // Fallback para algunos servidores
-    });
-
-    socket.on("connect_error", (err) => {
-      console.error("[useChatSocket] error de conexión:", err.message);
-    });
-
-    socket.on("connect", () => {
-      console.log(`[useChatSocket] conectado al namespace /chat en ${normalizedSocketUrl} con JWT`);
-    });
-
-    // Manejar reconexión con token actualizado
-    socket.on("reconnect_attempt", () => {
-      const newToken = getToken();
-      if (newToken) {
-        socket.auth = { token: newToken };
-        socket.io.opts.query = { token: newToken };
-        console.log("[useChatSocket] Token actualizado para reconexión");
-      } else {
-        console.warn("[useChatSocket] No hay token para reconectar");
-      }
-    });
 
     // "reconnect" (nivel manager) solo dispara tras una RECONEXIÓN exitosa,
     // nunca en la conexión inicial. Es el punto correcto para re-sincronizar
@@ -167,8 +119,6 @@ export function useChatSocket({
       console.log("[useChatSocket] reconectado - resincronizando estado");
       callbacksRef.current.onReconectado?.();
     });
-
-    socketRef.current = socket;
 
     // Listeners estándar
     socket.on("nuevo_mensaje", (data) =>
@@ -214,12 +164,16 @@ export function useChatSocket({
       socket.off("permiso_admin_actualizado");
       socket.off("agregado_a_conversacion");
       socket.io.off("reconnect");
-      socket.disconnect();
+      // ✅ NO socket.disconnect(): la conexión es compartida con el resto
+      // de la sesión (useChatPresence, en el layout). Cortarla acá haría
+      // que el usuario apareciera desconectado apenas sale de /chat, y
+      // desconectaría a los demás módulos que reusen este mismo socket.
+      // Se desconecta solo en useAuth.logout() -> disconnectChatSocket().
     };
   }, []);
 
   const emit = useCallback((event: string, data: any) => {
-    socketRef.current?.emit(event, data);
+    getChatSocket()?.emit(event, data);
   }, []);
 
   // Métodos SIN idEmpleado en el payload (el backend lo obtiene del JWT)

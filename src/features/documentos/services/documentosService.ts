@@ -23,7 +23,7 @@ function mapDocumento(raw: any): Documento {
     id: String(raw.id), nombre: raw.nombre_archivo, supervisorId: String(raw.supervisorId ?? raw.id_empleado ?? ""),
     supervisor: raw.supervisor ?? "Supervisor", equipoId: "", equipo: "Equipo supervisor", area: raw.categoria ?? "General",
     fecha: fecha.toLocaleString("es-PE"), descripcion: raw.categoria ?? "Documento enviado por supervisor",
-    mes: `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`, foto: "", subidoPor: raw.supervisor ?? "Supervisor",
+    mes: `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`, foto: raw.foto ?? "", subidoPor: raw.supervisor ?? "Supervisor",
     subidoPorRol: "supervisor", destinatarios: 0, destinatariosNombres: [], tipoArchivo: raw.nombre_archivo?.split(".").pop()?.toUpperCase() ?? "ARCHIVO",
     tamano: `${Math.max(1, Math.round(Number(raw.peso_bytes ?? 0) / 1024))} KB`,
     url: raw.ruta_archivo?.startsWith("http") ? raw.ruta_archivo : `${BACKEND_URL}${raw.ruta_archivo ?? ""}`,

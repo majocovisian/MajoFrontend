@@ -4,8 +4,9 @@ import { Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { getAvatarUrl } from "@/lib/media";
 import {
   Dialog,
   DialogContent,
@@ -187,6 +188,9 @@ export function AsistenciaTable({
                     <td className="px-8 py-3.5">
                       <div className="flex items-center gap-4">
                         <Avatar className="h-9 w-9 shadow-sm border border-border/50">
+                          {getAvatarUrl(r.foto) && (
+                            <AvatarImage src={getAvatarUrl(r.foto)!} alt={r.empleadoNombre} />
+                          )}
                           <AvatarFallback className="text-[11px] font-black bg-muted text-muted-foreground">
                             {r.empleadoNombre
                               .split(" ")

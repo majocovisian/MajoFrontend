@@ -85,18 +85,12 @@ export function PracticanteModule({
   } = pract;
 
   const enPausaActiva = Boolean(pausaActiva);
+  const esPausaTiempo = pausaActiva === "tiempo";
   const ocupado = Boolean(loading);
-  const yaTrabajoHoy = pract.minutosHoy > 0;
 
-  // ✅ Lógica de permisos actualizada para modelo diario
   const puedeEntrada =
     !sesionAbierta && !diaFinalizado && !enPausaActiva && !ocupado;
-  const puedeReanudarHoras =
-    yaTrabajoHoy &&
-    !diaFinalizado &&
-    !enPausaActiva &&
-    !ocupado &&
-    !sesionAbierta;
+  const puedeReanudarHoras = esPausaTiempo && !diaFinalizado && !ocupado;
   const puedeSalida = sesionAbierta && !enPausaActiva && !ocupado;
   const puedePausar = sesionAbierta && !enPausaActiva && !ocupado;
 
@@ -138,7 +132,8 @@ export function PracticanteModule({
   );
 
   const pausaTimer = useMemo(() => {
-    if (!pausaActiva || !pausaInicio || nowPeruMs === 0) return null;
+    if (!pausaActiva || pausaActiva === "tiempo" || !pausaInicio || nowPeruMs === 0)
+      return null;
     const limiteMs =
       pausaActiva === "bano"
         ? banoRestanteMs
@@ -154,15 +149,14 @@ export function PracticanteModule({
       : fmtMS(pausaTimer.restanteMs)
     : "";
 
-  // ✅ Etiqueta y clases dinámicas para botón principal
-  const entradaLabel = sesionAbierta
-    ? "● CONTANDO"
-    : diaFinalizado
-      ? "DÍA FINALIZADO"
-      : enPausaActiva
-        ? " EN PAUSA"
-        : yaTrabajoHoy
-          ? "▶ REANUDAR"
+  const entradaLabel = esPausaTiempo
+    ? "▶ REANUDAR TIEMPO"
+    : enPausaActiva
+      ? " EN PAUSA"
+      : sesionAbierta
+        ? "● CONTANDO"
+        : diaFinalizado
+          ? "DÍA FINALIZADO"
           : "ENTRADA";
 
   const getEntradaClass = () => {
@@ -193,27 +187,32 @@ export function PracticanteModule({
     else setModalPausa("almuerzo");
   }, [pausaActiva, pract]);
 
-  const handleEntrada = useCallback(() => pract.entrada(), [pract]);
+  const handleEntrada = useCallback(() => {
+    if (puedeReanudarHoras) pract.reanudar();
+    else pract.entrada();
+  }, [puedeReanudarHoras, pract]);
 
-  const chip = sesionAbierta
-    ? { txt: "● Contando", cls: "text-emerald-600 dark:text-emerald-400" }
-    : pausaActiva === "bano"
-      ? {
-          txt: `❚❚ En baño ${countdownTxt}`,
-          cls: pausaTimer?.excedido
-            ? "text-rose-600 dark:text-rose-400"
-            : "text-teal-600 dark:text-teal-400",
-        }
-      : pausaActiva
+  const chip = esPausaTiempo
+    ? { txt: "❚❚ Tiempo pausado", cls: "text-sky-600 dark:text-sky-400" }
+    : sesionAbierta
+      ? { txt: "● Contando", cls: "text-emerald-600 dark:text-emerald-400" }
+      : pausaActiva === "bano"
         ? {
-            txt: `❚❚ En ${pausaActiva} ${countdownTxt}`,
+            txt: `❚❚ En baño ${countdownTxt}`,
             cls: pausaTimer?.excedido
               ? "text-rose-600 dark:text-rose-400"
-              : "text-amber-600 dark:text-amber-400",
+              : "text-teal-600 dark:text-teal-400",
           }
-        : diaFinalizado
-          ? { txt: "Día finalizado", cls: "text-rose-600 dark:text-rose-400" }
-          : { txt: "Sin sesión", cls: "text-slate-400 dark:text-slate-500" };
+        : pausaActiva
+          ? {
+              txt: `❚❚ En ${pausaActiva} ${countdownTxt}`,
+              cls: pausaTimer?.excedido
+                ? "text-rose-600 dark:text-rose-400"
+                : "text-amber-600 dark:text-amber-400",
+            }
+          : diaFinalizado
+            ? { txt: "Día finalizado", cls: "text-rose-600 dark:text-rose-400" }
+            : { txt: "Sin sesión", cls: "text-slate-400 dark:text-slate-500" };
 
   return (
     <>
@@ -248,7 +247,7 @@ export function PracticanteModule({
           {/* ENTRADA / REANUDAR */}
           <Button
             onClick={handleEntrada}
-            disabled={!puedeEntrada && !puedeReanudarHoras && !enPausaActiva}
+            disabled={!puedeEntrada && !puedeReanudarHoras}
             className={cn(btnBase, getEntradaClass())}
           >
             {puedeReanudarHoras ? (

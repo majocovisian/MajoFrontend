@@ -137,6 +137,7 @@ export function ActionPanelModule({
     registroActual: reg,
     reporteHoy,
     horaHabilitada,
+    horarioHoy,
   } = logic;
 
   // ✅✅ CLAVES POR EMPLEADO (decisiones no compartidas entre usuarios)
@@ -444,8 +445,12 @@ export function ActionPanelModule({
           >
             <LogIn size={22} className={puedeMarcarEntrada ? "text-white" : "text-slate-300 dark:text-slate-600"} />
             <span>{loading === "entrada" ? "..." : "ENTRADA"}</span>
-            {!puedeMarcarEntrada && !reg?.entrada && horaHabilitada && !tardeParaEmpezar && (
-              <span className="text-[8px] font-mono tracking-widest text-slate-400 dark:text-slate-500">Desde {horaHabilitada}</span>
+            {!puedeMarcarEntrada && !reg?.entrada && horarioHoy?.es_laborable === false ? (
+              <span className="text-[8px] font-mono tracking-widest text-slate-400 dark:text-slate-500">Día no laborable</span>
+            ) : (
+              !puedeMarcarEntrada && !reg?.entrada && horaHabilitada && !tardeParaEmpezar && (
+                <span className="text-[8px] font-mono tracking-widest text-slate-400 dark:text-slate-500">Desde {horaHabilitada}</span>
+              )
             )}
           </Button>
 

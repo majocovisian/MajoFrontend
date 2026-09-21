@@ -4,7 +4,7 @@ import api from "@/lib/api";
 export interface EstadoPracticante {
   sesionAbierta: boolean;
   diaFinalizado: boolean;
-  pausaActiva: "break" | "almuerzo" | "bano" | null;
+  pausaActiva: "break" | "almuerzo" | "bano" | "tiempo" | null;
   pausaInicio: string | null;
   breakUsado: boolean;
   almuerzoUsado: boolean;

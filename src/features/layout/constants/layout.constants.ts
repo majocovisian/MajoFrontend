@@ -86,7 +86,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Trophy,
         label: "Ranking de Empleados",
         href: "/ranking",
-        roles: ["empleado", "practicante", "supervisor", "admin"],
+        roles: ["empleado", "supervisor", "admin"],
       },
       {
         icon: Receipt,

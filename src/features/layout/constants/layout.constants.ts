@@ -141,7 +141,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Toilet,
         label: "Gestión de Baños",
         href: "/banos",
-        roles: ["admin"],
+        roles: ["admin", "supervisor"],
       },
       {
         icon: CalendarClock,

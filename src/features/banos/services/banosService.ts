@@ -4,6 +4,7 @@ import type {
   ExcesoDiarioResponse,
   CreateBanoDto,
   UpdateBanoDto,
+  HistorialBanoItem,
 } from "@/types/bano.types";
 
 const extraerBody = <T>(res: any): T => (res?.data ?? res) as T;
@@ -73,5 +74,11 @@ export const banosService = {
   liberacionAutomatica: async () => {
     const res = await api.post(`/banos/liberacion-automatica`);
     return extraerBody(res);
+  },
+
+  /** Historial de uso de baños del día de HOY (solo hoy). Admin/Supervisor. */
+  historialHoy: async (): Promise<HistorialBanoItem[]> => {
+    const res = await api.get(`/banos/historial-hoy`);
+    return extraerBody<HistorialBanoItem[]>(res);
   },
 };

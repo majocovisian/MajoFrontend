@@ -81,3 +81,16 @@ export interface WSBanoActualizado {
 export interface WSBanoError {
   mensaje: string;
 }
+
+export interface HistorialBanoItem {
+  id: string;
+  id_empleado: string;
+  nombre_completo: string;
+  foto_perfil: string | null;
+  rol: string;
+  bano_nombre: string;
+  hora_inicio: string;
+  hora_fin: string | null;
+  duracion_segundos: number;
+  en_curso: boolean;
+}

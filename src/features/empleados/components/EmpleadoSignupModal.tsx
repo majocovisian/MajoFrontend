@@ -31,6 +31,7 @@ import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
 import type { Empleado } from "@/types/empleado.types";
 import { BACKEND_URL } from "@/lib/config";
+import { getInitialsFromNombreApellido } from "@/lib/media";
 
 const abs = (u?: string | null): string | null =>
     !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
@@ -620,19 +621,34 @@ export function EmpleadoSignupModal({
                                         className="h-full w-full object-cover"
                                     />
                                 ) : (
-                                    <div className="flex h-full w-full items-center justify-center text-slate-400">
-                                        <User size={28} />
+                                    <div className="flex h-full w-full items-center justify-center bg-slate-100 text-lg font-black text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+                                        {formValues.nombres || formValues.apellidos ? (
+                                            getInitialsFromNombreApellido(formValues.nombres, formValues.apellidos)
+                                        ) : (
+                                            <User size={28} className="text-slate-400" />
+                                        )}
                                     </div>
                                 )}
                             </div>
                             <div className="min-w-0">
                                 <Label className={lbl}>Foto de perfil</Label>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleFotoFile}
-                                    className="mt-2 block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
-                                />
+                                <div className="mt-2 flex items-center gap-2">
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleFotoFile}
+                                        className="block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                                    />
+                                    {formValues.photo && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setF("photo", "")}
+                                            className="shrink-0 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-black uppercase text-red-600 hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+                                        >
+                                            Eliminar foto
+                                        </button>
+                                    )}
+                                </div>
                                 <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                                     Se guarda en el perfil del empleado.
                                 </p>

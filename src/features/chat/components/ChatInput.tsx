@@ -67,20 +67,40 @@ export function ChatInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typingTimeout = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+  const emojiBotonRef = useRef<HTMLButtonElement>(null);
 
   // ✅ Toda la lógica de grabación (getUserMedia, cadena de audio,
   // MediaRecorder, cleanup) vive ahora en este hook separado.
-  const { grabando, iniciarGrabacion, detenerGrabacion, cancelarGrabacion } =
-    useAudioRecorder((audio) => {
-      const nuevoAdjunto: AdjuntoPendiente = {
-        nombre: `audio_${Date.now()}.webm`,
-        tipo: "audio/webm",
-        url: "",
-        size: audio.size,
-        preview: audio.url,
-      };
-      onAgregarAdjuntos([nuevoAdjunto]);
-    });
+  const {
+    grabando,
+    duracionSegundos,
+    iniciarGrabacion,
+    detenerGrabacion,
+    cancelarGrabacion,
+  } = useAudioRecorder((audio) => {
+    // El tipo real depende del navegador (webm en Chrome, mp4/AAC en
+    // Safari) - usamos ".m4a" para el caso mp4 en vez de ".mp4": el backend
+    // bloquea ".mp4" a propósito (whitelist anti-video en chat.controller),
+    // y ".m4a" es la extensión estándar para audio AAC en contenedor MP4.
+    const extension = audio.tipo.includes("mp4") ? "m4a" : "webm";
+    const nuevoAdjunto: AdjuntoPendiente = {
+      nombre: `audio_${Date.now()}.${extension}`,
+      tipo: audio.tipo,
+      url: "",
+      size: audio.size,
+      preview: audio.url,
+    };
+    onAgregarAdjuntos([nuevoAdjunto]);
+  });
+
+  const formatearDuracion = (segundos: number) => {
+    const mm = Math.floor(segundos / 60)
+      .toString()
+      .padStart(2, "0");
+    const ss = (segundos % 60).toString().padStart(2, "0");
+    return `${mm}:${ss}`;
+  };
 
   // Auto-resize textarea
   useEffect(() => {
@@ -138,6 +158,25 @@ export function ChatInput({
       window.removeEventListener("drop", handleDrop);
     };
   }, [estaBloqueado, onDropFiles]);
+
+  // Cierra el selector de emoji al hacer clic afuera (del picker y del
+  // botón que lo abre/cierra, para no cerrarlo y reabrirlo en el mismo clic).
+  useEffect(() => {
+    if (!mostrarEmojis) return;
+    const handler = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(target) &&
+        emojiBotonRef.current &&
+        !emojiBotonRef.current.contains(target)
+      ) {
+        setMostrarEmojis(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [mostrarEmojis]);
 
   const handleEmojiClick = (emojiData: EmojiClickData) => {
     setTexto((prev) => prev + emojiData.emoji);
@@ -241,7 +280,7 @@ export function ChatInput({
         <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-[#334155] bg-red-50 dark:bg-red-900/10">
           <span className="w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]" />
           <span className="text-sm text-red-600 dark:text-red-400 font-bold flex-1">
-            Grabando audio...
+            Grabando audio... {formatearDuracion(duracionSegundos)}
           </span>
           <button
             onClick={detenerGrabacion}
@@ -262,6 +301,7 @@ export function ChatInput({
       <div className="flex items-end gap-2 px-3 py-3">
         <div className="relative mb-1">
           <button
+            ref={emojiBotonRef}
             onClick={() => !estaBloqueado && setMostrarEmojis(!mostrarEmojis)}
             disabled={estaBloqueado}
             className={`p-2 rounded-full transition-colors ${
@@ -273,7 +313,10 @@ export function ChatInput({
             <Smile className="w-6 h-6" />
           </button>
           {mostrarEmojis && !estaBloqueado && (
-            <div className="absolute bottom-14 left-0 z-40 shadow-2xl rounded-lg overflow-hidden border border-gray-200 dark:border-[#334155]">
+            <div
+              ref={emojiPickerRef}
+              className="absolute bottom-14 left-0 z-40 shadow-2xl rounded-lg overflow-hidden border border-gray-200 dark:border-[#334155]"
+            >
               <EmojiPicker
                 theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
                 onEmojiClick={handleEmojiClick}

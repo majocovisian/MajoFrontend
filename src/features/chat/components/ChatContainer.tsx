@@ -12,18 +12,18 @@ import {
   NewGroupModal,
   GroupSettingsModal,
   AdminPermissionsModal,
+  ReenviarMensajeModal,
+  EliminarGrupoModal,
 } from "./modals";
-import type { Adjunto } from "../types/chat.types";
+import type { Adjunto, Mensaje } from "../types/chat.types";
+import { esRolAdminOSupervisor } from "../utils/rolOrder";
 
 export function ChatContainer() {
   const chat = useChat();
   const { getRole } = useSession();
   const rol = getRole();
 
-  const esAdminGlobal =
-    chat.esAdmin ||
-    String(rol).toUpperCase() === "ADMIN" ||
-    String(rol).toUpperCase() === "SUPERVISOR";
+  const esAdminGlobal = chat.esAdmin || esRolAdminOSupervisor(rol);
 
   const tienePermisoAdmin = chat.tienePermisoAdmin;
 
@@ -31,7 +31,11 @@ export function ChatContainer() {
   const [modalNuevoChat, setModalNuevoChat] = useState(false);
   const [modalNuevoGrupo, setModalNuevoGrupo] = useState(false);
   const [modalConfigGrupo, setModalConfigGrupo] = useState(false);
+  const [modalEliminarGrupo, setModalEliminarGrupo] = useState(false);
   const [modalPermisosAdmin, setModalPermisosAdmin] = useState(false);
+  const [mensajeAReenviar, setMensajeAReenviar] = useState<Mensaje | null>(
+    null,
+  );
 
   const [imagenPreview, setImagenPreview] = useState<string | null>(null);
   const [archivoPreview, setArchivoPreview] = useState<Adjunto | null>(null);
@@ -49,13 +53,29 @@ export function ChatContainer() {
   }, []);
 
   useEffect(() => {
-    if (modalNuevoChat || modalNuevoGrupo || modalPermisosAdmin) {
+    if (
+      modalNuevoChat ||
+      modalNuevoGrupo ||
+      modalPermisosAdmin ||
+      modalConfigGrupo
+    ) {
       cargarUsuarios();
     }
-  }, [modalNuevoChat, modalNuevoGrupo, modalPermisosAdmin, cargarUsuarios]);
+  }, [
+    modalNuevoChat,
+    modalNuevoGrupo,
+    modalPermisosAdmin,
+    modalConfigGrupo,
+    cargarUsuarios,
+  ]);
 
   const esConversacionConAdmin =
     !esAdminGlobal && !!chat.conversacionActiva?.tiene_admin_en_chat;
+  // Puede GESTIONAR este grupo (creador o admin promovido) - no "es
+  // participante", eso lo calcula el backend en cada conversación.
+  const esAdminDeGrupoActivo = !!chat.conversacionActiva?.es_admin_grupo;
+  // Solo quien CREÓ el grupo: único que otorga/quita admin y borra el grupo.
+  const esCreadorDeGrupoActivo = !!chat.conversacionActiva?.es_creador_grupo;
 
   const handleEliminarConfirmar = useCallback(
     (paraTodos: boolean) => {
@@ -126,8 +146,13 @@ export function ChatContainer() {
       try {
         await chat.editarGrupo(chat.conversacionActiva.id, data);
         setModalConfigGrupo(false);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error editando grupo:", error);
+        alert(
+          error?.response?.data?.message ||
+            error?.message ||
+            "No se pudo guardar el grupo. Inténtalo de nuevo.",
+        );
       }
     },
     [chat],
@@ -138,8 +163,16 @@ export function ChatContainer() {
       if (!chat.conversacionActiva) return;
       try {
         await chat.agregarMiembrosGrupo(chat.conversacionActiva.id, nuevosIds);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error agregando miembros:", error);
+        // ✅ Antes esto fallaba en silencio (solo console.error) - si el
+        // backend rechazaba el pedido (ej. 403 por permisos) no pasaba nada
+        // visible en pantalla y parecía que "no se guardaba".
+        alert(
+          error?.response?.data?.message ||
+            error?.message ||
+            "No se pudo agregar al miembro. Inténtalo de nuevo.",
+        );
       }
     },
     [chat],
@@ -150,8 +183,13 @@ export function ChatContainer() {
       if (!chat.conversacionActiva) return;
       try {
         await chat.expulsarMiembroGrupo(chat.conversacionActiva.id, idMiembro);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error expulsando miembro:", error);
+        alert(
+          error?.response?.data?.message ||
+            error?.message ||
+            "No se pudo expulsar al miembro. Inténtalo de nuevo.",
+        );
       }
     },
     [chat],
@@ -166,6 +204,48 @@ export function ChatContainer() {
       console.error("Error saliendo del grupo:", error);
     }
   }, [chat]);
+
+  const handleOtorgarAdmin = useCallback(
+    async (idMiembro: number, otorgar: boolean) => {
+      if (!chat.conversacionActiva) return;
+      try {
+        await chat.otorgarAdminGrupo(
+          chat.conversacionActiva.id,
+          idMiembro,
+          otorgar,
+        );
+      } catch (error: any) {
+        console.error("Error cambiando permisos de admin del grupo:", error);
+        alert(
+          error?.response?.data?.message ||
+            error?.message ||
+            "No se pudo cambiar el permiso de admin. Inténtalo de nuevo.",
+        );
+      }
+    },
+    [chat],
+  );
+
+  const handleEliminarGrupoDefinitivo = useCallback(async () => {
+    if (!chat.conversacionActiva) return;
+    try {
+      await chat.eliminarGrupoDefinitivamente(chat.conversacionActiva.id);
+      setModalEliminarGrupo(false);
+      setModalConfigGrupo(false);
+    } catch (error) {
+      console.error("Error eliminando el grupo:", error);
+      throw error;
+    }
+  }, [chat]);
+
+  const handleReenviar = useCallback(
+    (idsConversaciones: number[]) => {
+      if (!mensajeAReenviar) return;
+      chat.reenviarMensaje(mensajeAReenviar, idsConversaciones);
+      setMensajeAReenviar(null);
+    },
+    [chat, mensajeAReenviar],
+  );
 
   const handleCambiarPermisoAdmin = useCallback(
     async (idEmpleado: number, permitido: boolean) => {
@@ -208,15 +288,19 @@ export function ChatContainer() {
         tienePermisoAdmin={tienePermisoAdmin}
         esConversacionConAdmin={esConversacionConAdmin}
         usuariosEscribiendo={chat.usuariosEscribiendo}
+        usuariosEnLinea={chat.usuariosEnLinea}
+        ultimasConexiones={chat.ultimasConexiones}
         onEnviarMensaje={chat.enviarMensaje}
         onEditarMensaje={chat.editarMensaje}
         onBorrarMensaje={chat.borrarMensaje}
         onFijarMensaje={chat.fijarMensaje}
         onToggleReaccion={chat.toggleReaccion}
+        onReenviarMensaje={setMensajeAReenviar}
         onCargarMas={chat.cargarMasMensajes}
         onNotificarEscribiendo={chat.notificarEscribiendo}
-        onEliminarConversacion={() => setModalEliminar(true)}
         onAbrirConfiguracionGrupo={() => setModalConfigGrupo(true)}
+        onAbrirEliminarGrupo={() => setModalEliminarGrupo(true)}
+        esCreadorDeGrupo={esCreadorDeGrupoActivo}
         imagenPreview={imagenPreview}
         archivoPreview={archivoPreview}
         grabandoAudio={grabandoAudio}
@@ -265,23 +349,36 @@ export function ChatContainer() {
       <GroupSettingsModal
         abierto={modalConfigGrupo}
         conversacion={chat.conversacionActiva}
-        esAdminDeGrupo={
-          (chat.conversacionActiva?.participantes ?? []).includes(
-            chat.userId,
-          ) || false
-        }
+        esAdminDeGrupo={esAdminDeGrupoActivo}
+        esCreadorDeGrupo={esCreadorDeGrupoActivo}
         usuariosDisponibles={usuarios}
         onEditarGrupo={handleEditarGrupo}
         onAgregarMiembros={handleAgregarMiembros}
         onExpulsarMiembro={handleExpulsarMiembro}
+        onOtorgarAdmin={handleOtorgarAdmin}
         onSalirGrupo={handleSalirGrupo}
         onCerrar={() => setModalConfigGrupo(false)}
+      />
+
+      <EliminarGrupoModal
+        abierto={modalEliminarGrupo}
+        nombreGrupo={chat.conversacionActiva?.nombre || "este grupo"}
+        onConfirmar={handleEliminarGrupoDefinitivo}
+        onCancelar={() => setModalEliminarGrupo(false)}
       />
 
       <AdminPermissionsModal
         abierto={modalPermisosAdmin}
         onCerrar={() => setModalPermisosAdmin(false)}
         onPermisoCambiado={handleCambiarPermisoAdmin}
+      />
+
+      <ReenviarMensajeModal
+        abierto={!!mensajeAReenviar}
+        mensaje={mensajeAReenviar}
+        conversaciones={chat.conversaciones}
+        onReenviar={handleReenviar}
+        onCerrar={() => setMensajeAReenviar(null)}
       />
     </div>
   );

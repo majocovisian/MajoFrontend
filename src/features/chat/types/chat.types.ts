@@ -79,6 +79,21 @@ export interface Conversacion {
    * el input, sin depender de listas cargadas lateralmente.
    */
   tiene_admin_en_chat?: boolean;
+  /** true si el usuario actual puede GESTIONAR este grupo (es su creador o
+   * un admin que el creador promovió): editar nombre/foto, agregar y
+   * expulsar miembros. Siempre false en chats directos. */
+  es_admin_grupo?: boolean;
+  /** true SOLO si el usuario actual es quien creó el grupo. Único que puede
+   * otorgar/quitar el rol admin a otros y borrar el grupo por completo. */
+  es_creador_grupo?: boolean;
+  /** id del creador del grupo (null si es chat directo). */
+  id_creador_grupo?: number | null;
+  /** ids de los miembros promovidos a admin (no incluye al creador). */
+  admins_grupo?: number[];
+  /** Solo en directos: ISO de la última vez que el otro participante se
+   * desconectó (o su ultimo_login si nunca lo vimos conectado). null si
+   * está en línea ahora mismo o si nunca se conectó. undefined en grupos. */
+  otro_participante_ultimo_login?: string | null;
 }
 
 export interface CrearMensajeDto {
@@ -164,5 +179,11 @@ export interface SocketEvents {
   permiso_admin_actualizado: (data: {
     idEmpleado: number;
     permitido: boolean;
+  }) => void;
+  usuarios_en_linea_inicial: (data: { ids: number[] }) => void;
+  usuario_conectado: (data: { idEmpleado: number }) => void;
+  usuario_desconectado: (data: {
+    idEmpleado: number;
+    ultimaConexion: string;
   }) => void;
 }

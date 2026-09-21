@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { Send, Search, ChevronDown, Pin, X } from "lucide-react";
+import { Send, ChevronDown, Pin, X, Settings, Trash2 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
 import type { Mensaje, Conversacion, Adjunto } from "../types/chat.types";
 import { MessageBubble } from "./MessageBubble";
@@ -13,6 +15,22 @@ import { fechaPeruKey } from "../utils/fecha";
 // ✅ Reemplazo seguro (sin el dominio hardcodeado)
 const API_URL = BACKEND_URL;
 
+/** "Hace 5 minutos" / "Hace 2 horas" / "Hace 3 días" / "Hace 2 meses"...
+ * date-fns ya resuelve la unidad y el plural correctos en español - no hay
+ * que reinventar los umbrales a mano. */
+function formatearUltimaVez(fechaIso: string | null | undefined): string {
+  if (!fechaIso) return "desconectado";
+  try {
+    const texto = formatDistanceToNow(new Date(fechaIso), {
+      addSuffix: true,
+      locale: es,
+    });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  } catch {
+    return "desconectado";
+  }
+}
+
 interface ChatWindowProps {
   conversacion: Conversacion | null;
   mensajes: Mensaje[];
@@ -22,6 +40,8 @@ interface ChatWindowProps {
   tienePermisoAdmin: boolean;
   esConversacionConAdmin: boolean;
   usuariosEscribiendo: Record<number, number[]>;
+  usuariosEnLinea: Set<number>;
+  ultimasConexiones: Record<number, string | null>;
   onEnviarMensaje: (
     texto: string,
     idRespuestaA?: number,
@@ -31,10 +51,12 @@ interface ChatWindowProps {
   onBorrarMensaje: (id: number, paraTodos: boolean) => void;
   onFijarMensaje: (id: number, fijar: boolean) => void;
   onToggleReaccion: (id: number, emoji: string, yaReacciono: boolean) => void;
+  onReenviarMensaje: (m: Mensaje) => void;
   onCargarMas: () => void;
   onNotificarEscribiendo: (id: number) => void;
-  onEliminarConversacion: () => void;
   onAbrirConfiguracionGrupo: () => void;
+  onAbrirEliminarGrupo: () => void;
+  esCreadorDeGrupo: boolean;
   grabandoAudio: boolean;
   onSetGrabandoAudio: (grabando: boolean) => void;
   onCerrarPreviews: () => void;
@@ -55,15 +77,19 @@ export function ChatWindow({
   tienePermisoAdmin,
   esConversacionConAdmin,
   usuariosEscribiendo,
+  usuariosEnLinea,
+  ultimasConexiones,
   onEnviarMensaje,
   onEditarMensaje,
   onBorrarMensaje,
   onFijarMensaje,
   onToggleReaccion,
+  onReenviarMensaje,
   onCargarMas,
   onNotificarEscribiendo,
-  onEliminarConversacion,
   onAbrirConfiguracionGrupo,
+  onAbrirEliminarGrupo,
+  esCreadorDeGrupo,
   grabandoAudio,
   onSetGrabandoAudio,
   onCerrarPreviews,
@@ -305,6 +331,20 @@ export function ChatWindow({
   const nombreConv = conv.nombre ?? "Conversación";
   const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
 
+  // El estado (en línea / última vez) solo existe para chats directos - un
+  // grupo no "está en línea" como entidad.
+  const otroParticipanteId =
+    conv.tipo === "directo"
+      ? conv.participantes?.find((id) => id !== userId)
+      : undefined;
+  const otroEnLinea = otroParticipanteId
+    ? usuariosEnLinea.has(otroParticipanteId)
+    : false;
+  const otroUltimaConexion =
+    otroParticipanteId !== undefined
+      ? ultimasConexiones[otroParticipanteId]
+      : undefined;
+
   const mensajesPorFecha: Record<string, Mensaje[]> = {};
   mensajes.forEach((m) => {
     const key = fechaPeruKey(m.creado_en);
@@ -368,22 +408,33 @@ export function ChatWindow({
                 <span className="text-emerald-600 dark:text-emerald-400 animate-pulse">
                   escribiendo...
                 </span>
-              ) : (
+              ) : conv.tipo === "grupo" ? null : otroEnLinea ? (
                 "en línea"
+              ) : (
+                formatearUltimaVez(otroUltimaConexion)
               )}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400">
-            <Search className="w-5 h-5" />
-          </button>
-          <button
-            onClick={onEliminarConversacion}
-            className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
-          >
-            <ChevronDown className="w-5 h-5 rotate-90" />
-          </button>
+          {conv.tipo === "grupo" && (
+            <button
+              onClick={onAbrirConfiguracionGrupo}
+              title="Editar grupo"
+              className="p-2 hover:bg-blue-50 dark:hover:bg-[#334155] rounded-full transition-colors text-[#004a99] dark:text-blue-400"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          )}
+          {conv.tipo === "grupo" && esCreadorDeGrupo && (
+            <button
+              onClick={onAbrirEliminarGrupo}
+              title="Eliminar grupo"
+              className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors text-red-500 dark:text-red-400"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -461,6 +512,8 @@ export function ChatWindow({
                   onPreviewImage={onSetImagenPreview}
                   onPreviewFile={onSetArchivoPreview}
                   onCopiar={handleCopiar}
+                  onReenviar={onReenviarMensaje}
+                  onIrAMensajeOriginal={scrollToMensaje}
                 />
               ))}
             </div>

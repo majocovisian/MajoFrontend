@@ -1,7 +1,16 @@
 // src/features/dashboard/components/control/modules/PracticanteMetricsModule.tsx
 "use client";
 import * as React from "react";
-import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  LogIn,
+  LogOut,
+  Coffee,
+  Utensils,
+  Droplets,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -28,6 +37,23 @@ const MESES = [
 
 const fmtHM = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+const fmtHora = (iso: string | null): string => {
+  if (!iso) return "--:--";
+  const m = iso.match(/T(\d{2}):(\d{2})/);
+  if (!m) return "--:--";
+  const h24 = parseInt(m[1], 10);
+  const ampm = h24 >= 12 ? "PM" : "AM";
+  const h = h24 % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${m[2]} ${ampm}`;
+};
+
+const fmtBano = (seg: number): string => {
+  const total = Math.max(0, seg);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+};
 
 export function PracticanteMetricsModule() {
   const { stats, periodo, loading, cambiarMes } = usePracticanteStats(true);
@@ -266,15 +292,40 @@ export function PracticanteMetricsModule() {
               </div>
               <div className="flex justify-between items-center rounded-lg border border-slate-200 dark:border-white/10 px-4 py-2.5">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Total trabajado
+                  Horas del día
                 </span>
                 <span className="text-sm font-black font-mono tabular-nums text-sky-600 dark:text-[#00e5ff]">
                   {fmtHM(diaSel.minutos ?? 0)}
                 </span>
               </div>
 
-              {/* ✅ ELIMINADO: "Horas de más" diario no aplica en modelo por horas */}
-              {/* En su lugar, mostramos contribución al mes si asistió */}
+              {diaSel.entrada && (
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    { label: "Hora de entrada", icon: <LogIn size={14} className="text-emerald-500" />, valor: fmtHora(diaSel.entrada) },
+                    { label: "Inicio de break", icon: <Coffee size={14} className="text-amber-500" />, valor: fmtHora(diaSel.inicioBreak) },
+                    { label: "Fin de break", icon: <Coffee size={14} className="text-amber-400" />, valor: fmtHora(diaSel.finBreak) },
+                    { label: "Inicio de almuerzo", icon: <Utensils size={14} className="text-orange-500" />, valor: fmtHora(diaSel.inicioAlmuerzo) },
+                    { label: "Fin de almuerzo", icon: <Utensils size={14} className="text-orange-400" />, valor: fmtHora(diaSel.finAlmuerzo) },
+                    { label: "Hora de salida", icon: <LogOut size={14} className="text-rose-500" />, valor: fmtHora(diaSel.salida) },
+                    { label: "Tiempo de baño", icon: <Droplets size={14} className="text-sky-500" />, valor: fmtBano(diaSel.tiempoBanoSeg ?? 0) },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex justify-between items-center rounded-lg border border-slate-200 dark:border-white/10 px-3 py-2"
+                    >
+                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        {row.icon}
+                        {row.label}
+                      </span>
+                      <span className="text-xs font-black font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                        {row.valor}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {diaSel.estado === "asistio" && (
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 text-center">
                   Este día aportó {fmtHM(diaSel.minutos ?? 0)} a tu cuota

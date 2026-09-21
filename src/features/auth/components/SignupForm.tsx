@@ -44,7 +44,7 @@ function generarUsuarioRed(nombres: string, apellidos: string): string {
       .filter(Boolean);
   const n = palabras(nombres);
   const a = palabras(apellidos);
-  return [n[0], a[0]].filter(Boolean).join(".");
+  return [n[0], a[0]].filter(Boolean).join(".").toUpperCase();
 }
 
 // Etiqueta "humana" que corresponde a cada tarjeta del paso 0. Se usa

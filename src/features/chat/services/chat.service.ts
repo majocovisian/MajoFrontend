@@ -62,6 +62,23 @@ export const chatService = {
     return api.post(`/chat/grupos/${idConversacion}/salir`);
   },
 
+  // ✅ Borrado real de la BD (a diferencia de eliminarConversacion, que solo
+  // oculta). Solo lo puede hacer el creador del grupo.
+  async eliminarGrupoDefinitivamente(idConversacion: number): Promise<any> {
+    return api.delete(`/chat/grupos/${idConversacion}`);
+  },
+
+  // Solo el creador del grupo puede otorgar/quitar el rol admin a otro miembro.
+  async otorgarAdminGrupo(
+    idConversacion: number,
+    idMiembro: number,
+    otorgar: boolean,
+  ): Promise<any> {
+    return api.put(`/chat/grupos/${idConversacion}/admin/${idMiembro}`, {
+      valor: otorgar,
+    });
+  },
+
   async configurarFijado(
     idConversacion: number,
     fijado: boolean,

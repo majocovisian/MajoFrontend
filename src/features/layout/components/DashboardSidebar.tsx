@@ -20,7 +20,7 @@ import { DashboardSidebarProfile } from "./DashboardSidebarProfile";
 export function DashboardSidebar() {
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
-  const { role, user, logout, goToProfile } = useLayoutSession();
+  const { role, user, logout, goToProfile, goToChat } = useLayoutSession();
 
   const { pathname, sections, openSection, toggleSection } =
     useLayoutNavigation(role, user?.cargo);
@@ -87,6 +87,7 @@ export function DashboardSidebar() {
         <DashboardSidebarAccount
           isCollapsed={isCollapsed}
           onProfile={goToProfile}
+          onChat={goToChat}
           onLogout={logout}
         />
       </SidebarFooter>

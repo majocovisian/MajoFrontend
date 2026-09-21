@@ -3,10 +3,13 @@ import React from "react";
 import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
+import { BanosModal } from "./BanosModal";
+import { HistorialBanoHoy } from "./HistorialBanoHoy";
 import { useBanos } from "../hooks/useBanos";
+import { useHistorialBanoHoy } from "../hooks/useHistorialBanoHoy";
 import { banosService } from "../services/banosService";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import { Toilet, Archive } from "lucide-react";
+import { Toilet, Archive, DoorOpen } from "lucide-react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { toast } from "sonner";
 import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
@@ -16,6 +19,10 @@ export function BanosContainer() {
   const { banos, loading, ocupar, liberar } = useBanos(user?.id?.toString());
   const { formattedTime, formattedDate } = useClock();
   const [mostrarInactivos, setMostrarInactivos] = React.useState(false);
+  const [banosModalOpen, setBanosModalOpen] = React.useState(false);
+
+  const esAdmin = role === "admin";
+  const { historial, loading: historialLoading } = useHistorialBanoHoy(esAdmin);
 
   const handleOcupar = async (banoId: string) => {
     if (!user?.id) {
@@ -27,6 +34,23 @@ export function BanosContainer() {
       toast.success("Baño ocupado correctamente");
     } catch (err: any) {
       toast.error(err.message || "No se pudo ocupar el baño");
+    }
+  };
+
+  // ✅ El admin también puede ir al baño (tiempo ilimitado, se guarda en BD).
+  // A diferencia de handleOcupar, este SÍ relanza el error para que el
+  // modal "Selecciona un baño" mantenga el diálogo abierto si falla.
+  const handleIrAlBanoAdmin = async (banoId: string) => {
+    if (!user?.id) {
+      toast.error("No se pudo identificar tu cuenta");
+      throw new Error("Sin usuario");
+    }
+    try {
+      await ocupar(banoId);
+      toast.success("Baño ocupado correctamente");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo ocupar el baño");
+      throw err;
     }
   };
 
@@ -157,6 +181,15 @@ export function BanosContainer() {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          {role === "admin" && (
+            <button
+              onClick={() => setBanosModalOpen(true)}
+              className="flex items-center gap-2 rounded-md bg-teal-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-teal-700"
+            >
+              <DoorOpen size={16} />
+              Ir al Baño
+            </button>
+          )}
           {role === "admin" && <CrearBanoModal onCrear={handleCrear} />}
           <div className="text-right">
             <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
@@ -263,6 +296,24 @@ export function BanosContainer() {
               : "Contacta con administración para agregar baños"}
           </p>
         </div>
+      )}
+
+      {/* HISTORIAL DE BAÑO - Solo hoy, solo admin */}
+      {esAdmin && (
+        <HistorialBanoHoy historial={historial} loading={historialLoading} />
+      )}
+
+      {/* MODAL "Selecciona un baño" - el admin también puede ir (tiempo ilimitado) */}
+      {esAdmin && (
+        <BanosModal
+          open={banosModalOpen}
+          onOpenChange={setBanosModalOpen}
+          banos={banos}
+          currentUserId={user?.id?.toString()}
+          currentUserName={user?.name}
+          onBanoSelected={handleIrAlBanoAdmin}
+          unlimitedTime
+        />
       )}
     </div>
   );

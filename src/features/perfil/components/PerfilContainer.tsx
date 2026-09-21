@@ -95,7 +95,7 @@ const RelojHeader = React.memo(function RelojHeader() {
 /* ─────────── contenedor principal ─────────── */
 
 export function PerfilContainer() {
-  const { profile, loading, error, updateProfile, uploadFoto } = usePerfil();
+  const { profile, loading, error, updateProfile, uploadFoto, deleteFoto } = usePerfil();
   const { data: catalogos } = useFormularios();
 
   const originalIdsRef = React.useRef<{ id_distrito?: number; id_banco?: number; id_nacionalidad?: number; id_doc_identidad?: number }>({});
@@ -104,6 +104,7 @@ export function PerfilContainer() {
   const [formValues, setFormValues] = React.useState<UpdateUsuarioPayload>({});
   const [saving, setSaving] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
+  const [deletingFoto, setDeletingFoto] = React.useState(false);
   const [successMsg, setSuccessMsg] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -192,6 +193,21 @@ export function PerfilContainer() {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }, [uploadFoto]);
+
+  const handleDeleteFoto = React.useCallback(async () => {
+    if (!window.confirm("¿Eliminar tu foto de perfil? Se mostrará la imagen por defecto.")) return;
+    setDeletingFoto(true);
+    setErrorMsg(null);
+    try {
+      await deleteFoto();
+      setSuccessMsg("Foto de perfil eliminada");
+    } catch (err) {
+      console.error("Error al eliminar foto:", err);
+      setErrorMsg("Error al eliminar la foto");
+    } finally {
+      setDeletingFoto(false);
+    }
+  }, [deleteFoto]);
 
   const handleStartEditing = React.useCallback(() => {
     setIsEditing(true);
@@ -373,7 +389,9 @@ export function PerfilContainer() {
               roleLabel={getRoleLabel()}
               isEditing={isEditing}
               saveDisabled={saving || uploading}
+              deletingAvatar={deletingFoto}
               onAvatarClick={handleAvatarClick}
+              onDeleteAvatarClick={handleDeleteFoto}
               onEditClick={handleStartEditing}
               onSaveClick={handleSave}
               onCancelClick={handleCancel}

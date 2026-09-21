@@ -4,18 +4,19 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { getAvatarUrl } from "@/lib/media"
 import { Separator } from "@/components/ui/separator";
 
 export default function ReporteDiarioPage() {
 
   // DATA DE EJEMPLO (Backend Ready)
   const registrosAsistencia = [
-    { id: "29481", nombre: "Ana Martínez", estado: "Puntual", entrada: "08:00 AM", break: "10:15 / 10:30", almuerzo: "13:00 / 14:00", tiempoBaño: "00:15:00", salida: "05:00 PM" },
-    { id: "30122", nombre: "Roberto Pérez", estado: "Tardanza", entrada: "08:14 AM", break: "10:45 / 11:00", almuerzo: "13:30 / 14:30", tiempoBaño: "00:10:00", salida: "--:--" },
-    { id: "28554", nombre: "Lucia Castro", estado: "Ausente", entrada: "--:--", break: "--:-- / --:--", almuerzo: "--:-- / --:--", tiempoBaño: "--:--:--", salida: "--:--" },
-    { id: "31099", nombre: "Jorge García", estado: "Puntual", entrada: "07:55 AM", break: "10:00 / 10:15", almuerzo: "14:00 / 15:00", tiempoBaño: "00:08:00", salida: "05:00 PM" },
-    { id: "29881", nombre: "Sofia Vega", estado: "Tardanza", entrada: "08:06 AM", break: "10:20 / 10:35", almuerzo: "13:15 / 14:15", tiempoBaño: "00:12:00", salida: "--:--" },
+    { id: "29481", nombre: "Ana Martínez", foto: null, estado: "Puntual", entrada: "08:00 AM", break: "10:15 / 10:30", almuerzo: "13:00 / 14:00", tiempoBaño: "00:15:00", salida: "05:00 PM" },
+    { id: "30122", nombre: "Roberto Pérez", foto: null, estado: "Tardanza", entrada: "08:14 AM", break: "10:45 / 11:00", almuerzo: "13:30 / 14:30", tiempoBaño: "00:10:00", salida: "--:--" },
+    { id: "28554", nombre: "Lucia Castro", foto: null, estado: "Ausente", entrada: "--:--", break: "--:-- / --:--", almuerzo: "--:-- / --:--", tiempoBaño: "--:--:--", salida: "--:--" },
+    { id: "31099", nombre: "Jorge García", foto: null, estado: "Puntual", entrada: "07:55 AM", break: "10:00 / 10:15", almuerzo: "14:00 / 15:00", tiempoBaño: "00:08:00", salida: "05:00 PM" },
+    { id: "29881", nombre: "Sofia Vega", foto: null, estado: "Tardanza", entrada: "08:06 AM", break: "10:20 / 10:35", almuerzo: "13:15 / 14:15", tiempoBaño: "00:12:00", salida: "--:--" },
   ];
 
   return (
@@ -106,6 +107,9 @@ export default function ReporteDiarioPage() {
                 <tr key={i} className="group hover:bg-muted/30 transition-all">
                   <td className="px-8 py-3.5 flex items-center gap-4">
                     <Avatar className="h-9 w-9 shadow-sm border border-border/50">
+                      {getAvatarUrl(r.foto) && (
+                        <AvatarImage src={getAvatarUrl(r.foto)!} alt={r.nombre} />
+                      )}
                       <AvatarFallback className="text-[11px] font-black bg-muted text-muted-foreground">{r.nombre[0]}</AvatarFallback>
                     </Avatar>
                     <div className="leading-tight text-left">

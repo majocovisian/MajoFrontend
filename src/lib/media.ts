@@ -23,3 +23,13 @@ export function getInitials(nombre?: string | null): string {
   const segunda = partes[1]?.charAt(0) || "";
   return (primera + segunda).toUpperCase() || primera.toUpperCase();
 }
+
+/** Primera letra del nombre + primera letra del apellido (campos separados). */
+export function getInitialsFromNombreApellido(
+  nombres?: string | null,
+  apellidos?: string | null,
+): string {
+  const inicialNombre = nombres?.trim().charAt(0) || "";
+  const inicialApellido = apellidos?.trim().charAt(0) || "";
+  return (inicialNombre + inicialApellido).toUpperCase() || "?";
+}

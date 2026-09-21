@@ -20,6 +20,8 @@ interface BanosModalProps {
   currentUserId?: string;
   currentUserName?: string;
   onBanoSelected?: (banoId: string) => Promise<void>;
+  /** Admin: sin límite de tiempo, solo cambia el texto informativo del modal. */
+  unlimitedTime?: boolean;
 }
 
 export function BanosModal({
@@ -29,6 +31,7 @@ export function BanosModal({
   currentUserId,
   currentUserName,
   onBanoSelected,
+  unlimitedTime = false,
 }: BanosModalProps) {
   const [selectedBanoId, setSelectedBanoId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -72,7 +75,9 @@ export function BanosModal({
             Selecciona un baño
           </DialogTitle>
           <DialogDescription>
-            Elige una opción disponible para iniciar tu tiempo de uso.
+            {unlimitedTime
+              ? "Elige una opción disponible. Como administrador, tu tiempo de uso es ilimitado."
+              : "Elige una opción disponible para iniciar tu tiempo de uso."}
           </DialogDescription>
         </DialogHeader>
 

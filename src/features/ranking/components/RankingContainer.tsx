@@ -13,7 +13,6 @@ import { RankingKpis } from "./RankingKpis";
 import { RankingPodio } from "./RankingPodio";
 import { RankingTable } from "./RankingTable";
 
-/* ✅ RELOJ AISLADO: solo este bloque tickea — el ranking NO re-renderiza cada segundo */
 const RelojRanking = React.memo(function RelojRanking() {
   const [now, setNow] = React.useState(() => new Date());
   React.useEffect(() => {

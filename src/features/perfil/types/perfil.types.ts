@@ -58,7 +58,7 @@ export interface UpdateUsuarioPayload {
   apellidos?: string;
   fecha_nacimiento?: string;
   direccion?: string;
-  url_foto_perfil?: string;
+  url_foto_perfil?: string | null;
   id_nacionalidad?: number;
   id_distrito?: number;
   correo_personal?: string;

@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RegistroReciente } from "../services/adminDashboardService";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { getAvatarUrl } from "@/lib/media";
 
 const PAGE_SIZE = 4;
 
@@ -147,8 +148,8 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3.5">
                         <Avatar className="h-9 w-9 ring-2 ring-white dark:ring-white/5 shadow-sm transition-transform group-hover:scale-105">
-                          {r.foto && (
-                            <AvatarImage src={r.foto} alt={r.nombre} />
+                          {getAvatarUrl(r.foto) && (
+                            <AvatarImage src={getAvatarUrl(r.foto)!} alt={r.nombre} />
                           )}
                           <AvatarFallback className="text-[11px] font-bold bg-gradient-to-br from-[#004a99]/10 to-[#0061bd]/10 dark:from-[#0061bd]/20 dark:to-[#004a99]/20 text-[#0061bd] dark:text-[#38bdf8]">
                             {iniciales(r.nombre)}

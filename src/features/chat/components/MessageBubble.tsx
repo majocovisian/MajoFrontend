@@ -6,7 +6,6 @@ import DOMPurify from "dompurify";
 import { format } from "date-fns";
 import twemoji from "twemoji";
 import {
-  Smile,
   Reply,
   Pencil,
   Trash2,
@@ -43,6 +42,8 @@ interface MessageBubbleProps {
   onPreviewImage: (url: string) => void;
   onPreviewFile: (a: Adjunto) => void;
   onCopiar: (texto: string) => void;
+  onReenviar: (m: Mensaje) => void;
+  onIrAMensajeOriginal: (id: number) => void;
 }
 
 export function MessageBubble({
@@ -58,6 +59,8 @@ export function MessageBubble({
   onPreviewImage,
   onPreviewFile,
   onCopiar,
+  onReenviar,
+  onIrAMensajeOriginal,
 }: MessageBubbleProps) {
   const [mostrarMenu, setMostrarMenu] = useState(false);
   const [menuPos, setMenuPos] = useState<Record<string, number | undefined>>(
@@ -97,40 +100,87 @@ export function MessageBubble({
   const fotoRemitente =
     mensaje.remitente?.usuario_detalle?.url_foto_perfil ?? undefined;
 
+  const MENU_WIDTH = 240;
+  // Estimado (el menú más largo trae Responder/Copiar/Reenviar/Fijar/Editar/
+  // Eliminar) - solo se usa para no dejar que se salga de la pantalla al
+  // calcular hacia dónde abrir, no hace falta ser exacto.
+  const MENU_ALTO_ESTIMADO = 320;
+  const MARGEN = 8;
+
+  const calcularPosicion = (rect: DOMRect) => {
+    let left = esPropio ? rect.left - MENU_WIDTH : undefined;
+    let right = !esPropio
+      ? window.innerWidth - rect.right - MENU_WIDTH
+      : undefined;
+
+    if (left !== undefined) {
+      left = Math.max(
+        MARGEN,
+        Math.min(left, window.innerWidth - MENU_WIDTH - MARGEN),
+      );
+    }
+    if (right !== undefined) {
+      right = Math.max(
+        MARGEN,
+        Math.min(right, window.innerWidth - MENU_WIDTH - MARGEN),
+      );
+    }
+
+    const espacioAbajo = window.innerHeight - rect.bottom;
+    const abreHaciaAbajo =
+      espacioAbajo >= MENU_ALTO_ESTIMADO || espacioAbajo >= rect.top;
+
+    if (abreHaciaAbajo) {
+      const topMax = window.innerHeight - MENU_ALTO_ESTIMADO - MARGEN;
+      const top = Math.max(MARGEN, Math.min(rect.bottom + MARGEN, topMax));
+      return { top, left, right };
+    }
+
+    const bottomMax = window.innerHeight - MENU_ALTO_ESTIMADO - MARGEN;
+    const bottom = Math.max(
+      MARGEN,
+      Math.min(window.innerHeight - rect.top + MARGEN, bottomMax),
+    );
+    return { bottom, left, right };
+  };
+
   const toggleMenu = () => {
     if (!mostrarMenu && bubbleRef.current) {
-      const rect = bubbleRef.current.getBoundingClientRect();
-      const espacioAbajo = window.innerHeight - rect.bottom;
-      const MENU_WIDTH = 240;
-      const MARGEN = 8;
-
-      let left = esPropio ? rect.left - MENU_WIDTH : undefined;
-      let right = !esPropio
-        ? window.innerWidth - rect.right - MENU_WIDTH
-        : undefined;
-
-      if (left !== undefined) {
-        left = Math.max(
-          MARGEN,
-          Math.min(left, window.innerWidth - MENU_WIDTH - MARGEN),
-        );
-      }
-      if (right !== undefined) {
-        right = Math.max(MARGEN, right);
-      }
-
-      if (espacioAbajo < 280) {
-        setMenuPos({
-          bottom: window.innerHeight - rect.top + MARGEN,
-          left,
-          right,
-        });
-      } else {
-        setMenuPos({ top: rect.bottom + MARGEN, left, right });
-      }
+      setMenuPos(calcularPosicion(bubbleRef.current.getBoundingClientRect()));
     }
     setMostrarMenu(!mostrarMenu);
   };
+
+  // Mientras el menú está abierto: si el usuario scrollea la lista de
+  // mensajes, lo seguimos re-posicionando para que se mantenga pegado al
+  // mensaje (en vez de quedarse flotando en su posición original); y si el
+  // mensaje se sale por completo de la pantalla, ya no tiene a qué estar
+  // "pegado" así que cerramos el menú en vez de dejarlo huérfano.
+  useEffect(() => {
+    if (!mostrarMenu) return;
+
+    const actualizarPosicion = () => {
+      if (!bubbleRef.current) return;
+      const rect = bubbleRef.current.getBoundingClientRect();
+      const fueraDeVista = rect.bottom <= 0 || rect.top >= window.innerHeight;
+      if (fueraDeVista) {
+        setMostrarMenu(false);
+        return;
+      }
+      setMenuPos(calcularPosicion(rect));
+    };
+
+    // capture:true porque el evento "scroll" de un div interno no hace
+    // bubbling, pero sí se puede escuchar en la fase de captura desde un
+    // ancestro (acá, document) sin necesitar una ref al contenedor scrolleable.
+    document.addEventListener("scroll", actualizarPosicion, true);
+    window.addEventListener("resize", actualizarPosicion);
+    return () => {
+      document.removeEventListener("scroll", actualizarPosicion, true);
+      window.removeEventListener("resize", actualizarPosicion);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mostrarMenu, esPropio]);
 
   // ✅ Función simplificada usando BACKEND_URL (sin hardcodeo)
   const getFullUrl = (path: string) => {
@@ -217,6 +267,7 @@ export function MessageBubble({
     >
       <div
         ref={bubbleRef}
+        id={`msg-${mensaje.id}`}
         className={`relative max-w-[75%] rounded-xl px-3 py-2 text-[15px] leading-snug ${estilosBurbuja}`}
       >
         {/* COLA DE LA BURBUJA */}
@@ -240,7 +291,15 @@ export function MessageBubble({
         {/* CITA / RESPUESTA */}
         {mensaje.respuesta_a && (
           <div
-            className={`rounded-lg px-3 py-2 mb-2 border-l-[3px] cursor-pointer hover:opacity-90 transition-opacity ${colorRespuesta}`}
+            onClick={() =>
+              !respuestaEliminada &&
+              onIrAMensajeOriginal(mensaje.respuesta_a!.id)
+            }
+            className={`rounded-lg px-3 py-2 mb-2 border-l-[3px] transition-opacity ${
+              respuestaEliminada
+                ? ""
+                : "cursor-pointer hover:opacity-90"
+            } ${colorRespuesta}`}
           >
             {respuestaEliminada ? (
               <p className="text-xs text-gray-500 dark:text-gray-400 italic flex items-center gap-1">
@@ -422,14 +481,10 @@ export function MessageBubble({
                   Copiar
                 </button>
                 <button
-                  onClick={() => setMostrarMenu(false)}
-                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
-                >
-                  <Smile className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}
-                  Reaccionar
-                </button>
-                <button
-                  onClick={() => setMostrarMenu(false)}
+                  onClick={() => {
+                    onReenviar(mensaje);
+                    setMostrarMenu(false);
+                  }}
                   className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-[#334155] w-full transition-colors"
                 >
                   <Share2 className="w-4 h-4 text-[#004a99] dark:text-blue-400" />{" "}

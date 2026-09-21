@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { X, Check, Search, MessageSquare } from "lucide-react";
-import { getAvatarUrl } from "@/lib/media";
+import { getAvatarUrl, getInitialsFromNombreApellido } from "@/lib/media";
+import { ordenarPorRol } from "../../utils/rolOrder";
 
 interface NewChatModalProps {
   abierto: boolean;
@@ -59,17 +60,20 @@ export function NewChatModal({
 
   const mostrarAdmins = esAdminGlobal || tienePermisoAdmin;
 
-  // Filtramos admins si no tenemos permiso y excluimos al usuario actual
+  // Filtramos admins si no tenemos permiso, excluimos al usuario actual y
+  // ordenamos Admin > Supervisor > Empleado > Practicante.
   const usuariosDisponibles = useMemo(
     () =>
-      filtrados
-        .filter((u) => {
-          const rol = u.rol?.toUpperCase();
-          if (mostrarAdmins) return true;
-          if (rol === "ADMIN") return false;
-          return true;
-        })
-        .filter((u) => u.id !== userId),
+      ordenarPorRol(
+        filtrados
+          .filter((u) => {
+            const rol = u.rol?.toUpperCase();
+            if (mostrarAdmins) return true;
+            if (rol === "ADMIN") return false;
+            return true;
+          })
+          .filter((u) => u.id !== userId),
+      ),
     [filtrados, mostrarAdmins, userId],
   );
 
@@ -147,7 +151,7 @@ export function NewChatModal({
                     }`}
                   >
                     <div className="relative shrink-0">
-                      {u.url_foto_perfil ? (
+                      {u.url_foto_perfil && (
                         <img
                           src={getAvatarUrl(u.url_foto_perfil) ?? undefined}
                           alt=""
@@ -156,21 +160,23 @@ export function NewChatModal({
                               ? "ring-2 ring-[#004a99] dark:ring-blue-500 ring-offset-2 dark:ring-offset-[#0f172a]"
                               : "bg-gray-200 dark:bg-[#334155]"
                           }`}
-                          onError={(e) =>
-                            (e.currentTarget.style.display = "none")
-                          }
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            e.currentTarget.nextElementSibling?.classList.remove(
+                              "hidden",
+                            );
+                          }}
                         />
-                      ) : (
-                        <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
-                            isSelected
-                              ? "bg-[#004a99] text-white ring-2 ring-[#004a99] dark:ring-blue-500 ring-offset-2 dark:ring-offset-[#0f172a]"
-                              : "bg-gray-200 dark:bg-[#334155] text-gray-500 dark:text-gray-400"
-                          }`}
-                        >
-                          {u.nombres?.charAt(0)?.toUpperCase() || "?"}
-                        </div>
                       )}
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                          isSelected
+                            ? "bg-[#004a99] text-white ring-2 ring-[#004a99] dark:ring-blue-500 ring-offset-2 dark:ring-offset-[#0f172a]"
+                            : "bg-gray-200 dark:bg-[#334155] text-gray-500 dark:text-gray-400"
+                        } ${u.url_foto_perfil ? "hidden" : ""}`}
+                      >
+                        {getInitialsFromNombreApellido(u.nombres, u.apellidos)}
+                      </div>
                       {usuariosEnLinea.has(u.id) && (
                         <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-[#0f172a]" />
                       )}

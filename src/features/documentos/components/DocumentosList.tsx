@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Clock, Download, Eye, FileText, Loader2, Send, Trash2, UserCircle, UsersRound } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarUrl } from "@/lib/media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -122,6 +123,9 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                     <div className="min-w-55 space-y-2">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-9 w-9 border border-slate-200">
+                          {getAvatarUrl(doc.foto) && (
+                            <AvatarImage src={getAvatarUrl(doc.foto)!} alt={doc.supervisor} />
+                          )}
                           <AvatarFallback className="bg-[#004a99] text-[10px] font-black text-white">
                             {doc.supervisor.substring(0, 2).toUpperCase()}
                           </AvatarFallback>

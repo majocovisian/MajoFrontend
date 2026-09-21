@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { asistenciaService, type EstadoDiaResponse } from "../services/asistenciaService";
-import { getSocketAsistencia, getSocketBanos, getSocketEstadisticas } from "@/lib/socket";
+import { getSocketAsistencia, getSocketBanos, getSocketEstadisticas, getSocketHorarios } from "@/lib/socket";
 import type { TipoMarca } from "@/types/asistencia.types";
 
 export interface HorarioHoy {
@@ -38,6 +38,7 @@ export function useAsistencia(empleadoId: string | undefined) {
     const sAsis = getSocketAsistencia();
     const sBanos = getSocketBanos();
     const sEst = getSocketEstadisticas();
+    const sHorarios = getSocketHorarios();
     const handleChange = (data: any) => {
       const idEv = String(data?.id_empleado ?? data?.registro?.id_empleado ?? "");
       if (idEv && idEv !== String(empleadoId)) return;
@@ -53,15 +54,20 @@ export function useAsistencia(empleadoId: string | undefined) {
       if (idEv && idEv !== String(empleadoId)) return;
       cargarEstado(true);
     };
+    const handleHorarioActualizado = () => {
+      cargarEstado(true);
+    };
     sAsis?.on("asistencia:registro_actualizado", handleChange);
     sAsis?.on("asistencia:cambio", handleChange);
     sBanos?.on("bano:actualizado", handleBano);
     sEst?.on("estadisticas:registro", handleEdit);
+    sHorarios?.on("horarios:actualizado", handleHorarioActualizado);
     return () => {
       sAsis?.off("asistencia:registro_actualizado", handleChange);
       sAsis?.off("asistencia:cambio", handleChange);
       sBanos?.off("bano:actualizado", handleBano);
       sEst?.off("estadisticas:registro", handleEdit);
+      sHorarios?.off("horarios:actualizado", handleHorarioActualizado);
     };
   }, [empleadoId, cargarEstado]);
 

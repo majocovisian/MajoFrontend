@@ -27,31 +27,18 @@ export function usePracticante(activo: boolean) {
     if (activo) cargar();
   }, [activo, cargar]);
 
-  // ✅ Contador en vivo solo si hay sesión abierta o pausa activa
   useEffect(() => {
     const updateTimer = () => {
-      if (!fetchedAt || !estado) {
+      if (!fetchedAt || !estado?.sesionAbierta) {
         setExtraMin(0);
         return;
       }
-
-      let calculated = 0;
-      if (estado.sesionAbierta) {
-        calculated = Math.floor((Date.now() - fetchedAt) / 60_000);
-      } else if (estado.pausaActiva && estado.pausaInicio) {
-        const pausaStart = new Date(estado.pausaInicio).getTime();
-        calculated = Math.floor(
-          (Date.now() - Math.max(fetchedAt, pausaStart)) / 60_000,
-        );
-      }
-      setExtraMin(calculated);
+      setExtraMin(Math.floor((Date.now() - fetchedAt) / 60_000));
     };
 
     updateTimer();
 
-    const hasActivity =
-      estado?.sesionAbierta || (estado?.pausaActiva && estado.pausaInicio);
-    if (!hasActivity) return;
+    if (!estado?.sesionAbierta) return;
 
     const t = setInterval(updateTimer, 60_000);
     return () => clearInterval(t);

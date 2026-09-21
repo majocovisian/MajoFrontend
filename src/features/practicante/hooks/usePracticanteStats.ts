@@ -2,6 +2,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { practicanteService } from "../services/practicanteService";
+import { getSocketEstadisticas } from "@/lib/socket";
 
 export interface StatsPracticante {
   periodo: string;
@@ -15,7 +16,18 @@ export interface StatsPracticante {
     excesoBanoMin: number;
     horasDeMasMin: number;
   };
-  calendario: { fecha: string; estado: string; minutos: number }[];
+  calendario: {
+    fecha: string;
+    estado: string;
+    minutos: number;
+    entrada: string | null;
+    inicioBreak: string | null;
+    finBreak: string | null;
+    inicioAlmuerzo: string | null;
+    finAlmuerzo: string | null;
+    salida: string | null;
+    tiempoBanoSeg: number;
+  }[];
 }
 
 export function usePracticanteStats(activo: boolean) {
@@ -57,6 +69,16 @@ export function usePracticanteStats(activo: boolean) {
   // Recargar cuando cambia el periodo o se activa el componente
   useEffect(() => {
     cargar(periodo);
+  }, [activo, periodo, cargar]);
+
+  useEffect(() => {
+    if (!activo) return;
+    const s = getSocketEstadisticas();
+    const onCambio = () => cargar(periodo);
+    s?.on("estadistica:actualizada", onCambio);
+    return () => {
+      s?.off("estadistica:actualizada", onCambio);
+    };
   }, [activo, periodo, cargar]);
 
   const cambiarMes = (delta: number) =>

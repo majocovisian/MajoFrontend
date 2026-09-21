@@ -3,6 +3,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { chatService } from "../services/chat.service";
 import { useChatSocket } from "./useChatSocket";
+import {
+  getUsuariosEnLinea,
+  getUltimasConexiones,
+  subscribePresencia,
+} from "../services/chatSocket";
 import { useChatNotifications } from "./useChatNotifications";
 import { useSession } from "@/features/auth/hooks/useSession";
 import type {
@@ -31,6 +36,12 @@ export function useChat() {
   const [usuariosEnLinea, setUsuariosEnLinea] = useState<Set<number>>(
     new Set(),
   );
+  // idEmpleado -> ISO de su última conexión conocida (undefined = todavía
+  // no sabemos nada de él). Solo tiene sentido para usuarios que NO están
+  // en usuariosEnLinea.
+  const [ultimasConexiones, setUltimasConexiones] = useState<
+    Record<number, string | null>
+  >({});
 
   // Estado reactivo del permiso propio, independiente de localStorage.
   // Se actualiza al instante cuando llega el evento por socket.
@@ -276,6 +287,31 @@ export function useChat() {
     reproducirSonido();
   }, [reproducirSonido]);
 
+  // Te agregaron a un grupo (nuevo o existente): refrescamos la lista para
+  // que aparezca sin esperar a que llegue un mensaje o recargar la página.
+  const handleAgregadoAConversacion = useCallback(() => {
+    cargarConversaciones();
+  }, [cargarConversaciones]);
+
+  // La presencia (usuariosEnLinea / ultimasConexiones) vive en el socket
+  // singleton (services/chatSocket.ts), no en un listener montado solo
+  // mientras /chat está abierto: la conexión arranca desde el login
+  // (useChatPresence, en el layout) y el snapshot inicial puede llegar
+  // mucho antes de que este hook exista. Acá solo leemos ese estado ya
+  // acumulado y nos suscribimos a sus cambios.
+  useEffect(() => {
+    const sincronizar = () => {
+      setUsuariosEnLinea(new Set(getUsuariosEnLinea()));
+      setUltimasConexiones((prev) => {
+        const desdeSocket = getUltimasConexiones();
+        if (desdeSocket.size === 0) return prev;
+        return { ...prev, ...Object.fromEntries(desdeSocket) };
+      });
+    };
+    sincronizar(); // estado ya acumulado antes de este mount
+    return subscribePresencia(sincronizar);
+  }, []);
+
   const socket = useChatSocket({
     onNuevoMensaje: handleNuevoMensaje,
     onMensajeActualizado: handleMensajeActualizado,
@@ -286,7 +322,30 @@ export function useChat() {
     onConversacionEliminada: handleConversacionEliminada,
     onSonidoNotificacion: handleSonidoNotificacion,
     onPermisoAdminActualizado: handlePermisoAdminActualizado,
+    onAgregadoAConversacion: handleAgregadoAConversacion,
   });
+
+  // Semilla desde REST: mientras el snapshot del socket no llegue (o para
+  // usuarios que nunca se desconectaron/conectaron durante esta sesión del
+  // navegador), usamos el `otro_participante_ultimo_login` que ya calculó
+  // el backend con su propio fallback a ultimo_login. Nunca pisamos un
+  // valor que ya tengamos por socket (más reciente y confiable).
+  useEffect(() => {
+    setUltimasConexiones((prev) => {
+      let cambio = false;
+      const next = { ...prev };
+      conversaciones.forEach((c) => {
+        if (c.tipo !== "directo") return;
+        const otroId = c.participantes?.find((id) => id !== userId);
+        if (!otroId || otroId in next) return;
+        if (c.otro_participante_ultimo_login !== undefined) {
+          next[otroId] = c.otro_participante_ultimo_login;
+          cambio = true;
+        }
+      });
+      return cambio ? next : prev;
+    });
+  }, [conversaciones, userId]);
 
   const seleccionarConversacion = useCallback(
     async (conversacion: Conversacion) => {
@@ -396,6 +455,28 @@ export function useChat() {
     [conversacionActiva, socket],
   );
 
+  const reenviarMensaje = useCallback(
+    (mensaje: Mensaje, idsConversaciones: number[]) => {
+      const adjuntos = mensaje.adjuntos?.length
+        ? mensaje.adjuntos.map((a) => ({
+            nombre: a.nombre,
+            tipo: a.tipo,
+            url: a.url,
+            size: a.size ?? undefined,
+          }))
+        : undefined;
+
+      idsConversaciones.forEach((idConversacion) => {
+        socket.enviarMensaje({
+          id_conversacion: idConversacion,
+          texto: mensaje.texto?.trim() || undefined,
+          adjuntos,
+        });
+      });
+    },
+    [socket],
+  );
+
   const editarMensaje = useCallback(
     (idMensaje: number, texto: string) => {
       socket.actualizarMensaje({ id_mensaje: idMensaje, datos: { texto } });
@@ -440,10 +521,15 @@ export function useChat() {
         const conversacionCreada = await chatService.crearConversacion(dto);
         if (!conversacionCreada) return null;
 
-        await cargarConversaciones();
+        // ✅ cargarConversaciones() devuelve la lista recién traída - hay que
+        // usar ESE valor, no el estado `conversaciones` de este closure
+        // (que todavía tiene la lista vieja mientras el fetch estaba en
+        // curso). Si no, casi siempre caía al fallback de abajo con el
+        // objeto "crudo" que devuelve el backend al crear, al que le falta
+        // el campo `participantes` (#chat-participantes-undefined).
+        const listaActualizada = await cargarConversaciones();
         const idCreada = Number(conversacionCreada.id);
-        const listaActual = conversaciones;
-        let conversacionFinal = listaActual.find((c) => c.id === idCreada);
+        let conversacionFinal = listaActualizada.find((c) => c.id === idCreada);
 
         if (!conversacionFinal) {
           conversacionFinal = conversacionCreada as Conversacion;
@@ -459,7 +545,7 @@ export function useChat() {
         return null;
       }
     },
-    [cargarConversaciones, conversaciones, seleccionarConversacion],
+    [cargarConversaciones, seleccionarConversacion],
   );
 
   const eliminarConversacion = useCallback(
@@ -599,17 +685,21 @@ export function useChat() {
     async (idConversacion: number, participantes: number[]) => {
       try {
         await chatService.agregarMiembrosGrupo(idConversacion, participantes);
-        setConversaciones((prev) =>
-          prev.map((c) =>
-            c.id === idConversacion
-              ? {
-                  ...c,
-                  participantes: [
-                    ...new Set([...c.participantes, ...participantes]),
-                  ],
-                }
-              : c,
-          ),
+        const actualizarParticipantes = (c: Conversacion) =>
+          c.id === idConversacion
+            ? {
+                ...c,
+                participantes: [
+                  ...new Set([...c.participantes, ...participantes]),
+                ],
+              }
+            : c;
+        setConversaciones((prev) => prev.map(actualizarParticipantes));
+        // ✅ El modal de configuración del grupo lee de conversacionActiva,
+        // no de la lista - sin esto el miembro agregado no aparecía hasta
+        // cerrar y volver a abrir la conversación (#chat-agregar-miembros).
+        setConversacionActiva((prev) =>
+          prev ? actualizarParticipantes(prev) : prev,
         );
       } catch (error) {
         console.error("Error agregando miembros al grupo:", error);
@@ -623,18 +713,45 @@ export function useChat() {
     async (idConversacion: number, idMiembro: number) => {
       try {
         await chatService.expulsarMiembroGrupo(idConversacion, idMiembro);
-        setConversaciones((prev) =>
-          prev.map((c) =>
-            c.id === idConversacion
-              ? {
-                  ...c,
-                  participantes: c.participantes.filter((p) => p !== idMiembro),
-                }
-              : c,
-          ),
+        const quitarParticipante = (c: Conversacion) =>
+          c.id === idConversacion
+            ? {
+                ...c,
+                participantes: c.participantes.filter((p) => p !== idMiembro),
+              }
+            : c;
+        setConversaciones((prev) => prev.map(quitarParticipante));
+        setConversacionActiva((prev) =>
+          prev ? quitarParticipante(prev) : prev,
         );
       } catch (error) {
         console.error("Error expulsando miembro del grupo:", error);
+        throw error;
+      }
+    },
+    [],
+  );
+
+  const otorgarAdminGrupo = useCallback(
+    async (idConversacion: number, idMiembro: number, otorgar: boolean) => {
+      try {
+        await chatService.otorgarAdminGrupo(idConversacion, idMiembro, otorgar);
+        const actualizarAdmins = (c: Conversacion) => {
+          if (c.id !== idConversacion) return c;
+          const admins = c.admins_grupo ?? [];
+          return {
+            ...c,
+            admins_grupo: otorgar
+              ? [...new Set([...admins, idMiembro])]
+              : admins.filter((id) => id !== idMiembro),
+          };
+        };
+        setConversaciones((prev) => prev.map(actualizarAdmins));
+        setConversacionActiva((prev) =>
+          prev ? actualizarAdmins(prev) : prev,
+        );
+      } catch (error) {
+        console.error("Error cambiando permisos de admin del grupo:", error);
         throw error;
       }
     },
@@ -655,6 +772,25 @@ export function useChat() {
     }
   }, []);
 
+  const eliminarGrupoDefinitivamente = useCallback(
+    async (idConversacion: number) => {
+      try {
+        await chatService.eliminarGrupoDefinitivamente(idConversacion);
+        setConversaciones((prev) =>
+          prev.filter((c) => c.id !== idConversacion),
+        );
+        setConversacionActiva((prev) =>
+          prev && prev.id === idConversacion ? null : prev,
+        );
+        setMensajes((prev) => (prev.length > 0 ? [] : prev));
+      } catch (error) {
+        console.error("Error eliminando el grupo:", error);
+        throw error;
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     cargarConversaciones();
     verificarAdmin();
@@ -671,10 +807,12 @@ export function useChat() {
     tienePermisoAdmin: permisoChatAdminLocal,
     usuariosEscribiendo,
     usuariosEnLinea,
+    ultimasConexiones,
     userId,
     seleccionarConversacion,
     cargarMasMensajes,
     enviarMensaje,
+    reenviarMensaje,
     editarMensaje,
     borrarMensaje,
     fijarMensaje,
@@ -690,5 +828,7 @@ export function useChat() {
     agregarMiembrosGrupo,
     expulsarMiembroGrupo,
     salirDelGrupo,
+    eliminarGrupoDefinitivamente,
+    otorgarAdminGrupo,
   };
 }

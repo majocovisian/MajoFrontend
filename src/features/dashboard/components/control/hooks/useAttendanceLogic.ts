@@ -292,7 +292,8 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     return () => clearTimeout(to);
   }, [ventanaEntradaOk, horaHabilitada, registroActual?.entrada]);
 
-  const puedeMarcarEntrada = !registroActual?.entrada && ventanaEntradaOk;
+  const puedeMarcarEntrada =
+    !registroActual?.entrada && ventanaEntradaOk && horarioHoy?.es_laborable !== false;
   const puedeMarcarSalida = !!registroActual?.entrada && !registroActual?.salida;
   const puedeIniciarBreak =
     !!registroActual?.entrada && !registroActual?.salida && !registroActual.inicio_break;

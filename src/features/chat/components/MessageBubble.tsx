@@ -372,7 +372,13 @@ export function MessageBubble({
                         {infoDoc.icon}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                        <p
+                          className={`text-sm font-semibold truncate ${
+                            esPropio
+                              ? "text-white"
+                              : "text-gray-900 dark:text-gray-100"
+                          }`}
+                        >
                           {adj.nombre}
                         </p>
                         <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">

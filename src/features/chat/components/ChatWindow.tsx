@@ -239,15 +239,6 @@ export function ChatWindow({
     [procesarArchivos],
   );
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      if (e.dataTransfer.files.length > 0)
-        procesarArchivos(e.dataTransfer.files);
-    },
-    [procesarArchivos],
-  );
-
   const handleAgregarAdjuntos = useCallback((nuevos: AdjuntoPendiente[]) => {
     if (nuevos.length === 0) return;
     setPreviewState((prev) => ({
@@ -485,8 +476,6 @@ export function ChatWindow({
         <div
           ref={contenedorRef}
           onPaste={handlePaste}
-          onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
           className="custom-scrollbar relative flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
         >
           {cargandoMensajes && (

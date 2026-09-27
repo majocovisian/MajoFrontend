@@ -191,19 +191,19 @@ export function SupervisorEquipos() {
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-4 bg-transparent p-4 font-inter duration-500 md:p-8">
       {/* HEADER */}
-      <header className="flex flex-col gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm">
-            <UsersRound size={22} strokeWidth={2.5} />
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-w-0 items-center gap-4 text-left">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <UsersRound size={22} />
           </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Gestión operativa
             </p>
-            <h1 className="text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Mi Equipo: {nombreMostrar}
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               Supervisor {currentUser?.nombre || "Sin Asignar"} ·{" "}
               {totalIntegrantes} integrantes
             </p>
@@ -217,7 +217,7 @@ export function SupervisorEquipos() {
           <div className="text-right">
             <p
               suppressHydrationWarning
-              className="text-2xl font-black leading-none tabular-nums text-[#004a99] md:text-3xl"
+              className="text-2xl font-black leading-none tabular-nums text-[#004a99] md:text-3xl dark:text-white"
             >
               {formattedTime}
             </p>

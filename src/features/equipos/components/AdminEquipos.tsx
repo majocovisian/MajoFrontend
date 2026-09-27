@@ -223,13 +223,13 @@ export function AdminEquipos({ canManage = true }: Props) {
             <UsersRound size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Gestión operativa
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Gestión de Equipos
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               {canManage
                 ? "Vista admin · todos los equipos y supervisores"
                 : "Vista supervisor · lectura de equipos"}
@@ -239,7 +239,7 @@ export function AdminEquipos({ canManage = true }: Props) {
         <div className="text-right">
           <p
             suppressHydrationWarning
-            className="text-2xl font-black leading-none tabular-nums text-[#004a99] md:text-3xl"
+            className="text-2xl font-black leading-none tabular-nums text-[#004a99] md:text-3xl dark:text-white"
           >
             {formattedTime}
           </p>

@@ -267,20 +267,21 @@ export function FeriadosTab() {
               const key = c.format("YYYY-MM-DD");
               const fer = porDia.get(key);
               const enMes = c.month() === mesRef.month();
+              const grupoDelDia = fer
+                ? grupos.find((x) =>
+                    x.items.some((it) => String(it.id) === String(fer.id)),
+                  )
+                : undefined;
               return (
                 <div
                   key={i}
                   onClick={() => {
-                    if (!fer) return;
-                    const g = grupos.find((x) =>
-                      x.items.some((it) => String(it.id) === String(fer.id)),
-                    );
-                    if (g) abrirEditar(g);
+                    if (grupoDelDia) abrirEditar(grupoDelDia);
                   }}
                   title={
                     fer ? `${fer.nombre} (${tipoTexto(fer.tipo)})` : undefined
                   }
-                  className={`min-h-16 border-b border-r border-slate-100 p-1.5 dark:border-slate-800 ${
+                  className={`group relative min-h-16 border-b border-r border-slate-100 p-1.5 dark:border-slate-800 ${
                     enMes
                       ? "bg-white dark:bg-slate-900"
                       : "bg-slate-50 opacity-50 dark:bg-slate-800"
@@ -296,6 +297,22 @@ export function FeriadosTab() {
                       {fer.es_medio_dia ? "½ " : ""}
                       {fer.nombre}
                     </span>
+                  )}
+                  {/* ✅ Borrar directamente desde la celda (antes solo se podía editar
+                      aquí; borrar solo era posible desde la lista de "Próximos",
+                      que no incluye feriados/no laborables pasados o más allá de los 8 próximos). */}
+                  {grupoDelDia && (
+                    <button
+                      type="button"
+                      title="Eliminar"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pedirEliminar(grupoDelDia);
+                      }}
+                      className="absolute right-1 top-1 rounded-full bg-white p-1 text-red-500 opacity-0 shadow-sm ring-1 ring-slate-200 transition-opacity group-hover:opacity-100 hover:bg-red-50 dark:bg-slate-800 dark:text-red-400 dark:ring-slate-700 dark:hover:bg-red-900/20"
+                    >
+                      <Trash2 size={11} />
+                    </button>
                   )}
                 </div>
               );

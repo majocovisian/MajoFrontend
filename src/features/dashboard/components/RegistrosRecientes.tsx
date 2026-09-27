@@ -17,15 +17,15 @@ function getEstadoStyles(estado: string) {
   switch (estado) {
     case "Puntual":
     case "ASISTIÓ":
-      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20";
+      return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20";
     case "Tardanza":
-      return "bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20";
+      return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 hover:bg-amber-500/20";
     case "EN CURSO":
-      return "bg-sky-500/10 text-sky-400 border-sky-500/20 hover:bg-sky-500/20 animate-pulse";
+      return "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20 hover:bg-sky-500/20 animate-pulse";
     case "AUSENCIA":
-      return "bg-rose-500/10 text-rose-400 border-rose-500/20";
+      return "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20";
     default:
-      return "bg-slate-500/10 text-slate-400 border-slate-500/20";
+      return "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20";
   }
 }
 

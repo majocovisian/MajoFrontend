@@ -160,7 +160,7 @@ export function TareaCreateModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="!w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(600px,calc(100vw-2rem))]">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-white">
             {isEditMode ? <Edit3 size={20} /> : <ClipboardPlus size={20} />}
             {isEditMode ? "Editar tarea" : "Nueva tarea"}
           </DialogTitle>

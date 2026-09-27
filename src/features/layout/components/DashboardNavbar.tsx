@@ -43,24 +43,24 @@ export function DashboardNavbar() {
   return (
     <nav
       className={cn(
-        "fixed right-0 top-0 z-40 flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#004a99] px-3 text-white shadow-lg shadow-slate-950/10 font-inter transition-none md:px-5 dark:bg-[#001a2e]",
+        "fixed right-0 top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-sidebar px-3 text-slate-900 shadow-lg shadow-slate-950/5 font-inter transition-none md:px-5 dark:border-slate-700 dark:text-white",
         isCollapsed
           ? "md:w-[calc(100%-var(--sidebar-width-icon))] md:transition-all"
           : "md:w-[calc(100%-var(--sidebar-width))] md:transition-all",
       )}
     >
       <div className="flex min-w-0 items-center gap-2 md:gap-3">
-        <SidebarTrigger className="h-9 w-9 rounded-md border border-white/10 bg-white/10 text-white shadow-inner hover:bg-white/15 dark:hover:bg-white/20" />
+        <SidebarTrigger className="h-9 w-9 rounded-md border border-slate-200 bg-slate-100 text-slate-700 shadow-inner hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700" />
 
         <div className="hidden min-w-0 items-center gap-3 md:flex">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/10 shadow-inner">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-100 text-[#004a99] shadow-inner dark:border-slate-700 dark:bg-slate-800 dark:text-white">
             <Building2 size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-[0.22em] text-blue-100/75">
+            <p className="text-[9px] font-black uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
               Panel operativo
             </p>
-            <p className="mt-0.5 truncate text-sm font-black uppercase text-white">
+            <p className="mt-0.5 truncate text-sm font-black uppercase text-slate-900 dark:text-white">
               {currentItem?.label ?? "Majo Covisian Group"}
             </p>
           </div>
@@ -72,25 +72,25 @@ export function DashboardNavbar() {
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="relative hidden h-8 w-14 items-center rounded-full border border-white/10 bg-blue-950/35 p-1 shadow-inner transition-colors sm:flex dark:bg-slate-800"
+          className="relative hidden h-8 w-14 items-center rounded-full border border-slate-200 bg-slate-100 p-1 shadow-inner transition-colors sm:flex dark:border-slate-700 dark:bg-slate-800"
           aria-label="Cambiar tema"
           title="Cambiar tema"
         >
-          <div className="flex w-full justify-between px-1.5 text-blue-200 dark:text-slate-400">
+          <div className="flex w-full justify-between px-1.5 text-slate-400 dark:text-white">
             <Sun size={12} />
             <Moon size={12} />
           </div>
 
           {!mounted ? (
             // Este placeholder se renderiza en el servidor Y en el primer pintado del cliente (coinciden = sin error)
-            <div className="absolute flex h-5 w-5 items-center justify-center rounded-full bg-white/50 text-blue-600 shadow-md transition-transform duration-300 translate-x-0">
+            <div className="absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-transform duration-300 translate-x-0 dark:bg-slate-900 dark:text-white">
               <Sun size={12} className="opacity-50" />
             </div>
           ) : (
             // Una vez montado, se muestra el estado real del tema
             <div
               className={cn(
-                "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600 shadow-md transition-transform duration-300",
+                "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-transform duration-300 dark:bg-slate-900 dark:text-white",
                 isLight ? "translate-x-0" : "translate-x-7",
               )}
             >
@@ -99,32 +99,32 @@ export function DashboardNavbar() {
           )}
         </button>
 
-        <div className="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 p-1 shadow-inner">
+        <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-1 shadow-inner dark:border-slate-700 dark:bg-slate-800">
           <Link
             href="/noticias"
-            className="relative flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 hover:text-blue-100"
+            className="relative flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#004a99] dark:text-white dark:hover:bg-slate-700 dark:hover:text-blue-200"
             title="Noticias"
             aria-label="Noticias"
           >
             <Newspaper size={18} />
-          </Link> 
+          </Link>
 
           <DashboardNotificationsPopover />
         </div>
 
-        <div className="flex min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/10 px-2 py-1 shadow-inner">
+        <div className="flex min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-100 px-2 py-1 shadow-inner dark:border-slate-700 dark:bg-slate-800">
           {safeUser ? (
             <>
               <div className="hidden min-w-0 flex-col items-end lg:flex">
-                <span className="flex max-w-36 items-center gap-1 truncate text-xs font-black uppercase leading-none text-white">
-                  <ShieldCheck size={13} className="shrink-0 text-blue-100" />
+                <span className="flex max-w-36 items-center gap-1 truncate text-xs font-black uppercase leading-none text-slate-900 dark:text-white">
+                  <ShieldCheck size={13} className="shrink-0 text-[#004a99] dark:text-white" />
                   {safeUser.roleLabel}
                 </span>
-                <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-blue-100/85 dark:text-slate-300">
+                <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   {safeUser.shortName}
                 </span>
               </div>
-              <Avatar className="h-9 w-9 border-2 border-blue-300/40 shadow-md dark:border-slate-600">
+              <Avatar className="h-9 w-9 border-2 border-slate-200 shadow-md dark:border-slate-600">
                 <AvatarImage src={safeUser.avatarUrl} alt={safeUser.name} />
                 <AvatarFallback className="bg-[#004a99] text-[10px] font-bold text-white">
                   {safeUser.initials}
@@ -134,10 +134,10 @@ export function DashboardNavbar() {
           ) : (
             <>
               <div className="hidden min-w-0 flex-col items-end gap-1.5 lg:flex">
-                <div className="h-3 w-20 animate-pulse rounded bg-white/20" />
-                <div className="h-2 w-24 animate-pulse rounded bg-white/20" />
+                <div className="h-3 w-20 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-2 w-24 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
               </div>
-              <div className="h-9 w-9 animate-pulse rounded-full bg-white/20" />
+              <div className="h-9 w-9 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
             </>
           )}
         </div>

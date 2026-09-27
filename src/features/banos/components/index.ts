@@ -2,4 +2,4 @@ export { BanoCard } from "./BanoCard";
 export { BanosContainer } from "./BanosContainer";
 export { CrearBanoModal } from "./CrearBanoModal";
 export { BanosModal } from "./BanosModal";
-export { HistorialBanoHoy } from "./HistorialBanoHoy";
+export { HistorialBanoModal } from "./HistorialBanoModal";

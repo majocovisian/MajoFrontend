@@ -53,7 +53,7 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                             placeholder="Buscar por texto o autor..."
                             value={filtro}
                             onChange={(e) => setFiltro(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#004a99]"
+                            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0061bd]"
                         />
                     </div>
                 </div>
@@ -75,10 +75,10 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                                             <Badge
                                                 variant="outline"
                                                 className={`text-[9px] font-black uppercase ${chiste.estado === "aprobado"
-                                                    ? "border-green-300 text-green-700"
+                                                    ? "border-green-300 text-green-700 dark:border-green-800 dark:text-green-400"
                                                     : chiste.estado === "pendiente"
-                                                        ? "border-amber-300 text-amber-700"
-                                                        : "border-red-300 text-red-700"
+                                                        ? "border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400"
+                                                        : "border-red-300 text-red-700 dark:border-red-800 dark:text-red-400"
                                                     }`}
                                             >
                                                 {chiste.estado}
@@ -90,7 +90,7 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                                         onClick={() => onDelete(chiste.id)}
                                         variant="ghost"
                                         size="icon"
-                                        className="h-10 w-10 text-red-600 hover:bg-red-50 rounded-xl"
+                                        className="h-10 w-10 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl"
                                     >
                                         <Trash2 size={18} />
                                     </Button>

@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,6 @@ import { getAvatarUrl, getInitials } from "@/lib/media";
 import type {
   DiaCalendarioMensual,
   MetricasCalendarioMensual,
-  ActividadRecienteItem,
 } from "@/features/asistencia/services/asistenciaService";
 
 interface EmpleadoLibretaModalProps {
@@ -16,7 +16,6 @@ interface EmpleadoLibretaModalProps {
   onClose: (val: boolean) => void;
   dias: DiaCalendarioMensual[];
   metricas: MetricasCalendarioMensual | null;
-  actividadReciente: ActividadRecienteItem[];
   loading: boolean;
   anio: number;
   mes: number;
@@ -51,12 +50,19 @@ const ESTADO_LABEL: Record<string, string> = {
   feriado: "Feriado",
   jornada_parcial: "Media jornada",
   no_laborable: "Descanso",
-  none: "",
+  none: "Futuro",
 };
+
+const DIAS_SEMANA_CORTO = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+
+// ✅ Todas las horas de "Gestión de empleados" se muestran en hora de Perú,
+// sin importar la zona horaria del navegador/sistema del usuario.
+const PERU_TZ = "America/Lima";
 
 const fmtHora = (iso: string | null) => {
   if (!iso) return "--:--";
   return new Date(iso).toLocaleTimeString("es-PE", {
+    timeZone: PERU_TZ,
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -65,18 +71,26 @@ const fmtHora = (iso: string | null) => {
 
 const fmtFecha = (iso: string) => {
   const d = new Date(iso);
-  return d.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("es-PE", {
+    timeZone: PERU_TZ,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
-const esHoy = (iso: string) => {
+// `fecha` llega como medianoche UTC que ya representa el día calendario de Perú
+// (ver `soloFecha`/`ahoraPeru` en el backend), por eso se compara por componentes UTC
+// contra el día de HOY calculado también en hora de Perú (nunca la hora local del navegador).
+const peruDateKey = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: PERU_TZ }).format(d);
+
+const fechaKeyUTC = (iso: string) => {
   const d = new Date(iso);
-  const hoy = new Date();
-  return (
-    d.getUTCFullYear() === hoy.getFullYear() &&
-    d.getUTCMonth() === hoy.getMonth() &&
-    d.getUTCDate() === hoy.getDate()
-  );
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 };
+
+const esHoy = (iso: string) => fechaKeyUTC(iso) === peruDateKey(new Date());
 
 function calcularHoras(entrada: string | null, salida: string | null, esActivo: boolean): string {
   if (!entrada) return "--";
@@ -107,22 +121,58 @@ export function EmpleadoLibretaModal({
   onClose,
   dias,
   metricas,
-  actividadReciente,
   loading,
   anio,
   mes,
   onPrevMonth,
   onNextMonth,
 }: EmpleadoLibretaModalProps) {
+  // ✅ Padding de celdas vacías al inicio/fin del grid según el día de semana del
+  // 1° y el último día del mes, para que cada fila de 7 sea siempre LUN→DOM real
+  // (dias[].diaSemana ya viene 1=lunes..7=domingo desde el backend).
+  const celdas = React.useMemo(() => {
+    const leadingBlanks = dias.length > 0 ? dias[0].diaSemana - 1 : 0;
+    const arr: (DiaCalendarioMensual | null)[] = [
+      ...Array.from({ length: leadingBlanks }, () => null),
+      ...dias,
+    ];
+    while (arr.length % 7 !== 0) arr.push(null);
+    return arr;
+  }, [dias]);
+
+  // ✅ Paginación por semana calendario real (lunes a domingo): se parte el grid
+  // ya alineado en bloques de 7, así cada página son los mismos 7 días que se ven
+  // arriba en el calendario (antes se paginaba una lista filtrada de "actividad",
+  // lo que mezclaba días de semanas distintas cuando había fines de semana/feriados
+  // sin marca en medio).
+  const semanas = React.useMemo(() => {
+    const paginas: (DiaCalendarioMensual | null)[][] = [];
+    for (let i = 0; i < celdas.length; i += 7) {
+      paginas.push(celdas.slice(i, i + 7));
+    }
+    return paginas;
+  }, [celdas]);
+
+  const [paginaActual, setPaginaActual] = React.useState(0);
+
+  // Al cambiar de empleado o de mes se recalculan las semanas: si el mes mostrado
+  // es el actual, abrir en la semana que contiene HOY (hora de Perú); si no,
+  // mostrar la última semana con días reales del mes.
+  React.useEffect(() => {
+    const idxHoy = semanas.findIndex((semana) =>
+      semana.some((d) => d && esHoy(d.fecha)),
+    );
+    setPaginaActual(idxHoy >= 0 ? idxHoy : Math.max(0, semanas.length - 1));
+  }, [semanas]);
+
   if (!employee) return null;
 
-  // ✅ Padding de celdas vacías al inicio del grid según el día de semana del 1° del mes
-  const leadingBlanks = dias.length > 0 ? dias[0].diaSemana - 1 : 0;
-  const celdas: (DiaCalendarioMensual | null)[] = [
-    ...Array.from({ length: leadingBlanks }, () => null),
-    ...dias,
-  ];
-  while (celdas.length % 7 !== 0) celdas.push(null);
+  const totalPaginas = Math.max(1, semanas.length);
+  const diasSemanaActual = (semanas[paginaActual] ?? []).filter(
+    (d): d is DiaCalendarioMensual => d !== null,
+  );
+  const puedeAnterior = paginaActual > 0;
+  const puedeSiguiente = paginaActual < totalPaginas - 1;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -266,14 +316,51 @@ export function EmpleadoLibretaModal({
               <div className="px-6 pb-6">
                 <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    REGISTRO DE ACTIVIDAD RECIENTE
+                    REGISTRO DE ACTIVIDAD · SEMANA LUN-DOM
                   </div>
+                  {semanas.length > 0 && (
+                    <div className="flex items-center gap-3 normal-case tracking-normal">
+                      <button
+                        type="button"
+                        aria-label="Semana anterior"
+                        title="Semana anterior"
+                        onClick={() => setPaginaActual((p) => Math.max(0, p - 1))}
+                        disabled={!puedeAnterior}
+                        className="text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                        Semana {paginaActual + 1} de {totalPaginas}
+                        {diasSemanaActual.length > 0 && (
+                          <>
+                            {" · "}
+                            {fmtFecha(diasSemanaActual[0].fecha)}
+                            {diasSemanaActual.length > 1
+                              ? ` – ${fmtFecha(diasSemanaActual[diasSemanaActual.length - 1].fecha)}`
+                              : ""}
+                          </>
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Semana siguiente"
+                        title="Semana siguiente"
+                        onClick={() => setPaginaActual((p) => Math.min(totalPaginas - 1, p + 1))}
+                        disabled={!puedeSiguiente}
+                        className="text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </h3>
 
                 <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 dark:bg-white/5 border-b border-slate-100 dark:border-white/10">
                       <tr>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">DÍA</th>
                         <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">FECHA</th>
                         <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ESTADO</th>
                         <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ENTRADA</th>
@@ -282,15 +369,18 @@ export function EmpleadoLibretaModal({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                      {actividadReciente.length === 0 ? (
+                      {diasSemanaActual.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="px-4 py-8 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
-                            Sin actividad registrada este mes
+                          <td colSpan={6} className="px-4 py-8 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
+                            Sin días de esta semana en el mes seleccionado
                           </td>
                         </tr>
                       ) : (
-                        actividadReciente.map((r) => (
+                        diasSemanaActual.map((r) => (
                           <tr key={r.fecha} className="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                            <td className="px-4 py-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">
+                              {DIAS_SEMANA_CORTO[r.diaSemana - 1]}
+                            </td>
                             <td className="px-4 py-3">
                               <p className="text-sm font-bold text-slate-900 dark:text-white">{fmtFecha(r.fecha)}</p>
                               {esHoy(r.fecha) && (
@@ -298,13 +388,7 @@ export function EmpleadoLibretaModal({
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <Badge className={`font-black px-2 py-0.5 text-[9px] uppercase shadow-none border-none ${COLOR_STYLES[
-                                r.estado === "puntual" ? "verde" :
-                                r.estado === "tardanza" ? "amarillo" :
-                                r.estado === "falta" ? "rojo" :
-                                r.estado === "justificado" ? "morado" :
-                                r.estado === "justificado_pendiente" ? "azul_claro" : "gris"
-                              ]}`}>
+                              <Badge className={`font-black px-2 py-0.5 text-[9px] uppercase shadow-none border-none ${COLOR_STYLES[r.color] ?? COLOR_STYLES.gris}`}>
                                 {ESTADO_LABEL[r.estado] ?? r.estado}
                               </Badge>
                             </td>

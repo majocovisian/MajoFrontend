@@ -368,9 +368,9 @@ export function PerfilContainer() {
       <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarFile} />
 
       <div className="relative z-10 space-y-6 flex flex-col w-full pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background px-6 py-5 shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-background px-5 py-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
               <UserCircle size={24} />
             </div>
             <div className="min-w-0">

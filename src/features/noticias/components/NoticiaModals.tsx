@@ -18,7 +18,7 @@ interface BasesModalProps {
 export function BasesModal({ onClose, banner }: BasesModalProps) {
   return (
     <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-[#111827]">
+      <div className="w-full max-w-2xl overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-slate-900">
         <div className="relative bg-[#004a99] p-7 text-left text-white">
           <button title="Cerrar modal" onClick={onClose} className="absolute right-5 top-5 rounded-full bg-white/10 p-2 hover:bg-white/20">
             <X size={20} />
@@ -147,7 +147,7 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 backdrop-blur-md">
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-[#111827]">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[34px] bg-white shadow-2xl dark:bg-slate-900">
         <ModalHeader
           title={noticia ? "Editar Anuncio" : "Crear nuevo Anuncio"}
           subtitle="Define prioridad, fecha de vencimiento e imagen"
@@ -205,7 +205,7 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
           </label>
         </div>
-        <div className="flex items-center justify-end gap-3 border-t bg-white p-5 dark:border-slate-700 dark:bg-[#111827]">
+        <div className="flex items-center justify-end gap-3 border-t bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <Button onClick={onClose} variant="outline" className="h-11 rounded-2xl px-7 text-xs font-black uppercase">
             Cancelar
           </Button>
@@ -223,7 +223,7 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
 // ==========================================
 function ModalHeader({ title, subtitle, onClose }: { title: string; subtitle: string; onClose: () => void }) {
   return (
-    <div className="flex items-center justify-between bg-slate-900 p-7 text-left text-white dark:bg-[#0b1220]">
+    <div className="flex items-center justify-between bg-slate-900 p-7 text-left text-white dark:bg-slate-950">
       <div>
         <h2 className="text-2xl font-black uppercase tracking-tighter">{title}</h2>
         <p className="mt-1 text-[10px] font-bold uppercase text-slate-400">{subtitle}</p>
@@ -251,7 +251,7 @@ function NativeSelect({ value, onChange, children }: { value: string; onChange: 
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none ring-offset-white focus:ring-2 focus:ring-[#004a99] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+      className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none ring-offset-white focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
     >
       {children}
     </select>

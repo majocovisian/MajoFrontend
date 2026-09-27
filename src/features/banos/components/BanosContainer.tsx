@@ -4,7 +4,7 @@ import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
 import { BanosModal } from "./BanosModal";
-import { HistorialBanoHoy } from "./HistorialBanoHoy";
+import { HistorialBanoModal } from "./HistorialBanoModal";
 import { useBanos } from "../hooks/useBanos";
 import { useHistorialBanoHoy } from "../hooks/useHistorialBanoHoy";
 import { banosService } from "../services/banosService";
@@ -22,7 +22,11 @@ export function BanosContainer() {
   const [banosModalOpen, setBanosModalOpen] = React.useState(false);
 
   const esAdmin = role === "admin";
-  const { historial, loading: historialLoading } = useHistorialBanoHoy(esAdmin);
+  const esSupervisor = role === "supervisor";
+  const puedeVerHistorial = esAdmin || esSupervisor;
+  const { historial, loading: historialLoading } = useHistorialBanoHoy(
+    puedeVerHistorial,
+  );
 
   const handleOcupar = async (banoId: string) => {
     if (!user?.id) {
@@ -185,6 +189,12 @@ export function BanosContainer() {
             </button>
           )}
           {role === "admin" && <CrearBanoModal onCrear={handleCrear} />}
+          {puedeVerHistorial && (
+            <HistorialBanoModal
+              historial={historial}
+              loading={historialLoading}
+            />
+          )}
           <div className="text-right">
             <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
               {formattedTime}
@@ -289,10 +299,6 @@ export function BanosContainer() {
               : "Contacta con administración para agregar baños"}
           </p>
         </div>
-      )}
-
-      {esAdmin && (
-        <HistorialBanoHoy historial={historial} loading={historialLoading} />
       )}
 
       {esAdmin && (

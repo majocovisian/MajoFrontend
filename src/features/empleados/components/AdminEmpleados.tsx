@@ -25,7 +25,6 @@ import { asistenciaService } from "@/features/asistencia/services/asistenciaServ
 import type {
   DiaCalendarioMensual,
   MetricasCalendarioMensual,
-  ActividadRecienteItem,
 } from "@/features/asistencia/services/asistenciaService";
 import {
   EMPLEADO_TIPOS,
@@ -109,16 +108,12 @@ export function AdminEmpleados() {
   const [libretaDias, setLibretaDias] = React.useState<DiaCalendarioMensual[]>([]);
   const [libretaMetricas, setLibretaMetricas] =
     React.useState<MetricasCalendarioMensual | null>(null);
-  const [libretaActividad, setLibretaActividad] = React.useState<
-    ActividadRecienteItem[]
-  >([]);
   const [libretaLoading, setLibretaLoading] = React.useState(false);
 
   React.useEffect(() => {
     if (!selectedBookEmployee) {
       setLibretaDias([]);
       setLibretaMetricas(null);
-      setLibretaActividad([]);
       return;
     }
 
@@ -134,14 +129,12 @@ export function AdminEmpleados() {
         if (!activo) return;
         setLibretaDias(data.dias);
         setLibretaMetricas(data.metricas);
-        setLibretaActividad(data.actividadReciente);
       })
       .catch((error) => {
         if (activo) {
           console.error("Error cargando calendario mensual del empleado:", error);
           setLibretaDias([]);
           setLibretaMetricas(null);
-          setLibretaActividad([]);
         }
       })
       .finally(() => {
@@ -377,7 +370,6 @@ export function AdminEmpleados() {
         onClose={setIsBookModalOpen}
         dias={libretaDias}
         metricas={libretaMetricas}
-        actividadReciente={libretaActividad}
         loading={libretaLoading}
         anio={libretaMes.anio}
         mes={libretaMes.mes}

@@ -42,13 +42,13 @@ export function SeccionChistes({
                 </h3>
                 <div className="flex items-center gap-2">
                     {isAdmin && pendingJokes.length > 0 && (
-                        <Button onClick={onOpenSolicitudes} variant="outline" className="h-9 rounded-xl border-amber-300 text-amber-700 hover:bg-amber-50 text-xs font-black uppercase relative">
+                        <Button onClick={onOpenSolicitudes} variant="outline" className="h-9 rounded-xl border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-xs font-black uppercase relative">
                             <Clock size={14} className="mr-1.5" /> Solicitudes
                             <span className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">{pendingJokes.length}</span>
                         </Button>
                     )}
                     {isAdmin && (
-                        <Button onClick={onOpenGestion} variant="outline" className="h-9 rounded-xl border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-black uppercase">
+                        <Button onClick={onOpenGestion} variant="outline" className="h-9 rounded-xl border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-black uppercase">
                             <Settings size={14} className="mr-1.5" /> Gestionar
                         </Button>
                     )}

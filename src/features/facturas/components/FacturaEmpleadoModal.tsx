@@ -73,14 +73,14 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-hidden"
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-hidden"
         style={{
           width: "min(780px, calc(100vw - 2rem))",
           maxWidth: "min(780px, calc(100vw - 2rem))",
         }}
       >
-        <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
-          <DialogTitle className="text-xl font-black text-sky-600 dark:text-[#00e5ff] flex items-center gap-2">
+        <DialogHeader className="border-b border-slate-100 dark:border-slate-700 pb-4">
+          <DialogTitle className="text-xl font-black text-[#004a99] dark:text-[#5C9DFF] flex items-center gap-2">
             <ReceiptText size={24} /> Mi Factura de Pago
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -92,15 +92,15 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-sky-500" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#004a99]" />
             <p className="text-xs font-bold text-slate-400">Cargando...</p>
           </div>
         ) : url ? (
           <div className="my-4 w-full max-w-full space-y-3">
             {/* Chip del archivo: trunca sin desbordar */}
-            <div className="flex w-full max-w-full items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-[#243049] bg-slate-50 dark:bg-[#0b0f19] px-4 py-3">
+            <div className="flex w-full max-w-full items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3">
               <div className="flex min-w-0 flex-1 items-center gap-2">
-                <FileText size={16} className="shrink-0 text-sky-500" />
+                <FileText size={16} className="shrink-0 text-[#004a99] dark:text-[#5C9DFF]" />
                 <p className="truncate text-xs font-bold">
                   {factura?.fileName}
                 </p>
@@ -114,12 +114,12 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
             <iframe
               src={url}
               title={`Factura ${factura?.periodo}`}
-              className="h-[60vh] w-full max-w-full rounded-md border border-slate-200 dark:border-[#243049] bg-slate-100"
+              className="h-[60vh] w-full max-w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
             />
 
             <Button
               asChild
-              className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-black uppercase text-white hover:from-sky-400 hover:to-indigo-500"
+              className="h-10 w-full rounded-full bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
             >
               <a href={url} download={factura?.fileName}>
                 <Download className="mr-2 h-4 w-4" /> Descargar mi factura

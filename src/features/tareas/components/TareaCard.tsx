@@ -133,7 +133,7 @@ export function TareaCard({
           <Progress
             value={tarea.progreso}
             indicatorClassName="bg-[#004a99]"
-            className="h-2 bg-slate-100"
+            className="h-2 bg-slate-100 dark:bg-slate-800"
           />
         </div>
 
@@ -216,7 +216,7 @@ export function TareaCard({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50 hover:text-red-700"
+                className="h-8 w-8 rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300"
                 onClick={onDelete}
                 title="Eliminar tarea"
               >

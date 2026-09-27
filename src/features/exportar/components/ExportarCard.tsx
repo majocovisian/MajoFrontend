@@ -79,7 +79,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={`rounded-lg px-4 py-3 font-bold text-xs uppercase tracking-wide transition-all border-2 ${activo
-          ? "bg-[#4e81ee] text-white shadow-md border-[#4e81ee]"
+          ? "bg-[#004a99] text-white shadow-sm border-[#004a99]"
           : "text-slate-600 hover:bg-slate-200 hover:border-slate-300 border-transparent dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:border-slate-600"
         }`}
     >
@@ -96,8 +96,8 @@ function CampoFiltro({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Label className="text-sm font-bold text-slate-700 text-left dark:text-slate-200">
+    <div className="flex flex-col gap-1.5">
+      <Label className="text-[10px] font-black uppercase text-slate-500 text-left dark:text-slate-300">
         {label}
       </Label>
       {children}
@@ -303,12 +303,12 @@ export const ExportarCard = React.memo(function ExportarCard({
   const info = INFO_POR_TIPO[tipoReporte];
 
   return (
-    <Card className="bg-white rounded-4xl shadow-1xl border border-white/50 p-8 md:p-12 flex flex-col items-center text-center space-y-8 shrink-0 relative dark:bg-slate-900 dark:border-slate-800">
+    <Card className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 md:p-12 flex flex-col items-center text-center space-y-8 shrink-0 relative dark:bg-slate-900 dark:border-slate-800">
       <div className="space-y-4 pt-4">
         <h2 className="text-3xl md:text-4xl font-black text-[#004a99] uppercase tracking-tighter leading-none dark:text-white">
           EXPORTAR EXCEL
         </h2>
-        <p className="text-sm font-semibold text-slate-400 max-w-md mx-auto leading-relaxed">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
           Descargar reportes diarios, mensuales, de ventas y practicantes en Excel
         </p>
       </div>
@@ -340,7 +340,7 @@ export const ExportarCard = React.memo(function ExportarCard({
                 type="date"
                 value={fechaDiario}
                 onChange={(e) => setFechaDiario(e.target.value)}
-                className="flex h-11 w-full items-center rounded-xl border border-input bg-background px-4 py-2 text-sm font-bold text-foreground ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all hover:border-[#4e81ee] hover:shadow-md dark:scheme-dark"
+                className="flex h-10 w-full items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:scheme-dark"
               />
             </CampoFiltro>
             <CampoFiltro label="ESTADO EMPLEADO">
@@ -473,9 +473,9 @@ export const ExportarCard = React.memo(function ExportarCard({
       <Button
         onClick={handleExport}
         disabled={isExporting}
-        className="w-full max-w-5xl bg-[#4e81ee] hover:bg-[#3b6cd8] text-white font-bold text-[11px] h-12 rounded-xl shadow-lg gap-3 transition-all hover:scale-105 active:scale-95 border-b-4 border-blue-700 uppercase tracking-widest"
+        className="w-full max-w-5xl bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-[11px] h-12 rounded-full shadow-sm gap-3 transition-colors uppercase tracking-widest"
       >
-        <div className="bg-green-500/90 p-1 rounded-lg shadow-inner">
+        <div className="bg-emerald-600 p-1 rounded-lg">
           <FileSpreadsheet size={16} className="text-white" strokeWidth={2.5} />
         </div>
         {getTituloBoton()}
@@ -483,7 +483,7 @@ export const ExportarCard = React.memo(function ExportarCard({
 
       {/* ── INFO ── */}
       <div className="w-full max-w-5xl text-left">
-        <div className="bg-slate-50/80 rounded-[1.2rem] p-6 border border-slate-100 shadow-inner dark:bg-slate-800/50 dark:border-slate-700">
+        <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 shadow-sm dark:bg-slate-800 dark:border-slate-700">
           <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2 uppercase tracking-tight dark:text-slate-200">
             {info.icon} {info.titulo}
           </h3>

@@ -1,4 +1,3 @@
-// src/features/asistencia/components/AsistenciaTable.tsx
 import * as React from "react";
 import { Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -29,21 +28,23 @@ interface Props {
   registros: RegistroAsistencia[];
   modo: ModoReporte;
   loading: boolean;
-  fechaReporte: string; // YYYY-MM-DD
-  tick: number; // segundos desde el último fetch (countdown de baño en vivo)
+  fechaReporte: string;
+  tick: number;
   canEdit: boolean;
 }
 
-const estadoBadge = (estado: RegistroAsistencia["estado"]): string => {
+const estadoBadge = (
+  estado: RegistroAsistencia["estado"],
+): { bg: string; text: string } => {
   switch (estado) {
     case "puntual":
-      return "bg-green-100/50 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-300";
+      return { bg: "#22c55e", text: "#ffffff" };
     case "tardanza":
-      return "bg-amber-100/50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300";
+      return { bg: "#f59e0b", text: "#ffffff" };
     case "ausente":
-      return "bg-destructive/10 text-destructive dark:bg-rose-500/15 dark:text-rose-300";
+      return { bg: "#ef4444", text: "#ffffff" };
     default:
-      return "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400";
+      return { bg: "#94a3b8", text: "#ffffff" };
   }
 };
 
@@ -106,7 +107,6 @@ export function AsistenciaTable({
         entrada: `${fechaReporte}T${hora}:00`,
       });
       setEditing(null);
-      // El refresco de la tabla llega solo por socket (estadisticas:registro)
     } catch (e: any) {
       setError(e?.response?.data?.message || "Error al editar la entrada");
     } finally {
@@ -114,7 +114,6 @@ export function AsistenciaTable({
     }
   };
 
-  // Baño: arranca en 20:00 y disminuye con el uso (cerrado + turno activo en vivo)
   const banoInfo = (r: RegistroAsistencia) => {
     const activoSeg = (r.banoActivoSeg ?? 0) + (r.banoActivo ? tick : 0);
     const usado = (r.banoUsadoMin ?? 0) * 60 + activoSeg;
@@ -125,11 +124,11 @@ export function AsistenciaTable({
   const colCount = canEdit ? 10 : 9;
 
   return (
-    <Card className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-card border-b border-border/50 sticky top-0 z-10">
-            <tr className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+          <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
+            <tr className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
               <th className="px-8 py-5">EMPLEADO</th>
               <th className="px-4 py-5 text-center">ESTADO</th>
               <th className="px-4 py-5 text-center uppercase">Entrada</th>
@@ -146,7 +145,7 @@ export function AsistenciaTable({
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/30">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i}>
@@ -182,9 +181,8 @@ export function AsistenciaTable({
                 return (
                   <tr
                     key={r.id || i}
-                    className="group hover:bg-muted/30 transition-all"
+                    className="group transition-colors hover:bg-[#004a99]/3 dark:hover:bg-slate-800/50"
                   >
-                    {/* Solo el nombre */}
                     <td className="px-8 py-3.5">
                       <div className="flex items-center gap-4">
                         <Avatar className="h-9 w-9 shadow-sm border border-border/50">
@@ -199,15 +197,18 @@ export function AsistenciaTable({
                               .slice(0, 2)}
                           </AvatarFallback>
                         </Avatar>
-                        <p className="text-xs font-black text-foreground">
+                        <p className="text-xs font-black text-slate-900 dark:text-white">
                           {r.empleadoNombre}
                         </p>
                       </div>
                     </td>
-                    {/* Estado sin minutos */}
                     <td className="px-4 py-3.5 text-center">
                       <Badge
-                        className={`rounded-full px-4 py-1 text-[9px] font-black border-none uppercase shadow-sm ${estadoBadge(r.estado)}`}
+                        style={{
+                          backgroundColor: estadoBadge(r.estado).bg,
+                          color: estadoBadge(r.estado).text,
+                        }}
+                        className="rounded-full border-none px-3 py-1 text-[10px] font-black uppercase tracking-wider"
                       >
                         ● {estadoLabel(r.estado)}
                       </Badge>
@@ -215,50 +216,47 @@ export function AsistenciaTable({
                     <td
                       className={`px-4 py-3.5 text-center text-xs font-black tabular-nums ${
                         r.estado === "tardanza"
-                          ? "text-destructive"
-                          : "text-foreground"
+                          ? "text-red-500"
+                          : "text-slate-900 dark:text-white"
                       }`}
                     >
                       {r.horaEntrada ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.inicioBreak ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.finBreak ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.inicioAlmuerzo ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-muted-foreground/60 text-center tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.finAlmuerzo ?? "--:--"}
                     </td>
-                    {/* Baño: 20:00 inicial, baja con el uso */}
                     <td
                       className={`px-4 py-3.5 text-center text-xs font-black tabular-nums ${
                         bano.excedido
-                          ? "text-destructive"
-                          : "text-muted-foreground/60"
+                          ? "text-red-500"
+                          : "text-slate-400 dark:text-slate-500"
                       }`}
                     >
                       {fmtSeg(bano.restante)}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-black text-foreground uppercase text-center tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-black text-slate-900 dark:text-white uppercase text-center tabular-nums">
                       {r.horaSalida ?? "--:--"}
                     </td>
-                    {/* Acciones: editar entrada */}
                     {canEdit && (
                       <td className="px-4 py-3.5 text-center">
-                        <Button
-                          variant="ghost"
-                          size="icon"
+                        <button
+                          type="button"
                           disabled={!r.registroId}
                           onClick={() => abrirEdicion(r)}
-                          className="h-8 w-8 cursor-pointer rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sky-600 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-slate-800"
+                          className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] disabled:cursor-not-allowed disabled:opacity-30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"
                           title="Editar hora de entrada"
                         >
                           <Pencil size={15} />
-                        </Button>
+                        </button>
                       </td>
                     )}
                   </tr>
@@ -276,16 +274,15 @@ export function AsistenciaTable({
         onPageChange={setCurrentPage}
       />
 
-      {/* MODAL EDITAR ENTRADA */}
       <Dialog
         open={!!editing}
         onOpenChange={(open) => {
           if (!open) setEditing(null);
         }}
       >
-        <DialogContent className="max-w-sm bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-xl shadow-2xl p-6">
-          <DialogHeader className="border-b border-slate-200 dark:border-[#243049] pb-4">
-            <DialogTitle className="text-lg font-black text-sky-600 dark:text-[#00e5ff] flex items-center gap-2">
+        <DialogContent className="max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+          <DialogHeader className="border-b border-slate-200 dark:border-slate-700 pb-4">
+            <DialogTitle className="text-lg font-black text-[#004a99] dark:text-[#5C9DFF] flex items-center gap-2">
               <Pencil size={18} /> Editar Entrada
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -293,14 +290,14 @@ export function AsistenciaTable({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
-            <label className="text-[10px] font-black text-slate-500 uppercase">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Nueva hora de entrada
             </label>
             <Input
               type="time"
               value={hora}
               onChange={(e) => setHora(e.target.value)}
-              className="h-10 bg-slate-50 border-slate-200 rounded-md text-sm font-bold tabular-nums"
+              className="h-10 rounded-xl border-slate-200 bg-white text-sm font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white tabular-nums"
             />
             {error && <p className="text-xs font-bold text-red-500">{error}</p>}
           </div>
@@ -309,7 +306,7 @@ export function AsistenciaTable({
               <Button
                 type="button"
                 variant="outline"
-                className="text-xs font-black uppercase tracking-wider rounded-lg h-9 px-4 border-slate-200 hover:bg-slate-100 cursor-pointer"
+                className="h-9 rounded-full px-4 text-[10px] font-black uppercase text-slate-500 border-slate-200 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
               >
                 Cancelar
               </Button>
@@ -318,7 +315,7 @@ export function AsistenciaTable({
               type="button"
               onClick={guardarEdicion}
               disabled={saving || !hora}
-              className="bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-xs uppercase tracking-wider rounded-lg h-9 px-5 cursor-pointer disabled:opacity-50"
+              className="h-9 rounded-full bg-[#004a99] px-5 text-[10px] font-black uppercase text-white hover:bg-[#0061bd] cursor-pointer disabled:opacity-50"
             >
               {saving ? "Guardando..." : "Guardar"}
             </Button>

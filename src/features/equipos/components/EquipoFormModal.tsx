@@ -185,13 +185,13 @@ export function EquipoFormModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[90vh] w-[min(1080px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! flex-col overflow-hidden rounded-xl p-0 sm:max-w-[min(1080px,calc(100vw-2rem))]!">
-        <DialogHeader className="shrink-0 border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-xl font-black uppercase text-[#004a99] dark:text-sky-400">
+      <DialogContent className="flex max-h-[90vh] w-[min(1080px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl sm:max-w-[min(1080px,calc(100vw-2rem))]! dark:border-slate-700 dark:bg-slate-900">
+        <DialogHeader className="shrink-0 border-b border-slate-100 bg-slate-50 px-6 py-4 text-left dark:border-slate-700 dark:bg-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-xl font-black uppercase text-[#004a99] dark:text-[#5C9DFF]">
             <PlusCircle size={20} />
             {isEditing ? "Editar Equipo" : "Nuevo Equipo"}
           </DialogTitle>
-          <DialogDescription className="text-sm dark:text-slate-400">
+          <DialogDescription className="text-sm text-slate-500 dark:text-slate-400">
             {isEditing
               ? "Modifica los datos del equipo y gestiona sus integrantes."
               : "Define supervisor, objetivo operativo y datos principales del equipo."}
@@ -206,7 +206,7 @@ export function EquipoFormModal({
                 value={form.nombre}
                 onChange={(e) => update("nombre", e.target.value)}
                 placeholder="Ej: Ventas Lima Norte"
-                className="text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
             </Field>
             <Field label="Supervisor">
@@ -216,7 +216,7 @@ export function EquipoFormModal({
                     src={getAvatarUrl(selectedSupervisor?.avatar) ?? undefined}
                     alt={selectedSupervisor?.nombre || "Supervisor"}
                   />
-                  <AvatarFallback className="bg-[#004a99] text-xs font-black text-white dark:bg-sky-600">
+                  <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
                     {selectedSupervisor ? getInitials(selectedSupervisor.nombre) : "SS"}
                   </AvatarFallback>
                 </Avatar>
@@ -225,7 +225,7 @@ export function EquipoFormModal({
                   onValueChange={(v) => update("supervisorId", v)}
                   disabled={supervisoresDisponibles.length === 0}
                 >
-                  <SelectTrigger className="flex-1 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                  <SelectTrigger className="flex-1 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                     <SelectValue
                       placeholder={
                         supervisoresDisponibles.length === 0
@@ -236,7 +236,7 @@ export function EquipoFormModal({
                       }
                     />
                   </SelectTrigger>
-                  <SelectContent className="dark:border-slate-700 dark:bg-slate-950">
+                  <SelectContent className="dark:border-slate-700 dark:bg-slate-900">
                     {supervisoresDisponibles.length === 0 ? (
                       <div className="px-3 py-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                         {(supervisores || []).length === 0
@@ -257,7 +257,6 @@ export function EquipoFormModal({
                   </SelectContent>
                 </Select>
               </div>
-              {/* ✅ Ayuda visual cuando no queda nadie libre */}
               {supervisoresDisponibles.length === 0 && (
                 <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                   Crea un supervisor nuevo o libera un equipo para continuar.
@@ -270,10 +269,10 @@ export function EquipoFormModal({
                   value={form.estado}
                   onValueChange={(v) => update("estado", v as EstadoEquipo)}
                 >
-                  <SelectTrigger className="text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                  <SelectTrigger className="text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="dark:border-slate-700 dark:bg-slate-950">
+                  <SelectContent className="dark:border-slate-700 dark:bg-slate-900">
                     {estados.map((e) => (
                       <SelectItem
                         key={e}
@@ -289,7 +288,7 @@ export function EquipoFormModal({
             )}
             <Field label="Objetivo" className="md:col-span-2">
               <Textarea
-                className="min-h-32 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-32 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 value={form.objetivo}
                 onChange={(e) => update("objetivo", e.target.value)}
                 placeholder="Objetivo operativo del equipo..."
@@ -298,10 +297,10 @@ export function EquipoFormModal({
           </div>
 
           {/* COLUMNA DERECHA: MIEMBROS */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[#004a99] dark:text-sky-400">
+                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
                   <UsersRound size={13} /> Integrantes
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -309,14 +308,13 @@ export function EquipoFormModal({
                     ? "Miembros actuales del equipo."
                     : "Selecciona los miembros del equipo."}
                 </p>
-                {/* ✅✅ Aviso cuando intentas crear sin empleados */}
                 {!isEditing && form.miembroIds.length === 0 && (
                   <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                     ⚠️ Debes seleccionar al menos 1 empleado para crear el equipo.
                   </p>
                 )}
               </div>
-              <span className="rounded-md bg-[#004a99]/10 px-2 py-1 text-xs font-black text-[#004a99] dark:bg-sky-600/20 dark:text-sky-400">
+              <span className="rounded-full bg-[#004a99]/10 px-3 py-1 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
                 {form.miembroIds.length}
               </span>
             </div>
@@ -324,7 +322,7 @@ export function EquipoFormModal({
             {/* MODO EDICIÓN */}
             {isEditing ? (
               <>
-                <div className="overflow-hidden rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                   <table className="w-full text-sm">
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {currentMembers.length === 0 ? (
@@ -343,7 +341,7 @@ export function EquipoFormModal({
                                     src={getAvatarUrl(emp.avatar) ?? undefined}
                                     alt={emp.nombre}
                                   />
-                                  <AvatarFallback className="bg-[#004a99] text-xs font-black text-white dark:bg-sky-600">
+                                  <AvatarFallback className="bg-[#004a99] text-xs font-black text-white">
                                     {getInitials(emp.nombre)}
                                   </AvatarFallback>
                                 </Avatar>
@@ -361,7 +359,7 @@ export function EquipoFormModal({
                               <button
                                 type="button"
                                 onClick={() => removeMember(emp.id)}
-                                className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors dark:hover:bg-red-950/30"
+                                className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-red-500 hover:text-white transition-colors dark:hover:bg-red-500"
                                 title="Quitar del equipo"
                               >
                                 <UserMinus size={15} />
@@ -378,7 +376,7 @@ export function EquipoFormModal({
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full border-dashed border-[#004a99]/30 text-[#004a99] font-bold text-xs h-11 rounded-lg uppercase tracking-wider hover:bg-[#004a99]/5 dark:border-sky-600/30 dark:text-sky-400 dark:hover:bg-sky-600/10"
+                    className="w-full border-dashed border-[#004a99]/30 text-[#004a99] font-bold text-xs h-11 rounded-xl uppercase tracking-wider hover:bg-[#004a99]/5 dark:border-[#5C9DFF]/30 dark:text-[#5C9DFF] dark:hover:bg-[#5C9DFF]/10"
                     onClick={() => setShowAddPanel(!showAddPanel)}
                   >
                     {showAddPanel ? (
@@ -394,12 +392,12 @@ export function EquipoFormModal({
                 </div>
 
                 {showAddPanel && (
-                  <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-950 space-y-3">
-                    <p className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 space-y-3">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                       Empleados disponibles para agregar
                     </p>
                     <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         value={addSearch}
                         onChange={(e) => setAddSearch(e.target.value)}
@@ -409,7 +407,7 @@ export function EquipoFormModal({
                     </div>
                     <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                       {availableToAdd.length === 0 ? (
-                        <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-3 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                           No hay empleados disponibles.
                         </div>
                       ) : (
@@ -418,7 +416,7 @@ export function EquipoFormModal({
                             key={emp.id}
                             type="button"
                             onClick={() => handleAddEmployee(emp)}
-                            className="flex w-full items-center gap-3 rounded-md border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-950"
+                            className="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-900"
                           >
                             <Avatar className="h-10 w-10 shrink-0 border border-slate-200 dark:border-slate-700">
                               <AvatarImage
@@ -460,12 +458,12 @@ export function EquipoFormModal({
               /* MODO CREAR */
               <>
                 <div className="relative mb-3">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <Input
                     value={addSearch}
                     onChange={(e) => setAddSearch(e.target.value)}
                     placeholder="Buscar empleado..."
-                    className="pl-9 text-sm font-semibold h-10 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    className="pl-9 text-sm font-semibold h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 </div>
                 <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
@@ -489,11 +487,11 @@ export function EquipoFormModal({
                           key={emp.id}
                           type="button"
                           onClick={() => handleToggleCreate(emp)}
-                          className={`flex w-full items-center gap-3 rounded-md border p-3 text-left transition-colors ${checked
-                            ? "border-[#004a99]/30 bg-[#004a99]/10 dark:border-sky-600/30 dark:bg-sky-600/10"
+                          className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${checked
+                            ? "border-[#004a99]/30 bg-[#004a99]/10 dark:border-[#5C9DFF]/30 dark:bg-[#5C9DFF]/10"
                             : emp.equipoActual
                               ? "border-amber-200 bg-amber-50/50 hover:border-[#004a99]/20 dark:border-amber-800/30 dark:bg-amber-950/20"
-                              : "border-slate-200 bg-white hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-sky-600/30"
+                              : "border-slate-200 bg-white hover:border-[#004a99]/20 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-[#5C9DFF]/30"
                             }`}
                         >
                           <Avatar className="h-10 w-10 shrink-0 border border-slate-200 dark:border-slate-700">
@@ -503,7 +501,7 @@ export function EquipoFormModal({
                             />
                             <AvatarFallback
                               className={`text-xs font-black ${checked
-                                ? "bg-[#004a99] text-white dark:bg-sky-600"
+                                ? "bg-[#004a99] text-white"
                                 : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                                 }`}
                             >
@@ -534,7 +532,7 @@ export function EquipoFormModal({
                       );
                     })}
                   {allEmployeesForCreate.length === 0 && (
-                    <div className="rounded-md border border-dashed border-slate-300 bg-white p-4 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                       No se encontraron empleados.
                     </div>
                   )}
@@ -544,16 +542,16 @@ export function EquipoFormModal({
           </section>
         </div>
 
-        <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
           <Button
             variant="outline"
             onClick={onClose}
-            className="rounded-lg font-bold text-sm dark:border-slate-700 dark:text-white"
+            className="h-11 rounded-xl px-5 font-bold text-sm dark:border-slate-700 dark:text-white"
           >
             Cancelar
           </Button>
           <Button
-            className="bg-[#004a99] font-black uppercase text-white hover:bg-[#003a7a] rounded-lg text-sm dark:bg-sky-600 dark:hover:bg-sky-700"
+            className="h-11 rounded-xl bg-[#004a99] px-6 font-black uppercase text-white hover:bg-[#0061bd] text-sm"
             onClick={() => onSave(form)}
             disabled={
               !form.nombre.trim() ||
@@ -580,7 +578,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <Label className="mb-2 text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+      <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
         {label}
       </Label>
       {children}

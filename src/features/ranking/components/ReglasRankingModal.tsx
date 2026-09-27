@@ -31,7 +31,7 @@ interface Props {
 export function ReglasRankingModal({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[94vw] max-w-5xl sm:max-w-5xl lg:max-w-6xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl dark:border-slate-800 dark:bg-[#0b1324] dark:text-white">
+      <DialogContent className="w-[94vw] max-w-5xl sm:max-w-5xl lg:max-w-6xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white">
         <DialogHeader className="space-y-1.5 text-left border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/20 dark:bg-gradient-to-br dark:from-blue-600 dark:to-indigo-600">

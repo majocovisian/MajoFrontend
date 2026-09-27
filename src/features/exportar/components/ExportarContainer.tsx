@@ -68,7 +68,7 @@ export function ExportarContainer() {
               <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
                 Exportar Reportes
               </h1>
-              <p className="mt-1 text-sm font-medium text-slate-500">
+              <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
                 Descarga de registros en Excel
               </p>
             </div>

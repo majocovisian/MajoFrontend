@@ -103,7 +103,7 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
                             <select
                                 value={form.importancia}
                                 onChange={(e) => setForm((prev) => ({ ...prev, importancia: e.target.value as ImportanciaNoticia }))}
-                                className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-semibold text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-[#004a99]"
+                                className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-semibold text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-[#0061bd]"
                             >
                                 <option value="Alta">Alta - aparece primero</option>
                                 <option value="Media">Media</option>

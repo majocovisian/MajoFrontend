@@ -35,17 +35,9 @@ export interface MetricasCalendarioMensual {
   ausenciasPct: number;
 }
 
-export interface ActividadRecienteItem {
-  fecha: string;
-  estado: string;
-  entrada: string | null;
-  salida: string | null;
-}
-
 export interface CalendarioMensualResponse {
   dias: DiaCalendarioMensual[];
   metricas: MetricasCalendarioMensual;
-  actividadReciente: ActividadRecienteItem[];
 }
 
 // ✅ SIN obtenerEstadisticasMensuales: eso vive en estadisticasService

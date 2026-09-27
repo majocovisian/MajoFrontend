@@ -47,13 +47,13 @@ export function DashboardNotificationsPopover() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="relative flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 hover:text-blue-100"
+          className="relative flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#004a99] dark:text-white dark:hover:bg-slate-700 dark:hover:text-blue-200"
           title="Notificaciones"
           aria-label="Notificaciones"
         >
           <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#004a99] bg-red-500 px-1 text-[9px] font-black leading-none text-white dark:border-[#001a2e]">
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-sidebar bg-red-500 px-1 text-[9px] font-black leading-none text-white">
               {unreadCount}
             </span>
           )}

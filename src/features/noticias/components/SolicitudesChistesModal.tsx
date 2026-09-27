@@ -76,7 +76,7 @@ export function SolicitudesChistesModal({ open, onClose, chistes, onApprove, onR
                                     <Button
                                         onClick={() => onReject(chiste.id)}
                                         variant="outline"
-                                        className="h-9 rounded-xl text-red-600 border-red-300 hover:bg-red-50 text-xs font-black uppercase"
+                                        className="h-9 rounded-xl text-red-600 dark:text-red-400 border-red-300 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-black uppercase"
                                     >
                                         <XCircle size={14} className="mr-1.5" />
                                         Rechazar

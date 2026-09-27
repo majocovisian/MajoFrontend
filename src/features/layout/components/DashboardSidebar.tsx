@@ -44,7 +44,7 @@ export function DashboardSidebar() {
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-slate-200 bg-white font-inter shadow-xl shadow-slate-950/5 transition-all duration-300 dark:border-slate-700 dark:bg-[#0f1b2d]"
+      className="border-r border-slate-200 bg-sidebar font-inter shadow-xl shadow-slate-950/5 transition-all duration-300 dark:border-slate-700"
     >
       <SidebarHeader className="p-0">
         <DashboardSidebarBrand isCollapsed={isCollapsed} />

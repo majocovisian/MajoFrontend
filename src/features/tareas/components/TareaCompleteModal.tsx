@@ -37,7 +37,7 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
     <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
       <DialogContent className="!w-[min(680px,calc(100vw-2rem))] !max-w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(680px,calc(100vw-2rem))]">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-white">
             <FileUp size={20} />
             Enviar tarea
           </DialogTitle>
@@ -74,7 +74,7 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
                 className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#004a99] file:px-3 file:py-1 file:text-[10px] file:font-black file:uppercase file:text-white hover:file:bg-[#0061bd]"
               />
               {archivo ? (
-                <p className="mt-2 text-xs font-bold text-emerald-600">
+                <p className="mt-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   ✓ Se adjuntará: {archivo.name}
                 </p>
               ) : (

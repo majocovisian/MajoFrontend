@@ -9,7 +9,7 @@ export type RouteAccessRule = {
 export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   { path: "/empleados", roles: ["admin"] },
   { path: "/justificaciones", roles: ["admin"] },
-  { path: "/banos", roles: ["admin"] },
+  { path: "/banos", roles: ["admin", "supervisor"] },
   { path: "/tiempos", roles: ["admin"] },
   { path: "/documentos", roles: ["admin"] },
   { path: "/honorarios", roles: ["admin"] },

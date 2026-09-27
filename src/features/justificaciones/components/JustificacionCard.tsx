@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type {
   EstadoJustificacion,
@@ -58,7 +57,7 @@ function EstadoBadge({ estado }: { estado: EstadoJustificacion }) {
   return (
     <Badge
       className={cn(
-        "shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest",
+        "shrink-0 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest",
         estadoStyles[estado],
       )}
       style={{
@@ -83,7 +82,7 @@ export function JustificacionCard({
   return (
     <Card
       className={cn(
-        "group relative flex h-108.75 flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40 dark:hover:shadow-[0_0_20px_rgba(59,130,246,0.1)]",
+        "group relative flex h-108.75 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900",
       )}
     >
       {/* Barra de acento superior. Ver comentario de estadoBorderColors. */}
@@ -94,7 +93,7 @@ export function JustificacionCard({
       <CardContent className="flex h-full flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#004a99]/10 text-[#004a99] dark:bg-blue-400/10 dark:text-blue-200">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
               <FileText size={20} />
             </div>
             <div className="min-w-0">
@@ -108,7 +107,7 @@ export function JustificacionCard({
           </div>
           <EstadoBadge estado={justificacion.estado} />
         </div>
-        <div className="mt-5 grid gap-3 rounded-md border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="mt-5 grid gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
               Tipo
@@ -131,7 +130,7 @@ export function JustificacionCard({
               <UserRound size={13} />
               Solicita
             </span>
-            <span className="text-right text-xs font-bold uppercase text-[#004a99] dark:text-blue-200">
+            <span className="text-right text-xs font-bold uppercase text-[#004a99] dark:text-[#5C9DFF]">
               {justificacion.supervisor ||
                 (justificacion.solicitanteRol === "supervisor"
                   ? "Supervisor"
@@ -143,7 +142,7 @@ export function JustificacionCard({
           {justificacion.casoDetalle}
         </p>
         {justificacion.comentarioAdmin && (
-          <div className="mt-4 min-h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+          <div className="mt-4 min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
             <span className="font-black uppercase text-slate-400">
               Comentario admin:{" "}
             </span>
@@ -163,46 +162,42 @@ export function JustificacionCard({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-md text-[10px] font-black uppercase"
+            <button
+              type="button"
               onClick={onViewDocument}
               disabled={!justificacion.documento.tieneArchivo}
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-[10px] font-black uppercase text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <Eye size={14} />
               Ver
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-md"
+            </button>
+            <button
+              type="button"
               onClick={onDownloadDocument}
               title="Descargar documento"
               disabled={!justificacion.documento.tieneArchivo}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <Download size={15} />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-md text-emerald-600 hover:bg-emerald-50 disabled:opacity-40 dark:text-emerald-300"
+            </button>
+            <button
+              type="button"
               onClick={onApprove}
               disabled={!isPending}
               title="Aprobar"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <CheckCircle2 size={16} />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-md text-red-600 hover:bg-red-50 disabled:opacity-40 dark:text-red-300"
+            </button>
+            <button
+              type="button"
               onClick={onReject}
               disabled={!isPending}
               title="Desaprobar"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <XCircle size={16} />
-            </Button>
+            </button>
           </div>
         </div>
       </CardContent>

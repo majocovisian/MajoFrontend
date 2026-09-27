@@ -1,4 +1,3 @@
-// src/features/asistencia/components/AsistenciaKpis.tsx
 import * as React from "react";
 import {
   Users,
@@ -61,23 +60,21 @@ export function AsistenciaKpis({ kpis, tipoUsuario = "empleado" }: Props) {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
       {stats.map((s, idx) => (
         <Card
           key={idx}
-          className="flex h-24 flex-col justify-center rounded-md border border-slate-200 bg-white px-5 py-4 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
         >
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-none">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
               {s.t}
-            </span>
-            <div className={`${s.tc} opacity-50`}>{s.i}</div>
+            </p>
+            <div className={s.tc}>{s.i}</div>
           </div>
-          <div className="flex items-baseline gap-2 leading-none">
-            <span className="text-4xl font-black text-foreground tracking-tighter">
-              {s.v}
-            </span>
-          </div>
+          <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
+            {s.v}
+          </p>
         </Card>
       ))}
     </div>

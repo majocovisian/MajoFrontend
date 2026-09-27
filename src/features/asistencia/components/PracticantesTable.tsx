@@ -1,15 +1,14 @@
-// src/features/asistencia/components/PracticantesTable.tsx
 import * as React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { RegistroAsistencia } from "../hooks/useAsistenciaReporte"; // Asumiendo que reutilizas el tipo o creas uno nuevo
+import type { RegistroAsistencia } from "../hooks/useAsistenciaReporte";
 import { TablePagination } from "@/components/shared/TablePagination";
 
 const PAGE_SIZE = 10;
 
 interface Props {
-  registros: RegistroAsistencia[]; // Debe incluir campos como horaEntrada, inicioBreak, finBreak, etc.
+  registros: RegistroAsistencia[];
   loading: boolean;
 }
 
@@ -21,17 +20,18 @@ const iniciales = (nombre: string) =>
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
 
-// ✅ Estilos adaptados al modelo diario (sin tardanzas)
-const estadoBadge = (estado: string): string => {
+const estadoBadge = (
+  estado: string,
+): { bg: string; text: string; pulse?: boolean } => {
   switch (estado) {
     case "ASISTIÓ":
-      return "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+      return { bg: "#22c55e", text: "#ffffff" };
     case "EN CURSO":
-      return "bg-sky-500/10 text-sky-400 border border-sky-500/20 animate-pulse";
+      return { bg: "#3b82f6", text: "#ffffff", pulse: true };
     case "AUSENCIA":
-      return "bg-rose-500/10 text-rose-400 border border-rose-500/20";
+      return { bg: "#ef4444", text: "#ffffff" };
     default:
-      return "bg-slate-500/10 text-slate-400 border border-slate-500/20";
+      return { bg: "#94a3b8", text: "#ffffff" };
   }
 };
 
@@ -56,11 +56,11 @@ export function PracticantesTable({ registros, loading }: Props) {
   }, [registros]);
 
   return (
-    <Card className="shadow-md rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#0b1120] overflow-hidden">
+    <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="border-b border-slate-100 bg-slate-50/50 dark:border-white/5 dark:bg-white/2">
-            <tr className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
+            <tr className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
               <th className="px-6 py-4 w-[30%]">PRACTICANTE</th>
               <th className="px-4 py-4 text-center w-[15%]">ESTADO</th>
               <th className="px-4 py-4 text-center w-[10%]">ENTRADA</th>
@@ -71,7 +71,7 @@ export function PracticantesTable({ registros, loading }: Props) {
               <th className="px-4 py-4 text-center w-[10%]">SALIDA</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i}>
@@ -98,69 +98,61 @@ export function PracticantesTable({ registros, loading }: Props) {
               pageRegistros.map((r, i) => (
                 <tr
                   key={r.id || i}
-                  className="group transition-colors hover:bg-slate-50 dark:hover:bg-white/3"
+                  className="group transition-colors hover:bg-[#004a99]/3 dark:hover:bg-slate-800/50"
                 >
-                  {/* NOMBRE */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8 ring-2 ring-white dark:ring-white/5">
-                        {/* ✅ CAMBIO: r.foto por r.foto (si existe) o null */}
                         {r.foto && (
                           <AvatarImage src={r.foto} alt={r.empleadoNombre} />
                         )}
-                        <AvatarFallback className="bg-linear-to-br from-[#0061bd]/10 to-[#004a99]/10 text-[10px] font-bold text-[#0061bd] dark:from-[#0061bd]/20 dark:to-[#004a99]/20 dark:text-[#38bdf8]">
-                          {/* ✅ CAMBIO: r.nombre por r.empleadoNombre */}
+                        <AvatarFallback className="bg-linear-to-br from-[#0061bd]/10 to-[#004a99]/10 text-[10px] font-black text-[#0061bd] dark:from-[#0061bd]/20 dark:to-[#004a99]/20 dark:text-[#5C9DFF]">
                           {iniciales(r.empleadoNombre)}
                         </AvatarFallback>
                       </Avatar>
-                      {/* ✅ CAMBIO: r.nombre por r.empleadoNombre */}
-                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="text-xs font-black text-slate-900 dark:text-white">
                         {r.empleadoNombre}
                       </span>
                     </div>
                   </td>
 
-                  {/* ESTADO */}
                   <td className="px-4 py-4 text-center">
                     <Badge
-                      variant="outline"
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${estadoBadge(r.estado)}`}
+                      style={{
+                        backgroundColor: estadoBadge(r.estado).bg,
+                        color: estadoBadge(r.estado).text,
+                      }}
+                      className={`rounded-full border-none px-3 py-1 text-[10px] font-black uppercase tracking-wider ${estadoBadge(r.estado).pulse ? "animate-pulse" : ""}`}
                     >
                       {r.estado}
                     </Badge>
                   </td>
 
-                  {/* ENTRADA */}
-                  <td className="px-4 py-4 text-center text-xs font-mono font-medium text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-4 text-center text-xs font-black text-slate-900 dark:text-white tabular-nums">
                     {r.horaEntrada ?? "--:--"}
                   </td>
 
-                  {/* BREAK (Rango) */}
-                  <td className="px-4 py-4 text-center text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  <td className="px-4 py-4 text-center text-[10px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
                     {r.inicioBreak && r.finBreak
                       ? `${r.inicioBreak} - ${r.finBreak}`
                       : "--:--"}
                   </td>
 
-                  {/* ALMUERZO (Rango) */}
-                  <td className="px-4 py-4 text-center text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  <td className="px-4 py-4 text-center text-[10px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
                     {r.inicioAlmuerzo && r.finAlmuerzo
                       ? `${r.inicioAlmuerzo} - ${r.finAlmuerzo}`
                       : "--:--"}
                   </td>
 
-                  {/* BAÑO (Tiempo acumulado en minutos) */}
-                  <td className="px-4 py-4 text-center text-xs font-mono font-medium text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-4 text-center text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums">
                     {r.tiempoBanoMin ? fmtHM(r.tiempoBanoMin) : "00:00"}
                   </td>
 
-                  {/* TOTAL TRABAJADO */}
-                  <td className="px-4 py-4 text-center text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">
+                  <td className="px-4 py-4 text-center text-xs font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {r.minutosTrabajados ? fmtHM(r.minutosTrabajados) : "00:00"}
                   </td>
 
-                  {/* SALIDA */}
-                  <td className="px-4 py-4 text-center text-xs font-mono font-medium text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-4 text-center text-xs font-black text-slate-900 dark:text-white tabular-nums">
                     {r.horaSalida ?? "--:--"}
                   </td>
                 </tr>

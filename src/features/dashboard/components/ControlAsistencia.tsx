@@ -101,7 +101,7 @@ export function ControlAsistencia() {
   const nowMs = useMemo(() => currentTime.getTime(), [currentTime]);
 
   return (
-    <div className="w-full min-h-[calc(100vh-1rem)] p-4 md:p-8 flex flex-col gap-6 font-inter bg-slate-50 text-slate-900 dark:bg-dark-bg dark:text-white transition-colors duration-300">
+    <div className="w-full min-h-[calc(100vh-1rem)] p-4 md:p-8 flex flex-col gap-6 font-inter bg-slate-50 text-slate-900 dark:bg-background dark:text-white transition-colors duration-300">
       {/* HEADER FIJO */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
@@ -115,7 +115,7 @@ export function ControlAsistencia() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Registro de Asistencia
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               {cargoEmpleado ? (
                 <>
                   Tipo de empleado: <span className="font-black text-[#0061bd]">{cargoEmpleado}</span>

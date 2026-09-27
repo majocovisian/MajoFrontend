@@ -126,16 +126,16 @@ export function NoticiaContainer() {
   return (
     <div className="px-6 pt-6 w-full max-w-[1600px] mx-auto space-y-6 font-sans pb-10">
       {/* HEADER */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-4">
-          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#004a99] to-[#0061bd] text-white shadow-lg md:flex">
-            <Newspaper size={26} />
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <Newspaper size={22} />
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
               Red Social Corporativa
             </p>
-            <h1 className="mt-0.5 text-3xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">
+            <h1 className="mt-1 text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Noticias
             </h1>
             <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -165,12 +165,12 @@ export function NoticiaContainer() {
             </div>
           )}
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800">
-            <CalendarIcon size={18} className="text-[#004a99] dark:text-blue-300" />
+            <CalendarIcon size={18} className="text-[#004a99] dark:text-[#5C9DFF]" />
             <div className="text-right">
-              <p className="text-xl font-black leading-none tabular-nums text-slate-900 dark:text-white">
+              <p className="text-xl font-black leading-none text-[#004a99] tabular-nums">
                 {formattedTime}
               </p>
-              <p className="mt-0.5 text-[10px] font-bold capitalize text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-[10px] font-bold capitalize text-slate-500 dark:text-slate-300">
                 {formattedDate}
               </p>
             </div>

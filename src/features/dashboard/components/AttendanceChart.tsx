@@ -179,7 +179,7 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                       <span className="h-2 w-2 rounded-full shrink-0" style={{ background: d.color }} />
                       {d.name}
                     </span>
-                    <span className="text-[10px] font-black text-slate-700 tabular-nums">
+                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 tabular-nums">
                       {d.value}
                     </span>
                   </div>

@@ -58,11 +58,11 @@ export function RankingContainer() {
   const esAdmin = String(role ?? "").toLowerCase().includes("admin");
 
   return (
-    <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-slate-50 dark:bg-[#05070d]">
+    <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-transparent">
       {/* ── HEADER ─ */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-700 dark:bg-[#0f172a] dark:shadow-[0_0_0_1px_rgba(148,163,184,0.1),0_18px_40px_rgba(15,23,42,0.8)]">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-700 dark:bg-[#0f172a] dark:shadow-[0_0_0_1px_rgba(148,163,184,0.1),0_18px_40px_rgba(15,23,42,0.8)]">
         <div className="flex min-w-0 items-center gap-4 text-left">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex dark:bg-[#2563eb] dark:shadow-[0_0_20px_rgba(37,99,235,0.35)]">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex dark:bg-[#2563eb] dark:shadow-[0_0_20px_rgba(37,99,235,0.35)]">
             <Trophy size={22} />
           </div>
           <div className="min-w-0">

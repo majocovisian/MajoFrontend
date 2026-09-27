@@ -376,7 +376,7 @@ export function TareasContainer() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Gestión de tareas
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               {role === "admin"
                 ? `Vista admin · ${tareas.length} tareas en seguimiento`
                 : `Bandeja de ${personaActual.nombre} · flujo de entrega y revisión`}
@@ -465,7 +465,7 @@ export function TareasContainer() {
                         <UsersRound size={16} className="text-[#004a99]" />
                         Directorio del Equipo
                       </h2>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                         Personal asignado al departamento de{" "}
                         {personaActual.departamento}
                       </p>
@@ -595,7 +595,7 @@ export function TareasContainer() {
                       <UsersRound size={16} className="text-[#004a99]" />
                       Directorio del personal
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Personal a cargo del{" "}
                       {role === "admin" ? "administrador" : "supervisor"}
                     </p>
@@ -781,10 +781,10 @@ function EmptyState() {
   return (
     <div className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <ClipboardList size={34} className="text-slate-300" />
-      <p className="mt-3 text-sm font-black uppercase text-slate-500">
+      <p className="mt-3 text-sm font-black uppercase text-slate-500 dark:text-slate-400">
         Sin tareas en este estado
       </p>
-      <p className="mt-1 text-xs font-semibold text-slate-400">
+      <p className="mt-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
         Cambia de filtro o crea una nueva tarea.
       </p>
     </div>

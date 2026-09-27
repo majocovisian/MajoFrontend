@@ -4,7 +4,7 @@ import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
 import { BanosModal } from "./BanosModal";
-import { HistorialBanoHoy } from "./HistorialBanoHoy";
+import { HistorialBanoModal } from "./HistorialBanoModal";
 import { useBanos } from "../hooks/useBanos";
 import { useHistorialBanoHoy } from "../hooks/useHistorialBanoHoy";
 import { banosService } from "../services/banosService";
@@ -22,7 +22,11 @@ export function BanosContainer() {
   const [banosModalOpen, setBanosModalOpen] = React.useState(false);
 
   const esAdmin = role === "admin";
-  const { historial, loading: historialLoading } = useHistorialBanoHoy(esAdmin);
+  const esSupervisor = role === "supervisor";
+  const puedeVerHistorial = esAdmin || esSupervisor;
+  const { historial, loading: historialLoading } = useHistorialBanoHoy(
+    puedeVerHistorial,
+  );
 
   const handleOcupar = async (banoId: string) => {
     if (!user?.id) {
@@ -37,9 +41,6 @@ export function BanosContainer() {
     }
   };
 
-  // ✅ El admin también puede ir al baño (tiempo ilimitado, se guarda en BD).
-  // A diferencia de handleOcupar, este SÍ relanza el error para que el
-  // modal "Selecciona un baño" mantenga el diálogo abierto si falla.
   const handleIrAlBanoAdmin = async (banoId: string) => {
     if (!user?.id) {
       toast.error("No se pudo identificar tu cuenta");
@@ -59,9 +60,6 @@ export function BanosContainer() {
       const bano = banos.find((b) => b.id === banoId);
       const esMiPropioBano = bano?.ocupado_por?.id === user?.id?.toString();
 
-      // ✅ Admin/Supervisor liberando el baño de OTRO empleado usa el
-      // endpoint por id (antes esto llamaba siempre a liberar() propio,
-      // que solo libera el baño del usuario logueado - nunca el ajeno).
       if ((role === "admin" || role === "supervisor") && !esMiPropioBano && bano?.ocupado_por?.id) {
         await banosService.liberarPorAdmin(banoId, bano.ocupado_por.id);
       } else {
@@ -138,7 +136,7 @@ export function BanosContainer() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-transparent">
         <div className="animate-pulse text-slate-600 dark:text-slate-400">
           Cargando baños...
         </div>
@@ -160,17 +158,17 @@ export function BanosContainer() {
   };
 
   return (
-    <div className="w-full h-full p-6 space-y-6 bg-slate-50 dark:bg-slate-950">
+    <div className="w-full h-full p-6 space-y-6 bg-transparent">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
             <Toilet size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-400">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
               Control de instalaciones
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Gestión de Baños
             </h1>
             <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -184,15 +182,21 @@ export function BanosContainer() {
           {role === "admin" && (
             <button
               onClick={() => setBanosModalOpen(true)}
-              className="flex items-center gap-2 rounded-md bg-teal-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-teal-700"
+              className="flex h-10 items-center gap-2 rounded-full bg-teal-600 px-4 text-[10px] font-black uppercase text-white shadow-sm transition-colors hover:bg-teal-700"
             >
               <DoorOpen size={16} />
               Ir al Baño
             </button>
           )}
           {role === "admin" && <CrearBanoModal onCrear={handleCrear} />}
+          {puedeVerHistorial && (
+            <HistorialBanoModal
+              historial={historial}
+              loading={historialLoading}
+            />
+          )}
           <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
+            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
               {formattedTime}
             </p>
             <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400">
@@ -202,51 +206,51 @@ export function BanosContainer() {
         </div>
       </header>
 
-      {/* ESTADÍSTICAS - Colores fijos que no se invierten en modo oscuro */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-lg shadow border-l-4 border-blue-500">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-blue-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-blue-500 dark:bg-slate-900">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
             Total activos
           </p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">
+          <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
             {estadisticas.total}
           </p>
         </div>
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-lg shadow border-l-4 border-green-500">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-green-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-green-500 dark:bg-slate-900">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
             Disponibles
           </p>
-          <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+          <p className="mt-3 text-3xl font-black leading-none text-green-600 dark:text-green-400">
             {estadisticas.disponibles}
           </p>
         </div>
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-lg shadow border-l-4 border-red-500">
-          <p className="text-sm text-slate-600 dark:text-slate-400">Ocupados</p>
-          <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-red-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-red-500 dark:bg-slate-900">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            Ocupados
+          </p>
+          <p className="mt-3 text-3xl font-black leading-none text-red-600 dark:text-red-400">
             {estadisticas.ocupados}
           </p>
         </div>
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-lg shadow border-l-4 border-gray-500">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-gray-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-gray-500 dark:bg-slate-900">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
             Mantenimiento
           </p>
-          <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+          <p className="mt-3 text-3xl font-black leading-none text-gray-600 dark:text-gray-400">
             {estadisticas.mantenimiento}
           </p>
         </div>
         {role === "admin" && (
-          <div className="p-4 bg-white dark:bg-slate-900 rounded-lg shadow border-l-4 border-slate-400">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+          <div className="rounded-3xl border border-slate-200 border-l-4 border-l-slate-400 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-slate-400 dark:bg-slate-900">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
               Inactivos
             </p>
-            <p className="text-2xl font-bold text-slate-600 dark:text-slate-400">
+            <p className="mt-3 text-3xl font-black leading-none text-slate-600 dark:text-slate-400">
               {estadisticas.inactivos}
             </p>
           </div>
         )}
       </div>
 
-      {/* BOTÓN MOSTRAR/OCULTAR INACTIVOS - Siempre visible para admin */}
       {role === "admin" && (
         <button
           onClick={() => setMostrarInactivos(!mostrarInactivos)}
@@ -259,7 +263,6 @@ export function BanosContainer() {
         </button>
       )}
 
-      {/* GRID DE BAÑOS */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {banosMostrados.map((bano) => (
           <BanoCard
@@ -283,7 +286,7 @@ export function BanosContainer() {
       </div>
 
       {banosMostrados.length === 0 && (
-        <div className="flex flex-col items-center justify-center min-h-64 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col items-center justify-center min-h-64 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="text-6xl mb-4">🚽</div>
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
             {mostrarInactivos
@@ -298,12 +301,6 @@ export function BanosContainer() {
         </div>
       )}
 
-      {/* HISTORIAL DE BAÑO - Solo hoy, solo admin */}
-      {esAdmin && (
-        <HistorialBanoHoy historial={historial} loading={historialLoading} />
-      )}
-
-      {/* MODAL "Selecciona un baño" - el admin también puede ir (tiempo ilimitado) */}
       {esAdmin && (
         <BanosModal
           open={banosModalOpen}

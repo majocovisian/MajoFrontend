@@ -73,13 +73,13 @@ export function FusionarEquiposModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="w-[min(600px,calc(100vw-2rem))]! max-w-[min(600px,calc(100vw-2rem))]! overflow-hidden rounded-xl p-0 dark:border-slate-800 dark:bg-slate-900">
-        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-sky-400">
+      <DialogContent className="w-[min(600px,calc(100vw-2rem))]! max-w-[min(600px,calc(100vw-2rem))]! overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <DialogHeader className="border-b border-slate-100 bg-slate-50 px-6 py-4 text-left dark:border-slate-700 dark:bg-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-[#5C9DFF]">
             <Merge size={20} />
             Fusionar Equipos
           </DialogTitle>
-          <DialogDescription className="text-sm dark:text-slate-400">
+          <DialogDescription className="text-sm text-slate-500 dark:text-slate-400">
             Selecciona 2 o más equipos activos para fusionarlos en un grupo
             unificado.
           </DialogDescription>
@@ -88,23 +88,23 @@ export function FusionarEquiposModal({
         <div className="space-y-5 p-6">
           {/* Nombre del Grupo */}
           <div>
-            <Label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-300">
               Nombre del grupo fusionado
             </Label>
             <Input
               value={nombreGrupo}
               onChange={(e) => setNombreGrupo(e.target.value)}
               placeholder="Ej: Equipo Unificado Ventas"
-              className="h-10 rounded-lg text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="h-10 rounded-xl text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
 
           {/* Lista de Equipos */}
           <div>
-            <Label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-300">
               Seleccionar equipos (mínimo 2)
             </Label>
-            <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-800 dark:bg-slate-950">
+            <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-800 dark:bg-slate-900">
               {equiposDisponibles.length === 0 ? (
                 <p className="py-4 text-center text-sm font-bold text-slate-500 dark:text-slate-400">
                   No hay equipos activos disponibles para fusionar.
@@ -121,17 +121,17 @@ export function FusionarEquiposModal({
                       key={equipo.id}
                       type="button"
                       onClick={() => toggleEquipo(equipo.id)}
-                      className={`flex w-full items-center justify-between rounded-lg border p-3 transition-all ${
+                      className={`flex w-full items-center justify-between rounded-xl border p-3 transition-all ${
                         isSelected
-                          ? "border-[#004a99] bg-[#004a99]/10 dark:border-sky-500 dark:bg-sky-500/10"
-                          : "border-slate-200 hover:border-[#004a99]/30 dark:border-slate-700 dark:hover:border-sky-500/30 dark:bg-slate-900"
+                          ? "border-[#004a99] bg-[#004a99]/10 dark:border-[#5C9DFF] dark:bg-[#5C9DFF]/10"
+                          : "border-slate-200 hover:border-[#004a99]/30 dark:border-slate-700 dark:hover:border-[#5C9DFF]/30 dark:bg-slate-800"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                             isSelected
-                              ? "bg-[#004a99] text-white dark:bg-sky-600"
+                              ? "bg-[#004a99] text-white"
                               : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
                           }`}
                         >
@@ -146,7 +146,7 @@ export function FusionarEquiposModal({
                             {supervisorNombre}
                           </p>
                           <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
-                            <span className="inline-flex items-center rounded-full bg-[#004a99]/10 px-2 py-0.5 text-xs font-black uppercase text-[#004a99] dark:bg-sky-500/20 dark:text-sky-400">
+                            <span className="inline-flex items-center rounded-full bg-[#004a99]/10 px-2 py-0.5 text-xs font-black uppercase text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
                               {equipo.nombre}
                             </span>
                             <span>·</span>
@@ -169,22 +169,22 @@ export function FusionarEquiposModal({
 
           {/* Resumen de Fusión */}
           {selectedEquipoIds.size >= 2 && (
-            <div className="rounded-lg border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-sky-500/30 dark:bg-sky-500/10">
-              <p className="text-xs font-black uppercase tracking-widest text-[#004a99] dark:text-sky-400">
+            <div className="rounded-2xl border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-[#5C9DFF]/30 dark:bg-[#5C9DFF]/10">
+              <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
                 Resumen de fusión
               </p>
               <div className="mt-2 flex items-center gap-4">
                 <div>
-                  <p className="text-2xl font-black text-[#004a99] dark:text-sky-400">
+                  <p className="text-2xl font-black text-[#004a99] dark:text-[#5C9DFF]">
                     {selectedEquipoIds.size}
                   </p>
                   <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                     Equipos
                   </p>
                 </div>
-                <div className="h-8 w-px bg-[#004a99]/20 dark:bg-sky-500/30" />
+                <div className="h-8 w-px bg-[#004a99]/20 dark:bg-[#5C9DFF]/30" />
                 <div>
-                  <p className="text-2xl font-black text-[#004a99] dark:text-sky-400">
+                  <p className="text-2xl font-black text-[#004a99] dark:text-[#5C9DFF]">
                     {totalMiembros}
                   </p>
                   <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
@@ -196,7 +196,7 @@ export function FusionarEquiposModal({
                 {equiposSeleccionados.map((eq) => (
                   <span
                     key={eq.id}
-                    className="inline-flex items-center rounded-full border border-[#004a99]/20 bg-white px-2.5 py-0.5 text-xs font-black uppercase text-[#004a99] dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-400"
+                    className="inline-flex items-center rounded-full border border-[#004a99]/20 bg-white px-2.5 py-0.5 text-xs font-black uppercase text-[#004a99] dark:border-[#5C9DFF]/30 dark:bg-slate-900 dark:text-[#5C9DFF]"
                   >
                     {eq.nombre}
                   </span>
@@ -207,16 +207,16 @@ export function FusionarEquiposModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
           <Button
             variant="outline"
-            className="rounded-lg text-sm font-bold dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+            className="h-11 rounded-xl px-5 text-sm font-bold dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
             onClick={handleClose}
           >
             Cancelar
           </Button>
           <Button
-            className="rounded-lg bg-[#004a99] text-sm font-black uppercase text-white hover:bg-[#003a7a] dark:bg-sky-600 dark:hover:bg-sky-700"
+            className="h-11 rounded-xl bg-[#004a99] px-6 text-sm font-black uppercase text-white hover:bg-[#0061bd]"
             onClick={handleSubmit}
             disabled={!isValid}
           >

@@ -71,7 +71,7 @@ export function MetaMensualModal({
 
                 <div className="grid gap-3 pt-2">
                     <div className="flex flex-col gap-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                             Ventas objetivo del mes
                         </Label>
                         <Input

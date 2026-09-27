@@ -171,13 +171,13 @@ Copiar `.env.example` como `.env.production` para producción:
 | `NEXT_PUBLIC_SOCKET_URL` | Origen del backend para Socket.IO. |
 | `NEXT_PUBLIC_GNEWS_API_KEY` | Opcional, usado por la ruta de noticias externas. |
 
-Estas variables `NEXT_PUBLIC_*` se incorporan en el build. Si cambian, hay que volver a ejecutar `pnpm build`.
+Estas variables `NEXT_PUBLIC_*` se incorporan en el build. Si cambian, hay que volver a ejecutar `npm run build`.
 
 ## Instalación local
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 El frontend queda normalmente en `http://localhost:3000`, salvo que Next seleccione otro puerto.
@@ -185,16 +185,16 @@ El frontend queda normalmente en `http://localhost:3000`, salvo que Next selecci
 Si se necesita limpiar el build local en Windows:
 
 ```bash
-pnpm clean-dev
+npm run clean-dev
 ```
 
 ## Comandos
 
 ```bash
-pnpm dev       # Desarrollo
-pnpm build     # Build optimizado de producción
-pnpm start     # Servidor Next de producción
-pnpm lint      # ESLint
+npm run dev       # Desarrollo
+npm run build     # Build optimizado de producción
+npm run start     # Servidor Next de producción
+npm run lint      # ESLint
 ```
 
 ## Producción
@@ -202,12 +202,12 @@ pnpm lint      # ESLint
 El frontend se ejecuta después de construirlo:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm build
-pnpm start
+npm ci
+npm run build
+npm run start
 ```
 
-En el VPS se recomienda ejecutar `pnpm start` con PM2 y publicar el puerto interno mediante Nginx. La configuración completa está en `../DEPLOY_VPS.md`.
+En el VPS se recomienda ejecutar `npm run start` con PM2 y publicar el puerto interno mediante Nginx. La configuración completa está en `../DEPLOY_VPS.md`.
 
 Nginx debe reenviar correctamente las peticiones normales al puerto del frontend y el backend debe conservar los headers de upgrade para Socket.IO.
 
@@ -235,8 +235,8 @@ Medidas actuales:
 ## Validación antes de publicar
 
 ```bash
-pnpm lint
-pnpm build
+npm run lint
+npm run build
 ```
 
 Después del despliegue, comprobar login, navegación, carga de imágenes, documentos, chat y eventos en tiempo real desde el dominio HTTPS.

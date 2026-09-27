@@ -40,7 +40,7 @@ function EstadoBadge({ estado }: { estado: EstadoVentaBackend }) {
   return (
     <div
       style={{ backgroundColor: style.bg, color: style.text }}
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+      className="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
     >
       {ESTADO_LABELS[estado]}
     </div>
@@ -110,36 +110,36 @@ export function ComisionTable({
     <div className="w-full">
       <div className="w-full overflow-x-auto">
         <Table className="min-w-275">
-          <TableHeader className="bg-[#0061bd]">
-            <TableRow className="border-none text-left hover:bg-transparent">
+          <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+            <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               {showAsesor && (
-                <TableHead className="text-xs font-bold text-white uppercase tracking-wider pl-8 py-4">
+                <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Asesor
                 </TableHead>
               )}
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4 pl-8">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 DNI Cliente
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Nombre Cliente
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Campaña
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Estado
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Fecha
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 F. Registro
               </TableHead>
-              <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+              <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 F. Modificación
               </TableHead>
               {(onEdit || onDelete) && (
-                <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4 text-center">
+                <TableHead className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Acciones
                 </TableHead>
               )}
@@ -150,7 +150,7 @@ export function ComisionTable({
               <TableRow>
                 <TableCell
                   colSpan={totalCols}
-                  className="text-center py-10 text-gray-400 dark:text-slate-500 font-medium"
+                  className="text-center py-10 text-slate-400 dark:text-slate-500 font-medium"
                 >
                   No hay ventas registradas
                 </TableCell>
@@ -159,54 +159,50 @@ export function ComisionTable({
               ventasPagina.map((sale) => (
                 <TableRow
                   key={sale.id}
-                  className="border-b border-gray-50 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                  className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-slate-800/50 text-left"
                 >
                   {showAsesor && (
-                    <TableCell className="pl-8 py-4 font-bold text-gray-900 dark:text-white text-sm">
+                    <TableCell className="px-6 py-4 font-bold text-slate-900 dark:text-white text-sm">
                       {(sale as any).nombre_asesor || "—"}
                     </TableCell>
                   )}
-                  <TableCell className="pl-8 py-4 font-bold text-gray-900 dark:text-white text-sm">
+                  <TableCell className="px-6 py-4 font-bold text-slate-900 dark:text-white text-sm">
                     {sale.dni_cliente}
                   </TableCell>
-                  <TableCell className="py-4 text-gray-600 dark:text-slate-300 font-medium text-sm">
+                  <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
                     {sale.nombre_cliente}
                   </TableCell>
-                  <TableCell className="py-4 text-gray-600 dark:text-slate-300 font-medium text-sm">
+                  <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
                     {sale.campana?.nombre || "Sin campaña"}
                   </TableCell>
-                  <TableCell className="py-4">
+                  <TableCell className="px-6 py-4">
                     <EstadoBadge estado={sale.estado} />
                   </TableCell>
-                  <TableCell className="py-4 text-gray-500 dark:text-slate-400 text-sm font-medium">
+                  <TableCell className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm font-medium">
                     {formatearFechaSimple(sale.fecha_venta)}
                   </TableCell>
-                  <TableCell className="py-4 text-gray-500 dark:text-slate-400 text-sm font-medium">
+                  <TableCell className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm font-medium">
                     {formatearFecha(sale.creado_en)}
                   </TableCell>
-                  <TableCell className="py-4 text-gray-500 dark:text-slate-400 text-sm font-medium">
+                  <TableCell className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm font-medium">
                     {sale.actualizado_en &&
                     sale.actualizado_en !== sale.creado_en
                       ? formatearFecha(sale.actualizado_en)
                       : "—"}
                   </TableCell>
                   {(onEdit || onDelete) && (
-                    <TableCell className="py-4">
-                      <div className="flex items-center justify-center gap-1">
+                    <TableCell className="px-6 py-4">
+                      <div className="flex items-center justify-center gap-2">
                         {onEdit && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
+                          <button
                             onClick={() => onEdit(sale)}
-                            className="h-8 w-8 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"
                           >
                             <Edit size={16} />
-                          </Button>
+                          </button>
                         )}
                         {onDelete && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
+                          <button
                             onClick={() => {
                               if (
                                 window.confirm(
@@ -216,10 +212,10 @@ export function ComisionTable({
                                 onDelete(sale);
                               }
                             }}
-                            className="h-8 w-8 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
                           >
                             <Trash2 size={16} />
-                          </Button>
+                          </button>
                         )}
                       </div>
                     </TableCell>
@@ -232,14 +228,14 @@ export function ComisionTable({
       </div>
 
       {ventas.length > 0 && (
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 dark:border-slate-800 sm:flex-row">
-          <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800 sm:flex-row">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Mostrando{" "}
-            <span className="font-bold text-gray-700 dark:text-slate-200">
+            <span className="font-bold text-slate-700 dark:text-slate-200">
               {desde}-{hasta}
             </span>{" "}
             de{" "}
-            <span className="font-bold text-gray-700 dark:text-slate-200">
+            <span className="font-bold text-slate-700 dark:text-slate-200">
               {ventas.length}
             </span>{" "}
             ventas
@@ -250,7 +246,7 @@ export function ComisionTable({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 border-slate-200 dark:border-slate-700 dark:bg-slate-900"
                 onClick={() => setCurrentPage(1)}
                 disabled={paginaActual === 1}
                 title="Primera página"
@@ -260,7 +256,7 @@ export function ComisionTable({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 border-slate-200 dark:border-slate-700 dark:bg-slate-900"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={paginaActual === 1}
                 title="Página anterior"
@@ -268,14 +264,14 @@ export function ComisionTable({
                 <ChevronLeft size={15} />
               </Button>
 
-              <span className="mx-2 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              <span className="mx-2 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Página {paginaActual} de {totalPages}
               </span>
 
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 border-slate-200 dark:border-slate-700 dark:bg-slate-900"
                 onClick={() =>
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
@@ -287,7 +283,7 @@ export function ComisionTable({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 border-slate-200 dark:border-slate-700 dark:bg-slate-900"
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={paginaActual === totalPages}
                 title="Última página"

@@ -1,13 +1,7 @@
 import { DownloadCloud, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DarkCard } from "@/components/ui/dark-card";
 
 interface Props {
   searchTerm: string;
@@ -39,18 +33,23 @@ export function FacturasFilters({
   onDownloadAll,
 }: Props) {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid flex-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div className="space-y-2">
-            <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Buscar trabajador</p>
+    <DarkCard
+      title="Filtros de Búsqueda"
+      subtitle="Filtra las facturas por trabajador, periodo, rol o estado"
+    >
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+              Buscar trabajador
+            </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Nombre, código, RUC, área..."
-                className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border-slate-200 bg-white pl-9 text-xs font-bold text-slate-900 shadow-sm focus:border-[#0061bd] focus:ring-[#0061bd]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -60,13 +59,13 @@ export function FacturasFilters({
         </div>
         <Button
           onClick={onDownloadAll}
-          className="h-11 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm hover:bg-[#0061bd]"
+          className="h-10 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm hover:bg-[#0061bd]"
         >
           <DownloadCloud className="mr-2 h-4 w-4" />
           Descargar subidas
         </Button>
       </div>
-    </div>
+    </DarkCard>
   );
 }
 
@@ -84,20 +83,21 @@ function FilterSelect({
   allLabel: string;
 }) {
   return (
-    <div className="space-y-2">
-      <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</p>
-      <Select onValueChange={onChange} value={value}>
-        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-          <SelectValue placeholder="Seleccionar" />
-        </SelectTrigger>
-        <SelectContent>
-          {values.map((item) => (
-            <SelectItem key={item} value={item} className="text-xs font-bold uppercase">
-              {item === "todos" ? allLabel : item.replace("_", " ")}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+    <div className="space-y-1.5">
+      <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+        {label}
+      </label>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
+      >
+        {values.map((item) => (
+          <option key={item} value={item}>
+            {item === "todos" ? allLabel : item.replace(/_/g, " ")}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

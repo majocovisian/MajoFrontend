@@ -83,7 +83,7 @@ export function FacturasContainer() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Facturas de pago
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               Carga y control de facturas enviadas por administración a cada
               trabajador.
             </p>
@@ -162,14 +162,14 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <Card className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
           {title}
         </p>
-        <div className="text-[#004a99] dark:text-blue-300">{icon}</div>
+        <div className="text-[#004a99] dark:text-[#5C9DFF]">{icon}</div>
       </div>
-      <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-slate-100">
+      <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
         {value}
       </p>
       <p className="mt-2 text-xs font-bold text-slate-500 dark:text-slate-400">{detail}</p>

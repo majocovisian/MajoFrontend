@@ -88,7 +88,7 @@ export function EstadisticasContainer() {
   }, [role, supervisorId, gruposFusionados, equipos, empleadosPool, empleados]);
 
   return (
-    <div className="w-full min-h-[calc(100vh-1rem)] p-5 md:p-8 flex flex-col gap-5 font-inter text-slate-900 dark:text-white">
+    <div className="relative h-auto w-full animate-in fade-in flex flex-col gap-6 bg-transparent p-4 font-inter text-slate-900 duration-500 dark:text-white md:p-8">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -101,7 +101,7 @@ export function EstadisticasContainer() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Estadísticas
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               {role === "supervisor"
                 ? "Estadística e historial de mi equipo"
                 : "Panel de análisis general"}
@@ -137,7 +137,7 @@ export function EstadisticasContainer() {
       />
 
       {!showStats && (
-        <div className="flex flex-col items-center justify-center py-24 text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+        <div className="flex flex-col items-center justify-center py-24 text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl">
           <Search size={48} className="mb-4 opacity-20" />
           <p className="text-sm font-semibold">
             Aplica un filtro para visualizar las estadísticas del empleado.

@@ -86,7 +86,7 @@ function JustificacionStateSection({
   const config = estados.find((item) => item.value === estado) ?? estados[0];
   const Icon = config.icon;
   return (
-    <section className="flex h-full flex-col rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Icon size={18} className={config.className} />
@@ -94,13 +94,13 @@ function JustificacionStateSection({
             {config.label}
           </h2>
         </div>
-        <Badge className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-black text-slate-500 dark:border-slate-700 dark:bg-slate-800">
+        <Badge className="rounded-full bg-[#004a99]/10 px-3 py-1 text-[10px] font-black text-[#004a99] hover:bg-[#004a99]/10 dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF] dark:hover:bg-[#5C9DFF]/20">
           {items.length}
         </Badge>
       </div>
       {items.length === 0 ? (
-        <div className="flex min-h-44 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-950">
-          <FileCheck2 size={28} className="text-slate-300" />
+        <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-900">
+          <FileCheck2 size={28} className="text-slate-300 dark:text-slate-600" />
           <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
             Sin registros
           </p>
@@ -200,7 +200,7 @@ export function JustificacionesContainer() {
   });
 
   return (
-    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-dark-bg md:p-6 xl:p-8">
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -213,7 +213,7 @@ export function JustificacionesContainer() {
             <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Gestión de Justificaciones
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               Aprobación por estado y revisión documental
             </p>
           </div>
@@ -232,18 +232,18 @@ export function JustificacionesContainer() {
         {estados.map(({ value, label, icon: Icon, className }) => (
           <div
             key={value}
-            className="flex min-h-28 items-center rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="flex min-h-28 items-center rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex w-full items-center justify-between">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   {label}
                 </p>
-                <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">
+                <p className="mt-1 text-3xl font-black leading-none text-slate-950 dark:text-white">
                   {justificacionesPorEstado[value].length}
                 </p>
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 dark:bg-slate-800">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800">
                 <Icon size={22} className={className} />
               </div>
             </div>
@@ -252,10 +252,10 @@ export function JustificacionesContainer() {
       </div>
 
       <Tabs defaultValue="tablero" className="gap-4">
-        <TabsList className="grid h-12 w-full grid-cols-4 overflow-hidden rounded-md border border-slate-200 bg-white p-0 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <TabsList className="grid h-12 w-full grid-cols-4 overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <TabsTrigger
             value="tablero"
-            className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-blue-400/10 dark:data-active:text-blue-200 sm:text-xs"
+            className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-[#5C9DFF]/10 dark:data-active:text-[#5C9DFF] sm:text-xs"
           >
             Tablero
           </TabsTrigger>
@@ -263,7 +263,7 @@ export function JustificacionesContainer() {
             <TabsTrigger
               key={estado.value}
               value={estado.value}
-              className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-blue-400/10 dark:data-active:text-blue-200 sm:text-xs"
+              className="h-full rounded-none border-b-2 border-transparent px-2 text-[11px] font-black uppercase text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#004a99] data-active:border-[#004a99] data-active:bg-[#004a99]/5 data-active:text-[#004a99] data-active:shadow-none dark:text-slate-300 dark:hover:bg-slate-800 dark:data-active:bg-[#5C9DFF]/10 dark:data-active:text-[#5C9DFF] sm:text-xs"
             >
               {estado.label}
             </TabsTrigger>
@@ -272,8 +272,8 @@ export function JustificacionesContainer() {
 
         <TabsContent value="tablero" className="mt-0">
           {loading ? (
-            <div className="flex min-h-44 items-center justify-center rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-              <Loader2 size={28} className="animate-spin text-[#0061bd]" />
+            <div className="flex min-h-44 items-center justify-center rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <Loader2 size={28} className="animate-spin text-[#004a99]" />
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
@@ -296,7 +296,7 @@ export function JustificacionesContainer() {
 
         {estados.map((estado) => (
           <TabsContent key={estado.value} value={estado.value} className="mt-0">
-            <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {React.createElement(estado.icon, {
@@ -307,13 +307,13 @@ export function JustificacionesContainer() {
                     {estado.label}
                   </h2>
                 </div>
-                <Badge className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-black text-slate-500 dark:border-slate-700 dark:bg-slate-800">
+                <Badge className="rounded-full bg-[#004a99]/10 px-3 py-1 text-[10px] font-black text-[#004a99] hover:bg-[#004a99]/10 dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF] dark:hover:bg-[#5C9DFF]/20">
                   {justificacionesPorEstado[estado.value].length}
                 </Badge>
               </div>
               {justificacionesPorEstado[estado.value].length === 0 ? (
-                <div className="flex min-h-44 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-950">
-                  <FileCheck2 size={28} className="text-slate-300" />
+                <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-center dark:border-slate-800 dark:bg-slate-900">
+                  <FileCheck2 size={28} className="text-slate-300 dark:text-slate-600" />
                   <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
                     Sin registros
                   </p>

@@ -1,4 +1,3 @@
-// src/features/banos/components/HistorialBanoHoy.tsx
 "use client";
 import { useEffect, useState } from "react";
 import { UserRound, History } from "lucide-react";
@@ -46,7 +45,6 @@ interface HistorialBanoHoyProps {
 export function HistorialBanoHoy({ historial, loading }: HistorialBanoHoyProps) {
   const [, forceTick] = useState(0);
 
-  // Recalcula el tiempo transcurrido de los turnos en curso cada segundo
   useEffect(() => {
     const hayActivos = historial.some((h) => h.en_curso);
     if (!hayActivos) return;
@@ -55,10 +53,10 @@ export function HistorialBanoHoy({ historial, loading }: HistorialBanoHoyProps) 
   }, [historial]);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white shadow dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-        <History className="h-5 w-5 text-[#004a99] dark:text-blue-400" />
-        <h2 className="text-lg font-black text-slate-900 dark:text-white">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <History className="h-5 w-5 text-[#004a99] dark:text-[#5C9DFF]" />
+        <h2 className="text-xl font-black uppercase text-slate-900 dark:text-white">
           Historial de Baño — Hoy
         </h2>
       </div>
@@ -83,7 +81,7 @@ export function HistorialBanoHoy({ historial, loading }: HistorialBanoHoyProps) 
               <div key={item.id} className="flex items-center gap-4 px-5 py-3">
                 <Avatar src={item.foto_perfil} alt={item.nombre_completo} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="truncate text-sm font-black text-slate-900 dark:text-white">
                     {item.nombre_completo}
                   </p>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">

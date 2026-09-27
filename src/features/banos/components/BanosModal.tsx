@@ -1,4 +1,3 @@
-// src/features/banos/components/BanosModal.tsx
 "use client";
 import { useState } from "react";
 import {
@@ -20,7 +19,6 @@ interface BanosModalProps {
   currentUserId?: string;
   currentUserName?: string;
   onBanoSelected?: (banoId: string) => Promise<void>;
-  /** Admin: sin límite de tiempo, solo cambia el texto informativo del modal. */
   unlimitedTime?: boolean;
 }
 
@@ -68,8 +66,8 @@ export function BanosModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="!w-[92vw] !max-w-6xl max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-7 lg:p-8 [&::-webkit-scrollbar]:none [-ms-overflow-style:none] [scrollbar-width:none]">
-        <DialogHeader className="border-b border-slate-200 pb-5 text-left dark:border-slate-800">
+      <DialogContent className="!w-[92vw] !max-w-6xl max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7 lg:p-8 [&::-webkit-scrollbar]:none [-ms-overflow-style:none] [scrollbar-width:none]">
+        <DialogHeader className="border-b border-slate-200 pb-5 text-left dark:border-slate-700">
           <DialogTitle className="flex items-center gap-2 text-2xl font-black text-slate-900 dark:text-white">
             <MapPin className="h-6 w-6 text-teal-600" />
             Selecciona un baño
@@ -103,8 +101,8 @@ export function BanosModal({
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 dark:border-slate-800 lg:flex-row lg:items-center">
-          <div className="min-h-14 flex-1 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300">
+        <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 dark:border-slate-700 lg:flex-row lg:items-center">
+          <div className="min-h-14 flex-1 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-300">
             {selectedBano ? (
               <>
                 <p className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
@@ -123,7 +121,7 @@ export function BanosModal({
           <Button
             onClick={handleConfirm}
             disabled={!selectedBano || isProcessing}
-            className="h-12 w-full bg-teal-600 text-base font-bold text-white hover:bg-teal-700 lg:w-56"
+            className="h-12 w-full rounded-full bg-teal-600 text-base font-bold text-white hover:bg-teal-700 lg:w-56"
           >
             {isProcessing ? (
               <>

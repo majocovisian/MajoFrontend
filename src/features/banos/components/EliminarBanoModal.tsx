@@ -34,20 +34,20 @@ export function EliminarBanoModal({ bano, isOpen, onClose, onConfirm }: Props) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+      <DialogContent className="sm:max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
             <AlertTriangle size={20} />
             Desactivar baño
           </DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-slate-500 dark:text-slate-400">
             El baño quedará marcado como inactivo y no aparecerá en la lista de
             disponibles. Podrás reactivarlo cuando lo necesites.
           </DialogDescription>
         </DialogHeader>
         {bano && (
           <div className="space-y-4">
-            <div className="rounded-md border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 p-4">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 p-4">
               <p className="text-sm font-black uppercase text-amber-700 dark:text-amber-400">
                 {bano.nombre}
               </p>
@@ -62,14 +62,14 @@ export function EliminarBanoModal({ bano, isOpen, onClose, onConfirm }: Props) {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                className="flex-1 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="h-9 flex-1 rounded-full text-[10px] font-black uppercase text-slate-500 border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 onClick={onClose}
                 disabled={isLoading}
               >
                 Cancelar
               </Button>
               <Button
-                className="flex-1 bg-amber-600 text-white hover:bg-amber-700"
+                className="h-9 flex-1 rounded-full bg-amber-600 text-[10px] font-black uppercase text-white hover:bg-amber-700"
                 onClick={handleConfirm}
                 disabled={isLoading}
               >

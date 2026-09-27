@@ -13,15 +13,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DarkCard } from "@/components/ui/dark-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClock } from "@/hooks/use-clock";
 import type { Equipo, GrupoFusionado } from "@/types/equipo.types";
@@ -204,7 +197,7 @@ export function AdminEquipos({ canManage = true }: Props) {
   }
 
   return (
-    <div className="relative min-h-screen w-full animate-in fade-in duration-500 space-y-6 bg-slate-50 p-4 font-inter dark:bg-[#0b0f19] md:p-6 xl:p-8">
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
       {/* Toasts */}
       {successMsg && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:border-emerald-800 dark:bg-emerald-950">
@@ -224,129 +217,129 @@ export function AdminEquipos({ canManage = true }: Props) {
       )}
 
       {/* HEADER */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-md md:flex">
-            <UsersRound size={24} />
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+            <UsersRound size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-sky-400">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
               Gestión operativa
             </p>
-            <h1 className="mt-0.5 truncate text-2xl font-black uppercase leading-none text-[#004a99] dark:text-white md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
               Gestión de Equipos
             </h1>
-            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
               {canManage
                 ? "Vista admin · todos los equipos y supervisores"
                 : "Vista supervisor · lectura de equipos"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          {canManage && (
-            <>
-              <Button
-                className="h-10 rounded-lg bg-[#004a99] text-[10px] font-black uppercase text-white hover:bg-[#003a7a] dark:bg-sky-600 dark:hover:bg-sky-700"
-                onClick={() => setIsCreateOpen(true)}
-              >
-                <PlusCircle size={15} className="mr-2" /> Nuevo Equipo
-              </Button>
-              <Button
-                className="h-10 rounded-lg bg-purple-600 text-[10px] font-black uppercase text-white hover:bg-purple-700 dark:bg-purple-700 dark:hover:bg-purple-800"
-                onClick={() => setIsFusionOpen(true)}
-              >
-                <Merge size={15} className="mr-2" /> Fusionar
-              </Button>
-            </>
-          )}
-          <div className="text-right">
-            <p
-              suppressHydrationWarning
-              className="text-2xl font-black leading-none tabular-nums text-[#004a99] dark:text-white md:text-3xl"
-            >
-              {formattedTime}
-            </p>
-            <p
-              suppressHydrationWarning
-              className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400"
-            >
-              {formattedDate}
-            </p>
-          </div>
+        <div className="text-right">
+          <p
+            suppressHydrationWarning
+            className="text-2xl font-black leading-none tabular-nums text-[#004a99] md:text-3xl"
+          >
+            {formattedTime}
+          </p>
+          <p
+            suppressHydrationWarning
+            className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300"
+          >
+            {formattedDate}
+          </p>
         </div>
       </header>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-4">
         <Kpi
           label="Total Equipos"
           value={safeEquipos.length}
           icon={<UsersRound size={20} />}
-          colorClass="bg-[#004a99] dark:bg-sky-600"
+          colorClass="bg-[#004a99]"
         />
         <Kpi
           label="Activos"
           value={activos}
           icon={<CheckCircle2 size={20} />}
-          colorClass="bg-emerald-500 dark:bg-emerald-600"
+          colorClass="bg-emerald-500"
         />
         <Kpi
           label="Integrantes"
           value={miembros}
           icon={<Users size={20} />}
-          colorClass="bg-[#00a3e0] dark:bg-sky-500"
+          colorClass="bg-[#00a3e0]"
         />
         <Kpi
           label="Grupos Fusionados"
           value={(gruposFusionados || []).length}
           icon={<Merge size={20} />}
-          colorClass="bg-purple-500 dark:bg-purple-600"
+          colorClass="bg-purple-500"
         />
       </div>
 
       {/* Filtros */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid gap-3 lg:grid-cols-[1fr_190px]">
-          <div className="relative">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
-            />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar equipo, código o supervisor..."
-              className="h-10 rounded-lg pl-9 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
-            />
+      <DarkCard
+        title="Filtros de Búsqueda"
+        subtitle="Filtra equipos por nombre, código, supervisor o estado."
+      >
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+                Buscar equipo
+              </label>
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <Input
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Buscar equipo, código o supervisor..."
+                  className="h-10 w-full rounded-xl border-slate-200 bg-white pl-9 text-xs font-bold text-slate-900 shadow-sm focus:border-[#0061bd] focus:ring-[#0061bd]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+                Estado
+              </label>
+              <select
+                value={estadoFilter}
+                onChange={(e) => setEstadoFilter(e.target.value)}
+                className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
+              >
+                <option value="todos">Todos los estados</option>
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
           </div>
-          <Select value={estadoFilter} onValueChange={setEstadoFilter}>
-            <SelectTrigger className="h-10 w-full rounded-lg dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-              <SelectValue placeholder="Todos los estados" />
-            </SelectTrigger>
-            <SelectContent className="dark:border-slate-700 dark:bg-slate-950">
-              <SelectItem
-                value="todos"
-                className="dark:text-white dark:focus:bg-slate-800"
+
+          {canManage && (
+            <div className="flex items-end gap-3">
+              <button
+                type="button"
+                onClick={() => setIsCreateOpen(true)}
+                className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-5 text-[10px] font-black uppercase text-white shadow-sm transition hover:bg-[#0061bd]"
               >
-                Todos los estados
-              </SelectItem>
-              <SelectItem
-                value="Activo"
-                className="dark:text-white dark:focus:bg-slate-800"
+                <PlusCircle size={15} /> Nuevo Equipo
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFusionOpen(true)}
+                className="flex h-10 items-center gap-2 rounded-full bg-purple-600 px-5 text-[10px] font-black uppercase text-white shadow-sm transition hover:bg-purple-700"
               >
-                Activo
-              </SelectItem>
-              <SelectItem
-                value="Inactivo"
-                className="dark:text-white dark:focus:bg-slate-800"
-              >
-                Inactivo
-              </SelectItem>
-            </SelectContent>
-          </Select>
+                <Merge size={15} /> Fusionar
+              </button>
+            </div>
+          )}
         </div>
-      </section>
+      </DarkCard>
 
       {/* TABS */}
       <Tabs
@@ -505,17 +498,17 @@ function Kpi({
   colorClass: string;
 }) {
   return (
-    <div className="flex min-h-24 items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-24 items-center justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           {label}
         </p>
-        <p className="mt-1 text-3xl font-black text-slate-900 dark:text-white">
+        <p className="mt-1 text-3xl font-black leading-none text-slate-950 dark:text-white">
           {value}
         </p>
       </div>
       <div
-        className={`flex h-11 w-11 items-center justify-center rounded-lg text-white shadow-sm ${colorClass}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm ${colorClass}`}
       >
         {icon}
       </div>
@@ -533,7 +526,7 @@ function EmptyState({
   subtitle: string;
 }) {
   return (
-    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <Icon size={40} className="text-slate-300 dark:text-slate-600" />
       <p className="mt-3 text-sm font-black uppercase text-slate-600 dark:text-slate-300">
         {title}

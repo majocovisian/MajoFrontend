@@ -4,13 +4,6 @@ import { Plus, Settings2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { CatalogoKey, CatalogoMeta } from "@/types/catalogo.types";
 
 interface Props {
@@ -52,51 +45,39 @@ export function FormulariosSidebar({
 
   return (
     <div className="space-y-6 text-left">
-      <Card className="rounded-2xl border-2 border-slate-300 bg-white shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <Card className="rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <CardContent className="p-6 space-y-4">
           <div className="text-left">
-            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-slate-100">
+            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-white">
               Catálogos de formularios
             </h3>
             <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               Gestiona los valores que aparecen en selects de RRHH, empleados y
-              registros. 
+              registros.
             </p>
           </div>
-          <Select
+          <select
             value={categoria}
-            onValueChange={(value) => setCategoria(value as CatalogoKey)}
+            onChange={(e) => setCategoria(e.target.value as CatalogoKey)}
+            className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
           >
-            <SelectTrigger className="h-11 w-full rounded-xl border-2 border-slate-300 bg-white text-sm font-bold transition-colors duration-200 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600">
-              <SelectValue placeholder="Seleccione..." />
-            </SelectTrigger>
-            <SelectContent className="dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
-              {groups.map((group) => (
-                <div key={group}>
-                  <p className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                    {group}
-                  </p>
-                  {/*  Aquí también usamos visibleCatalogos en lugar de catalogosMeta */}
-                  {visibleCatalogos
-                    .filter((item) => item.group === group)
-                    .map((item) => (
-                      <SelectItem
-                        key={item.key}
-                        value={item.key}
-                        className="dark:focus:bg-slate-800 dark:focus:text-slate-100"
-                      >
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                </div>
-              ))}
-            </SelectContent>
-          </Select>
-          <div className="rounded-xl border-2 border-blue-700/30 bg-blue-700/10 p-4 transition-colors duration-200 dark:border-blue-500/30 dark:bg-blue-500/10">
-            <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-400">
+            {groups.map((group) => (
+              <optgroup key={group} label={group}>
+                {visibleCatalogos
+                  .filter((item) => item.group === group)
+                  .map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+          <div className="rounded-xl border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-[#5C9DFF]/20 dark:bg-[#5C9DFF]/10">
+            <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
               {currentMeta.group}
             </p>
-            <h4 className="mt-1 text-sm font-black uppercase text-slate-900 dark:text-slate-100">
+            <h4 className="mt-1 text-sm font-black uppercase text-slate-900 dark:text-white">
               {currentMeta.label}
             </h4>
             <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -105,10 +86,10 @@ export function FormulariosSidebar({
           </div>
         </CardContent>
       </Card>
-      <Card className="rounded-2xl border-2 border-slate-300 bg-white shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <Card className="rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <CardContent className="p-6 space-y-4">
           <div className="text-left">
-            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-slate-100">
+            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-white">
               Agregar opción
             </h3>
             <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -118,14 +99,14 @@ export function FormulariosSidebar({
           <div className="flex flex-col gap-3 sm:flex-row">
             <Input
               placeholder="Nuevo valor"
-              className="h-11 flex-1 rounded-xl border-2 border-slate-300 bg-white transition-colors duration-200 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
+              className="h-10 flex-1 rounded-xl border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               value={newOption}
               onChange={(e) => setNewOption(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             />
             <Button
               onClick={handleAdd}
-              className="h-10 shrink-0 rounded-2xl bg-[#004a99] px-5 font-black text-white hover:bg-[#0061bd]"
+              className="h-10 shrink-0 rounded-full bg-[#004a99] px-5 font-black text-white hover:bg-[#0061bd]"
             >
               <Plus className="w-4 h-4 mr-1" /> Añadir
             </Button>

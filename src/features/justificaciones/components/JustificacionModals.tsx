@@ -41,12 +41,9 @@ export function JustificacionApproveModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-150 p-0 overflow-hidden rounded-2xl bg-white dark:bg-slate-900 dark:border-slate-700">
+      <DialogContent className="sm:max-w-150 p-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         <DialogHeader className="p-6 pb-0 text-left">
-          <DialogTitle
-            className="text-xl font-bold text-left"
-            style={{ color: "#00a65a" }}
-          >
+          <DialogTitle className="text-xl font-bold text-left text-emerald-600 dark:text-emerald-400">
             Aprobar Justificación
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -65,10 +62,10 @@ export function JustificacionApproveModal({
                   <AvatarFallback>JP</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h4 className="font-bold text-gray-900 dark:text-white text-lg leading-tight">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">
                     {justificacion.empleado}
                   </h4>
-                  <p className="text-sm text-gray-500 dark:text-slate-400">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     {justificacion.tipo}
                   </p>
                 </div>
@@ -76,19 +73,19 @@ export function JustificacionApproveModal({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
+                  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-1">
                     TIPO DE JUSTIFICACIÓN
                   </p>
-                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
+                  <div className="flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm">
                     <Briefcase size={16} />
                     <span>{justificacion.tipo}</span>
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
+                  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-1">
                     PERIODO SOLICITADO
                   </p>
-                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
+                  <div className="flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm">
                     <Calendar size={16} />
                     <span>{justificacion.fechas}</span>
                   </div>
@@ -96,17 +93,17 @@ export function JustificacionApproveModal({
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-2">
+                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-2">
                   MOTIVO / DESCRIPCIÓN
                 </p>
-                <p className="text-sm text-gray-600 dark:text-slate-300 italic border-l-4 border-blue-200 dark:border-blue-500/30 pl-3 py-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 italic border-l-4 border-[#004a99]/20 dark:border-[#5C9DFF]/30 pl-3 py-1">
                   &ldquo;{justificacion.casoDetalle}&rdquo;
                 </p>
               </div>
 
               <div>
                 {justificacion.documento.tieneArchivo ? (
-                  <span className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm bg-blue-50 dark:bg-blue-500/10 px-3 py-2 rounded-lg">
+                  <span className="inline-flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm bg-[#004a99]/10 dark:bg-[#5C9DFF]/20 px-3 py-2 rounded-lg">
                     <Paperclip size={16} />
                     {justificacion.documento.originalName}
                   </span>
@@ -121,16 +118,16 @@ export function JustificacionApproveModal({
               <div>
                 <Label
                   htmlFor="comentario"
-                  className="text-sm font-semibold text-gray-700 dark:text-slate-200"
+                  className="text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Comentario del administrador{" "}
-                  <span className="text-gray-400 dark:text-slate-500 font-normal">
+                  <span className="text-slate-400 dark:text-slate-500 font-normal">
                     (Opcional)
                   </span>
                 </Label>
                 <textarea
                   id="comentario"
-                  className="w-full mt-2 min-h-25 p-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-500 dark:focus:ring-blue-400 outline-none resize-none text-sm"
+                  className="w-full mt-2 min-h-25 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0061bd] focus:ring-1 focus:ring-[#0061bd] outline-none resize-none text-sm"
                   placeholder="Escribe un comentario o nota adicional..."
                   value={comentario}
                   onChange={(e) => setComentario(e.target.value)}
@@ -140,16 +137,16 @@ export function JustificacionApproveModal({
           )}
         </div>
 
-        <DialogFooter className="p-6 pt-0 bg-gray-50 dark:bg-slate-800/50 flex justify-end gap-3 rounded-b-2xl border-t border-gray-100 dark:border-slate-700 mt-4">
+        <DialogFooter className="p-6 pt-0 bg-slate-50 dark:bg-slate-900/50 flex justify-end gap-3 rounded-b-2xl border-t border-slate-100 dark:border-slate-700 mt-4">
           <Button
             variant="ghost"
-            className="rounded-lg font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700"
+            className="h-11 rounded-xl px-5 font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
             onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
-            className="rounded-lg font-bold bg-[#00a65a] hover:bg-[#008d4c] text-white px-6"
+            className="h-11 rounded-xl px-6 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
             onClick={() => onConfirm(comentario)}
           >
             Confirmar aprobación
@@ -174,17 +171,9 @@ export function JustificacionRejectModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-150 p-0 overflow-hidden rounded-2xl bg-white dark:bg-slate-900 dark:border-slate-700">
+      <DialogContent className="sm:max-w-150 p-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         <DialogHeader className="p-6 pb-0 text-left">
-          <DialogTitle
-            className="text-xl font-bold flex items-center gap-2 text-left"
-            style={{ color: "#dd4b39" }}
-          >
-            <div
-              className="text-xl font-bold text-left"
-              style={{ backgroundColor: "#dd4b3920" }}
-            >
-            </div>
+          <DialogTitle className="text-xl font-bold flex items-center gap-2 text-left text-red-600 dark:text-red-400">
             Desaprobar Justificación
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -203,10 +192,10 @@ export function JustificacionRejectModal({
                   <AvatarFallback>JP</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h4 className="font-bold text-gray-900 dark:text-white text-lg leading-tight">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">
                     {justificacion.empleado}
                   </h4>
-                  <p className="text-sm text-gray-500 dark:text-slate-400">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     {justificacion.tipo}
                   </p>
                 </div>
@@ -214,19 +203,19 @@ export function JustificacionRejectModal({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
+                  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-1">
                     TIPO DE JUSTIFICACIÓN
                   </p>
-                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
+                  <div className="flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm">
                     <Briefcase size={16} />
                     <span>{justificacion.tipo}</span>
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
+                  <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-1">
                     PERIODO SOLICITADO
                   </p>
-                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
+                  <div className="flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm">
                     <Calendar size={16} />
                     <span>{justificacion.fechas}</span>
                   </div>
@@ -234,17 +223,17 @@ export function JustificacionRejectModal({
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase mb-2">
+                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-2">
                   MOTIVO / DESCRIPCIÓN
                 </p>
-                <p className="text-sm text-gray-600 dark:text-slate-300 italic border-l-4 border-blue-200 dark:border-blue-500/30 pl-3 py-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 italic border-l-4 border-[#004a99]/20 dark:border-[#5C9DFF]/30 pl-3 py-1">
                   &ldquo;{justificacion.casoDetalle}&rdquo;
                 </p>
               </div>
 
               <div>
                 {justificacion.documento.tieneArchivo ? (
-                  <span className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm bg-blue-50 dark:bg-blue-500/10 px-3 py-2 rounded-lg">
+                  <span className="inline-flex items-center gap-2 text-[#004a99] dark:text-[#5C9DFF] font-medium text-sm bg-[#004a99]/10 dark:bg-[#5C9DFF]/20 px-3 py-2 rounded-lg">
                     <Paperclip size={16} />
                     {justificacion.documento.originalName}
                   </span>
@@ -259,16 +248,16 @@ export function JustificacionRejectModal({
               <div>
                 <Label
                   htmlFor="motivoRechazo"
-                  className="text-sm font-semibold text-gray-700 dark:text-slate-200"
+                  className="text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Motivo de rechazo{" "}
-                  <span style={{ color: "#dd4b39" }} className="font-bold">
+                  <span className="font-bold text-red-600 dark:text-red-400">
                     *
                   </span>
                 </Label>
                 <textarea
                   id="motivoRechazo"
-                  className="w-full mt-2 min-h-25 p-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400 outline-none resize-none text-sm"
+                  className="w-full mt-2 min-h-25 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none resize-none text-sm"
                   placeholder="Explique detalladamente la razón por la cual no se acepta esta justificación..."
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
@@ -278,16 +267,16 @@ export function JustificacionRejectModal({
           )}
         </div>
 
-        <DialogFooter className="p-6 pt-0 bg-gray-50 dark:bg-slate-800/50 flex justify-end gap-3 rounded-b-2xl border-t border-gray-100 dark:border-slate-700 mt-4">
+        <DialogFooter className="p-6 pt-0 bg-slate-50 dark:bg-slate-900/50 flex justify-end gap-3 rounded-b-2xl border-t border-slate-100 dark:border-slate-700 mt-4">
           <Button
             variant="ghost"
-            className="rounded-lg font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700"
+            className="h-11 rounded-xl px-5 font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
             onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
-            className="rounded-lg font-bold bg-[#dd4b39] hover:bg-[#c9302c] text-white px-6 disabled:opacity-50"
+            className="h-11 rounded-xl px-6 font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50"
             onClick={() => onConfirm(motivo)}
             disabled={!motivo.trim()}
           >

@@ -57,8 +57,8 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-700">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd] dark:text-[#5C9DFF]">
             Documentos de pago
@@ -78,7 +78,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
+          <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
             <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Trabajador
@@ -145,38 +145,26 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <Button
+                    <button
                       onClick={() => verFactura(item)}
-                      variant="outline"
-                      size="icon"
-                      className={`h-9 w-9 rounded-xl ${
-                        item.fileUrl
-                          ? "border-blue-100 text-[#004a99] hover:bg-[#004a99] hover:text-white dark:border-blue-900/40"
-                          : "cursor-not-allowed border-slate-200 text-slate-300 dark:border-slate-700 dark:text-slate-600"
-                      }`}
+                      disabled={!item.fileUrl}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 ${!item.fileUrl ? "cursor-not-allowed opacity-40" : "hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"}`}
                     >
                       <Eye size={16} />
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       onClick={() => descargarIndividual(item)}
-                      variant="outline"
-                      size="icon"
-                      className={`h-9 w-9 rounded-xl ${
-                        item.fileUrl
-                          ? "border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-900/40"
-                          : "cursor-not-allowed border-slate-200 text-slate-300 dark:border-slate-700 dark:text-slate-600"
-                      }`}
+                      disabled={!item.fileUrl}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 ${!item.fileUrl ? "cursor-not-allowed opacity-40" : "hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600"}`}
                     >
                       <Download size={16} />
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       onClick={() => onDelete(item.id)}
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 rounded-xl border-red-100 text-red-500 hover:bg-red-500 hover:text-white dark:border-red-900/40"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
                     >
                       <Trash2 size={16} />
-                    </Button>
+                    </button>
                   </div>
                 </TableCell>
                 <TableCell className="pr-6 text-right">
@@ -222,24 +210,20 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
   );
 }
 
+const ESTADO_STYLES: Record<Factura["estado"], { bg: string; text: string }> = {
+  Subida: { bg: "#22c55e", text: "#ffffff" },
+  Reemplazada: { bg: "#3b82f6", text: "#ffffff" },
+  Pendiente: { bg: "#f59e0b", text: "#ffffff" },
+};
+
 function getEstadoBadge(estado: Factura["estado"]) {
-  if (estado === "Subida") {
-    return (
-      <Badge className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-black text-emerald-700 hover:bg-emerald-50">
-        Subida
-      </Badge>
-    );
-  }
-  if (estado === "Reemplazada") {
-    return (
-      <Badge className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[10px] font-black text-blue-700 hover:bg-blue-50">
-        Reemplazada
-      </Badge>
-    );
-  }
+  const style = ESTADO_STYLES[estado];
   return (
-    <Badge className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-black text-amber-700 hover:bg-amber-50">
-      Pendiente
-    </Badge>
+    <div
+      style={{ backgroundColor: style.bg, color: style.text }}
+      className="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
+    >
+      {estado}
+    </div>
   );
 }

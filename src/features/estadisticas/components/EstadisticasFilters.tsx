@@ -323,11 +323,11 @@ export function EstadisticasFilters({
           </div>
         </div>
 
-        <div className="flex gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <div className="flex gap-2 pt-4 border-t border-slate-100 dark:border-slate-700">
           <Button
             onClick={onApply}
             disabled={loading}
-            className="bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-[10px] px-6 h-8 rounded-md shadow-sm uppercase flex items-center gap-2 disabled:opacity-70"
+            className="bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-[10px] px-6 h-10 rounded-full shadow-sm uppercase flex items-center gap-2 disabled:opacity-70"
           >
             {loading && <Loader2 size={12} className="animate-spin" />}
             Aplicar Filtro
@@ -336,7 +336,7 @@ export function EstadisticasFilters({
             onClick={handleClear}
             variant="outline"
             disabled={loading}
-            className="text-slate-500 dark:text-slate-200 font-black text-[10px] px-6 h-8 rounded-md border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm uppercase"
+            className="text-slate-600 dark:text-slate-300 font-black text-[10px] px-6 h-10 rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm uppercase"
           >
             Limpiar
           </Button>

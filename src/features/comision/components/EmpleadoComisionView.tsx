@@ -59,24 +59,24 @@ export function EmpleadoComisionView() {
 
   return (
     <div className="px-6 pb-6 animate-in fade-in duration-300">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 mb-6">
+      <div className="grid gap-4 md:grid-cols-4 mt-4 mb-6">
         <ComisionKpis data={kpis} />
       </div>
 
-      <Card className="bg-white dark:bg-slate-800 border-none shadow-xl rounded-2xl overflow-hidden">
-        <div className="p-6 flex justify-between items-center border-b border-gray-100 dark:border-slate-700">
-          <h3 className="font-bold text-gray-900 dark:text-white text-lg text-left">
+      <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+          <h3 className="text-xl font-black uppercase text-slate-900 dark:text-white text-left">
             Mis Ventas Recientes
           </h3>
           <Button
             onClick={() => openNew()}
-            className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold rounded-lg shadow-md flex items-center gap-2"
+            className="rounded-full bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-[10px] uppercase h-10 px-5 shadow-sm flex items-center gap-2"
           >
             <span>+</span> Nueva Venta
           </Button>
         </div>
         {loading ? (
-          <div className="flex items-center justify-center py-16 text-gray-400 dark:text-slate-500 font-medium">
+          <div className="flex items-center justify-center py-16 text-slate-400 dark:text-slate-500 font-medium">
             Cargando ventas...
           </div>
         ) : (

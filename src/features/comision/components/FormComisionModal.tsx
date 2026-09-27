@@ -83,18 +83,18 @@ export const FormComisionModal = React.memo(function FormComisionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px] p-0 overflow-hidden bg-white dark:bg-slate-800 rounded-2xl border-none shadow-2xl">
+      <DialogContent className="sm:max-w-[560px] p-0 overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl">
         {/* HEADER */}
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-slate-700">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-700">
           <div className="flex items-start gap-4">
-            <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#0061bd] shrink-0">
+            <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#004a99] dark:text-[#5C9DFF] shrink-0">
               <ShoppingCart size={24} />
             </div>
             <div className="text-left min-w-0">
-              <DialogTitle className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
+              <DialogTitle className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                 {isEditing ? "Editar Venta" : "Registro de Venta"}
               </DialogTitle>
-              <DialogDescription className="text-sm text-gray-500 dark:text-slate-400 mt-1">
+              <DialogDescription className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                 {isEditing
                   ? "Actualice los datos o el estado de esta venta"
                   : "Ingrese los datos de la nueva contratación para procesarla"}
@@ -108,17 +108,16 @@ export const FormComisionModal = React.memo(function FormComisionModal({
           {/* ✅ DNI + Nombre en una fila (máximo aprovechamiento) */}
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
             <div className="sm:col-span-2 flex flex-col gap-2">
-              <Label htmlFor="dni_cliente" className="text-[10px] font-black text-gray-700 dark:text-slate-300 uppercase tracking-widest">
+              <Label htmlFor="dni_cliente" className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
                 DNI Cliente
               </Label>
-              {/* ✅✅ AQUÍ va tu snippet: input + mensaje de error */}
               <Input
                 id="dni_cliente"
                 value={formData.dni_cliente}
                 onChange={handleDni}
                 placeholder="Ej: 12345678 · X12345678"
                 maxLength={9}
-                className={`h-12 w-full bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white rounded-xl font-mono text-base focus:border-[#0061bd] focus:ring-[#0061bd]/20 ${dniError ? "border-red-400 focus:border-red-400 focus:ring-red-400/20" : ""
+                className={`h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-mono text-base focus:border-[#0061bd] focus:ring-[#0061bd]/20 ${dniError ? "border-red-400 focus:border-red-400 focus:ring-red-400/20" : ""
                   }`}
               />
               {dniError && (
@@ -127,7 +126,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             </div>
 
             <div className="sm:col-span-3 flex flex-col gap-2">
-              <Label htmlFor="nombre_cliente" className="text-[10px] font-black text-gray-700 dark:text-slate-300 uppercase tracking-widest">
+              <Label htmlFor="nombre_cliente" className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
                 Nombre Cliente
               </Label>
               <Input
@@ -135,18 +134,18 @@ export const FormComisionModal = React.memo(function FormComisionModal({
                 value={formData.nombre_cliente}
                 onChange={handleNombre}
                 placeholder="Nombre completo del cliente"
-                className="h-12 w-full bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20"
+                className="h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20"
               />
             </div>
           </div>
 
           {/* ✅ Campaña a todo lo ancho */}
           <div className="flex flex-col gap-2">
-            <Label className="text-[10px] font-black text-gray-700 dark:text-slate-300 uppercase tracking-widest">
+            <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
               Campaña
             </Label>
             <Select value={formData.id_campana ?? ""} onValueChange={handleCampana}>
-              <SelectTrigger className="h-12 w-full bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20">
+              <SelectTrigger className="h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20">
                 <SelectValue placeholder="Seleccionar campaña..." />
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-slate-800">
@@ -168,8 +167,8 @@ export const FormComisionModal = React.memo(function FormComisionModal({
           </div>
 
           {/* ✅ Estado: bloqueado al crear */}
-          <div className="flex flex-col gap-2 pt-2 border-t border-gray-100 dark:border-slate-700">
-            <Label className="text-[10px] font-black text-gray-700 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
+          <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+            <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
               Estado de la Venta
               {estadoBloqueado && (
                 <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">
@@ -179,7 +178,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             </Label>
             <Select value={formData.estado} onValueChange={handleEstado} disabled={estadoBloqueado}>
               <SelectTrigger
-                className={`h-12 w-full bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-700 rounded-xl focus:border-[#0061bd] focus:ring-[#0061bd]/20 ${estadoBloqueado ? "opacity-60 cursor-not-allowed" : "text-gray-900 dark:text-white font-bold"
+                className={`h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 rounded-xl focus:border-[#0061bd] focus:ring-[#0061bd]/20 ${estadoBloqueado ? "opacity-60 cursor-not-allowed" : "text-slate-900 dark:text-white font-bold"
                   }`}
               >
                 <div className="flex items-center gap-2">
@@ -202,8 +201,8 @@ export const FormComisionModal = React.memo(function FormComisionModal({
 
             {estadoBloqueado && (
               <div className="flex items-start gap-2 mt-1 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50">
-                <Info size={14} className="text-[#0061bd] dark:text-blue-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] font-medium text-gray-600 dark:text-slate-300 leading-relaxed">
+                <Info size={14} className="text-[#004a99] dark:text-[#5C9DFF] shrink-0 mt-0.5" />
+                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
                   Toda nueva venta inicia como <b className="text-amber-600">FIRMADO</b>. El
                   supervisor podrá cambiar el estado después (Cierre completo o Cancelada).
                 </p>
@@ -213,17 +212,17 @@ export const FormComisionModal = React.memo(function FormComisionModal({
         </div>
 
         {/* FOOTER */}
-        <DialogFooter className="p-6 pt-2 bg-gray-50 dark:bg-slate-900/50 flex sm:justify-end gap-3 border-t border-gray-100 dark:border-slate-700">
+        <DialogFooter className="p-6 pt-2 bg-slate-50 dark:bg-slate-900/50 flex sm:justify-end gap-3 border-t border-slate-100 dark:border-slate-700">
           <Button
             variant="outline"
-            className="rounded-xl font-semibold text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-700 h-11 px-5"
+            className="rounded-xl font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 h-11 px-5"
             onClick={() => onOpenChange(false)}
             disabled={saving}
           >
             Cancelar
           </Button>
           <Button
-            className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-black rounded-xl h-11 px-6 shadow-md shadow-blue-900/20"
+            className="bg-[#004a99] hover:bg-[#0061bd] text-white font-black rounded-xl h-11 px-6 shadow-sm"
             onClick={handleSaveClick}
             disabled={saving || !dniValido}
           >

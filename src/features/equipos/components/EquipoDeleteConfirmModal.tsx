@@ -27,7 +27,7 @@ export function EquipoDeleteConfirmModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[min(520px,calc(100vw-2rem))]! max-w-[min(520px,calc(100vw-2rem))]! overflow-hidden rounded-xl p-0 sm:max-w-[min(520px,calc(100vw-2rem))]! dark:border-slate-800 dark:bg-slate-900">
+      <DialogContent className="w-[min(520px,calc(100vw-2rem))]! max-w-[min(520px,calc(100vw-2rem))]! overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl sm:max-w-[min(520px,calc(100vw-2rem))]! dark:border-slate-700 dark:bg-slate-900">
         <DialogHeader className="border-b border-red-100 bg-red-50 px-6 py-4 text-left dark:border-red-900/30 dark:bg-red-950/20">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-red-700 dark:text-red-400">
             <Trash2 size={20} />
@@ -62,16 +62,16 @@ export function EquipoDeleteConfirmModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
           <Button
             variant="outline"
-            className="rounded-lg text-sm font-bold dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+            className="h-11 rounded-xl px-5 text-sm font-bold dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
             onClick={onClose}
           >
             Cancelar
           </Button>
           <Button
-            className="rounded-lg bg-red-600 text-sm font-black uppercase text-white hover:bg-red-700 disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-800"
+            className="h-11 rounded-xl bg-red-600 px-6 text-sm font-black uppercase text-white hover:bg-red-700 disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-800"
             onClick={onConfirm}
             disabled={!equipo}
           >

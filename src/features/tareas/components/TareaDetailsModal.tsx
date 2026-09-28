@@ -30,7 +30,7 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[min(980px,calc(100vw-2rem))]! max-w-[min(980px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(980px,calc(100vw-2rem))]!">
         <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99]">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-white">
             <FileText size={20} />
             Detalle de tarea
           </DialogTitle>
@@ -122,14 +122,14 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                 <Progress
                   value={tarea.progreso}
                   indicatorClassName="bg-[#004a99]"
-                  className="mt-3 h-2 bg-slate-100"
+                  className="mt-3 h-2 bg-slate-100 dark:bg-slate-800"
                 />
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-black uppercase text-slate-600">
+                  <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-black uppercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {tarea.prioridad}
                   </Badge>
                   {tarea.categoria && (
-                    <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500">
+                    <Badge className="rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                       {tarea.categoria}
                     </Badge>
                   )}
@@ -142,7 +142,7 @@ export function TareaDetailsModal({ isOpen, onClose, tarea }: Props) {
                 </p>
                 <div className="mt-3 space-y-2">
                   {(tarea.evidencias ?? []).length === 0 ? (
-                    <p className="text-sm font-semibold text-slate-500">
+                    <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                       Sin evidencias adjuntas.
                     </p>
                   ) : (
@@ -253,8 +253,8 @@ function Info({
 
 function Note({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-4">
-      <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">
+    <div className="rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-blue-400/20 dark:bg-blue-400/10">
+      <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-blue-300">
         {label}
       </p>
       <p className="mt-2 text-sm font-semibold leading-6 text-slate-700 dark:text-slate-200">

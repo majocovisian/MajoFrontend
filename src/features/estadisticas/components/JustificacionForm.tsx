@@ -76,10 +76,10 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
     <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
       {/* Empleado (solo lectura) */}
       {empleadoNombre && (
-        <div className="space-y-1">
-          <Label className="text-xs text-slate-500">Empleado</Label>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Empleado</Label>
           <Input
-            className="h-10 text-sm bg-slate-50 dark:bg-slate-800 font-semibold"
+            className="h-10 text-xs font-bold bg-slate-50 dark:bg-slate-800 dark:text-white"
             value={empleadoNombre}
             readOnly
           />
@@ -87,14 +87,14 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
       )}
 
       {/* Tipo de justificacion (select) */}
-      <div className="space-y-1">
-        <Label className="text-xs text-slate-500">Tipo de justificación</Label>
+      <div className="space-y-1.5">
+        <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Tipo de justificación</Label>
         <select
           value={formData.tipo_justificacion}
           onChange={(e) =>
             handleInputChange("tipo_justificacion", e.target.value)
           }
-          className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900"
+          className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
         >
           <option value="">Seleccione un tipo...</option>
           {TIPOS_JUSTIFICACION.map((t) => (
@@ -107,20 +107,20 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
 
       {/* Rango de fechas: Desde / Hasta */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <Label className="text-xs text-slate-500">Desde</Label>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Desde</Label>
           <Input
             type="date"
-            className="h-10 text-sm"
+            className="h-10 text-xs font-bold border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             value={formData.fecha_inicio}
             onChange={(e) => handleInputChange("fecha_inicio", e.target.value)}
           />
         </div>
-        <div className="space-y-1">
-          <Label className="text-xs text-slate-500">Hasta</Label>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Hasta</Label>
           <Input
             type="date"
-            className="h-10 text-sm"
+            className="h-10 text-xs font-bold border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             value={formData.fecha_fin}
             onChange={(e) => handleInputChange("fecha_fin", e.target.value)}
           />
@@ -128,10 +128,10 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
       </div>
 
       {/* Detalle / motivo (texto libre) */}
-      <div className="space-y-1">
-        <Label className="text-xs text-slate-500">Detalle</Label>
+      <div className="space-y-1.5">
+        <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Detalle</Label>
         <Textarea
-          className="w-full min-h-20 p-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none dark:border-slate-700 dark:bg-slate-900"
+          className="w-full min-h-20 p-3 rounded-xl border border-slate-200 text-sm focus:border-[#0061bd] focus:ring-1 focus:ring-[#0061bd] outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           placeholder="Describe el motivo de la justificación..."
           value={formData.motivo}
           onChange={(e) => handleInputChange("motivo", e.target.value)}
@@ -139,8 +139,8 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
       </div>
 
       {/* UN solo documento */}
-      <div className="space-y-1">
-        <Label className="text-xs text-slate-500">
+      <div className="space-y-1.5">
+        <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
           Documento (PDF o foto, máx. 1)
         </Label>
         <input
@@ -154,7 +154,7 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
         {!file ? (
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border border-dashed border-slate-300 dark:border-slate-600 rounded-lg py-3 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-slate-400"
+            className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-slate-400"
           >
             {isUploading ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -166,7 +166,7 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
             </p>
           </div>
         ) : (
-          <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-3 py-2 rounded text-xs shadow-sm">
+          <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-3 py-2 rounded-xl text-xs shadow-sm">
             <span className="truncate max-w-70 text-slate-600 dark:text-slate-300 font-medium">
               {file.name}
             </span>

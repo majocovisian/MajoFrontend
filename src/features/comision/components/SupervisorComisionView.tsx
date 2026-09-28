@@ -132,46 +132,46 @@ export function SupervisorComisionView({ role, userId }: Props) {
     <div className="flex flex-col gap-6 w-full pb-10">
       {!selectedAsesor && !isAdmin && nombreEquipo && (
         <div className="px-6">
-          <p className="text-sm font-bold text-[#0061bd] uppercase tracking-wider">
+          <p className="text-sm font-bold text-[#0061bd] dark:text-[#5C9DFF] uppercase tracking-wider">
             Equipo: {nombreEquipo}
           </p>
         </div>
       )}
 
       {!selectedAsesor && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 px-6">
+        <div className="grid gap-4 md:grid-cols-4 px-6">
           <ComisionKpis data={kpisGlobales} />
         </div>
       )}
 
       {!selectedAsesor ? (
         <div className="px-6 pb-6 animate-in fade-in duration-300">
-          <Card className="bg-white dark:bg-slate-800 border-none shadow-xl rounded-2xl overflow-hidden">
-            <div className="p-6 flex justify-between items-center border-b border-gray-100 dark:border-slate-700">
-              <h3 className="font-bold text-gray-900 dark:text-white text-lg text-left">
+          <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+              <h3 className="text-xl font-black uppercase text-slate-900 dark:text-white text-left">
                 Listado de Asesores
               </h3>
             </div>
             <div className="overflow-x-auto">
               <Table className="min-w-[900px]">
-                <TableHeader className="bg-[#0061bd]">
-                  <TableRow className="border-none text-left hover:bg-transparent">
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider pl-8 py-4">
+                <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+                  <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                    <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Asesor
                     </TableHead>
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+                    <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Equipo
                     </TableHead>
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+                    <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Campaña
                     </TableHead>
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+                    <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Ventas
                     </TableHead>
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4">
+                    <TableHead className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Última Fecha
                     </TableHead>
-                    <TableHead className="text-xs font-bold text-white uppercase tracking-wider py-4 text-center">
+                    <TableHead className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       Acciones
                     </TableHead>
                   </TableRow>
@@ -181,7 +181,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
                     <TableRow>
                       <TableCell
                         colSpan={6}
-                        className="text-center py-10 text-gray-400 dark:text-slate-500 font-medium"
+                        className="text-center py-10 text-slate-400 dark:text-slate-500 font-medium"
                       >
                         Cargando asesores...
                       </TableCell>
@@ -190,7 +190,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
                     <TableRow>
                       <TableCell
                         colSpan={6}
-                        className="text-center py-10 text-gray-400 dark:text-slate-500 font-medium"
+                        className="text-center py-10 text-slate-400 dark:text-slate-500 font-medium"
                       >
                         No hay asesores registrados
                       </TableCell>
@@ -199,28 +199,28 @@ export function SupervisorComisionView({ role, userId }: Props) {
                     asesores.map((asesor) => (
                       <TableRow
                         key={asesor.id_empleado}
-                        className="border-b border-gray-50 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                        className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-slate-800/50 text-left"
                       >
-                        <TableCell className="pl-8 py-4 font-semibold text-gray-900 dark:text-white text-sm">
+                        <TableCell className="px-6 py-4 font-semibold text-slate-900 dark:text-white text-sm">
                           {asesor.nombre}
                         </TableCell>
-                        <TableCell className="py-4 text-gray-600 dark:text-slate-300 font-medium text-sm">
+                        <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
                           {asesor.equipo || "Sin equipo"}
                         </TableCell>
-                        <TableCell className="py-4 text-gray-600 dark:text-slate-300 font-medium text-sm">
+                        <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
                           {asesor.campana || "Sin campaña"}
                         </TableCell>
-                        <TableCell className="py-4 text-gray-900 dark:text-white font-bold text-sm">
+                        <TableCell className="px-6 py-4 text-slate-900 dark:text-white font-bold text-sm">
                           {asesor.ventas_count}
                         </TableCell>
-                        <TableCell className="py-4 text-gray-500 dark:text-slate-400 text-sm font-medium">
+                        <TableCell className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm font-medium">
                           {formatearFecha(asesor.ultima_fecha)}
                         </TableCell>
-                        <TableCell className="py-4 text-center">
+                        <TableCell className="px-6 py-4 text-center">
                           <Button
                             size="sm"
                             onClick={() => handleSelectAsesor(asesor)}
-                            className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold text-xs h-8 px-4 rounded-lg shadow-md shadow-blue-900/20"
+                            className="bg-[#004a99] hover:bg-[#0061bd] text-white font-bold text-xs h-8 px-4 rounded-lg shadow-sm"
                           >
                             Ver Ventas
                           </Button>
@@ -240,40 +240,40 @@ export function SupervisorComisionView({ role, userId }: Props) {
               variant="outline"
               size="icon"
               onClick={handleClearSelection}
-              className="bg-white dark:bg-slate-800 rounded-full shadow-sm border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700"
+              className="bg-white dark:bg-slate-900 rounded-full shadow-sm border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
             >
-              <ArrowLeft size={18} className="text-[#0061bd]" />
+              <ArrowLeft size={18} className="text-[#004a99]" />
             </Button>
             <div className="text-left">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+              <h2 className="text-2xl font-black uppercase text-slate-900 dark:text-white tracking-tight">
                 Vista de conversión
               </h2>
-              <p className="text-gray-500 dark:text-slate-400 font-semibold text-sm">
+              <p className="text-slate-500 dark:text-slate-400 font-semibold text-sm">
                 Asesor: {selectedAsesor.nombre}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <div className="grid gap-4 md:grid-cols-3 mb-6">
             <ComisionKpis data={kpisAsesor} />
           </div>
 
-          <Card className="bg-white dark:bg-slate-800 border-none shadow-xl rounded-2xl overflow-hidden">
-            <div className="p-6 flex justify-between items-center border-b border-gray-100 dark:border-slate-700">
-              <h3 className="font-bold text-gray-900 dark:text-white text-lg text-left">
+          <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+              <h3 className="text-xl font-black uppercase text-slate-900 dark:text-white text-left">
                 Ventas del Asesor
               </h3>
               <div className="flex items-center gap-3">
                 <Button
                   onClick={() => openNew(selectedAsesor.id_empleado)}
-                  className="bg-[#0061bd] hover:bg-[#0052a3] text-white font-bold rounded-lg shadow-md flex items-center gap-2"
+                  className="rounded-full bg-[#004a99] hover:bg-[#0061bd] text-white font-black text-[10px] uppercase h-10 px-5 shadow-sm flex items-center gap-2"
                 >
                   <span>+</span> Nueva Venta
                 </Button>
               </div>
             </div>
             {loading ? (
-              <div className="flex items-center justify-center py-16 text-gray-400 dark:text-slate-500 font-medium">
+              <div className="flex items-center justify-center py-16 text-slate-400 dark:text-slate-500 font-medium">
                 Cargando ventas...
               </div>
             ) : (

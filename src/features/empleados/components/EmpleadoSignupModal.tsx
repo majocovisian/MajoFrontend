@@ -77,6 +77,7 @@ export function EmpleadoSignupModal({
     const [isLoading, setIsLoading] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
     const [notification, setNotification] = useState<string | null>(null);
+    const [fotoPreview, setFotoPreview] = useState<string | null>(null);
     const [institutoId, setInstitutoId] = useState("");
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const { data: formularios } = useFormularios();
@@ -321,6 +322,7 @@ export function EmpleadoSignupModal({
         setNotification(null);
         setFieldErrors({});
         setShowPassword(false);
+        setFotoPreview(null);
         if (empleadoAEditar) {
             const e = empleadoAEditar as any;
 
@@ -450,6 +452,8 @@ export function EmpleadoSignupModal({
     const handleFotoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        // ✅ Previsualiza al instante, sin esperar la subida al backend
+        setFotoPreview(URL.createObjectURL(file));
         const fd = new FormData();
         fd.append("file", file);
         try {
@@ -460,6 +464,13 @@ export function EmpleadoSignupModal({
             setNotification("No se pudo subir la foto");
         }
     };
+
+    // 🖼️ Libera la URL local de previsualización al reemplazarla o desmontar
+    useEffect(() => {
+        return () => {
+            if (fotoPreview) URL.revokeObjectURL(fotoPreview);
+        };
+    }, [fotoPreview]);
 
     const handleHijoFile = async (id: number, file?: File) => {
         if (!file) return;
@@ -614,9 +625,9 @@ export function EmpleadoSignupModal({
                         </div>
                         <div className="mb-4 flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-800">
                             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
-                                {formValues.photo ? (
+                                {fotoPreview || formValues.photo ? (
                                     <img
-                                        src={abs(formValues.photo) ?? formValues.photo}
+                                        src={fotoPreview ?? (abs(formValues.photo) ?? formValues.photo)}
                                         alt="Foto"
                                         className="h-full w-full object-cover"
                                     />
@@ -639,10 +650,13 @@ export function EmpleadoSignupModal({
                                         onChange={handleFotoFile}
                                         className="block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
                                     />
-                                    {formValues.photo && (
+                                    {(fotoPreview || formValues.photo) && (
                                         <button
                                             type="button"
-                                            onClick={() => setF("photo", "")}
+                                            onClick={() => {
+                                                setFotoPreview(null);
+                                                setF("photo", "");
+                                            }}
                                             className="shrink-0 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-black uppercase text-red-600 hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
                                         >
                                             Eliminar foto

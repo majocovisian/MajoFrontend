@@ -12,6 +12,10 @@ interface UseClock {
   formattedDate: string;
 }
 
+// ✅ Reloj siempre en hora de Perú (America/Lima), sin importar la zona horaria
+// del sistema/navegador del usuario. `locale` solo controla el idioma/formato.
+const PERU_TZ = "America/Lima";
+
 export function useClock({ locale = "es-PE" }: UseClockOptions = {}): UseClock {
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
 
@@ -21,12 +25,14 @@ export function useClock({ locale = "es-PE" }: UseClockOptions = {}): UseClock {
   }, []);
 
   const formattedTime = currentTime.toLocaleTimeString(locale, {
+    timeZone: PERU_TZ,
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
   }).replace('a. m.', 'AM').replace('p. m.', 'PM');
 
   const formattedDate = currentTime.toLocaleDateString(locale, {
+    timeZone: PERU_TZ,
     weekday: "long",
     day: "numeric",
     month: "long",

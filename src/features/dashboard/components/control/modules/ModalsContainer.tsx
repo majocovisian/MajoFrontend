@@ -243,9 +243,9 @@ export function ModalsContainer({
               <button
                 type="button"
                 onClick={() => documentInputRef.current?.click()}
-                className="w-full rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs font-bold text-slate-500 hover:border-sky-500"
+                className="w-full rounded-lg border border-dashed border-slate-200 dark:border-slate-700 p-4 text-center text-xs font-bold text-slate-500 dark:text-slate-400 hover:border-sky-500 dark:hover:border-sky-500"
               >
-                <UploadCloud size={24} className="mx-auto mb-1 text-slate-400" />
+                <UploadCloud size={24} className="mx-auto mb-1 text-slate-400 dark:text-slate-500" />
                 {newDocFile?.name ?? "Seleccionar archivo"}
               </button>
               <div className="flex justify-end gap-2 pt-2">
@@ -669,7 +669,7 @@ function RecibosHonorariosEmpleadoContent() {
   if (!estado) {
     return (
       <div className="py-8 text-center">
-        <p className="text-sm font-bold text-red-500">Error al cargar la informacion</p>
+        <p className="text-sm font-bold text-red-500 dark:text-red-400">Error al cargar la informacion</p>
       </div>
     );
   }
@@ -718,7 +718,7 @@ function RecibosHonorariosEmpleadoContent() {
                 <p className="break-all text-xs font-bold text-slate-800 dark:text-white">
                   {estado.recibo.nombreArchivo || "Recibo enviado"}
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
                   Enviado el {estado.recibo.fecha}
                 </p>
               </div>
@@ -727,7 +727,7 @@ function RecibosHonorariosEmpleadoContent() {
               variant="ghost"
               size="icon"
               onClick={() => honorariosService.descargarRecibo(estado.recibo!.id)}
-              className="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-violet-600"
+              className="h-8 w-8 shrink-0 rounded-lg text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400"
               title="Descargar mi recibo"
             >
               <Download size={15} />
@@ -765,8 +765,8 @@ function RecibosHonorariosEmpleadoContent() {
           {uploadMessage && (
             <p
               className={`text-xs font-bold text-center ${uploadMessage.startsWith("✅") || uploadMessage === "Recibo subido correctamente"
-                ? "text-emerald-600"
-                : "text-red-500"
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-red-500 dark:text-red-400"
                 }`}
             >
               {uploadMessage}

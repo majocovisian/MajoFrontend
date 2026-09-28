@@ -24,20 +24,24 @@ export default function ReporteDiarioPage() {
 
       <div className="w-full space-y-6 flex flex-col h-full md:p-10 p-5">
 
-        <div className="flex justify-between items-center px-2 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 backdrop-blur-md rounded-lg text-white shadow-md">
-              <UserCheck size={20} />
+        <header className="mx-2 flex flex-wrap shrink-0 items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 items-center gap-4 text-left">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+              <UserCheck size={22} />
             </div>
-            <div>
-              <h2 className="text-2xl font-black text-blue-900 uppercase tracking-tighter drop-shadow-md">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
+                Control operativo
+              </p>
+              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
                 Reporte Diario
-              </h2>
-              <p className="text-sm">Bienvenido Keneth David</p>
+              </h1>
+              <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
+                Bienvenido Keneth David
+              </p>
             </div>
           </div>
-
-        </div>
+        </header>
 
         <div className="flex gap-2">
           <Button className="bg-primary hover:bg-primary/90 text-white font-black text-[10px] px-8 h-9 rounded-xl shadow-2xl uppercase border border-white/10">

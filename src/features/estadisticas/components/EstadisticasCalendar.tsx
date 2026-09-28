@@ -631,7 +631,7 @@ export function EstadisticasCalendar({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-105">
+    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col flex-1 min-h-105">
       {/* BARRA SUPERIOR: MES + BOTÓN EDICIÓN MASIVA */}
       <div className="p-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-3">
         <h2 className="text-lg font-black dark:text-white capitalize">
@@ -718,7 +718,7 @@ export function EstadisticasCalendar({
             </div>
             <button
               onClick={handleAplicarRango}
-              className="bg-[#004a99] hover:bg-[#003a7a] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 uppercase tracking-wide"
+              className="bg-[#004a99] hover:bg-[#0061bd] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 uppercase tracking-wide"
             >
               ⚡ Aplicar Rango
             </button>
@@ -884,7 +884,7 @@ export function EstadisticasCalendar({
                   {role === "admin" && (
                     <button
                       onClick={(e) => handleOpenDelete(e, dayNumber)}
-                      className="text-slate-600 hover:text-red-600 p-1.5 bg-white hover:bg-white border border-slate-200 rounded-full shadow-md"
+                      className="text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
                       title="Eliminar Registro"
                     >
                       <Trash2 size={16} />
@@ -892,7 +892,7 @@ export function EstadisticasCalendar({
                   )}
                   <button
                     onClick={(e) => handleOpenEdit(e, dayNumber)}
-                    className="text-slate-600 hover:text-[#0061bd] p-1.5 bg-white hover:bg-white border border-slate-200 rounded-full shadow-md"
+                    className="text-slate-600 hover:text-[#0061bd] dark:text-slate-300 dark:hover:text-[#5C9DFF] p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
                     title="Editar Registro"
                   >
                     <Pencil size={16} />
@@ -909,8 +909,8 @@ export function EstadisticasCalendar({
 
       {/* MODAL DE EDICION */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="sm:max-w-125 rounded-2xl">
-          <DialogHeader className="border-b pb-4">
+        <DialogContent className="sm:max-w-125 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+          <DialogHeader className="border-b border-slate-100 pb-4 dark:border-slate-700">
             <DialogTitle className="text-xl flex items-center gap-2">
               <Pencil size={20} className="text-[#0061bd]" /> Ajuste de
               Asistencia
@@ -1002,7 +1002,7 @@ export function EstadisticasCalendar({
               </p>
             )}
           </div>
-          <DialogFooter className="gap-2 pt-2 border-t">
+          <DialogFooter className="gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
             <Button
               variant="outline"
               onClick={() => setIsEditModalOpen(false)}
@@ -1024,8 +1024,8 @@ export function EstadisticasCalendar({
 
       {/* MODAL DE CONFIRMACIÓN DE BORRADO */}
       <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
-        <DialogContent className="sm:max-w-95 rounded-2xl">
-          <DialogHeader className="border-b pb-4">
+        <DialogContent className="sm:max-w-95 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+          <DialogHeader className="border-b border-slate-100 pb-4 dark:border-slate-700">
             <DialogTitle className="text-xl flex items-center gap-2">
               <Trash2 size={20} className="text-red-500" /> Confirmar
               Eliminación
@@ -1041,7 +1041,7 @@ export function EstadisticasCalendar({
               de tiempo de ese día.
             </p>
           </div>
-          <DialogFooter className="gap-2 pt-2 border-t">
+          <DialogFooter className="gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
             <Button
               variant="outline"
               onClick={() => setIsDeleteConfirmOpen(false)}
@@ -1063,8 +1063,8 @@ export function EstadisticasCalendar({
 
       {/* MODAL DE DETALLES DEL DIA */}
       <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-        <DialogContent className="sm:max-w-95 rounded-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="border-b pb-4 sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <DialogContent className="sm:max-w-95 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 max-h-[90vh] overflow-y-auto">
+          <DialogHeader className="border-b border-slate-100 pb-4 sticky top-0 bg-white dark:bg-slate-900 dark:border-slate-700 z-10">
             <DialogTitle className="text-xl flex items-center gap-2">
               {(() => {
                 if (infoSelected?.estado === "puntual")
@@ -1252,8 +1252,8 @@ export function EstadisticasCalendar({
         open={isJustificarModalOpen}
         onOpenChange={setIsJustificarModalOpen}
       >
-        <DialogContent className="sm:max-w-130 rounded-2xl">
-          <DialogHeader className="border-b pb-4">
+        <DialogContent className="sm:max-w-130 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+          <DialogHeader className="border-b border-slate-100 pb-4 dark:border-slate-700">
             <DialogTitle className="text-xl flex items-center gap-2">
               <FileCheck2 size={20} className="text-purple-600" /> Justificar
               ausencia
@@ -1279,7 +1279,7 @@ export function EstadisticasCalendar({
               onChange={setJustificacionData}
             />
           </div>
-          <DialogFooter className="gap-2 pt-2 border-t">
+          <DialogFooter className="gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
             <Button
               variant="outline"
               onClick={() => setIsJustificarModalOpen(false)}
@@ -1306,7 +1306,7 @@ export function EstadisticasCalendar({
         open={isJustificacionDetalleOpen}
         onOpenChange={setIsJustificacionDetalleOpen}
       >
-        <DialogContent className="!w-[550px] !max-w-[550px] rounded-2xl p-0 overflow-hidden">
+        <DialogContent className="!w-[550px] !max-w-[550px] rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 dark:border-slate-700">
             <DialogTitle className="text-xl flex items-center gap-2 text-purple-700 dark:text-purple-300">
               <FileCheck2 size={24} /> Detalle de Justificación

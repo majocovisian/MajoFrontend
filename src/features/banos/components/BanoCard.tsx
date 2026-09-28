@@ -100,11 +100,10 @@ export function BanoCard({
     ? `${bano.ocupado_por.nombres} ${bano.ocupado_por.apellidos}`
     : null;
 
-  // Tarjeta de baño INACTIVO
   if (bano.estado === "inactivo") {
     return (
       <Card
-        className={`overflow-hidden shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 opacity-60 ${config.cardBg}`}
+        className={`overflow-hidden rounded-3xl shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border opacity-60 ${config.cardBg}`}
       >
         <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0 grayscale">
           <img
@@ -144,7 +143,7 @@ export function BanoCard({
           {role === "admin" && onReactivar && (
             <Button
               onClick={onReactivar}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
               size="sm"
             >
               <RotateCcw size={14} className="mr-2" />
@@ -156,10 +155,9 @@ export function BanoCard({
     );
   }
 
-  // Tarjeta de baño ACTIVO
   return (
     <Card
-      className={`overflow-hidden transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border-2 ${
+      className={`overflow-hidden rounded-3xl transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border ${
         selectable ? "cursor-pointer hover:shadow-xl" : ""
       } ${isSelected ? "ring-2 ring-teal-500" : ""} ${config.cardBg}`}
       onClick={selectable ? onSelect : undefined}
@@ -242,7 +240,7 @@ export function BanoCard({
                   e.stopPropagation();
                   onOcupar?.();
                 }}
-                className="w-full bg-green-600 hover:bg-green-700 text-white"
+                className="w-full rounded-full bg-green-600 hover:bg-green-700 text-white"
                 size="sm"
               >
                 Ir al Baño
@@ -254,19 +252,19 @@ export function BanoCard({
                   e.stopPropagation();
                   onLiberar?.();
                 }}
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                className="w-full rounded-full bg-orange-600 hover:bg-orange-700 text-white"
                 size="sm"
               >
                 Liberar Baño
               </Button>
             )}
             {bano.estado === "ocupado" && !isCurrentUserOccupying && (
-              <Button disabled className="w-full" size="sm">
+              <Button disabled className="w-full rounded-full" size="sm">
                 Ocupado
               </Button>
             )}
             {bano.estado === "mantenimiento" && (
-              <Button disabled className="w-full" size="sm">
+              <Button disabled className="w-full rounded-full" size="sm">
                 En Mantenimiento
               </Button>
             )}
@@ -284,7 +282,7 @@ export function BanoCard({
                   onMaintenance?.();
                 }}
                 size="sm"
-                className={`flex-1 ${
+                className={`flex-1 rounded-full ${
                   bano.estado === "mantenimiento"
                     ? "bg-gray-600 hover:bg-gray-700 text-white"
                     : "bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white"
@@ -303,7 +301,7 @@ export function BanoCard({
                 }}
                 variant="destructive"
                 size="sm"
-                className="px-2"
+                className="rounded-full px-2"
               >
                 <Trash2 size={14} />
               </Button>
@@ -316,7 +314,7 @@ export function BanoCard({
                 }}
                 variant="destructive"
                 size="sm"
-                className="w-full"
+                className="w-full rounded-full"
               >
                 Liberar Ocupación
               </Button>
@@ -333,7 +331,7 @@ export function BanoCard({
                 }}
                 variant="destructive"
                 size="sm"
-                className="w-full"
+                className="w-full rounded-full"
               >
                 Liberar Ocupación
               </Button>
@@ -344,7 +342,7 @@ export function BanoCard({
                 onMaintenance?.();
               }}
               size="sm"
-              className={`w-full ${
+              className={`w-full rounded-full ${
                 bano.estado === "mantenimiento"
                   ? "bg-gray-600 hover:bg-gray-700 text-white"
                   : "bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white"

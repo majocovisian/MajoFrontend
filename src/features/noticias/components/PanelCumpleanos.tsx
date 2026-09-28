@@ -3,6 +3,7 @@ import * as React from "react";
 import { Gift, Sparkles, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BirthdayConfetti } from "./BirthdayConfetti";
 
 interface CumpleanosItem {
     id: string | number;
@@ -76,67 +77,76 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
 
             {/* Lista con scroll oculto */}
             <div
-                className="flex-1 space-y-3 overflow-y-auto pr-1"
+                className="flex-1 space-y-3 overflow-y-auto pr-1 no-scrollbar"
                 style={{
                     scrollbarWidth: 'none', // Firefox
                     msOverflowStyle: 'none', // IE/Edge
                 }}
             >
-                {/* CSS para ocultar scrollbar en Chrome/Safari */}
-                <style jsx>{`
-          div::-webkit-scrollbar {
-            display: none;
-          }
-        `}</style>
-
                 {upcomingBirthdays.length > 0 ? (
-                    upcomingBirthdays.map((item) => (
-                        <div
-                            key={item.id}
-                            className="flex items-center gap-4 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50 hover:scale-[1.02] transition-transform duration-300"
-                        >
-                            {item.photo ? (
-                                <img
-                                    src={item.photo}
-                                    alt={item.name}
-                                    className="h-11 w-11 rounded-full object-cover shadow-sm"
-                                />
-                            ) : (
-                                <div
-                                    className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${item.diffDays === 0
-                                            ? "bg-gradient-to-tr from-pink-500 to-rose-500 text-white animate-pulse"
-                                            : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
-                                        }`}
-                                >
-                                    {item.name
-                                        .split(" ")
-                                        .map((n) => n[0])
-                                        .join("")
-                                        .slice(0, 2)}
+                    upcomingBirthdays.map((item) => {
+                        const isToday = item.diffDays === 0;
+                        return (
+                            <div
+                                key={item.id}
+                                className={`relative flex items-center gap-4 p-3.5 rounded-2xl border transition-transform duration-300 hover:scale-[1.02] ${isToday
+                                        ? "bg-gradient-to-r from-pink-50 via-rose-50 to-amber-50 dark:from-pink-950/40 dark:via-rose-950/30 dark:to-amber-950/20 border-pink-300/70 dark:border-pink-500/40 shadow-md overflow-visible"
+                                        : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50"
+                                    }`}
+                            >
+                                {isToday && <BirthdayConfetti />}
+
+                                <div className="relative z-10 shrink-0">
+                                    {item.photo ? (
+                                        <img
+                                            src={item.photo}
+                                            alt={item.name}
+                                            className={`h-11 w-11 rounded-full object-cover shadow-sm ${isToday ? "ring-4 ring-pink-300/70 dark:ring-pink-500/50" : ""
+                                                }`}
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`relative h-11 w-11 rounded-full flex items-center justify-center font-black text-sm uppercase shadow-sm ${isToday
+                                                    ? "bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 text-white ring-4 ring-pink-300/70 dark:ring-pink-500/50 animate-pulse"
+                                                    : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                                                }`}
+                                        >
+                                            {item.name
+                                                .split(" ")
+                                                .map((n) => n[0])
+                                                .join("")
+                                                .slice(0, 2)}
+                                            {isToday && (
+                                                <span className="absolute -bottom-1.5 -right-1.5 text-sm drop-shadow">
+                                                    🎂
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                                <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">
-                                    {item.name}
-                                </p>
-                                <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate">
-                                    {item.area}
-                                </p>
+                                <div className="relative z-10 flex-1 min-w-0">
+                                    <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">
+                                        {item.name}
+                                    </p>
+                                    <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate">
+                                        {item.area}
+                                    </p>
+                                </div>
+                                <div className="relative z-10 text-right shrink-0">
+                                    <span className="text-[10px] font-black text-pink-600 dark:text-pink-400 block">
+                                        {item.birthdayStr}
+                                    </span>
+                                    <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
+                                        {isToday
+                                            ? "¡Hoy! 🎉"
+                                            : item.diffDays === 1
+                                                ? "Mañana"
+                                                : `En ${item.diffDays} días`}
+                                    </span>
+                                </div>
                             </div>
-                            <div className="text-right shrink-0">
-                                <span className="text-[10px] font-black text-pink-600 dark:text-pink-400 block">
-                                    {item.birthdayStr}
-                                </span>
-                                <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
-                                    {item.diffDays === 0
-                                        ? "¡Hoy! 🎉"
-                                        : item.diffDays === 1
-                                            ? "Mañana"
-                                            : `En ${item.diffDays} días`}
-                                </span>
-                            </div>
-                        </div>
-                    ))
+                        );
+                    })
                 ) : (
                     <p className="text-xs text-center font-bold text-slate-400 py-8">
                         No hay cumpleaños registrados

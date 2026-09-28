@@ -1,23 +1,38 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   DownloadCloud,
-  Search,
+  Check,
+  ChevronsUpDown,
   CheckSquare,
   Package,
   ChevronDown,
   X,
   Download,
 } from "lucide-react";
+import { DarkCard } from "@/components/ui/dark-card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import type { ReciboHonorarios } from "../services/honorariosService";
 
 interface Props {
@@ -53,20 +68,24 @@ export function HonorariosFilters({
   onDownloadSelected,
   allRecibos,
 }: Props) {
-  const [showMenu, setShowMenu] = useState(false);
   const [showSelectModal, setShowSelectModal] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [openEmpleado, setOpenEmpleado] = useState(false);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setShowMenu(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const empleadosDisponibles = useMemo(() => {
+    const map = new Map<number, string>();
+    allRecibos.forEach((r) => {
+      if (!map.has(r.empleadoId)) map.set(r.empleadoId, r.empleado);
+    });
+    return Array.from(map, ([empleadoId, empleado]) => ({ empleadoId, empleado })).sort(
+      (a, b) => a.empleado.localeCompare(b.empleado),
+    );
+  }, [allRecibos]);
+
+  const handleSelectEmpleado = (nombre: string) => {
+    setSearchTerm(nombre === searchTerm ? "" : nombre);
+    setOpenEmpleado(false);
+  };
 
   const uploadedRecibos = allRecibos.filter((r) => r.reciboId);
 
@@ -106,22 +125,67 @@ export function HonorariosFilters({
 
   return (
     <>
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="grid flex-1 gap-4 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-            <div className="space-y-2">
-              <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+      <DarkCard
+        title="Filtros de Búsqueda"
+        subtitle="Filtra los recibos de honorarios"
+      >
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-4">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
                 Buscar empleado
-              </p>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder=" "
-                  className="h-11 rounded-2xl border-slate-200 bg-white pl-9 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-              </div>
+              </label>
+              <Popover open={openEmpleado} onOpenChange={setOpenEmpleado}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={openEmpleado}
+                    className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+                  >
+                    <span className="truncate">
+                      {searchTerm || "Buscar empleado..."}
+                    </span>
+                    <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className="w-[--radix-popover-trigger-width] p-0 rounded-xl shadow-xl border-slate-200 dark:border-slate-700"
+                  align="start"
+                >
+                  <Command>
+                    <CommandInput
+                      placeholder="Buscar empleado..."
+                      className="h-10 text-xs font-bold"
+                    />
+                    <CommandList className="max-h-62.5">
+                      <CommandEmpty className="py-4 text-center text-xs text-slate-400">
+                        No se encontró ningún empleado.
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {empleadosDisponibles.map((emp) => (
+                          <CommandItem
+                            key={emp.empleadoId}
+                            value={emp.empleado}
+                            onSelect={() => handleSelectEmpleado(emp.empleado)}
+                            className="text-xs font-semibold cursor-pointer py-2 px-3"
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-3.5 w-3.5 shrink-0 text-[#0061bd]",
+                                searchTerm === emp.empleado
+                                  ? "opacity-100"
+                                  : "opacity-0",
+                              )}
+                            />
+                            <span className="truncate">{emp.empleado}</span>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </div>
             <FilterSelect
               label="Periodo"
@@ -146,67 +210,59 @@ export function HonorariosFilters({
             />
           </div>
 
-          <div className="relative" ref={menuRef}>
-            <Button
-              onClick={() => setShowMenu(!showMenu)}
-              className="h-11 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm hover:bg-[#0061bd]"
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="group h-10 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm hover:bg-[#0061bd]">
+                <DownloadCloud className="mr-2 h-4 w-4" />
+                Descargar
+                <ChevronDown className="ml-2 h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-72 rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-800"
             >
-              <DownloadCloud className="mr-2 h-4 w-4" />
-              Descargar
-              <ChevronDown
-                className={`ml-2 h-3.5 w-3.5 transition-transform ${showMenu ? "rotate-180" : ""}`}
-              />
-            </Button>
-            {showMenu && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDownloadAll();
-                    setShowMenu(false);
-                  }}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-700"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
-                    <Package size={18} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
-                      Descarga masiva
-                    </p>
-                    <p className="text-[10px] font-medium text-slate-400">
-                      Todos los recibos subidos en un ZIP
-                    </p>
-                  </div>
-                </button>
-                <div className="border-t border-slate-100 dark:border-slate-700" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMenu(false);
-                    setSelectedIds(new Set());
-                    setShowSelectModal(true);
-                  }}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-700"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-                    <CheckSquare size={18} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
-                      Seleccionar empleados
-                    </p>
-                    <p className="text-[10px] font-medium text-slate-400">
-                      Elige quién descargar ({uploadedRecibos.length}{" "}
-                      disponibles)
-                    </p>
-                  </div>
-                </button>
-              </div>
-            )}
-          </div>
+              <DropdownMenuItem
+                onSelect={onDownloadAll}
+                className="flex items-center gap-3 rounded-none px-4 py-3.5 focus:bg-slate-50 dark:focus:bg-slate-700"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                  <Package size={18} />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
+                    Descarga masiva
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-400">
+                    Todos los recibos subidos en un ZIP
+                  </p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="mx-0 my-0 bg-slate-100 dark:bg-slate-700" />
+              <DropdownMenuItem
+                onSelect={() => {
+                  setSelectedIds(new Set());
+                  setShowSelectModal(true);
+                }}
+                className="flex items-center gap-3 rounded-none px-4 py-3.5 focus:bg-slate-50 dark:focus:bg-slate-700"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                  <CheckSquare size={18} />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
+                    Seleccionar empleados
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-400">
+                    Elige quién descargar ({uploadedRecibos.length}{" "}
+                    disponibles)
+                  </p>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </div>
+      </DarkCard>
 
       {showSelectModal && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -335,26 +391,21 @@ function FilterSelect({
   allLabel: string;
 }) {
   return (
-    <div className="space-y-2">
-      <p className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+    <div className="space-y-1.5">
+      <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
         {label}
-      </p>
-      <Select onValueChange={onChange} value={value}>
-        <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white text-xs font-black uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-          <SelectValue placeholder="Seleccionar" />
-        </SelectTrigger>
-        <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
-          {values.map((item) => (
-            <SelectItem
-              key={item}
-              value={item}
-              className="text-xs font-bold uppercase dark:text-white dark:focus:bg-slate-700"
-            >
-              {item === "todos" ? allLabel : item.replace(/_/g, " ")}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      </label>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
+      >
+        {values.map((item) => (
+          <option key={item} value={item}>
+            {item === "todos" ? allLabel : item.replace(/_/g, " ")}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

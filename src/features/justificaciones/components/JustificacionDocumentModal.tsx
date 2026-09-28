@@ -111,19 +111,19 @@ export function JustificacionDocumentModal({
 }: Props) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[min(1120px,calc(100vw-2rem))]! max-w-[min(1120px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(1120px,calc(100vw-2rem))]!">
-        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase tracking-wide text-[#004a99] dark:text-blue-200">
+      <DialogContent className="w-[min(1120px,calc(100vw-2rem))]! max-w-[min(1120px,calc(100vw-2rem))]! overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl p-0 sm:max-w-[min(1120px,calc(100vw-2rem))]! dark:border-slate-700 dark:bg-slate-900">
+        <DialogHeader className="border-b border-slate-100 bg-slate-50 px-6 py-4 text-left dark:border-slate-700 dark:bg-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase tracking-wide text-[#004a99] dark:text-[#5C9DFF]">
             <FileText size={20} />
             Vista previa del documento
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-slate-500 dark:text-slate-400">
             Revisión del documento adjunto a la justificación.
           </DialogDescription>
         </DialogHeader>
         {justificacion && (
           <div className="grid max-h-[calc(92vh-96px)] min-h-155 grid-cols-1 overflow-y-auto lg:grid-cols-[320px_minmax(0,1fr)] lg:overflow-hidden">
-            <aside className="border-b border-slate-200 bg-white p-5 lg:border-b-0 lg:border-r dark:border-slate-800 dark:bg-slate-950">
+            <aside className="border-b border-slate-200 bg-white p-5 lg:border-b-0 lg:border-r dark:border-slate-800 dark:bg-slate-900">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Empleado
               </p>
@@ -141,7 +141,6 @@ export function JustificacionDocumentModal({
                 />
                 <Info label="Tipo de solicitud" value={justificacion.tipo} />
                 <Info label="Periodo" value={justificacion.fechas} />
-                {/* ✅ TYPE CASTING EXPLÍCITO PARA EVITAR 'any' IMPLÍCITO */}
                 <Info
                   label="Estado"
                   value={etiquetaEstado[justificacion.estado as keyof typeof etiquetaEstado]}
@@ -149,7 +148,7 @@ export function JustificacionDocumentModal({
               </div>
               <div className="mt-6 grid gap-2">
                 <Button
-                  className="rounded-md bg-[#004a99] text-xs font-black uppercase text-white hover:bg-[#0061bd] disabled:opacity-40"
+                  className="h-10 rounded-xl bg-[#004a99] text-xs font-black uppercase text-white hover:bg-[#0061bd] disabled:opacity-40"
                   onClick={() => openJustificacionPdf(justificacion)}
                   disabled={!justificacion.documento.tieneArchivo}
                 >
@@ -158,7 +157,7 @@ export function JustificacionDocumentModal({
                 </Button>
                 <Button
                   variant="outline"
-                  className="rounded-md text-xs font-black uppercase disabled:opacity-40"
+                  className="h-10 rounded-xl text-xs font-black uppercase disabled:opacity-40"
                   onClick={() => downloadJustificacionPdf(justificacion)}
                   disabled={!justificacion.documento.tieneArchivo}
                 >
@@ -167,7 +166,7 @@ export function JustificacionDocumentModal({
                 </Button>
               </div>
             </aside>
-            <div className="min-w-0 bg-slate-100 p-4 dark:bg-dark-bg lg:overflow-y-auto">
+            <div className="min-w-0 bg-slate-100 p-4 dark:bg-slate-950 lg:overflow-y-auto">
               <DocumentPreview justificacion={justificacion} />
             </div>
           </div>
@@ -182,7 +181,7 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
   const urlAbsoluta = resolverUrlArchivo(documento.url);
   if (!documento.tieneArchivo || !urlAbsoluta) {
     return (
-      <article className="mx-auto flex min-h-140 max-w-190 flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-950">
+      <article className="mx-auto flex min-h-140 max-w-190 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <FileText size={40} className="text-slate-300" />
         <p className="mt-4 text-sm font-black uppercase tracking-wide text-slate-400">
           Sin documento adjunto
@@ -194,8 +193,8 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
     );
   }
   return (
-    <article className="mx-auto min-h-140 max-w-190 rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+    <article className="mx-auto min-h-140 max-w-190 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
             Majo Covisian Group
@@ -203,11 +202,11 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           <h4 className="mt-2 text-2xl font-black uppercase leading-tight text-[#004a99]">
             Documento de Justificación
           </h4>
-          <p className="mt-1 text-sm font-medium text-slate-500">
+          <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
             {documento.originalName}
           </p>
         </div>
-        <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-right dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-right dark:border-slate-700 dark:bg-slate-800">
           <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">
             Estado
           </p>
@@ -234,7 +233,7 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
         />
         <PreviewField label="Archivo" value={documento.originalName} />
       </div>
-      <section className="mt-5 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+      <section className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
           Detalle presentado
         </p>
@@ -242,7 +241,7 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           {justificacion.casoDetalle}
         </p>
       </section>
-      <section className="mt-4 overflow-hidden rounded-md border border-slate-200 dark:border-slate-800">
+      <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
         {esPdf(documento.originalName) ? (
           <iframe
             src={urlAbsoluta}
@@ -259,14 +258,14 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           </div>
         ) : (
           <div className="flex min-h-50 flex-col items-center justify-center bg-slate-50 p-6 text-center dark:bg-slate-900">
-            <FileText size={32} className="text-slate-300" />
+            <FileText size={32} className="text-slate-300 dark:text-slate-600" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-400">
               Vista previa no disponible para este tipo de archivo
             </p>
             <Button
               variant="outline"
               size="sm"
-              className="mt-3 rounded-md text-[10px] font-black uppercase"
+              className="mt-3 rounded-xl text-[10px] font-black uppercase"
               onClick={() => downloadJustificacionPdf(justificacion)}
             >
               <Download size={14} />
@@ -276,8 +275,8 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
         )}
       </section>
       {justificacion.comentarioAdmin && (
-        <section className="mt-4 rounded-md border border-[#004a99]/20 bg-[#004a99]/5 p-4">
-          <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99]">
+        <section className="mt-4 rounded-2xl border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-[#5C9DFF]/20 dark:bg-[#5C9DFF]/10">
+          <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
             Comentario admin
           </p>
           <p className="mt-2 text-sm font-semibold leading-6 text-slate-700 dark:text-slate-200">
@@ -291,7 +290,7 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
       <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">
         {label}
       </p>
@@ -312,7 +311,7 @@ function PreviewField({
   value: string;
 }) {
   return (
-    <div className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
       <p className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400">
         {Icon && <Icon size={12} />}
         {label}

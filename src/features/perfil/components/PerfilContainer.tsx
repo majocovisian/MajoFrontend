@@ -82,10 +82,10 @@ const RelojHeader = React.memo(function RelojHeader() {
   });
   return (
     <div className="text-right">
-      <p suppressHydrationWarning className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+      <p suppressHydrationWarning className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
         {formattedTime}
       </p>
-      <p suppressHydrationWarning className="mt-1 text-[11px] font-bold capitalize text-muted-foreground">
+      <p suppressHydrationWarning className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
         {formattedDate}
       </p>
     </div>
@@ -368,15 +368,15 @@ export function PerfilContainer() {
       <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarFile} />
 
       <div className="relative z-10 space-y-6 flex flex-col w-full pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background px-6 py-5 shadow-sm">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004a99] text-white shadow-sm md:flex">
-              <UserCircle size={24} />
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex min-w-0 items-center gap-4 text-left">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
+              <UserCircle size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">Recursos Humanos</p>
-              <h1 className="mt-0.5 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">Perfil Corporativo</h1>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">Expediente digital del empleado</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">Recursos Humanos</p>
+              <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">Perfil Corporativo</h1>
+              <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">Expediente digital del empleado</p>
             </div>
           </div>
           <RelojHeader />

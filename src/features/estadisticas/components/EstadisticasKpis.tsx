@@ -72,13 +72,13 @@ export function EstadisticasKpis({ metrics }: Props) {
         return (
           <Card
             key={idx}
-            className="border border-slate-200 dark:border-slate-700 shadow-md dark:shadow-lg rounded-xl p-4 bg-white dark:bg-slate-900 flex flex-col justify-between transition-all hover:shadow-lg dark:hover:shadow-xl min-h-25"
+            className="border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-4 bg-white dark:bg-slate-900 flex flex-col justify-between min-h-25"
           >
-            <span className="text-[9px] xl:text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 truncate">
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 truncate">
               {m.t}
             </span>
             <div className="flex items-center justify-between w-full mt-auto">
-              <span className="text-xl xl:text-2xl font-black text-slate-900 dark:text-white leading-none tracking-tighter">
+              <span className="text-xl xl:text-2xl font-black text-slate-950 dark:text-white leading-none tracking-tighter">
                 {m.v}
               </span>
               <div

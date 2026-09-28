@@ -281,10 +281,10 @@ export function PracticanteMetricsModule() {
                   className={cn(
                     "text-xs font-black uppercase",
                     diaSel.estado === "asistio"
-                      ? "text-emerald-600"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : esAusencia(diaSel.estado)
-                        ? "text-amber-600"
-                        : "text-violet-600",
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-violet-600 dark:text-violet-400",
                   )}
                 >
                   {labelEstado(diaSel.estado)}

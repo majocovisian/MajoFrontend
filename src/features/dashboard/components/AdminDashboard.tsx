@@ -86,19 +86,19 @@ export function AdminDashboard() {
             <ClipboardCheck size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Control operativo
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Control de Asistencia
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               Panel de administración
             </p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
             {formattedTime}
           </p>
           <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
@@ -241,7 +241,7 @@ export function AdminDashboard() {
           <a
             key={label}
             href={href}
-            className={`flex items-center gap-3 p-5 ${color} rounded-md text-white shadow-sm hover:opacity-90 hover:-translate-y-0.5 transition-all group`}
+            className={`flex items-center gap-3 p-5 ${color} rounded-md text-white dark:text-white shadow-sm hover:opacity-90 hover:-translate-y-0.5 transition-all group`}
           >
             <div className="p-2.5 bg-white/10 rounded-xl group-hover:bg-white/20 transition-colors">
               <Icon size={20} className="text-white/90" />

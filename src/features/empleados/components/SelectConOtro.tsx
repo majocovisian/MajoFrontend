@@ -68,7 +68,6 @@ export function SelectConOtro({
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={otroPlaceholder ?? "Escribe el valor"}
           className="mt-2"
         />
       )}

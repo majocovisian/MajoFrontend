@@ -1,6 +1,8 @@
 import * as React from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChevronDown, DownloadCloud, Loader2 } from "lucide-react";
+import { DarkCard } from "@/components/ui/dark-card";
 import { MESES_DOCUMENTOS } from "../constants/documento.constants";
+import { documentosService } from "../services/documentosService";
 import type { Equipo } from "@/types/equipo.types";
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
   setFiltroSupervisor: (val: string) => void;
   filtroOrigen: string;
   setFiltroOrigen: (val: string) => void;
+  canDownload?: boolean;
+  totalDocumentos: number;
 }
 
 export function DocumentosFilters({
@@ -23,54 +27,155 @@ export function DocumentosFilters({
   setFiltroSupervisor,
   filtroOrigen,
   setFiltroOrigen,
+  canDownload = false,
+  totalDocumentos,
 }: Props) {
+  const [downloadMenuOpen, setDownloadMenuOpen] = React.useState(false);
+  const [downloading, setDownloading] = React.useState(false);
+
+  const listaSupervisores =
+    supervisores.length > 0
+      ? supervisores
+      : equipos.map((equipo) => ({
+          id: equipo.supervisor.id,
+          nombre: `${equipo.supervisor.nombre} · ${equipo.nombre}`,
+        }));
+
+  const descargarDocumentos = async (empleadoId?: string) => {
+    setDownloading(true);
+    try {
+      await documentosService.descargarZip(empleadoId);
+      setDownloadMenuOpen(false);
+    } catch (error) {
+      console.error("Error descargando documentos:", error);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
-    <div className="w-full rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3">
-        <div className="space-y-2">
-          <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Supervisor:</label>
-          <Select onValueChange={setFiltroSupervisor} defaultValue={filtroSupervisor}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <SelectValue placeholder="Todos" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos los supervisores</SelectItem>
-              {(supervisores.length > 0 ? supervisores : equipos.map((equipo) => ({ id: equipo.supervisor.id, nombre: `${equipo.supervisor.nombre} · ${equipo.nombre}` }))).map((supervisor) => (
-                <SelectItem key={supervisor.id} value={supervisor.id}>
-                  {supervisor.nombre}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <DarkCard
+      title="Filtros de Búsqueda"
+      subtitle="Filtra los documentos distribuidos por equipo"
+    >
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
+          <FilterSelect
+            label="Supervisor"
+            value={filtroSupervisor}
+            onChange={setFiltroSupervisor}
+          >
+            <option value="todos">Todos los supervisores</option>
+            {listaSupervisores.map((supervisor) => (
+              <option key={supervisor.id} value={supervisor.id}>
+                {supervisor.nombre}
+              </option>
+            ))}
+          </FilterSelect>
+
+          <FilterSelect
+            label="Periodo / Mes"
+            value={filtroMes}
+            onChange={setFiltroMes}
+          >
+            <option value="todos">Cualquier mes</option>
+            {MESES_DOCUMENTOS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </FilterSelect>
+
+          <FilterSelect
+            label="Origen"
+            value={filtroOrigen}
+            onChange={setFiltroOrigen}
+          >
+            <option value="todos">Todos</option>
+            <option value="admin">Subidos por admin</option>
+            <option value="supervisor">Subidos por supervisor</option>
+          </FilterSelect>
         </div>
-        <div className="space-y-2">
-          <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Periodo / Mes:</label>
-          <Select onValueChange={setFiltroMes} defaultValue={filtroMes}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <SelectValue placeholder="Cualquier mes" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Cualquier mes</SelectItem>
-              {MESES_DOCUMENTOS.map(m => (
-                <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Origen:</label>
-          <Select onValueChange={setFiltroOrigen} defaultValue={filtroOrigen}>
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <SelectValue placeholder="Cualquier origen" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos</SelectItem>
-              <SelectItem value="admin">Subidos por admin</SelectItem>
-              <SelectItem value="supervisor">Subidos por supervisor</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+
+        {canDownload && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setDownloadMenuOpen((open) => !open)}
+              disabled={downloading || totalDocumentos === 0}
+              className="group inline-flex h-10 items-center gap-3 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm transition hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadCloud className="mr-1 h-4 w-4" />}
+              Descargar
+              <ChevronDown className={`ml-1 h-3.5 w-3.5 transition-transform ${downloadMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {downloadMenuOpen && !downloading && (
+              <div className="absolute right-0 top-12 z-20 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                <button
+                  type="button"
+                  onClick={() => void descargarDocumentos()}
+                  className="flex w-full items-center gap-3 border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                    <DownloadCloud className="h-4 w-4" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-black uppercase text-slate-800 dark:text-white">Descarga masiva</span>
+                    <span className="mt-1 block text-[10px] font-medium text-slate-400">Todos los documentos en un ZIP</span>
+                  </span>
+                </button>
+
+                <div className="px-4 py-3">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Seleccionar empleado</p>
+                  <div className="mt-2 max-h-48 overflow-y-auto">
+                    {listaSupervisores.length > 0 ? listaSupervisores.map((empleado) => (
+                      <button
+                        key={empleado.id}
+                        type="button"
+                        onClick={() => void descargarDocumentos(empleado.id)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-emerald-500/10"
+                      >
+                        <span className="truncate">{empleado.nombre}</span>
+                        <span className="ml-3 shrink-0 text-[10px] font-black uppercase text-slate-400">Descargar</span>
+                      </button>
+                    )) : (
+                      <p className="py-2 text-xs font-medium text-slate-400">No hay empleados con documentos.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
+    </DarkCard>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
+        {label}
+      </label>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
+      >
+        {children}
+      </select>
     </div>
   );
 }

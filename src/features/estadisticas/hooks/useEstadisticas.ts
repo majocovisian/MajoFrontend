@@ -81,6 +81,7 @@ export function useEstadisticas(role: UserRole) {
   // ✅ TIEMPO REAL: editar/borrar un registro refresca el mes al instante
   useEffect(() => {
     const s = getSocketEstadisticas();
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const onEvento = ({ tipo, payload }: any) => {
       const idVisto = filtrosAplicados?.empleadoId;
       if (!idVisto) return;
@@ -90,10 +91,13 @@ export function useEstadisticas(role: UserRole) {
         String(payload.id_empleado) !== String(idVisto)
       )
         return;
-      cargarResumen(filtrosAplicados, true);
+      // el cambio masivo dispara un evento por día: se agrupan en una sola recarga
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => cargarResumen(filtrosAplicados, true), 300);
     };
     s?.on("estadisticas:registro", onEvento);
     return () => {
+      if (timer) clearTimeout(timer);
       s?.off("estadisticas:registro", onEvento);
     };
   }, [filtrosAplicados]);

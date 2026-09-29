@@ -199,10 +199,34 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             </Field>
           </div>
 
+          {/* VISTA PREVIA */}
+          {form.imageUrl && (
+            <div className="md:col-span-2">
+              <Field label="Vista previa de la imagen">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 dark:border-slate-700">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={form.imageUrl}
+                    alt="Vista previa del anuncio"
+                    className="h-48 w-full object-contain"
+                  />
+                </div>
+              </Field>
+            </div>
+          )}
+
           {/* IMAGEN */}
           <label className="md:col-span-2 flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-50 p-4 text-[11px] font-black uppercase text-[#004a99] hover:bg-blue-100 dark:bg-slate-900 dark:text-blue-200">
-            <ImageIcon size={16} /> {form.imageUrl ? "Imagen cargada (clic para cambiar)" : "Subir imagen promocional"}
-            <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+            <ImageIcon size={16} /> {form.imageUrl ? "Cambiar imagen" : "Subir imagen promocional"}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => {
+                handleImageUpload(event);
+                event.target.value = "";
+              }}
+            />
           </label>
         </div>
         <div className="flex items-center justify-end gap-3 border-t bg-white p-5 dark:border-slate-700 dark:bg-slate-900">

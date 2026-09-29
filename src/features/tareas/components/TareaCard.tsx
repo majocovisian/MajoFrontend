@@ -91,12 +91,12 @@ export function TareaCard({
   const accentColor = ESTADO_STYLES[tarea.estado].accent;
 
   return (
-    <div className="flex h-[350px] flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex h-full flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900">
       <div
         className="h-1 w-full shrink-0"
         style={{ backgroundColor: accentColor }}
       />
-      <div className="flex h-full flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="mt-1 line-clamp-2 text-sm font-black uppercase leading-5 text-slate-900 dark:text-white">
@@ -136,6 +136,25 @@ export function TareaCard({
             className="h-2 bg-slate-100 dark:bg-slate-800"
           />
         </div>
+
+        {tarea.descripcion && (
+          <p className="mt-3 line-clamp-3 text-xs font-medium leading-5 text-slate-500 dark:text-slate-300">
+            {tarea.descripcion}
+          </p>
+        )}
+
+        {tarea.entregableEsperado && (
+          <div className="mt-3">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Entregable esperado
+            </p>
+            <p className="mt-1 line-clamp-2 text-xs font-semibold leading-5 text-slate-600 dark:text-slate-200">
+              {tarea.entregableEsperado}
+            </p>
+          </div>
+        )}
+
+        <div className="mb-4" />
 
         <div className="mt-auto border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex flex-wrap gap-2">

@@ -26,6 +26,11 @@ export function SeccionChistes({
 
     const isAdmin = userRole === "admin";
 
+    const handleCancel = () => {
+        setJokeInput("");
+        setShowJokeForm(false);
+    };
+
     const handleSubmit = () => {
         if (!jokeInput.trim()) return;
         onPostJoke(jokeInput);
@@ -62,7 +67,8 @@ export function SeccionChistes({
             {showJokeForm && (
                 <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 border-2 border-dashed border-blue-200 dark:border-blue-800 mb-6 animate-in slide-in-from-top-2">
                     <textarea value={jokeInput} onChange={(e) => setJokeInput(e.target.value)} placeholder="Escribe algo gracioso..." className="w-full bg-white dark:bg-slate-900 rounded-xl p-4 text-sm outline-none min-h-[100px] mb-3 border border-slate-200 dark:border-slate-700" />
-                    <div className="flex justify-end">
+                    <div className="flex justify-end gap-2">
+                        <Button onClick={handleCancel} variant="outline" className="uppercase font-black text-xs rounded-xl px-6 h-10">Cancelar</Button>
                         <Button onClick={handleSubmit} className="bg-[#0089bd] text-white uppercase font-black text-xs rounded-xl px-6 h-10">Enviar chiste</Button>
                     </div>
                 </div>

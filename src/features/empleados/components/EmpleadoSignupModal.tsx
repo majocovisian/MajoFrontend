@@ -551,12 +551,12 @@ export function EmpleadoSignupModal({
     const lbl =
         "text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200";
     const selCls =
-        "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white text-left dark:border-white/10 dark:bg-slate-900";
+        "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white text-left dark:border-white/10 dark:bg-slate-800/60";
 
     const renderStepContent = () => {
         if (currentStep === 0) {
             return (
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                     <div className="mb-4 flex items-center gap-3">
                         <User className="h-5 w-5 text-[#004a99]" />
                         <div>
@@ -753,7 +753,7 @@ export function EmpleadoSignupModal({
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="lg:col-span-2">
+                            <div>
                                 <Label className={lbl}>Nro. de documento</Label>
                                 <Input
                                     value={formValues.numeroDocumento}
@@ -771,7 +771,7 @@ export function EmpleadoSignupModal({
                         </div>
                     </div>
 
-                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                         <div className="mb-4 flex items-center gap-3">
                             <Briefcase className="h-5 w-5 text-[#004a99]" />
                             <div>
@@ -868,7 +868,7 @@ export function EmpleadoSignupModal({
         if (stepKey === "Ubicación") {
             return (
                 <div className="space-y-6">
-                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                         <div className="mb-4 flex items-center gap-3">
                             <MapPin className="h-5 w-5 text-[#004a99]" />
                             <div>
@@ -903,7 +903,7 @@ export function EmpleadoSignupModal({
                         </div>
                     </div>
 
-                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                         <div className="mb-4 flex items-center gap-3">
                             <Briefcase className="h-5 w-5 text-[#004a99]" />
                             <div>
@@ -961,7 +961,7 @@ export function EmpleadoSignupModal({
         }
         if (stepKey === "Prácticas") {
             return (
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                     <div className="mb-4 flex items-center gap-3">
                         <Briefcase className="h-5 w-5 text-[#004a99]" />
                         <div>
@@ -1074,7 +1074,7 @@ export function EmpleadoSignupModal({
         }
         if (stepKey === "Familia") {
             return (
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/[0.03]">
                     <div className="mb-4 flex items-center gap-3">
                         <Baby className="h-5 w-5 text-[#004a99]" />
                         <div>
@@ -1088,7 +1088,7 @@ export function EmpleadoSignupModal({
                     </div>
                     <div
                         onClick={() => handleHijosToggle(!isPadreMadre)}
-                        className="flex cursor-pointer select-none items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 dark:border-white/10 dark:bg-slate-900 dark:hover:border-white/20"
+                        className="flex cursor-pointer select-none items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20"
                     >
                         <div>
                             <p className="font-bold text-slate-900 dark:text-white">
@@ -1106,11 +1106,11 @@ export function EmpleadoSignupModal({
                         </div>
                     </div>
                     {isPadreMadre && (
-                        <div className="mt-6 space-y-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-white/10 dark:bg-slate-900">
+                        <div className="mt-6 space-y-6 rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-white/10 dark:bg-white/[0.03]">
                             {formValues.hijos.map((hijo, index) => (
                                 <div
                                     key={hijo.id}
-                                    className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-4 shadow-sm dark:bg-slate-950"
+                                    className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-4 shadow-sm dark:bg-white/[0.04]"
                                 >
                                     <div className="flex items-center justify-between gap-4">
                                         <p className="font-bold text-slate-900 dark:text-white">
@@ -1204,7 +1204,7 @@ export function EmpleadoSignupModal({
                                                 type="file"
                                                 accept="image/png,image/jpeg,image/webp,application/pdf"
                                                 onChange={(e) => handleHijoFile(hijo.id, e.target.files?.[0])}
-                                                className="mt-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                                                className="mt-2 h-auto px-3 py-2.5 file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:h-8 file:items-center file:px-5 file:py-0 file:leading-none file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
                                             />
                                             {(hijo as any).urlDocumento && (
                                                 <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-800">
@@ -1250,7 +1250,7 @@ export function EmpleadoSignupModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent className="sm:max-w-4xl p-0 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-none overflow-hidden">
+            <DialogContent showCloseButton={false} onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-4xl p-0 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-none overflow-hidden">
                 <DialogTitle className="sr-only">
                     {isEditing ? "Editar empleado" : "Crear nuevo empleado"}
                 </DialogTitle>
@@ -1258,13 +1258,13 @@ export function EmpleadoSignupModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Cerrar"
-                    className="absolute right-4 top-4 z-10 rounded-full border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-100 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
+                    className="absolute right-5 top-5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:border-red-400/30 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 >
                     <X className="h-4 w-4" />
                 </button>
 
                 <form onSubmit={handleSubmit} className="flex max-h-[90vh] flex-col overflow-hidden">
-                    <div className="border-b border-slate-200 bg-slate-50/95 px-6 py-5 dark:border-white/10 dark:bg-slate-950">
+                    <div className="border-b border-slate-200 bg-slate-50/95 px-6 py-5 dark:border-white/10 dark:bg-slate-900">
                         <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
                             Formulario
                         </p>
@@ -1289,7 +1289,7 @@ export function EmpleadoSignupModal({
                                         "flex min-w-0 flex-col rounded-2xl border p-3 text-left transition",
                                         index === currentStep
                                             ? "border-[#0056b3] bg-[#0056b3]/10 text-[#0056b3] dark:border-[#3b82f6] dark:bg-[#3b82f6]/15 dark:text-blue-300"
-                                            : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+                                            : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-white/[0.03] dark:text-slate-300",
                                         index > currentStep && "cursor-not-allowed opacity-50",
                                     )}
                                 >
@@ -1312,14 +1312,14 @@ export function EmpleadoSignupModal({
                         )}
                     </div>
 
-                    <div className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950">
+                    <div className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-900">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 {currentStep > 0 && (
                                     <button
                                         type="button"
                                         onClick={goBack}
-                                        className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300"
+                                        className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-300"
                                     >
                                         Atrás
                                     </button>
@@ -1329,7 +1329,7 @@ export function EmpleadoSignupModal({
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300"
+                                    className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-300"
                                 >
                                     Cancelar
                                 </button>

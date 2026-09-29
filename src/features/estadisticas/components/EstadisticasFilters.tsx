@@ -151,8 +151,8 @@ export function EstadisticasFilters({
     onClear();
   };
 
-  // El select de estado está disponible para Admin y Supervisor
-  const muestraFiltroEstado = role === "admin" || role === "supervisor";
+  // El select de estado solo se muestra al Admin (el supervisor ve siempre "activo")
+  const muestraFiltroEstado = role === "admin";
 
   return (
     <DarkCard title="Filtros de Búsqueda" subtitle="Personaliza tu análisis">

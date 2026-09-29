@@ -14,7 +14,7 @@ const extraerBody = <T>(res: any): T => (res?.data ?? res) as T;
 const minutosToHHMM = (minutos: number): string => {
   const h = Math.floor(minutos / 60);
   const m = minutos % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  return `${h} h ${m} min`;
 };
 
 export const estadisticasService = {

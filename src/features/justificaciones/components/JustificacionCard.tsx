@@ -183,8 +183,8 @@ export function JustificacionCard({
             <button
               type="button"
               onClick={onApprove}
-              disabled={!isPending}
-              title="Aprobar"
+              disabled={justificacion.estado === "aprobado"}
+              title={isPending ? "Aprobar" : "Cambiar a aprobado"}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <CheckCircle2 size={16} />
@@ -192,8 +192,8 @@ export function JustificacionCard({
             <button
               type="button"
               onClick={onReject}
-              disabled={!isPending}
-              title="Desaprobar"
+              disabled={justificacion.estado === "rechazado"}
+              title={isPending ? "Desaprobar" : "Cambiar a rechazado"}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
             >
               <XCircle size={16} />

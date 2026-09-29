@@ -43,8 +43,8 @@ export function TareaReviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
-      <DialogContent className="w-[min(980px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(780px,calc(100vw-2rem))]!">
-        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
+      <DialogContent className="border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 w-[min(980px,calc(100vw-2rem))]! max-w-[min(1080px,calc(100vw-2rem))]! overflow-hidden rounded-md p-0 sm:max-w-[min(780px,calc(100vw-2rem))]!">
+        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-950/60">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-white">
             <CheckCircle2 size={20} />
             Revisión de entrega
@@ -146,7 +146,7 @@ export function TareaReviewModal({
           </div>
         )}
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
           <Button
             variant="outline"
             className="rounded-md font-bold"

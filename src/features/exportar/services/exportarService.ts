@@ -33,6 +33,18 @@ export interface ReportePracticantesParams {
 }
 
 export const exportarService = {
+  // null = sin restricción (admin); lista = solo esos empleados (supervisor)
+  getEmpleadosPermitidos: async (): Promise<string[] | null> => {
+    const response = await fetch(`${API_BASE_URL}/reportes/empleados-permitidos`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("Error al obtener alcance de exportación");
+    const data = await response.json();
+    return Array.isArray(data?.ids) ? data.ids.map(String) : null;
+  },
+
   getEmpleados: async (): Promise<Empleado[]> => {
     const response = await fetch(`${API_BASE_URL}/usuarios/todos-empleados`, {
       method: "GET",

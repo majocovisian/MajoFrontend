@@ -10,6 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { getSocketEmpleados, offReconnect } from "@/lib/socket";
 import { empleadosService } from "@/features/empleados/services/empleadosService";
 import { EmpleadoSignupModal } from "@/features/empleados/components/EmpleadoSignupModal";
 import { RegistrationRequestsPanel } from "@/features/empleados/components/RegistrationRequestsPanel";
@@ -39,6 +40,26 @@ export function SupervisorAcciones() {
 
     useEffect(() => {
         cargar();
+    }, [cargar]);
+
+    // Tiempo real: recarga al llegar/cambiar una solicitud (sin F5)
+    useEffect(() => {
+        const onReconnect = () => cargar();
+        const socket = getSocketEmpleados(onReconnect);
+        if (!socket) return;
+
+        const onNueva = () => {
+            cargar();
+            toast.info("Nueva solicitud de registro pendiente");
+        };
+        socket.on("solicitudes_cambio", cargar);
+        socket.on("solicitud_nueva", onNueva);
+
+        return () => {
+            socket.off("solicitudes_cambio", cargar);
+            socket.off("solicitud_nueva", onNueva);
+            offReconnect("empleados", onReconnect);
+        };
     }, [cargar]);
 
     const pending = requests.filter((r) => r.estado === "Pendiente").length;

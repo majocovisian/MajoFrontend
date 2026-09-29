@@ -152,9 +152,9 @@ export function MetricsCalendarModule({
 
   const formatMinutos = (min: number | undefined | null): string => {
     const total = min ?? 0;
-    const h = Math.floor(total / 60).toString().padStart(2, "0");
-    const m = (total % 60).toString().padStart(2, "0");
-    return `${h}:${m}`;
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return `${h} h ${m} min`;
   };
 
   const getMetricsValue = (label: string): string => {

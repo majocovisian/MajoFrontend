@@ -23,26 +23,11 @@ interface Props {
 }
 
 export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
-    const upcomingBirthdays = React.useMemo(() => {
-        if (!birthdays || birthdays.length === 0) return [];
-
-        const hoy = new Date();
-        const currentYear = hoy.getFullYear();
-
-        return birthdays
-            .map((persona) => {
-                const cumpleEsteAno = new Date(currentYear, persona.birthMonth - 1, persona.birthDay);
-                let diffDays = Math.ceil((cumpleEsteAno.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
-                if (diffDays < 0) diffDays += 365;
-
-                return {
-                    ...persona,
-                    diffDays,
-                };
-            })
-            .sort((a, b) => a.diffDays - b.diffDays)
-            .slice(0, 5);
-    }, [birthdays]);
+    // Solo los cumpleaños que quedan este año (ya vienen filtrados y con diffDays).
+    const upcomingBirthdays = React.useMemo(
+        () => [...(birthdays ?? [])].sort((a, b) => a.diffDays - b.diffDays).slice(0, 5),
+        [birthdays],
+    );
 
     if (isLoading) {
         return (
@@ -149,7 +134,7 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
                     })
                 ) : (
                     <p className="text-xs text-center font-bold text-slate-400 py-8">
-                        No hay cumpleaños registrados
+                        No quedan cumpleaños este año
                     </p>
                 )}
             </div>
@@ -158,9 +143,9 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
             <Button
                 onClick={onViewAll}
                 variant="ghost"
-                className="w-full mt-4 text-pink-600 dark:text-pink-400 font-black text-[11px] uppercase border-t border-slate-100 dark:border-slate-800 pt-4 hover:bg-pink-50 dark:hover:bg-pink-950/20 transition-all rounded-xl"
+                className="mt-4 flex h-11 w-full items-center justify-center gap-1 rounded-xl border border-slate-100 text-[11px] font-black uppercase text-pink-600 transition-all hover:bg-pink-50 dark:border-slate-800 dark:text-pink-400 dark:hover:bg-pink-950/20"
             >
-                Ver cumpleaños completos <ChevronRight size={16} className="ml-1" />
+                Ver cumpleaños completos <ChevronRight size={16} />
             </Button>
         </div>
     );

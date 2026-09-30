@@ -110,8 +110,22 @@ export function useEmployeesBirthdays() {
       .sort((a, b) => a.diffDays - b.diffDays);
   }, [employees]);
 
+  // Cumpleaños que quedan en el año actual (hoy incluido). Los ya pasados
+  // no se muestran; la lista se reinicia sola el 1 de enero.
+  const yearBirthdays = useMemo(() => {
+    const today = new Date();
+    const month = today.getMonth() + 1;
+    const day = today.getDate();
+    return processedBirthdays
+      .filter(
+        (b) => b.birthMonth > month || (b.birthMonth === month && b.birthDay >= day),
+      )
+      .sort((a, b) => a.birthMonth - b.birthMonth || a.birthDay - b.birthDay);
+  }, [processedBirthdays]);
+
   return {
     birthdaysList: processedBirthdays,
+    yearBirthdays,
     upcomingBirthdays: processedBirthdays.slice(0, 5),
     isLoading,
   };

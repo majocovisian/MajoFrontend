@@ -37,7 +37,6 @@ export default function SignupPage() {
           />
           <div className="flex items-center gap-4">
             <ThemeToggle />
-            <HelpCircle className="h-5 w-5 text-slate-400" />
           </div>
         </div>
 

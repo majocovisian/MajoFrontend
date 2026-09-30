@@ -7,7 +7,6 @@ import {
   UserPlus,
   UsersRound,
   UserMinus,
-  ChevronUp,
   ArrowRightLeft,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -71,7 +70,6 @@ export function EquipoFormModal({
     miembroIds: [],
   });
 
-  const [showAddPanel, setShowAddPanel] = React.useState(false);
   const [addSearch, setAddSearch] = React.useState("");
   const supervisoresDisponibles = React.useMemo(() => {
     return (supervisores || []).filter(
@@ -95,7 +93,6 @@ export function EquipoFormModal({
       ubicacion: equipo?.ubicacion ?? "",
       miembroIds: equipo?.miembros?.map((m) => m.id) ?? [],
     });
-    setShowAddPanel(false);
     setAddSearch("");
   }, [isOpen, equipo, supervisores]);
 
@@ -199,8 +196,9 @@ export function EquipoFormModal({
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-6 lg:grid-cols-[1fr_420px]">
-          {/* COLUMNA IZQUIERDA: DATOS DEL EQUIPO */}
-          <div className="grid gap-4 md:grid-cols-2">
+          {/* COLUMNA IZQUIERDA: DATOS DEL EQUIPO + INTEGRANTES */}
+          <div className="flex min-w-0 flex-col gap-5">
+            <div className="grid gap-4 md:grid-cols-2">
             <Field label="Nombre">
               <Input
                 value={form.nombre}
@@ -288,40 +286,28 @@ export function EquipoFormModal({
             )}
             <Field label="Objetivo" className="md:col-span-2">
               <Textarea
-                className="min-h-32 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="min-h-24 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 value={form.objetivo}
                 onChange={(e) => update("objetivo", e.target.value)}
                 placeholder="Objetivo operativo del equipo..."
               />
             </Field>
-          </div>
-
-          {/* COLUMNA DERECHA: MIEMBROS */}
-          <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
-                  <UsersRound size={13} /> Integrantes
-                </p>
-                <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
-                  {isEditing
-                    ? "Miembros actuales del equipo."
-                    : "Selecciona los miembros del equipo."}
-                </p>
-                {!isEditing && form.miembroIds.length === 0 && (
-                  <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                    ⚠️ Debes seleccionar al menos 1 empleado para crear el equipo.
-                  </p>
-                )}
-              </div>
-              <span className="rounded-full bg-[#004a99]/10 px-3 py-1 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
-                {form.miembroIds.length}
-              </span>
             </div>
-
-            {/* MODO EDICIÓN */}
-            {isEditing ? (
-              <>
+            {isEditing && (
+              <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
+                      <UsersRound size={13} /> Integrantes
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      Miembros actuales del equipo.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#004a99]/10 px-3 py-1 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                    {form.miembroIds.length}
+                  </span>
+                </div>
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                   <table className="w-full text-sm">
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -371,41 +357,31 @@ export function EquipoFormModal({
                     </tbody>
                   </table>
                 </div>
+              </section>
+            )}
+          </div>
 
-                <div className="mt-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full border-dashed border-[#004a99]/30 text-[#004a99] font-bold text-xs h-11 rounded-xl uppercase tracking-wider hover:bg-[#004a99]/5 dark:border-[#5C9DFF]/30 dark:text-[#5C9DFF] dark:hover:bg-[#5C9DFF]/10"
-                    onClick={() => setShowAddPanel(!showAddPanel)}
-                  >
-                    {showAddPanel ? (
-                      <>
-                        <ChevronUp size={15} className="mr-2" /> Cerrar Panel
-                      </>
-                    ) : (
-                      <>
-                        <UserPlus size={15} className="mr-2" /> Agregar Miembros
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {showAddPanel && (
-                  <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 space-y-3">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      Empleados disponibles para agregar
-                    </p>
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <Input
-                        value={addSearch}
-                        onChange={(e) => setAddSearch(e.target.value)}
-                        placeholder="Buscar empleado..."
-                        className="pl-9 text-sm font-semibold h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                      />
-                    </div>
-                    <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+          {/* COLUMNA DERECHA: AGREGAR (EDICIÓN) / MIEMBROS (CREACIÓN) */}
+          {isEditing && (
+            <section className="flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <div className="mb-3">
+                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
+                  <UserPlus size={13} /> Agregar miembros
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  Empleados disponibles para sumar al equipo.
+                </p>
+              </div>
+              <div className="relative mb-3">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  value={addSearch}
+                  onChange={(e) => setAddSearch(e.target.value)}
+                  placeholder="Buscar empleado..."
+                  className="h-10 pl-9 text-sm font-semibold dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+              </div>
+                    <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
                       {availableToAdd.length === 0 ? (
                         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-center text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                           No hay empleados disponibles.
@@ -451,11 +427,31 @@ export function EquipoFormModal({
                         ))
                       )}
                     </div>
-                  </div>
+            </section>
+          )}
+          {!isEditing && (
+          <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
+                  <UsersRound size={13} /> Integrantes
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  {isEditing
+                    ? "Miembros actuales del equipo."
+                    : "Selecciona los miembros del equipo."}
+                </p>
+                {!isEditing && form.miembroIds.length === 0 && (
+                  <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                    ⚠️ Debes seleccionar al menos 1 empleado para crear el equipo.
+                  </p>
                 )}
-              </>
-            ) : (
-              /* MODO CREAR */
+              </div>
+              <span className="rounded-full bg-[#004a99]/10 px-3 py-1 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                {form.miembroIds.length}
+              </span>
+            </div>
+
               <>
                 <div className="relative mb-3">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -538,8 +534,8 @@ export function EquipoFormModal({
                   )}
                 </div>
               </>
-            )}
           </section>
+          )}
         </div>
 
         <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">

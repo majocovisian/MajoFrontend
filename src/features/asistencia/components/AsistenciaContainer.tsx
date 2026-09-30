@@ -41,7 +41,6 @@ export function AsistenciaContainer() {
     setModoReporte,
     fechaReporte,
     tick,
-    recargar,
   } = useAsistenciaReporte(role, user?.id, tipoUsuario);
 
   return (
@@ -86,7 +85,6 @@ export function AsistenciaContainer() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onClear={clearSearch}
-        onSearch={recargar}
         selectedDate={selectedDate}
         selectedFechaISO={selectedFechaISO}
         setSelectedFechaISO={setSelectedFechaISO}

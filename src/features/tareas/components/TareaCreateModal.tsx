@@ -59,6 +59,14 @@ interface Props {
   onEdit?: (tareaId: string, input: NuevoCrearTareaInput) => void;
 }
 
+function getFechaManianaPeru(): string {
+  const hoy = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Lima",
+  }).format(new Date());
+  const [anio, mes, dia] = hoy.split("-").map(Number);
+  return new Date(Date.UTC(anio, mes - 1, dia + 1)).toISOString().slice(0, 10);
+}
+
 export function TareaCreateModal({
   isOpen,
   onClose,
@@ -77,7 +85,7 @@ export function TareaCreateModal({
     descripcion: "",
     categoria: "Operaciones",
     prioridad: "Media",
-    fechaVencimiento: "2026-06-05",
+    fechaVencimiento: getFechaManianaPeru(),
     entregableEsperado: "",
     asignadosIds: [],
   });
@@ -112,7 +120,7 @@ export function TareaCreateModal({
           descripcion: editingTask.descripcion || "",
           categoria: (editingTask.categoria as CategoriaTarea) || "Operaciones",
           prioridad: (editingTask.prioridad as PrioridadTarea) || "Media",
-          fechaVencimiento: fechaFormateada || "2026-06-05",
+          fechaVencimiento: fechaFormateada || getFechaManianaPeru(),
           entregableEsperado: editingTask.entregableEsperado || "",
           asignadosIds: [String(editingTask.idEmpleado)],
         });
@@ -158,8 +166,8 @@ export function TareaCreateModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="!w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(600px,calc(100vw-2rem))]">
-        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-900">
+      <DialogContent className="border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 !w-[min(600px,calc(100vw-2rem))] !max-w-[min(600px,calc(100vw-2rem))] overflow-hidden rounded-md p-0 sm:!max-w-[min(600px,calc(100vw-2rem))]">
+        <DialogHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left dark:border-slate-800 dark:bg-slate-950/60">
           <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase text-[#004a99] dark:text-white">
             {isEditMode ? <Edit3 size={20} /> : <ClipboardPlus size={20} />}
             {isEditMode ? "Editar tarea" : "Nueva tarea"}
@@ -346,7 +354,7 @@ export function TareaCreateModal({
           </Field>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
           <Button variant="outline" className="rounded-md font-bold" onClick={onClose}>
             Cancelar
           </Button>

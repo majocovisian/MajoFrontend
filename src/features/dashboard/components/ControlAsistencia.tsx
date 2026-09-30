@@ -116,15 +116,7 @@ export function ControlAsistencia() {
               Registro de Asistencia
             </h1>
             <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
-              {cargoEmpleado ? (
-                <>
-                  Tipo de empleado: <span className="font-black text-[#0061bd]">{cargoEmpleado}</span>
-                </>
-              ) : (
-                <>
-                  Empleado: <span className="font-black text-[#0061bd]">{nombreEmpleado}</span>
-                </>
-              )}
+              Bienvenido, <span className="font-black text-[#0061bd]">{nombreEmpleado}</span>
             </p>
           </div>
         </div>

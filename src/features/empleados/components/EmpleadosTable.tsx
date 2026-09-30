@@ -7,6 +7,16 @@ import { getAvatarUrl, getInitials } from "@/lib/media";
 import type { Empleado } from "@/types/empleado.types";
 import { TablePagination } from "@/components/shared/TablePagination";
 import type { ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const PAGE_SIZE = 10;
 
@@ -15,12 +25,21 @@ interface EmpleadosTableProps {
   onEdit: (e: Empleado) => void;
   onView: (e: Empleado) => void;
   onBook: (e: Empleado) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: number) => void | Promise<void>;
   onReactivate?: (id: number) => void;
 }
 
 export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDelete, onReactivate }: EmpleadosTableProps) {
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [toDeactivate, setToDeactivate] = React.useState<Empleado | null>(null);
+
+  const confirmDeactivate = async () => {
+    if (!toDeactivate) return;
+    const emp = toDeactivate;
+    setToDeactivate(null);
+    await onDelete(emp.id);
+    toast.success(`${emp.name} fue desactivado`);
+  };
   const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE));
   const pageEmployees = filteredEmployees.slice(
     (currentPage - 1) * PAGE_SIZE,
@@ -33,7 +52,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
 
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table className="min-w-[1100px]">
         <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
           <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
             <TableHead className="w-20 pl-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">FOTO</TableHead>
@@ -44,7 +63,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
             <TableHead className="py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">CREADO POR</TableHead>
             <TableHead className="py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">HORARIO</TableHead>
             <TableHead className="py-4 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">ESTADO</TableHead>
-            <TableHead className="pr-6 py-4 text-right text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">ACCIONES</TableHead>
+            <TableHead className="sticky right-0 z-10 bg-slate-50 pr-6 py-4 text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] dark:bg-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">ACCIONES</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -56,7 +75,7 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
                 onEdit={() => onEdit(employee)}
                 onView={() => onView(employee)}
                 onBook={() => onBook(employee)}
-                onDelete={() => onDelete(employee.id)}
+                onDelete={() => setToDeactivate(employee)}
                 onReactivate={() => onReactivate?.(employee.id)}
               />
             ))
@@ -76,6 +95,40 @@ export function EmpleadosTable({ filteredEmployees, onEdit, onView, onBook, onDe
         pageSize={PAGE_SIZE}
         onPageChange={setCurrentPage}
       />
+
+      <Dialog open={!!toDeactivate} onOpenChange={(o) => !o && setToDeactivate(null)}>
+        <DialogContent className="sm:max-w-md rounded-3xl">
+          <DialogHeader>
+            <div className="mb-1 flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
+              <DialogTitle className="text-lg font-black">Desactivar empleado</DialogTitle>
+            </div>
+            <DialogDescription>
+              ¿Seguro que deseas desactivar a{" "}
+              <span className="font-bold text-slate-900 dark:text-white">{toDeactivate?.name}</span>?
+              Perderá acceso al sistema, pero podrás reactivarlo después.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setToDeactivate(null)}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-300"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={confirmDeactivate}
+              className="rounded-full bg-red-600 px-5 py-2 text-sm font-black text-white shadow-md hover:bg-red-700"
+            >
+              Sí, desactivar
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -146,8 +199,8 @@ function EmployeeRow({
           {!isInactive && <span className="ml-1 text-[10px]">▼</span>}
         </Badge>
       </TableCell>
-      <TableCell className="text-right pr-6">
-        <div className="flex justify-end gap-2">
+      <TableCell className="sticky right-0 z-10 bg-white text-right pr-6 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] group-hover:bg-slate-50 dark:bg-slate-900 dark:group-hover:bg-slate-800">
+        <div className="flex justify-end gap-2 whitespace-nowrap">
           <ActionButton ariaLabel="Ver detalle" icon={<Eye className="h-4 w-4" />} hoverClasses="hover:bg-[#004a99] hover:border-[#004a99] dark:hover:bg-[#004a99] dark:hover:border-[#004a99]" onClick={onView} />
           <ActionButton ariaLabel="Editar empleado" icon={<Edit className="h-4 w-4" />} hoverClasses="hover:bg-amber-500 hover:border-amber-500 dark:hover:bg-amber-500 dark:hover:border-amber-500" onClick={onEdit} />
           <ActionButton ariaLabel="Ver asistencia" icon={<BookOpen className="h-4 w-4" />} hoverClasses="hover:bg-purple-500 hover:border-purple-500 dark:hover:bg-purple-500 dark:hover:border-purple-500" onClick={onBook} />

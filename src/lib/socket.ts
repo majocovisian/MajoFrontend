@@ -152,6 +152,11 @@ export const getSocketEquipos = (): Socket | null =>
     ? null
     : conectar("equipos", `${normalizedSocketUrl}/equipos`);
 
+export const getSocketNoticias = (onReconnect?: (s: Socket) => void): Socket | null =>
+  typeof window === "undefined"
+    ? null
+    : conectar("noticias", `${normalizedSocketUrl}/notificaciones`, undefined, onReconnect);
+
 // ✅ Corrige los namespaces para que coincidan exactamente con la pasarela NestJS (ej. /empleados, /facturas)
 export const getSocketEmpleados = (onReconnect?: (s: Socket) => void): Socket | null =>
   typeof window === "undefined"

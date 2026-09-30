@@ -34,6 +34,7 @@ export interface MetricasComision {
 export interface AsesorResumen {
   id_empleado: string;
   nombre: string;
+  foto?: string | null;
   campana: string;
   equipo: string;
   ultima_fecha: string;

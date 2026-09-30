@@ -69,7 +69,7 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between bg-slate-900 dark:bg-slate-950 p-6 text-white">
                     <div>
                         <h2 className="text-2xl font-black uppercase tracking-tighter">Crear Nuevo Anuncio</h2>
@@ -82,7 +82,7 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
                     </button>
                 </div>
 
-                <div className="space-y-5 p-6 bg-slate-50 dark:bg-slate-950">
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6 bg-slate-50 dark:bg-slate-950">
                     <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Título del Anuncio *
@@ -136,10 +136,42 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
                         />
                     </div>
 
+                    {form.imageUrl && (
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Vista previa de la imagen
+                            </Label>
+                            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 dark:border-slate-700">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={form.imageUrl}
+                                    alt="Vista previa del anuncio"
+                                    className="h-48 w-full object-contain"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setForm((prev) => ({ ...prev, imageUrl: "" }))}
+                                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-red-600"
+                                    title="Quitar imagen"
+                                >
+                                    <X size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     <label className="flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-50 dark:bg-slate-900 p-4 text-[11px] font-black uppercase text-[#004a99] dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-slate-800 transition-colors border-2 border-dashed border-blue-200 dark:border-slate-700">
                         <ImageIcon size={16} />
-                        {form.imageUrl ? "Imagen cargada (clic para cambiar)" : "Subir imagen promocional (opcional)"}
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                        {form.imageUrl ? "Cambiar imagen" : "Subir imagen promocional (opcional)"}
+                        <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                                handleImageUpload(e);
+                                e.target.value = "";
+                            }}
+                        />
                     </label>
                 </div>
 

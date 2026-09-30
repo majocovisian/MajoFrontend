@@ -680,7 +680,7 @@ export function SignupForm({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="lg:col-span-2">
+              <div>
                 <Label className={lbl}>Nro. de documento</Label>
                 <Input
                   value={formValues.numeroDocumento}
@@ -1138,7 +1138,7 @@ export function SignupForm({
                         onChange={(e) =>
                           handleHijoFile(hijo.id, e.target.files?.[0])
                         }
-                        className="mt-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                        className="mt-2 h-auto px-3 py-2.5 file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:h-8 file:items-center file:px-5 file:py-0 file:leading-none file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
                       />
                       {(hijo as any).urlDocumento && (
                         <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-800">

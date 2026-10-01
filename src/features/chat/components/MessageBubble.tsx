@@ -336,8 +336,9 @@ export function MessageBubble({
           {(mensaje.adjuntos ?? []).map((adj) => {
             const esImagen = adj.tipo.startsWith("image/");
             const esAudio = adj.tipo.startsWith("audio/");
+            const esVideo = adj.tipo.startsWith("video/");
             const infoDoc =
-              !esImagen && !esAudio ? getIconoTipo(adj.tipo) : null;
+              !esImagen && !esAudio && !esVideo ? getIconoTipo(adj.tipo) : null;
 
             return (
               <div key={adj.id} className="mt-1 first:mt-0">
@@ -354,6 +355,13 @@ export function MessageBubble({
                       }}
                     />
                   </div>
+                ) : esVideo ? (
+                  <video
+                    src={getFullUrl(adj.url)}
+                    controls
+                    preload="metadata"
+                    className="w-full h-auto max-h-[400px] rounded-lg bg-black"
+                  />
                 ) : esAudio ? (
                   <AudioPlayer
                     url={getFullUrl(adj.url)}

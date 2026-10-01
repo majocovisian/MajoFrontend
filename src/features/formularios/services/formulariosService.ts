@@ -13,6 +13,7 @@ export const CATALOGOS_META: CatalogoMeta[] = [
   { key: "distrito", label: "Distritos", description: "Distritos disponibles para domicilio del empleado", group: "RRHH" },
   { key: "instituto", label: "Institutos", description: "Institutos y universidades para practicantes", group: "Prácticas" },
   { key: "carrera", label: "Carreras", description: "Carreras asociadas a cada instituto", group: "Prácticas" },
+  { key: "planta", label: "Plantas", description: "Plantas/pisos disponibles al crear y editar baños", group: "Operativo" },
   { key: "ciclo", label: "Ciclos", description: "Ciclos académicos para practicantes", group: "Prácticas" },
 ];
 

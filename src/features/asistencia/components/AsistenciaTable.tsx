@@ -225,13 +225,25 @@ export function AsistenciaTable({
                     <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.inicioBreak ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
+                    <td
+                      className={`px-4 py-3.5 text-xs text-center tabular-nums ${
+                        r.breakExcedido
+                          ? "font-black text-red-500"
+                          : "font-bold text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
                       {r.finBreak ?? "--:--"}
                     </td>
                     <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
                       {r.inicioAlmuerzo ?? "--:--"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500 text-center tabular-nums">
+                    <td
+                      className={`px-4 py-3.5 text-xs text-center tabular-nums ${
+                        r.almuerzoExcedido
+                          ? "font-black text-red-500"
+                          : "font-bold text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
                       {r.finAlmuerzo ?? "--:--"}
                     </td>
                     <td

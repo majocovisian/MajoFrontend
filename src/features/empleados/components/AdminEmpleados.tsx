@@ -21,7 +21,8 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import type { Empleado } from "@/types/empleado.types";
-import { asistenciaService } from "@/features/asistencia/services/asistenciaService";
+import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
+import { libretaDesdeEstadisticas } from "../utils/libretaFromEstadisticas";
 import type {
   DiaCalendarioMensual,
   MetricasCalendarioMensual,
@@ -119,16 +120,22 @@ export function AdminEmpleados() {
 
     let activo = true;
     setLibretaLoading(true);
-    asistenciaService
-      .obtenerCalendarioMensual(
-        String(selectedBookEmployee.id),
-        libretaMes.anio,
-        libretaMes.mes,
-      )
-      .then((data) => {
+    estadisticasService
+      .getResumen({
+        anio: String(libretaMes.anio),
+        mes: String(libretaMes.mes),
+        empleadoId: String(selectedBookEmployee.id),
+      })
+      .then(({ data, kpis }) => {
         if (!activo) return;
-        setLibretaDias(data.dias);
-        setLibretaMetricas(data.metricas);
+        const libreta = libretaDesdeEstadisticas(
+          libretaMes.anio,
+          libretaMes.mes,
+          data,
+          kpis,
+        );
+        setLibretaDias(libreta.dias);
+        setLibretaMetricas(libreta.metricas);
       })
       .catch((error) => {
         if (activo) {

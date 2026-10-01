@@ -19,7 +19,8 @@ export type CatalogoKey =
   | "distrito"
   | "instituto"
   | "carrera"
-  | "ciclo";
+  | "ciclo"
+  | "planta";
 
 export type CatalogosFormularios = Record<CatalogoKey, OptionItem[]>;
 

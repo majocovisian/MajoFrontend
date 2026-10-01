@@ -264,8 +264,11 @@ export function SupervisorComisionView({ role, userId }: Props) {
               <h2 className="text-2xl font-black uppercase text-slate-900 dark:text-white tracking-tight">
                 Vista de conversión
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 font-semibold text-sm">
-                Asesor: {selectedAsesor.nombre}
+              <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                Asesor:{" "}
+                <span className="text-lg font-black uppercase text-slate-900 dark:text-white">
+                  {selectedAsesor.nombre}
+                </span>
               </p>
             </div>
           </div>
@@ -296,7 +299,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
               <ComisionTable
                 ventas={ventas}
                 onEdit={openEdit}
-                onDelete={isAdmin ? handleDelete : undefined}
+                onDelete={handleDelete}
               />
             )}
           </Card>

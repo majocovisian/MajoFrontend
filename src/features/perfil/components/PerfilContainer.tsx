@@ -407,7 +407,7 @@ export function PerfilContainer() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 pb-2 border-b-2 w-full" style={{ borderColor: "rgba(0,74,153,0.1)" }}>
                         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#004a99] text-white"><UserCircle size={14} /></div>
-                        <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Datos Personales</h3>
+                        <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Datos Personales</h3>
                         <span className="ml-auto text-[9px] uppercase tracking-widest text-amber-500 font-black">✏️ Editando</span>
                       </div>
                     </div>
@@ -467,7 +467,7 @@ export function PerfilContainer() {
                   <section className="space-y-6">
                     <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(0,163,224,0.1)" }}>
                       <div className="flex h-7 w-7 items-center justify-center rounded-md text-white" style={{ backgroundColor: "#00a3e0" }}><UserCircle size={14} /></div>
-                      <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Contacto</h3>
+                      <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Contacto</h3>
                     </div>
                     <div className="grid gap-3">
                       <EditableField label="Teléfono (9 dígitos)" name="telefono" value={formValues.telefono ?? ""} onChange={(n, v) => handleFieldChange(n, v.replace(/\D/g, "").slice(0, 9))} placeholder="9 dígitos" />
@@ -487,7 +487,7 @@ export function PerfilContainer() {
                   <section className="space-y-6">
                     <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(13,148,136,0.3)" }}>
                       <div className="flex h-7 w-7 items-center justify-center rounded-md text-white" style={{ backgroundColor: "#0d9488" }}><UserCircle size={14} /></div>
-                      <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Datos Bancarios</h3>
+                      <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Datos Bancarios</h3>
                     </div>
                     <div className="grid gap-3">
                       <SelectField label="Banco" name="id_banco" value={formValues.id_banco ?? ""} options={catalogos?.banco ?? []} onChange={handleSelectChange} placeholder="Seleccionar banco..." />
@@ -517,7 +517,7 @@ export function PerfilContainer() {
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(192,38,211,0.3)" }}>
                       <div className="flex h-7 w-7 items-center justify-center rounded-md text-white" style={{ backgroundColor: "#c026d3" }}><GraduationCap size={14} /></div>
-                      <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Prácticas Profesionales</h3>
+                      <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Prácticas Profesionales</h3>
                     </div>
                     <div className="grid grid-cols-2 gap-4 pl-1">
                       <InfoItem label="Institución" value={profile.practicante.instituto || profile.practicante.institucion} />
@@ -533,7 +533,7 @@ export function PerfilContainer() {
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(236,72,153,0.3)" }}>
                       <div className="flex h-7 w-7 items-center justify-center rounded-md text-white" style={{ backgroundColor: "#ec4899" }}><Baby size={14} /></div>
-                      <h3 className="text-xs font-black text-[#004a99] uppercase tracking-widest">Hijos ({profile.hijos.length})</h3>
+                      <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Hijos ({profile.hijos.length})</h3>
                     </div>
                     <div className="space-y-2 pl-1">
                       {profile.hijos.map((hijo) => (

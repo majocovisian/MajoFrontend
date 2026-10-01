@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import { Send, ChevronDown, Pin, X, Settings, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
@@ -14,6 +15,8 @@ import { fechaPeruKey } from "../utils/fecha";
 
 // ✅ Reemplazo seguro (sin el dominio hardcodeado)
 const API_URL = BACKEND_URL;
+
+const MAX_ARCHIVO_BYTES = 100 * 1024 * 1024; // 100 MB
 
 /** "Hace 5 minutos" / "Hace 2 horas" / "Hace 3 días" / "Hace 2 meses"...
  * date-fns ya resuelve la unidad y el plural correctos en español - no hay
@@ -167,9 +170,16 @@ export function ChatWindow({
     const documentosASubir: File[] = [];
 
     for (const file of Array.from(files)) {
-      if (file.type.startsWith("video/")) continue;
+      if (file.size > MAX_ARCHIVO_BYTES) {
+        toast.error("Archivo demasiado pesado", {
+          description: `"${file.name}" pesa ${(file.size / (1024 * 1024)).toFixed(1)} MB. El sistema no permite archivos mayores a 100 MB; sube uno de menor peso.`,
+        });
+        continue;
+      }
       const esDocumento =
-        !file.type.startsWith("image/") && !file.type.startsWith("audio/");
+        !file.type.startsWith("image/") &&
+        !file.type.startsWith("audio/") &&
+        !file.type.startsWith("video/");
       if (esDocumento) {
         documentosASubir.push(file);
       } else {
@@ -227,16 +237,27 @@ export function ChatWindow({
     (e: React.ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
+      const imagenes: File[] = [];
       for (const item of Array.from(items)) {
-        if (item.type.startsWith("image/")) {
-          e.preventDefault();
+        if (item.kind === "file" && item.type.startsWith("image/")) {
           const file = item.getAsFile();
-          if (file) procesarArchivos([file]);
-          return;
+          if (file) {
+            // Las capturas pegadas llegan como "image.png": nombre único.
+            const ext = file.type.split("/")[1] || "png";
+            imagenes.push(
+              new File([file], `captura_${Date.now()}_${imagenes.length}.${ext}`, {
+                type: file.type,
+              }),
+            );
+          }
         }
       }
+      if (imagenes.length === 0) return;
+      e.preventDefault();
+      if (esConversacionConAdmin && !tienePermisoAdmin) return;
+      procesarArchivos(imagenes);
     },
-    [procesarArchivos],
+    [procesarArchivos, esConversacionConAdmin, tienePermisoAdmin],
   );
 
   const handleAgregarAdjuntos = useCallback((nuevos: AdjuntoPendiente[]) => {
@@ -363,7 +384,10 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-50 dark:bg-[#0f172a] text-base font-sans overflow-hidden">
+    <div
+      onPaste={handlePaste}
+      className="flex-1 flex flex-col h-full bg-slate-50 dark:bg-[#0f172a] text-base font-sans overflow-hidden"
+    >
       {/* Cabecera del Chat */}
       <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#1e293b] border-b border-gray-200 dark:border-[#334155] shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
@@ -475,7 +499,6 @@ export function ChatWindow({
         // ✅ RELATIVE PARA ANCLAR EL DROPZONE DEL INPUT
         <div
           ref={contenedorRef}
-          onPaste={handlePaste}
           className="custom-scrollbar relative flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
         >
           {cargandoMensajes && (
@@ -552,7 +575,7 @@ export function ChatWindow({
         ref={fileInputRef}
         type="file"
         multiple
-        accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar"
+        accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar"
         className="hidden"
         onChange={async (e) => {
           if (e.target.files && e.target.files.length > 0) {

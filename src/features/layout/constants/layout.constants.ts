@@ -10,8 +10,6 @@ import {
   FolderOpen,
   HandCoins,
   LayoutDashboard,
-  MessageSquare,
-  MessagesSquare,
   Receipt,
   ReceiptText,
   Toilet,
@@ -179,19 +177,6 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         label: "Facturacion de pago",
         href: "/facturas",
         roles: ["admin"],
-      },
-    ],
-  },
-  {
-    label: "CHAT",
-    icon: MessageSquare,
-    roles: ["admin", "supervisor", "empleado", "practicante"],
-    items: [
-      {
-        icon: MessagesSquare,
-        label: "Chat Interno",
-        href: "/chat",
-        roles: ["admin", "supervisor", "empleado", "practicante"],
       },
     ],
   },

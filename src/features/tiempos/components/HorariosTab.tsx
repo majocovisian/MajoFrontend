@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useHorarios, Horario } from "@/features/tiempos/hooks/useHorarios";
 import { DIAS } from "src/features/tiempos/dias";
@@ -7,8 +7,11 @@ import { SwitchEstado } from "./SwitchEstado";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { HorarioModal } from "./HorarioModal";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TablePagination } from "@/components/shared/TablePagination";
 
 const fmtHora = (v?: string | null) => (v ? v.slice(11, 16) : "--:--");
+
+const PAGE_SIZE = 5;
 
 type FiltroEstado = "activos" | "inactivos" | "todos";
 
@@ -38,6 +41,18 @@ export function HorariosTab() {
       return porNombre && porEstado;
     });
   }, [horarios, searchTerm, filtroEstado]);
+
+  const [pagina, setPagina] = useState(1);
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / PAGE_SIZE));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visibles = filtrados.slice(
+    (paginaActual - 1) * PAGE_SIZE,
+    paginaActual * PAGE_SIZE,
+  );
+
+  useEffect(() => {
+    setPagina(1);
+  }, [searchTerm, filtroEstado]);
 
   const abrirCrear = () => {
     setEditando(null);
@@ -151,7 +166,7 @@ export function HorariosTab() {
         </div>
       ) : (
         <div className="space-y-3">
-          {filtrados.map((h) => (
+          {visibles.map((h) => (
             <div
               key={h.id}
               className={`tarjeta-horario flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${
@@ -230,6 +245,15 @@ export function HorariosTab() {
               </div>
             </div>
           ))}
+          <div className="rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <TablePagination
+              currentPage={paginaActual}
+              totalPages={totalPaginas}
+              totalItems={filtrados.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPagina}
+            />
+          </div>
         </div>
       )}
 

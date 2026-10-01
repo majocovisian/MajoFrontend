@@ -9,6 +9,7 @@ import {
 } from "@/lib/socket";
 
 export type ModoReporte = "recientes" | "todos";
+export type FiltroEstado = "todos" | "puntual" | "tardanza" | "ausente";
 export type TipoUsuario = "empleado" | "practicante";
 
 export interface AsistenciaKpis {
@@ -45,6 +46,8 @@ export interface RegistroAsistencia {
   foto?: string | null;
 
   minutosTardanza?: number;
+  breakExcedido?: boolean;
+  almuerzoExcedido?: boolean;
   banoLimiteMin?: number;
   banoUsadoMin?: number;
   banoActivo?: boolean;

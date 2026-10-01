@@ -27,6 +27,16 @@ export interface DiaCalendarioMensual {
   motivo?: string;
   entrada: string | null;
   salida: string | null;
+  /** Solo en la libreta de empleados (datos de Estadísticas) */
+  laborable?: boolean;
+  futuro?: boolean;
+  tardanza?: boolean;
+  breakExcedido?: boolean;
+  almuerzoExcedido?: boolean;
+  inicioBreak?: string | null;
+  finBreak?: string | null;
+  inicioAlmuerzo?: string | null;
+  finAlmuerzo?: string | null;
 }
 
 export interface MetricasCalendarioMensual {

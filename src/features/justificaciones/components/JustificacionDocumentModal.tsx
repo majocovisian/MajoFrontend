@@ -1,11 +1,9 @@
 "use client";
 import * as React from "react";
 import {
-  CalendarDays,
   Download,
   ExternalLink,
   FileText,
-  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -202,45 +200,8 @@ function DocumentPreview({ justificacion }: { justificacion: Justificacion }) {
           <h4 className="mt-2 text-2xl font-black uppercase leading-tight text-[#004a99]">
             Documento de Justificación
           </h4>
-          <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-            {documento.originalName}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-right dark:border-slate-700 dark:bg-slate-800">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-            Estado
-          </p>
-          <p className="mt-1 text-xs font-black uppercase text-slate-900 dark:text-white">
-            {etiquetaEstado[justificacion.estado as keyof typeof etiquetaEstado]}
-          </p>
         </div>
       </div>
-      <div className="mt-5 grid gap-3 md:grid-cols-2">
-        <PreviewField
-          icon={UserRound}
-          label="Empleado"
-          value={justificacion.empleado}
-        />
-        <PreviewField label="Tipo de solicitud" value={justificacion.tipo} />
-        <PreviewField
-          label="Solicita"
-          value={justificacion.supervisor || "Supervisor"}
-        />
-        <PreviewField
-          icon={CalendarDays}
-          label="Periodo"
-          value={justificacion.fechas}
-        />
-        <PreviewField label="Archivo" value={documento.originalName} />
-      </div>
-      <section className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-          Detalle presentado
-        </p>
-        <p className="mt-2 text-sm font-medium leading-6 text-slate-700 dark:text-slate-200">
-          {justificacion.casoDetalle}
-        </p>
-      </section>
       <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
         {esPdf(documento.originalName) ? (
           <iframe
@@ -295,28 +256,6 @@ function Info({ label, value }: { label: string; value: string }) {
         {label}
       </p>
       <p className="mt-1 wrap-break-word text-xs font-bold text-slate-700 dark:text-slate-200">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function PreviewField({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon?: React.ComponentType<{ size?: number; className?: string }>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-      <p className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400">
-        {Icon && <Icon size={12} />}
-        {label}
-      </p>
-      <p className="mt-1 wrap-break-word text-xs font-bold text-slate-800 dark:text-slate-100">
         {value}
       </p>
     </div>

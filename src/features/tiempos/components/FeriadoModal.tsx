@@ -14,6 +14,7 @@ interface Props {
   abierto: boolean;
   feriado: Feriado | null;
   idsGrupo?: string[];
+  fechaInicial?: string;
   onCerrar: () => void;
   onGuardar: (payload: any) => void;
 }
@@ -22,6 +23,7 @@ export function FeriadoModal({
   abierto,
   feriado,
   idsGrupo,
+  fechaInicial,
   onCerrar,
   onGuardar,
 }: Props) {
@@ -61,7 +63,7 @@ export function FeriadoModal({
       setDescripcion(feriado.descripcion ?? "");
     } else {
       setNombre("");
-      setFecha("");
+      setFecha(fechaInicial ?? "");
       setFechaFin("");
       setTipo("feriado");
       setAplicaTodos(true);
@@ -71,7 +73,7 @@ export function FeriadoModal({
       setHeAplica(true);
       setDescripcion("");
     }
-  }, [abierto, feriado, idsGrupo]);
+  }, [abierto, feriado, idsGrupo, fechaInicial]);
   const cambiarTipo = (t: Tipo) => {
     setTipo(t);
     setEsMedioDia(t === "jornada_parcial");

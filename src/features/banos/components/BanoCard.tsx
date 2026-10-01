@@ -1,4 +1,5 @@
 "use client";
+import { formatPiso } from "../hooks/usePlantas";
 import React from "react";
 import {
   Card,
@@ -103,9 +104,9 @@ export function BanoCard({
   if (bano.estado === "inactivo") {
     return (
       <Card
-        className={`overflow-hidden rounded-3xl shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border opacity-60 ${config.cardBg}`}
+        className={`overflow-hidden rounded-2xl shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border opacity-60 ${config.cardBg}`}
       >
-        <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0 grayscale">
+        <div className="relative m-3 mb-0 h-24 w-[calc(100%-1.5rem)] shrink-0 overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-700 dark:bg-slate-800 grayscale">
           <img
             src={getUrlImagen(bano.url_imagen) || "/images/bano-1.jpg"}
             alt={bano.nombre}
@@ -126,20 +127,20 @@ export function BanoCard({
                 variant="outline"
                 className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-700 dark:text-slate-300"
               >
-                Piso {bano.piso}
+                {formatPiso(bano.piso)}
               </Badge>
             </div>
           )}
         </div>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg text-slate-500 dark:text-slate-400">
+        <CardHeader className="space-y-0.5 p-3 pb-1">
+          <CardTitle className="text-base text-slate-500 dark:text-slate-400">
             {bano.nombre}
           </CardTitle>
           <CardDescription className="text-slate-400 dark:text-slate-500">
             Baño desactivado
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-3 pt-1">
           {role === "admin" && onReactivar && (
             <Button
               onClick={onReactivar}
@@ -157,12 +158,12 @@ export function BanoCard({
 
   return (
     <Card
-      className={`overflow-hidden rounded-3xl transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border ${
+      className={`overflow-hidden rounded-2xl transition-all duration-300 shadow-sm flex flex-col h-full ${config.bgClass} ${config.borderClass} border ${
         selectable ? "cursor-pointer hover:shadow-xl" : ""
       } ${isSelected ? "ring-2 ring-teal-500" : ""} ${config.cardBg}`}
       onClick={selectable ? onSelect : undefined}
     >
-      <div className="relative h-32 w-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+      <div className="relative m-3 mb-0 h-24 w-[calc(100%-1.5rem)] shrink-0 overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <img
           src={getUrlImagen(bano.url_imagen) || "/images/bano-1.jpg"}
           alt={bano.nombre}
@@ -194,13 +195,13 @@ export function BanoCard({
               variant="outline"
               className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-700 dark:text-slate-300"
             >
-              Piso {bano.piso}
+              {formatPiso(bano.piso)}
             </Badge>
           </div>
         )}
       </div>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg text-slate-900 dark:text-white">
+      <CardHeader className="space-y-0.5 p-3 pb-1">
+        <CardTitle className="text-base text-slate-900 dark:text-white">
           {bano.nombre}
         </CardTitle>
         <CardDescription className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
@@ -215,7 +216,7 @@ export function BanoCard({
             : "Disponible"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-2 p-3 pt-1">
         {bano.estado === "ocupado" && ocupanteNombre && (
           <div
             className={`p-2 rounded-md ${config.bgClass} ${config.textClass}`}
@@ -233,7 +234,7 @@ export function BanoCard({
           </div>
         )}
         {!hideActions && role === "empleado" && (
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-2 pt-1">
             {bano.estado === "disponible" && (
               <Button
                 onClick={(e) => {
@@ -271,10 +272,10 @@ export function BanoCard({
           </div>
         )}
         {!hideActions && role === "admin" && (
-          <div className="space-y-2 pt-2">
+          <div className="space-y-2 pt-1">
             <div className="flex gap-2">
               {editComponent ? (
-                <div className="flex-1">{editComponent}</div>
+                <div className="flex flex-1 [&>button]:w-full">{editComponent}</div>
               ) : null}
               <Button
                 onClick={(e) => {
@@ -301,7 +302,7 @@ export function BanoCard({
                 }}
                 variant="destructive"
                 size="sm"
-                className="rounded-full px-2"
+                className="shrink-0 rounded-full px-3"
               >
                 <Trash2 size={14} />
               </Button>
@@ -322,7 +323,7 @@ export function BanoCard({
           </div>
         )}
         {!hideActions && role === "supervisor" && (
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-2 pt-1">
             {bano.estado === "ocupado" && (
               <Button
                 onClick={(e) => {

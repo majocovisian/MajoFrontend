@@ -102,7 +102,7 @@ export function DashboardNavbar() {
         <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-1 shadow-inner dark:border-slate-700 dark:bg-slate-800">
           <Link
             href="/noticias"
-            className="relative flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#004a99] dark:text-white dark:hover:bg-slate-700 dark:hover:text-blue-200"
+            className="relative flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#004a99] dark:!text-white dark:hover:bg-slate-700 dark:hover:!text-white"
             title="Noticias"
             aria-label="Noticias"
           >

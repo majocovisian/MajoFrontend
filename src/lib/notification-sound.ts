@@ -6,7 +6,7 @@ let unlocked = false;
 function getAudio(): HTMLAudioElement {
   if (!audioInstance) {
     // La ruta es relativa a la carpeta public
-    audioInstance = new Audio("/sounds/noti.mp3");
+    audioInstance = new Audio("/sounds/notification.mp3");
     audioInstance.volume = 0.5; // Volumen al 50% para no ser molesto
   }
   return audioInstance;

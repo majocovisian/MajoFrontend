@@ -27,6 +27,7 @@ export function EmpleadoComisionView() {
     saving,
     campanas,
     openNew,
+    openEdit,
     handleSave,
   } = useFormComision("empleado", refresh);
 
@@ -80,7 +81,11 @@ export function EmpleadoComisionView() {
             Cargando ventas...
           </div>
         ) : (
-          <ComisionTable ventas={ventas} />
+          <ComisionTable
+            ventas={ventas}
+            onEdit={openEdit}
+            puedeEditar={(venta) => venta.estado === "firmado"}
+          />
         )}
       </Card>
 
@@ -93,6 +98,7 @@ export function EmpleadoComisionView() {
         saving={saving}
         campanas={campanas}
         onSave={handleSave}
+        soloDatosCliente={Boolean(editingSaleId)}
       />
     </div>
   );

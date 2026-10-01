@@ -8,6 +8,7 @@ import {
   PlayCircle,
   RotateCcw,
   Trash2,
+  Undo2,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ interface Props {
   onSubmit: () => void;
   onReview: () => void;
   onCancel: () => void;
+  onRehabilitate: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onView: () => void;
@@ -60,6 +62,7 @@ export function TareaCard({
   onSubmit,
   onReview,
   onCancel,
+  onRehabilitate,
   onEdit,
   onDelete,
   onView,
@@ -87,6 +90,7 @@ export function TareaCard({
   const puedeEditar = esAdmin || (esSupervisor && isCreator);
   const puedeEliminar = esAdmin || (esSupervisor && isCreator);
   const puedeCancelar = (esJefe || isOwner) && tarea.estado !== "Completada" && tarea.estado !== "Cancelada";
+  const puedeRehabilitar = (esJefe || isOwner) && tarea.estado === "Cancelada";
 
   const accentColor = ESTADO_STYLES[tarea.estado].accent;
 
@@ -138,9 +142,14 @@ export function TareaCard({
         </div>
 
         {tarea.descripcion && (
-          <p className="mt-3 line-clamp-3 text-xs font-medium leading-5 text-slate-500 dark:text-slate-300">
-            {tarea.descripcion}
-          </p>
+          <div className="mt-3">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Descripción
+            </p>
+            <p className="mt-1 line-clamp-3 text-xs font-medium leading-5 text-slate-500 dark:text-slate-300">
+              {tarea.descripcion}
+            </p>
+          </div>
         )}
 
         {tarea.entregableEsperado && (
@@ -154,10 +163,23 @@ export function TareaCard({
           </div>
         )}
 
+        {tarea.estado === "Cancelada" && tarea.eliminacionEn && (
+          <p className="mt-3 text-[10px] font-bold text-slate-400">
+            Se eliminará automáticamente el{" "}
+            {new Date(tarea.eliminacionEn).toLocaleString("es-PE", {
+              day: "2-digit",
+              month: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}{" "}
+            si no se rehabilita.
+          </p>
+        )}
+
         <div className="mb-4" />
 
         <div className="mt-auto border-t border-slate-100 pt-3 dark:border-slate-800">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-nowrap items-center gap-1.5">
             {/* Botón Ver */}
             <Button
               variant="outline"
@@ -173,7 +195,7 @@ export function TareaCard({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-md px-2 text-[10px] font-black uppercase text-[#004a99] hover:bg-[#004a99] hover:text-white"
+                className="h-8 rounded-md px-2 text-[10px] font-black uppercase text-[#004a99] hover:bg-[#004a99] hover:text-white dark:text-white"
                 onClick={onEdit}
                 title="Editar tarea"
               >
@@ -227,6 +249,19 @@ export function TareaCard({
                 title="Cancelar"
               >
                 <RotateCcw size={14} />
+              </Button>
+            )}
+
+            {/* Rehabilitar tarea cancelada (se elimina sola si no se rehabilita a tiempo) */}
+            {puedeRehabilitar && (
+              <Button
+                size="icon"
+                className="h-8 w-8 shrink-0 rounded-md bg-emerald-600 text-white hover:bg-emerald-700"
+                onClick={onRehabilitate}
+                title="Rehabilitar tarea"
+                aria-label="Rehabilitar tarea"
+              >
+                <Undo2 size={14} />
               </Button>
             )}
 

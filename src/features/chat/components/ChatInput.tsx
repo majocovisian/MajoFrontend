@@ -226,7 +226,7 @@ export function ChatInput({
             Suelta los archivos aquí
           </p>
           <p className="text-blue-100 mt-4 text-lg font-medium">
-            Imágenes, documentos o audios
+            Imágenes, videos, documentos o audios
           </p>
         </div>
       )}

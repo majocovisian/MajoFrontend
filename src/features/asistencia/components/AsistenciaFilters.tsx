@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type {
   EmpleadoOption,
+  FiltroEstado,
   ModoReporte,
   TipoUsuario,
 } from "../hooks/useAsistenciaReporte";
@@ -36,6 +37,8 @@ interface Props {
 
   tipoUsuario: TipoUsuario;
   onTipoChange: (t: TipoUsuario) => void;
+  estadoFiltro: FiltroEstado;
+  onEstadoFiltroChange: (e: FiltroEstado) => void;
 }
 
 export function AsistenciaFilters({
@@ -56,6 +59,8 @@ export function AsistenciaFilters({
   empleados,
   tipoUsuario,
   onTipoChange,
+  estadoFiltro,
+  onEstadoFiltroChange,
 }: Props) {
   const [open, setOpen] = React.useState(false);
 
@@ -172,6 +177,26 @@ export function AsistenciaFilters({
           </div>
         </div>
 
+        {tipoUsuario === "empleado" && (
+          <div className="w-[160px] space-y-1.5 text-left">
+            <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300 ml-1">
+              Estado
+            </label>
+            <select
+              value={estadoFiltro}
+              onChange={(e) =>
+                onEstadoFiltroChange(e.target.value as FiltroEstado)
+              }
+              className="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            >
+              <option value="todos">Todos</option>
+              <option value="puntual">Puntual</option>
+              <option value="tardanza">Tardanza</option>
+              <option value="ausente">Falta</option>
+            </select>
+          </div>
+        )}
+
         <div className="space-y-1.5">
           <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300 ml-1">
             Ver como
@@ -234,7 +259,10 @@ export function AsistenciaFilters({
 
         <div className="flex gap-2">
           <Button
-            onClick={onClear}
+            onClick={() => {
+              onClear();
+              onEstadoFiltroChange("todos");
+            }}
             className="h-10 rounded-full border-none bg-[#004a99] px-6 text-[10px] font-black uppercase text-white shadow-sm hover:bg-[#0061bd] hover:text-white"
           >
             Limpiar

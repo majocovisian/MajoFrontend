@@ -152,7 +152,7 @@ export const PerfilSidebar = React.memo(function PerfilSidebar({
         ) : (
           <button
             onClick={onEditClick}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-[#004a99] text-[#004a99] hover:bg-[#004a99] hover:text-white font-bold text-sm uppercase tracking-wide transition-all duration-200"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#004a99] text-white shadow-sm hover:bg-[#0061bd] font-bold text-sm uppercase tracking-wide transition-colors duration-200"
           >
             <Edit2 className="w-4 h-4" />
             Editar Perfil

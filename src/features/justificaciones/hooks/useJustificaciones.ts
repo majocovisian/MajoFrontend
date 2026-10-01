@@ -96,7 +96,19 @@ export function useJustificaciones() {
     }
   };
 
-  const openApprove = (j: Justificacion) => {
+  const remove = async (id: number | string) => {
+    try {
+      await justificacionesService.deleteJustificacion(id);
+      setJustificaciones((prev) =>
+        prev.filter((j) => String(j.id) !== String(id)),
+      );
+    } catch (err) {
+      console.error("Error eliminando justificacion", err);
+      throw err;
+    }
+  };
+
+  const openApprove =(j: Justificacion) => {
     setSelectedJustificacion(j);
     setIsAprobarModalOpen(true);
   };
@@ -125,6 +137,7 @@ export function useJustificaciones() {
     crear,
     approve,
     reject,
+    remove,
     openApprove,
     openReject,
     openDocumento,

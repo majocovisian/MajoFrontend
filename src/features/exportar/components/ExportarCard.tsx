@@ -177,6 +177,7 @@ export const ExportarCard = React.memo(function ExportarCard({
   const [empleados, setEmpleados] = React.useState<Empleado[]>([]);
   const [practicantes, setPracticantes] = React.useState<Empleado[]>([]);
   const [tipoReporte, setTipoReporte] = React.useState<TipoReporte>("diario");
+  const [verPracticantes, setVerPracticantes] = React.useState(true);
 
   // ── Diario ─
   const [fechaDiario, setFechaDiario] = React.useState(hoyStr());
@@ -219,10 +220,17 @@ export const ExportarCard = React.memo(function ExportarCard({
         ]);
         if (!activo) return;
         // Supervisor: solo sus empleados asignados
-        const ok = permitidos ? new Set(permitidos) : null;
+        const ok = permitidos?.ids ? new Set(permitidos.ids) : null;
         const filtrar = (l: Empleado[]) =>
           ok ? l.filter((e) => ok.has(String(e.id))) : l;
-        setEmpleados(filtrar(listaEmpleados));
+        // Supervisor: los reportes de empleados excluyen practicantes
+        const idsPracticantes = new Set(listaPracticantes.map((p) => String(p.id)));
+        setEmpleados(
+          filtrar(listaEmpleados).filter(
+            (e) => !ok || !idsPracticantes.has(String(e.id)),
+          ),
+        );
+        setVerPracticantes(permitidos ? permitidos.tienePracticantes : true);
         setPracticantes(filtrar(listaPracticantes));
       } catch (error) {
         console.error("Error al cargar empleados:", error);
@@ -314,13 +322,13 @@ export const ExportarCard = React.memo(function ExportarCard({
           EXPORTAR EXCEL
         </h2>
         <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          Descargar reportes diarios, mensuales, de ventas y practicantes en Excel
+          {verPracticantes ? "Descargar reportes diarios, mensuales, de ventas y practicantes en Excel" : "Descargar reportes diarios, mensuales y de ventas en Excel"}
         </p>
       </div>
 
       {/* ── TABS (4) ── */}
       <div className="w-full max-w-5xl">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-100 rounded-xl p-1 dark:bg-slate-800">
+        <div className={`grid grid-cols-2 ${verPracticantes ? "md:grid-cols-4" : "md:grid-cols-3"} gap-2 bg-slate-100 rounded-xl p-1 dark:bg-slate-800`}>
           <TabButton activo={tipoReporte === "diario"} onClick={() => setTipoReporte("diario")}>
             REPORTE DIARIO
           </TabButton>
@@ -330,9 +338,11 @@ export const ExportarCard = React.memo(function ExportarCard({
           <TabButton activo={tipoReporte === "ventas"} onClick={() => setTipoReporte("ventas")}>
             REPORTE MENSUAL VENTA
           </TabButton>
-          <TabButton activo={tipoReporte === "practicantes"} onClick={() => setTipoReporte("practicantes")}>
-            PRACTICANTES
-          </TabButton>
+          {verPracticantes && (
+            <TabButton activo={tipoReporte === "practicantes"} onClick={() => setTipoReporte("practicantes")}>
+              PRACTICANTES
+            </TabButton>
+          )}
         </div>
       </div>
 

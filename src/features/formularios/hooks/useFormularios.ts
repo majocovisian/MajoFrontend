@@ -32,6 +32,7 @@ const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
   instituto: "/catalogos/instituto",
   carrera: "/catalogos/carrera",
   ciclo: "/catalogos/ciclo",
+  planta: "/catalogos/planta",
 };
 
 const mapBackendItem = (item: BackendCatalogoItem): OptionItem => ({
@@ -58,14 +59,17 @@ const estadoInicial: CatalogosFormularios = {
   instituto: [],
   carrera: [],
   ciclo: [],
+  planta: [],
 } as CatalogosFormularios;
+
+export type FiltroEstado = "activos" | "inactivos" | "todos";
 
 export function useFormularios() {
   const [data, setData] = useState<CatalogosFormularios>(estadoInicial);
   const [isLoading, setIsLoading] = useState(true);
   const [categoria, setCategoria] = useState<CatalogoKey>("campanas");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [mostrarInactivos, setMostrarInactivos] = useState(false);
+  const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("activos");
 
   // ✅✅ Ref para evitar race conditions si el componente se desmonta durante fetch
   const mountedRef = useRef(true);
@@ -157,8 +161,15 @@ export function useFormularios() {
 
   // ✅✅ Memos: evitan recalcular en cada render
   const currentOptions = useMemo<OptionItem[]>(
-    () => data[categoria]?.filter((o) => mostrarInactivos || o.activo !== false) || [],
-    [data, categoria, mostrarInactivos],
+    () =>
+      data[categoria]?.filter((o) =>
+        filtroEstado === "todos"
+          ? true
+          : filtroEstado === "activos"
+            ? o.activo !== false
+            : o.activo === false,
+      ) || [],
+    [data, categoria, filtroEstado],
   );
 
   const currentMeta = useMemo<CatalogoMeta | undefined>(
@@ -255,8 +266,8 @@ export function useFormularios() {
     updateOption,
     reactivarOption,
     reorderOptions,
-    mostrarInactivos,
-    setMostrarInactivos,
+    filtroEstado,
+    setFiltroEstado,
     data,
     isLoading,
   };

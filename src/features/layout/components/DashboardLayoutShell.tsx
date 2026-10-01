@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useNotificacionTareas } from "@/features/tareas/hooks/useNotificacionTareas";
+import { useNotificacionFacturas } from "@/features/facturas/hooks/useNotificacionFacturas";
 import { useNotificacionJustificaciones } from "@/features/justificaciones/hooks/useNotificacionJustificaciones";
 import {
   DASHBOARD_SIDEBAR_ICON_WIDTH,
@@ -30,6 +31,7 @@ function ShellContent({ children }: { children: ReactNode }) {
   const { user } = useLayoutSession();
   useNotificacionTareas(user?.id);
   useNotificacionJustificaciones(user?.id);
+  useNotificacionFacturas(user?.id);
   useNotificacionNoticias(user?.id ? String(user.id) : null);
   useChatPresence(user?.id ?? null);
 

@@ -1,22 +1,27 @@
 "use client";
 
-import { LogOut, User } from "lucide-react";
+import { LogOut, MessageSquare, User } from "lucide-react";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
 export function DashboardSidebarAccount({
   isCollapsed,
   onProfile,
+  onChat,
   onLogout,
 }: {
   isCollapsed: boolean;
   onProfile: () => void;
+  onChat: () => void;
   onLogout: () => void;
 }) {
+  const enChat = usePathname() === "/chat";
+
   return (
     <div
       className={cn(
@@ -33,6 +38,25 @@ export function DashboardSidebarAccount({
       )}
 
       <SidebarMenu className={cn("gap-1.5", isCollapsed && "items-center")}>
+        <SidebarMenuItem className={cn(isCollapsed && "flex justify-center w-full")}>
+          <SidebarMenuButton
+            onClick={onChat}
+            isActive={enChat}
+            tooltip={isCollapsed ? "Chat Interno" : undefined}
+            className={cn(
+              "flex h-9 items-center rounded-md text-slate-700 transition-all hover:bg-white hover:text-[#004a99] hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-100",
+              isCollapsed ? "h-9 w-9 justify-center p-0" : "w-full gap-3 px-3"
+            )}
+          >
+            <MessageSquare size={18} className="shrink-0" />
+            {!isCollapsed && (
+              <span className="font-inter text-[10px] font-bold uppercase">
+                CHAT
+              </span>
+            )}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+
         <SidebarMenuItem className={cn(isCollapsed && "flex justify-center w-full")}>
           <SidebarMenuButton
             onClick={onProfile}

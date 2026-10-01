@@ -5,6 +5,7 @@ import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import {
   useAsistenciaReporte,
   TipoUsuario,
+  FiltroEstado,
 } from "../hooks/useAsistenciaReporte";
 import { AsistenciaKpis } from "./AsistenciaKpis";
 import { AsistenciaFilters } from "./AsistenciaFilters";
@@ -19,6 +20,8 @@ export function AsistenciaContainer() {
   const [tipoUsuario, setTipoUsuario] = React.useState<TipoUsuario>(
     role?.toLowerCase().includes("practicante") ? "practicante" : "empleado",
   );
+
+  const [estadoFiltro, setEstadoFiltro] = React.useState<FiltroEstado>("todos");
 
   const {
     registros,
@@ -42,6 +45,14 @@ export function AsistenciaContainer() {
     fechaReporte,
     tick,
   } = useAsistenciaReporte(role, user?.id, tipoUsuario);
+
+  const registrosFiltrados = React.useMemo(
+    () =>
+      tipoUsuario === "empleado" && estadoFiltro !== "todos"
+        ? registros.filter((r) => r.estado === estadoFiltro)
+        : registros,
+    [registros, estadoFiltro, tipoUsuario],
+  );
 
   return (
     <div className="w-full min-h-full p-5 md:p-8 space-y-6 font-inter">
@@ -99,6 +110,8 @@ export function AsistenciaContainer() {
         empleados={empleados}
         tipoUsuario={tipoUsuario}
         onTipoChange={setTipoUsuario}
+        estadoFiltro={estadoFiltro}
+        onEstadoFiltroChange={setEstadoFiltro}
       />
 
       <AsistenciaKpis kpis={kpis} tipoUsuario={tipoUsuario} />
@@ -107,7 +120,7 @@ export function AsistenciaContainer() {
         <PracticantesTable registros={registros} loading={loading} />
       ) : (
         <AsistenciaTable
-          registros={registros}
+          registros={registrosFiltrados}
           modo={modo}
           loading={loading}
           fechaReporte={fechaReporte}

@@ -37,7 +37,7 @@ const COLOR_STYLES: Record<string, string> = {
   azul_claro: "bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/20",
   celeste: "bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/20",
   naranja: "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/20",
-  gris: "bg-slate-100 text-slate-400 border-slate-200 dark:bg-white/5 dark:text-slate-500 dark:border-white/10",
+  gris: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-white/5 dark:text-slate-300 dark:border-white/10",
 };
 
 const ESTADO_LABEL: Record<string, string> = {
@@ -49,35 +49,37 @@ const ESTADO_LABEL: Record<string, string> = {
   justificado_pendiente: "Pendiente",
   feriado: "Feriado",
   jornada_parcial: "Media jornada",
-  no_laborable: "Descanso",
+  no_laborable: "Libre",
   none: "Futuro",
 };
 
+// diaSemana del backend: 1=lunes..7=domingo. El calendario va DOMINGO → SÁBADO.
 const DIAS_SEMANA_CORTO = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+const CABECERA_DOM_SAB = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
-// ✅ Todas las horas de "Gestión de empleados" se muestran en hora de Perú,
-// sin importar la zona horaria del navegador/sistema del usuario.
-const PERU_TZ = "America/Lima";
-
-const fmtHora = (iso: string | null) => {
+// Las horas guardadas en BD ya son hora de Perú (hora de pared) escrita con sufijo "Z".
+// Se leen tal cual del string ISO, sin convertir con la zona del navegador (si no, se
+// restarían 5 h). Igual que el calendario de Estadísticas.
+const fmtHora = (iso: string | null | undefined) => {
   if (!iso) return "--:--";
-  return new Date(iso).toLocaleTimeString("es-PE", {
-    timeZone: PERU_TZ,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  const match = iso.match(/T(\d{2}):(\d{2})/);
+  if (!match) return "--:--";
+  let h = parseInt(match[1], 10);
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${match[2]} ${ampm}`;
 };
 
-const fmtFecha = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString("es-PE", {
-    timeZone: PERU_TZ,
+// `fecha` es medianoche UTC que ya representa el día calendario de Perú.
+const fmtFecha = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-PE", {
+    timeZone: "UTC",
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
-};
+
+const PERU_TZ = "America/Lima";
 
 // `fecha` llega como medianoche UTC que ya representa el día calendario de Perú
 // (ver `soloFecha`/`ahoraPeru` en el backend), por eso se compara por componentes UTC
@@ -131,7 +133,7 @@ export function EmpleadoLibretaModal({
   // 1° y el último día del mes, para que cada fila de 7 sea siempre LUN→DOM real
   // (dias[].diaSemana ya viene 1=lunes..7=domingo desde el backend).
   const celdas = React.useMemo(() => {
-    const leadingBlanks = dias.length > 0 ? dias[0].diaSemana - 1 : 0;
+    const leadingBlanks = dias.length > 0 ? dias[0].diaSemana % 7 : 0;
     const arr: (DiaCalendarioMensual | null)[] = [
       ...Array.from({ length: leadingBlanks }, () => null),
       ...dias,
@@ -153,32 +155,46 @@ export function EmpleadoLibretaModal({
     return paginas;
   }, [celdas]);
 
+  // Registro de actividad: solo días laborables según el horario del empleado, ya vencidos. Semanas domingo → sábado.
+  const semanasActividad = React.useMemo(
+    () =>
+      semanas
+        .map((sem) =>
+          sem.filter(
+            (d): d is DiaCalendarioMensual =>
+              !!d && !d.futuro && d.laborable !== false,
+          ),
+        )
+        .filter((sem) => sem.length > 0),
+    [semanas],
+  );
+
   const [paginaActual, setPaginaActual] = React.useState(0);
 
   // Al cambiar de empleado o de mes se recalculan las semanas: si el mes mostrado
   // es el actual, abrir en la semana que contiene HOY (hora de Perú); si no,
   // mostrar la última semana con días reales del mes.
   React.useEffect(() => {
-    const idxHoy = semanas.findIndex((semana) =>
-      semana.some((d) => d && esHoy(d.fecha)),
+    const idxHoy = semanasActividad.findIndex((semana) =>
+      semana.some((d) => esHoy(d.fecha)),
     );
-    setPaginaActual(idxHoy >= 0 ? idxHoy : Math.max(0, semanas.length - 1));
-  }, [semanas]);
+    setPaginaActual(
+      idxHoy >= 0 ? idxHoy : Math.max(0, semanasActividad.length - 1),
+    );
+  }, [semanasActividad]);
 
   if (!employee) return null;
 
-  const totalPaginas = Math.max(1, semanas.length);
-  const diasSemanaActual = (semanas[paginaActual] ?? []).filter(
-    (d): d is DiaCalendarioMensual => d !== null,
-  );
+  const totalPaginas = Math.max(1, semanasActividad.length);
+  const diasSemanaActual = semanasActividad[paginaActual] ?? [];
   const puedeAnterior = paginaActual > 0;
   const puedeSiguiente = paginaActual < totalPaginas - 1;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[900px] p-0 bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border-none dark:border dark:border-white/10 overflow-hidden font-inter">
+      <DialogContent showCloseButton={false} className="w-[calc(100vw-2rem)] sm:max-w-[1100px] p-0 bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border-none dark:border dark:border-white/10 overflow-hidden font-inter">
         <DialogTitle className="sr-only">Historial de Asistencia</DialogTitle>
-        <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto">
+        <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgb(203_213_225)_transparent] dark:[scrollbar-color:rgb(255_255_255/0.16)_transparent]">
           {/* Header */}
           <div className="p-6 border-b border-slate-100 dark:border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -193,7 +209,7 @@ export function EmpleadoLibretaModal({
               </div>
               <div>
                 <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">{employee.name}</h2>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{employee.role}</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-300">{employee.role}</p>
               </div>
             </div>
 
@@ -203,7 +219,7 @@ export function EmpleadoLibretaModal({
                   aria-label="Mes anterior"
                   title="Mes anterior"
                   onClick={onPrevMonth}
-                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
+                  className="text-slate-500 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -214,13 +230,13 @@ export function EmpleadoLibretaModal({
                   aria-label="Mes siguiente"
                   title="Mes siguiente"
                   onClick={onNextMonth}
-                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
+                  className="text-slate-500 hover:text-slate-700 dark:hover:text-white font-bold cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
               <DialogClose asChild>
-                <button aria-label="Cerrar modal" title="Cerrar modal" className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+                <button aria-label="Cerrar modal" title="Cerrar modal" className="text-slate-500 hover:text-slate-700 dark:hover:text-white cursor-pointer">
                   <X className="w-5 h-5" />
                 </button>
               </DialogClose>
@@ -236,8 +252,8 @@ export function EmpleadoLibretaModal({
               <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-8">
                 <div className="md:col-span-3 space-y-4">
                   <div className="grid grid-cols-7 text-center mb-2">
-                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map(d => (
-                      <div key={d} className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">{d}</div>
+                    {CABECERA_DOM_SAB.map(d => (
+                      <div key={d} className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-wider">{d}</div>
                     ))}
                   </div>
 
@@ -250,7 +266,7 @@ export function EmpleadoLibretaModal({
                           className={`p-2 border rounded-md text-xs font-bold text-center ${esHoy(d.fecha) ? "ring-2 ring-[#0061bd] dark:ring-[#38bdf8]" : ""} ${COLOR_STYLES[d.color] ?? COLOR_STYLES.gris}`}
                         >
                           <div>{new Date(d.fecha).getUTCDate()}</div>
-                          <div className="mt-1 text-[8px] uppercase truncate">{ESTADO_LABEL[d.estado] ?? ""}</div>
+                          <div className="mt-1 text-[9px] font-black uppercase truncate">{ESTADO_LABEL[d.estado] ?? ""}</div>
                         </div>
                       ) : (
                         <div key={`blank-${i}`} className="p-2 rounded-md opacity-0" />
@@ -258,17 +274,18 @@ export function EmpleadoLibretaModal({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-[10px] font-bold text-slate-500 dark:text-slate-300">
                     <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500"></span> Presente</div>
                     <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Tarde</div>
                     <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500"></span> Ausente</div>
                     <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-violet-500"></span> Justificado</div>
-                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-white/20"></span> Finde/Feriado</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-500"></span> Feriado</div>
+                    <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500/50"></span> Libre (verde: sin faltas en la semana · rojo: hubo faltas)</div>
                   </div>
                 </div>
 
                 <div className="md:col-span-2 space-y-4">
-                  <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                     MÉTRICAS DE DESEMPEÑO
                   </h3>
 
@@ -314,11 +331,11 @@ export function EmpleadoLibretaModal({
               </div>
 
               <div className="px-6 pb-6">
-                <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between mb-4">
+                <h3 className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-wider flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    REGISTRO DE ACTIVIDAD · SEMANA LUN-DOM
+                    REGISTRO DE ACTIVIDAD · SEMANA DOM-SÁB
                   </div>
-                  {semanas.length > 0 && (
+                  {semanasActividad.length > 0 && (
                     <div className="flex items-center gap-3 normal-case tracking-normal">
                       <button
                         type="button"
@@ -326,11 +343,11 @@ export function EmpleadoLibretaModal({
                         title="Semana anterior"
                         onClick={() => setPaginaActual((p) => Math.max(0, p - 1))}
                         disabled={!puedeAnterior}
-                        className="text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        className="text-slate-500 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300">
                         Semana {paginaActual + 1} de {totalPaginas}
                         {diasSemanaActual.length > 0 && (
                           <>
@@ -348,7 +365,7 @@ export function EmpleadoLibretaModal({
                         title="Semana siguiente"
                         onClick={() => setPaginaActual((p) => Math.min(totalPaginas - 1, p + 1))}
                         disabled={!puedeSiguiente}
-                        className="text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        className="text-slate-500 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -356,35 +373,37 @@ export function EmpleadoLibretaModal({
                   )}
                 </h3>
 
-                <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
-                  <table className="w-full text-left border-collapse">
+                <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl overflow-x-auto shadow-sm">
+                  <table className="w-full min-w-[820px] text-left border-collapse whitespace-nowrap">
                     <thead className="bg-slate-50 dark:bg-white/5 border-b border-slate-100 dark:border-white/10">
                       <tr>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">DÍA</th>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">FECHA</th>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ESTADO</th>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">ENTRADA</th>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">SALIDA</th>
-                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase">HORAS</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">DÍA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">FECHA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">ESTADO</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">ENTRADA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">BREAK</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">ALMUERZO</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">SALIDA</th>
+                        <th className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">HORAS</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                       {diasSemanaActual.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-4 py-8 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
-                            Sin días de esta semana en el mes seleccionado
+                          <td colSpan={8} className="px-4 py-8 text-center text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">
+                            Sin días laborables en este mes
                           </td>
                         </tr>
                       ) : (
                         diasSemanaActual.map((r) => (
                           <tr key={r.fecha} className="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
-                            <td className="px-4 py-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">
+                            <td className="px-4 py-3 text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase">
                               {DIAS_SEMANA_CORTO[r.diaSemana - 1]}
                             </td>
                             <td className="px-4 py-3">
                               <p className="text-sm font-bold text-slate-900 dark:text-white">{fmtFecha(r.fecha)}</p>
                               {esHoy(r.fecha) && (
-                                <p className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Hoy</p>
+                                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-300">Hoy</p>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -392,8 +411,16 @@ export function EmpleadoLibretaModal({
                                 {ESTADO_LABEL[r.estado] ?? r.estado}
                               </Badge>
                             </td>
-                            <td className="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">{fmtHora(r.entrada)}</td>
-                            <td className="px-4 py-3 text-sm font-semibold text-slate-400 dark:text-slate-500">{fmtHora(r.salida)}</td>
+                            <td className={`px-4 py-3 text-sm font-bold ${r.tardanza ? "text-red-500 dark:text-red-400" : "text-slate-800 dark:text-slate-100"}`}>{fmtHora(r.entrada)}</td>
+                            <td className="px-4 py-3 text-xs font-semibold text-slate-600 dark:text-slate-200 whitespace-nowrap">
+                              {fmtHora(r.inicioBreak)} –{" "}
+                              <span className={r.breakExcedido ? "font-black text-red-500 dark:text-red-400" : ""}>{fmtHora(r.finBreak)}</span>
+                            </td>
+                            <td className="px-4 py-3 text-xs font-semibold text-slate-600 dark:text-slate-200 whitespace-nowrap">
+                              {fmtHora(r.inicioAlmuerzo)} –{" "}
+                              <span className={r.almuerzoExcedido ? "font-black text-red-500 dark:text-red-400" : ""}>{fmtHora(r.finAlmuerzo)}</span>
+                            </td>
+                            <td className="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200">{fmtHora(r.salida)}</td>
                             <td className="px-4 py-3 text-sm font-bold text-[#0061bd] dark:text-[#38bdf8]">
                               {calcularHoras(r.entrada, r.salida, esHoy(r.fecha))}
                             </td>

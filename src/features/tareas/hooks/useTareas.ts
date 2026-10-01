@@ -224,6 +224,19 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     }
   };
 
+  const rehabilitarTarea = async (tarea: Tarea) => {
+    try {
+      const actualizada = await tareasService.rehabilitarTarea(
+        String(tarea.id),
+      );
+      setTareas((prev) =>
+        prev.map((t) => (String(t.id) === String(tarea.id) ? actualizada : t)),
+      );
+    } catch (err) {
+      console.error("Error rehabilitando tarea:", err);
+    }
+  };
+
   const deleteTarea = async (tareaId: string | number) => {
     try {
       await tareasService.eliminarTarea(String(tareaId), role);
@@ -280,6 +293,7 @@ export function useTareas(role: LayoutRole, userId?: string | number) {
     approveTarea,
     returnTarea,
     cancelTarea,
+    rehabilitarTarea,
     deleteTarea,
     openSubmit,
     openReview,

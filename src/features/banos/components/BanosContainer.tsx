@@ -9,7 +9,16 @@ import { useBanos } from "../hooks/useBanos";
 import { useHistorialBanoHoy } from "../hooks/useHistorialBanoHoy";
 import { banosService } from "../services/banosService";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import { Toilet, Archive, DoorOpen } from "lucide-react";
+import {
+  Toilet,
+  DoorOpen,
+  CheckCircle2,
+  AlertCircle,
+  Wrench,
+  Archive,
+} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { toast } from "sonner";
 import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
@@ -146,7 +155,7 @@ export function BanosContainer() {
 
   const banosActivos = banos.filter((b) => b.estado !== "inactivo");
   const banosInactivos = banos.filter((b) => b.estado === "inactivo");
-  const banosMostrados = mostrarInactivos ? banos : banosActivos;
+  const banosMostrados = mostrarInactivos ? banosInactivos : banosActivos;
 
   const estadisticas = {
     total: banosActivos.length,
@@ -156,6 +165,45 @@ export function BanosContainer() {
       .length,
     inactivos: banosInactivos.length,
   };
+
+  const kpiBanos = [
+    {
+      label: "Total activos",
+      value: estadisticas.total,
+      icon: Toilet,
+      color: "text-blue-600 dark:text-blue-300",
+      bg: "bg-blue-50 dark:bg-blue-500/15",
+    },
+    {
+      label: "Disponibles",
+      value: estadisticas.disponibles,
+      icon: CheckCircle2,
+      color: "text-emerald-600 dark:text-emerald-300",
+      bg: "bg-emerald-50 dark:bg-emerald-500/15",
+    },
+    {
+      label: "Ocupados",
+      value: estadisticas.ocupados,
+      icon: AlertCircle,
+      color: "text-rose-600 dark:text-rose-300",
+      bg: "bg-rose-50 dark:bg-rose-500/15",
+    },
+    {
+      label: "Mantenimiento",
+      value: estadisticas.mantenimiento,
+      icon: Wrench,
+      color: "text-amber-600 dark:text-amber-300",
+      bg: "bg-amber-50 dark:bg-amber-500/15",
+    },
+    {
+      label: "Inactivos",
+      value: estadisticas.inactivos,
+      icon: Archive,
+      color: "text-slate-600 dark:text-slate-300",
+      bg: "bg-slate-100 dark:bg-slate-500/15",
+      soloAdmin: true,
+    },
+  ];
 
   return (
     <div className="w-full h-full p-6 space-y-6 bg-transparent">
@@ -206,64 +254,56 @@ export function BanosContainer() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-blue-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-blue-500 dark:bg-slate-900">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-            Total activos
-          </p>
-          <p className="mt-3 text-3xl font-black leading-none text-slate-950 dark:text-white">
-            {estadisticas.total}
-          </p>
-        </div>
-        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-green-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-green-500 dark:bg-slate-900">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-            Disponibles
-          </p>
-          <p className="mt-3 text-3xl font-black leading-none text-green-600 dark:text-green-400">
-            {estadisticas.disponibles}
-          </p>
-        </div>
-        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-red-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-red-500 dark:bg-slate-900">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-            Ocupados
-          </p>
-          <p className="mt-3 text-3xl font-black leading-none text-red-600 dark:text-red-400">
-            {estadisticas.ocupados}
-          </p>
-        </div>
-        <div className="rounded-3xl border border-slate-200 border-l-4 border-l-gray-500 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-gray-500 dark:bg-slate-900">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-            Mantenimiento
-          </p>
-          <p className="mt-3 text-3xl font-black leading-none text-gray-600 dark:text-gray-400">
-            {estadisticas.mantenimiento}
-          </p>
-        </div>
-        {role === "admin" && (
-          <div className="rounded-3xl border border-slate-200 border-l-4 border-l-slate-400 bg-white p-5 shadow-sm dark:border-slate-800 dark:border-l-slate-400 dark:bg-slate-900">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Inactivos
-            </p>
-            <p className="mt-3 text-3xl font-black leading-none text-slate-600 dark:text-slate-400">
-              {estadisticas.inactivos}
-            </p>
-          </div>
-        )}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {kpiBanos
+          .filter((kpi) => !kpi.soloAdmin || role === "admin")
+          .map((kpi) => (
+            <Card
+              key={kpi.label}
+              className="group rounded-md border-none bg-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl dark:bg-[#0b1120]"
+            >
+              <CardContent className="p-5">
+                <div className="mb-3 flex items-start justify-between">
+                  <span className="text-sm font-semibold uppercase leading-none tracking-wider text-slate-500 dark:text-slate-400">
+                    {kpi.label}
+                  </span>
+                  <div
+                    className={`rounded-xl p-2 transition-transform group-hover:scale-110 ${kpi.bg}`}
+                  >
+                    <kpi.icon size={16} className={kpi.color} />
+                  </div>
+                </div>
+                <p className="text-4xl font-black leading-none tracking-tighter text-slate-800 dark:text-slate-200">
+                  {kpi.value}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
       </div>
 
       {role === "admin" && (
-        <button
-          onClick={() => setMostrarInactivos(!mostrarInactivos)}
-          className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+        <Tabs
+          value={mostrarInactivos ? "inactivos" : "activos"}
+          onValueChange={(v) => setMostrarInactivos(v === "inactivos")}
         >
-          <Archive size={16} />
-          {mostrarInactivos
-            ? `Ocultar baños inactivos (${banosInactivos.length})`
-            : `Mostrar baños inactivos (${banosInactivos.length})`}
-        </button>
+          <TabsList className="border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <TabsTrigger
+              value="activos"
+              className="text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:bg-slate-50 data-[state=active]:text-[#004a99] dark:data-[state=active]:bg-slate-800"
+            >
+              Activos ({banosActivos.length})
+            </TabsTrigger>
+            <TabsTrigger
+              value="inactivos"
+              className="text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:bg-slate-50 data-[state=active]:text-[#004a99] dark:data-[state=active]:bg-slate-800"
+            >
+              Inactivos ({banosInactivos.length})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {banosMostrados.map((bano) => (
           <BanoCard
             key={bano.id}

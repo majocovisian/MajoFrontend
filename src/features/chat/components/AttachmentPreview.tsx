@@ -61,7 +61,8 @@ export function AttachmentPreview({
 
   const esImagen = activo.tipo.startsWith("image/");
   const esAudio = activo.tipo.startsWith("audio/");
-  const esDocumento = !esImagen && !esAudio;
+  const esVideo = activo.tipo.startsWith("video/");
+  const esDocumento = !esImagen && !esAudio && !esVideo;
   const infoDoc = esDocumento ? getIconoTipo(activo.tipo) : null;
 
   const handleEmojiClick = (emojiData: EmojiClickData) => {
@@ -123,6 +124,13 @@ export function AttachmentPreview({
             src={activo.preview}
             alt=""
             className="max-w-full max-h-full object-contain rounded-lg"
+          />
+        )}
+        {esVideo && (
+          <video
+            src={activo.preview || activo.url}
+            controls
+            className="max-w-full max-h-full rounded-lg"
           />
         )}
         {esAudio && (
@@ -190,7 +198,8 @@ export function AttachmentPreview({
           {adjuntos.map((adj, i) => {
             const esImg = adj.tipo.startsWith("image/");
             const esAud = adj.tipo.startsWith("audio/");
-            const docInfo = !esImg && !esAud ? getIconoTipo(adj.tipo) : null;
+            const esVid = adj.tipo.startsWith("video/");
+            const docInfo = !esImg && !esAud && !esVid ? getIconoTipo(adj.tipo) : null;
             const isActive = i === indiceActivo;
             return (
               <div
@@ -203,6 +212,12 @@ export function AttachmentPreview({
                     src={adj.preview}
                     alt=""
                     className="w-12 h-12 rounded-lg object-cover"
+                  />
+                ) : esVid ? (
+                  <video
+                    src={adj.preview || adj.url}
+                    muted
+                    className="w-12 h-12 rounded-lg object-cover bg-black"
                   />
                 ) : esAud ? (
                   <div className="w-12 h-12 rounded-lg bg-orange-500 flex items-center justify-center">

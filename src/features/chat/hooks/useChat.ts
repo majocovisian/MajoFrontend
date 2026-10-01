@@ -161,7 +161,7 @@ export function useChat() {
         const conversacion = conversaciones.find(
           (c) => c.id === mensaje.id_conversacion,
         );
-        if (!conversacion?.notificaciones_activas) {
+        if (conversacion?.notificaciones_activas !== false) {
           reproducirSonido();
           const nombre =
             `${mensaje.remitente.usuario_detalle?.nombres ?? ""} ${mensaje.remitente.usuario_detalle?.apellidos ?? ""}`.trim();

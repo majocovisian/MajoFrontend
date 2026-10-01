@@ -1,4 +1,5 @@
 "use client";
+import { formatPiso } from "../hooks/usePlantas";
 import { useState } from "react";
 import {
   Dialog,
@@ -52,7 +53,7 @@ export function EliminarBanoModal({ bano, isOpen, onClose, onConfirm }: Props) {
                 {bano.nombre}
               </p>
               <p className="mt-1 text-xs font-semibold text-amber-600/80 dark:text-amber-400/80">
-                Piso {bano.piso ?? "—"} · Estado: {bano.estado}
+                {formatPiso(bano.piso) || "—"} · Estado: {bano.estado}
               </p>
             </div>
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300">

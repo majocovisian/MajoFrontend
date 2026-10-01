@@ -144,4 +144,7 @@ export const justificacionesService = {
     });
     return adaptarJustificacion(raw);
   },
+  deleteJustificacion: async (id: number | string): Promise<void> => {
+    await fetchAPI<unknown>(`/justificaciones/${id}`, { method: "DELETE" });
+  },
 };

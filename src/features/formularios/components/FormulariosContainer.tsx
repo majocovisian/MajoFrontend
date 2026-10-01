@@ -20,8 +20,8 @@ export function FormulariosContainer() {
     updateOption,
     reactivarOption,
     reorderOptions,
-    mostrarInactivos,
-    setMostrarInactivos,
+    filtroEstado,
+    setFiltroEstado,
     isLoading,
   } = useFormularios();
 
@@ -65,9 +65,9 @@ export function FormulariosContainer() {
   }
 
   return (
-    <div className="relative h-auto w-full animate-in fade-in bg-transparent font-inter duration-500">
-      <div className="mx-auto max-w-400 p-4 sm:p-6 lg:p-8">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="relative h-auto w-full animate-in fade-in bg-transparent p-4 font-inter duration-500 md:p-8">
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-4 text-left">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
               <ClipboardList size={22} />
@@ -116,8 +116,8 @@ export function FormulariosContainer() {
             onDelete={deleteOption}
             onReactivate={reactivarOption}
             onReorder={reorderOptions}
-            mostrarInactivos={mostrarInactivos}
-            onMostrarInactivosChange={setMostrarInactivos}
+            filtroEstado={filtroEstado}
+            onFiltroEstadoChange={setFiltroEstado}
           />
         </div>
       </div>

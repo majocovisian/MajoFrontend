@@ -29,13 +29,15 @@ interface Props {
   saving: boolean;
   campanas: Campana[];
   onSave: () => void;
+  /** Empleado editando: solo puede cambiar DNI y nombre del cliente. */
+  soloDatosCliente?: boolean;
 }
 
 export const FormComisionModal = React.memo(function FormComisionModal({
-  isOpen, onOpenChange, formData, setField, editingSaleId, saving, campanas, onSave,
+  isOpen, onOpenChange, formData, setField, editingSaleId, saving, campanas, onSave, soloDatosCliente = false,
 }: Props) {
   const isEditing = Boolean(editingSaleId);
-  const estadoBloqueado = !isEditing; // ✅ al crear, estado fijo en "firmado"
+  const estadoBloqueado = !isEditing || soloDatosCliente; // ✅ al crear, estado fijo en "firmado"
 
   // ✅✅ DNI: solo números, tope 9 dígitos
   const handleDni = React.useCallback(
@@ -144,7 +146,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
               Campaña
             </Label>
-            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana}>
+            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana} disabled={soloDatosCliente}>
               <SelectTrigger className="h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20">
                 <SelectValue placeholder="Seleccionar campaña..." />
               </SelectTrigger>
@@ -170,7 +172,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
           <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
             <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
               Estado de la Venta
-              {estadoBloqueado && (
+              {estadoBloqueado && !soloDatosCliente && (
                 <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">
                   <Lock size={10} /> Fijo al crear
                 </span>
@@ -199,7 +201,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
               </SelectContent>
             </Select>
 
-            {estadoBloqueado && (
+            {estadoBloqueado && !soloDatosCliente && (
               <div className="flex items-start gap-2 mt-1 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50">
                 <Info size={14} className="text-[#004a99] dark:text-[#5C9DFF] shrink-0 mt-0.5" />
                 <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed">

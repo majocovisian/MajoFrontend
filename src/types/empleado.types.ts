@@ -72,6 +72,8 @@ export interface SolicitudRegistroEmpleado {
   cargoSolicitado: string;
   horarioSolicitado: string;
   fechaSolicitud: string;
+  /** ISO real (UTC) de aprobación/rechazo; null si sigue pendiente */
+  fechaRespuesta?: string | null;
   estado: EstadoSolicitudRegistro;
   observacion?: string;
 }

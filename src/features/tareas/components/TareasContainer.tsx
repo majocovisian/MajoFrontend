@@ -31,6 +31,10 @@ import { TareaStatusTabs } from "./TareaStatusTabs";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter } from "next/navigation";
 import { BACKEND_URL } from "@/lib/config";
+import { useFormularios } from "@/features/formularios/hooks/useFormularios";
+import { TablePagination } from "@/components/shared/TablePagination";
+
+const DIRECTORIO_PAGE_SIZE = 6;
 
 const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "Todas", label: "Todas" },
@@ -39,6 +43,7 @@ const filtros: Array<{ value: "Todas" | EstadoTarea; label: string }> = [
   { value: "En Revisión", label: "En revisión" },
   { value: "Devuelta", label: "Devueltas" },
   { value: "Completada", label: "Completadas" },
+  { value: "Cancelada", label: "Canceladas" },
 ];
 
 function construirUrlFoto(urlFotoPerfil?: string | null): string | null {
@@ -98,6 +103,7 @@ export function TareasContainer() {
     approveTarea,
     returnTarea,
     cancelTarea,
+    rehabilitarTarea,
     deleteTarea,
     openSubmit,
     openReview,
@@ -141,6 +147,7 @@ export function TareasContainer() {
 
   const [busquedaPersonal, setBusquedaPersonal] = React.useState("");
   const [ordenAZ, setOrdenAZ] = React.useState<"asc" | "desc">("asc");
+  const [filtroTipo, setFiltroTipo] = React.useState("all");
 
   const normalizarTexto = (s: string) =>
     s
@@ -154,17 +161,50 @@ export function TareasContainer() {
     return [];
   }, [role, personas, equipoVisible]);
 
+  const { data: formularios } = useFormularios();
+  const tiposEmpleado = React.useMemo(() => {
+    const catalogo = (formularios?.["tipo-empleado"] ?? [])
+      .filter((t) => t.activo !== false)
+      .map((t) => t.name);
+    const presentes = directorio.map((p) => p.tipoEmpleado).filter(Boolean);
+    return Array.from(new Set([...catalogo, ...presentes] as string[])).sort(
+      (a, b) => a.localeCompare(b, "es"),
+    );
+  }, [formularios, directorio]);
+
   const directorioFiltrado = React.useMemo(() => {
     const texto = normalizarTexto(busquedaPersonal.trim());
+    const porTipo =
+      filtroTipo === "all"
+        ? directorio
+        : directorio.filter((p) => p.tipoEmpleado === filtroTipo);
     const lista = texto
-      ? directorio.filter((p) => normalizarTexto(p.nombre).includes(texto))
-      : [...directorio];
+      ? porTipo.filter((p) => normalizarTexto(p.nombre).includes(texto))
+      : [...porTipo];
     return lista.sort((a, b) =>
       ordenAZ === "asc"
         ? a.nombre.localeCompare(b.nombre, "es")
         : b.nombre.localeCompare(a.nombre, "es"),
     );
-  }, [directorio, busquedaPersonal, ordenAZ]);
+  }, [directorio, busquedaPersonal, ordenAZ, filtroTipo]);
+
+  const [paginaDirectorio, setPaginaDirectorio] = React.useState(1);
+  const totalPaginasDirectorio = Math.max(
+    1,
+    Math.ceil(directorioFiltrado.length / DIRECTORIO_PAGE_SIZE),
+  );
+  const paginaDirectorioActual = Math.min(
+    paginaDirectorio,
+    totalPaginasDirectorio,
+  );
+  const directorioPagina = directorioFiltrado.slice(
+    (paginaDirectorioActual - 1) * DIRECTORIO_PAGE_SIZE,
+    paginaDirectorioActual * DIRECTORIO_PAGE_SIZE,
+  );
+
+  React.useEffect(() => {
+    setPaginaDirectorio(1);
+  }, [busquedaPersonal, ordenAZ, filtroTipo]);
 
   const activeBoardTasks = React.useMemo(() => {
     if (role === "supervisor" || role === "admin") {
@@ -353,6 +393,7 @@ export function TareasContainer() {
                     onSubmit={() => openSubmit(tarea)}
                     onReview={() => openReview(tarea)}
                     onCancel={() => setTareaACancelar(tarea)}
+                    onRehabilitate={() => rehabilitarTarea(tarea)}
                     onEdit={() => openEdit(tarea)}
                     onDelete={() => openDelete(tarea)}
                     onView={() => setDetailsTarea(tarea)}
@@ -617,6 +658,19 @@ export function TareasContainer() {
                         className="h-9 w-56 rounded-md pl-8 text-xs font-semibold"
                       />
                     </div>
+                    <select
+                      value={filtroTipo}
+                      onChange={(e) => setFiltroTipo(e.target.value)}
+                      aria-label="Filtrar por tipo de empleado"
+                      className="h-9 cursor-pointer rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    >
+                      <option value="all">Todos los tipos</option>
+                      {tiposEmpleado.map((tipo) => (
+                        <option key={tipo} value={tipo}>
+                          {tipo}
+                        </option>
+                      ))}
+                    </select>
                     <Button
                       variant="outline"
                       size="sm"
@@ -646,7 +700,7 @@ export function TareasContainer() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {directorioFiltrado.map((miembro) => (
+                      {directorioPagina.map((miembro) => (
                         <tr
                           key={miembro.id}
                           className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
@@ -692,6 +746,13 @@ export function TareasContainer() {
                     </tbody>
                   </table>
                 </div>
+                <TablePagination
+                  currentPage={paginaDirectorioActual}
+                  totalPages={totalPaginasDirectorio}
+                  totalItems={directorioFiltrado.length}
+                  pageSize={DIRECTORIO_PAGE_SIZE}
+                  onPageChange={setPaginaDirectorio}
+                />
               </div>
             </TabsContent>
 

@@ -12,6 +12,26 @@ interface Props {
   onRemove: (id: number) => void;
 }
 
+const PERU_TZ = "America/Lima";
+
+/** YYYY-MM-DD en hora de Perú de una fecha ISO. */
+const diaPeru = (iso: string): string => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: PERU_TZ }).format(d);
+};
+
+/** YYYY-MM-DD del lunes de la semana actual en hora de Perú. */
+const inicioSemanaPeru = (): string => {
+  const hoy = diaPeru(new Date().toISOString());
+  const [y, m, d] = hoy.split("-").map(Number);
+  const f = new Date(Date.UTC(y, m - 1, d));
+  const iso = f.getUTCDay() === 0 ? 7 : f.getUTCDay();
+  return new Date(f.getTime() - (iso - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+};
+
 export function RegistrationRequestsPanel({
   requests,
   onApprove,
@@ -19,7 +39,15 @@ export function RegistrationRequestsPanel({
   onRemove,
 }: Props) {
   const pending = requests.filter((request) => request.estado === "Pendiente");
-  const reviewed = requests.filter((request) => request.estado !== "Pendiente");
+  // El historial solo muestra lo resuelto en la semana actual (lunes-domingo, hora de
+  // Perú). Lo anterior se oculta, no se borra de la base de datos.
+  const inicioSemana = inicioSemanaPeru();
+  const reviewed = requests.filter((request) => {
+    if (request.estado === "Pendiente") return false;
+    const resuelta =
+      request.fechaRespuesta ?? request.fechaSolicitud.replace(" ", "T");
+    return diaPeru(resuelta) >= inicioSemana;
+  });
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
@@ -62,7 +90,7 @@ export function RegistrationRequestsPanel({
       {reviewed.length > 0 && (
         <div className="mt-5">
           <p className="mb-3 text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">
-            Historial reciente
+            Historial de esta semana
           </p>
           <div className="grid gap-2">
             {reviewed.map((request) => (

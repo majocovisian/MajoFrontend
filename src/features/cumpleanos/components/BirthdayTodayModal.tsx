@@ -155,12 +155,12 @@ export function BirthdayTodayModal() {
         key={actual.id}
         className="birthday-pop relative z-10 flex w-full max-w-xl flex-col items-center text-center"
       >
-        <h2 className="mb-24 whitespace-nowrap text-[clamp(1.25rem,5.5vw,3rem)] font-black uppercase tracking-tight text-white drop-shadow-lg sm:mb-28">
+        <h2 className="mb-32 whitespace-nowrap text-[clamp(1.25rem,5.5vw,3rem)] font-black uppercase tracking-tight text-white drop-shadow-lg sm:mb-36">
           🥳 ¡Feliz cumpleaños! 🎂
         </h2>
 
         <div className="relative">
-          <PartyHat className="absolute -top-16 right-2 z-10 w-24 rotate-[18deg] drop-shadow-xl sm:-top-20 sm:right-4 sm:w-28" />
+          <PartyHat className="absolute -top-[4.75rem] right-3 z-10 w-24 rotate-[18deg] drop-shadow-xl sm:-top-[5.75rem] sm:right-5 sm:w-28" />
           <div className="h-52 w-52 overflow-hidden rounded-full border-[6px] border-teal-300 bg-slate-800 shadow-[0_0_60px_rgba(45,212,191,0.45)] sm:h-64 sm:w-64">
             {mostrarFoto ? (
               <img

@@ -8,6 +8,16 @@ import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { CatalogoMeta, OptionItem } from "@/types/catalogo.types";
+import { TablePagination } from "@/components/shared/TablePagination";
+import type { FiltroEstado } from "../hooks/useFormularios";
+
+const PAGE_SIZE = 5;
+
+const FILTROS_ESTADO: Array<{ value: FiltroEstado; label: string }> = [
+  { value: "activos", label: "Activos" },
+  { value: "inactivos", label: "Inactivos" },
+  { value: "todos", label: "Todos" },
+];
 
 interface Props {
   options: OptionItem[];
@@ -18,8 +28,8 @@ interface Props {
   onDelete: (id: number) => void;
   onReactivate: (id: number) => void;
   onReorder: (draggedId: number, targetId: number) => void;
-  mostrarInactivos: boolean;
-  onMostrarInactivosChange: (value: boolean) => void;
+  filtroEstado: FiltroEstado;
+  onFiltroEstadoChange: (value: FiltroEstado) => void;
 }
 
 export function FormulariosOptionsTable({
@@ -31,11 +41,22 @@ export function FormulariosOptionsTable({
   onDelete,
   onReactivate,
   onReorder,
-  mostrarInactivos,
-  onMostrarInactivosChange,
+  filtroEstado,
+  onFiltroEstadoChange,
 }: Props) {
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
   const [editValue, setEditValue] = React.useState("");
+  const [currentPage, setCurrentPage] = React.useState(1);
+
+  // Al cambiar de catálogo o de filtro se vuelve a la primera página
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [currentMeta?.key, filtroEstado]);
+
+  const totalPages = Math.max(1, Math.ceil(options.length / PAGE_SIZE));
+  const paginaActual = Math.min(currentPage, totalPages);
+  const inicioPagina = (paginaActual - 1) * PAGE_SIZE;
+  const opcionesPagina = options.slice(inicioPagina, inicioPagina + PAGE_SIZE);
 
   if (!currentMeta) {
     return (
@@ -101,28 +122,20 @@ export function FormulariosOptionsTable({
           Mostrar
         </span>
         <div className="inline-flex gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={() => onMostrarInactivosChange(false)}
-            className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase transition-all ${
-              !mostrarInactivos
-                ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-800 dark:text-[#5C9DFF]"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            }`}
-          >
-            Activos
-          </button>
-          <button
-            type="button"
-            onClick={() => onMostrarInactivosChange(true)}
-            className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase transition-all ${
-              mostrarInactivos
-                ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-800 dark:text-[#5C9DFF]"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            }`}
-          >
-            Todos
-          </button>
+          {FILTROS_ESTADO.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => onFiltroEstadoChange(f.value)}
+              className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase transition-all ${
+                filtroEstado === f.value
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-800 dark:text-[#5C9DFF]"
+                  : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -136,7 +149,7 @@ export function FormulariosOptionsTable({
         <div className="overflow-x-auto">
           <Table>
             <TableBody>
-              {options.map((option, index) => (
+              {opcionesPagina.map((option, index) => (
                 <TableRow
                   key={option.id}
                   draggable
@@ -154,7 +167,7 @@ export function FormulariosOptionsTable({
                   </TableCell>
                   <TableCell className="w-16 py-4">
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#004a99]/10 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
-                      {index + 1}
+                      {inicioPagina + index + 1}
                     </span>
                   </TableCell>
                   <TableCell className="text-left text-sm font-black text-slate-800 dark:text-slate-200">
@@ -257,6 +270,13 @@ export function FormulariosOptionsTable({
             </TableBody>
           </Table>
         </div>
+        <TablePagination
+          currentPage={paginaActual}
+          totalPages={totalPages}
+          totalItems={options.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
       </CardContent>
     </div>
   );

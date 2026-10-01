@@ -151,6 +151,12 @@ export const tareasService = {
     });
   },
 
+  rehabilitarTarea: async (tareaId: string | number): Promise<Tarea> => {
+    return fetchAPI<Tarea>(`/tareas/${tareaId}/rehabilitar`, {
+      method: "PATCH",
+    });
+  },
+
   eliminarTarea: async (
     tareaId: string | number,
     role?: LayoutRole,

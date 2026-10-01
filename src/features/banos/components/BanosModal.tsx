@@ -1,4 +1,5 @@
 "use client";
+import { formatPiso } from "../hooks/usePlantas";
 import { useState } from "react";
 import {
   Dialog,
@@ -110,7 +111,7 @@ export function BanosModal({
                   Baño seleccionado: {selectedBano.nombre}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {selectedBano.piso ? `Piso ${selectedBano.piso}` : "Sin piso"}
+                  {selectedBano.piso ? formatPiso(selectedBano.piso) : "Sin piso"}
                 </p>
               </>
             ) : (

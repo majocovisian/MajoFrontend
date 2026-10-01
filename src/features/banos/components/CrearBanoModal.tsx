@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Loader2, Upload, X } from "lucide-react";
+import { usePlantas, formatPiso } from "../hooks/usePlantas";
 import type { CreateBanoDto } from "@/types/bano.types";
 
 interface CrearBanoModalProps {
@@ -19,11 +20,12 @@ interface CrearBanoModalProps {
 }
 
 export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
+  const opcionesPiso = usePlantas();
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     nombre: "",
-    piso: "0",
+    piso: "",
   });
   const [imagenFile, setImagenFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -57,12 +59,12 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
       await onCrear(
         {
           nombre: formData.nombre,
-          piso: formData.piso,
+          piso: formData.piso || opcionesPiso[0] || "",
         },
         imagenFile || undefined,
       );
       setOpen(false);
-      setFormData({ nombre: "", piso: "0" });
+      setFormData({ nombre: "", piso: "" });
       removeImage();
     } catch (error) {
       console.error("Error creando baño:", error);
@@ -74,7 +76,7 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
     if (!newOpen) {
-      setFormData({ nombre: "", piso: "0" });
+      setFormData({ nombre: "", piso: "" });
       removeImage();
     }
   };
@@ -125,17 +127,18 @@ export function CrearBanoModal({ onCrear }: CrearBanoModalProps) {
             </Label>
             <select
               id="piso"
-              value={formData.piso}
+              value={formData.piso || opcionesPiso[0] || ""}
               onChange={(e) =>
                 setFormData({ ...formData, piso: e.target.value })
               }
               disabled={isLoading}
               className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
-              <option value="0">Planta Baja</option>
-              <option value="1">Piso 1</option>
-              <option value="2">Piso 2</option>
-              <option value="3">Piso 3</option>
+              {opcionesPiso.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
             </select>
           </div>
           <div className="space-y-1.5">

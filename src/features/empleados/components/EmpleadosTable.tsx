@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 
 interface EmpleadosTableProps {
   filteredEmployees: Empleado[];

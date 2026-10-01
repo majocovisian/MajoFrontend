@@ -4,6 +4,7 @@ import {
   Download,
   Eye,
   FileText,
+  Trash2,
   UserRound,
   XCircle,
 } from "lucide-react";
@@ -22,6 +23,8 @@ interface Props {
   onReject: () => void;
   onViewDocument: () => void;
   onDownloadDocument: () => void;
+  /** Solo se pasa para el administrador: muestra el botón de eliminar. */
+  onDelete?: () => void;
 }
 
 const estadoStyles: Record<EstadoJustificacion, string> = {
@@ -77,6 +80,7 @@ export function JustificacionCard({
   onReject,
   onViewDocument,
   onDownloadDocument,
+  onDelete,
 }: Props) {
   const isPending = justificacion.estado === "pendiente";
   return (
@@ -198,6 +202,17 @@ export function JustificacionCard({
             >
               <XCircle size={16} />
             </button>
+            {onDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                title="Eliminar justificación"
+                aria-label="Eliminar justificación"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 transition-colors hover:bg-red-600 hover:text-white hover:border-red-600 dark:border-red-500/30 dark:bg-slate-800 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white dark:hover:border-red-600"
+              >
+                <Trash2 size={15} />
+              </button>
+            )}
           </div>
         </div>
       </CardContent>

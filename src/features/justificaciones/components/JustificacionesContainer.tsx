@@ -1,6 +1,16 @@
 "use client";
 import * as React from "react";
 import { useJustificaciones } from "../hooks/useJustificaciones";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { JustificacionCard } from "./JustificacionCard";
 import {
   JustificacionApproveModal,
@@ -31,6 +41,34 @@ const deduplicarJustificaciones = (lista: Justificacion[]): Justificacion[] =>
       lista.map((j) => [`${j.id}-${j.fechaInicio}-${j.estado}`, j]),
     ).values(),
   );
+
+const PERU_TZ = "America/Lima";
+
+/** YYYY-MM (hora de Perú) de una fecha ISO real. */
+const mesPeru = (iso: string): string => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: PERU_TZ })
+    .format(d)
+    .slice(0, 7);
+};
+
+const restarMes = (ym: string): string => {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 1
+    ? `${y - 1}-12`
+    : `${y}-${String(m - 1).padStart(2, "0")}`;
+};
+
+const etiquetaMes = (ym: string): string => {
+  const [y, m] = ym.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("es-PE", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 const estados: Array<{
   value: EstadoJustificacion;
@@ -76,12 +114,14 @@ function JustificacionStateSection({
   onApprove,
   onReject,
   onViewDocument,
+  onDelete,
 }: {
   estado: EstadoJustificacion;
   items: Justificacion[];
   onApprove: (justificacion: Justificacion) => void;
   onReject: (justificacion: Justificacion) => void;
   onViewDocument: (justificacion: Justificacion) => void;
+  onDelete?: (justificacion: Justificacion) => void;
 }) {
   const config = estados.find((item) => item.value === estado) ?? estados[0];
   const Icon = config.icon;
@@ -111,6 +151,7 @@ function JustificacionStateSection({
           onApprove={onApprove}
           onReject={onReject}
           onViewDocument={onViewDocument}
+          onDelete={onDelete}
           columnsClassName="grid-cols-1"
         />
       )}
@@ -123,12 +164,14 @@ function JustificacionesGrid({
   onApprove,
   onReject,
   onViewDocument,
+  onDelete,
   columnsClassName = "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3",
 }: {
   items: Justificacion[];
   onApprove: (justificacion: Justificacion) => void;
   onReject: (justificacion: Justificacion) => void;
   onViewDocument: (justificacion: Justificacion) => void;
+  onDelete?: (justificacion: Justificacion) => void;
   columnsClassName?: string;
 }) {
   return (
@@ -141,6 +184,7 @@ function JustificacionesGrid({
           onReject={() => onReject(j)}
           onViewDocument={() => onViewDocument(j)}
           onDownloadDocument={() => downloadJustificacionPdf(j)}
+          onDelete={onDelete ? () => onDelete(j) : undefined}
         />
       ))}
     </div>
@@ -160,22 +204,61 @@ export function JustificacionesContainer() {
     setIsDocumentoModalOpen,
     approve,
     reject,
+    remove,
     openApprove,
     openReject,
     openDocumento,
   } = useJustificaciones();
 
+  const { role } = useLayoutSession();
+  const esAdmin = role?.toLowerCase() === "admin";
+  const [aEliminar, setAEliminar] = React.useState<Justificacion | null>(null);
+  const [eliminando, setEliminando] = React.useState(false);
+  const [errorEliminar, setErrorEliminar] = React.useState<string | null>(null);
+  const handleDelete = esAdmin
+    ? (j: Justificacion) => {
+        setErrorEliminar(null);
+        setAEliminar(j);
+      }
+    : undefined;
+
+  const confirmarEliminar = async () => {
+    if (!aEliminar) return;
+    setEliminando(true);
+    setErrorEliminar(null);
+    try {
+      await remove(aEliminar.id);
+      setAEliminar(null);
+    } catch (e: any) {
+      setErrorEliminar(e?.message || "No se pudo eliminar la justificación");
+    } finally {
+      setEliminando(false);
+    }
+  };
+
+  // Las aprobadas/desaprobadas solo se ven del mes en que se resolvieron: al terminar
+  // el mes dejan de mostrarse (no se borran) y solo se puede consultar el mes anterior.
+  // Las pendientes siempre se muestran.
+  const mesActual = React.useMemo(() => mesPeru(new Date().toISOString()), []);
+  const mesAnterior = React.useMemo(() => restarMes(mesActual), [mesActual]);
+  const [verMesAnterior, setVerMesAnterior] = React.useState(false);
+  const mesVisible = verMesAnterior ? mesAnterior : mesActual;
+
   const justificacionesPorEstado = React.useMemo(() => {
+    const delMes = (lista: Justificacion[]) =>
+      deduplicarJustificaciones(lista).filter(
+        (j) =>
+          mesPeru(j.raw?.fecha_respuesta ?? j.actualizadoEn ?? j.creadoEn) ===
+          mesVisible,
+      );
     return {
       pendiente: deduplicarJustificaciones(
         justificacionesPorEstadoRaw.pendiente,
       ),
-      aprobado: deduplicarJustificaciones(justificacionesPorEstadoRaw.aprobado),
-      rechazado: deduplicarJustificaciones(
-        justificacionesPorEstadoRaw.rechazado,
-      ),
+      aprobado: delMes(justificacionesPorEstadoRaw.aprobado),
+      rechazado: delMes(justificacionesPorEstadoRaw.rechazado),
     };
-  }, [justificacionesPorEstadoRaw]);
+  }, [justificacionesPorEstadoRaw, mesVisible]);
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
   React.useEffect(() => {
@@ -251,6 +334,35 @@ export function JustificacionesContainer() {
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-300">
+          Aprobadas y desaprobadas de{" "}
+          <span className="font-black text-[#004a99] dark:text-[#5C9DFF]">
+            {etiquetaMes(mesVisible)}
+          </span>
+          . Las pendientes se muestran siempre.
+        </p>
+        <div className="flex h-9 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+          {[
+            { anterior: false, label: "Este mes" },
+            { anterior: true, label: "Mes anterior" },
+          ].map((op) => (
+            <button
+              key={op.label}
+              type="button"
+              onClick={() => setVerMesAnterior(op.anterior)}
+              className={`h-7 cursor-pointer rounded-lg px-3 text-[10px] font-black uppercase tracking-wide transition-all ${
+                verMesAnterior === op.anterior
+                  ? "bg-white text-[#004a99] shadow-sm dark:bg-slate-700 dark:text-[#5C9DFF]"
+                  : "text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white"
+              }`}
+            >
+              {op.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <Tabs defaultValue="tablero" className="gap-4">
         <TabsList className="grid h-12 w-full grid-cols-4 overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <TabsTrigger
@@ -288,6 +400,7 @@ export function JustificacionesContainer() {
                   onApprove={openApprove}
                   onReject={openReject}
                   onViewDocument={openDocumento}
+                  onDelete={handleDelete}
                 />
               ))}
             </div>
@@ -324,6 +437,7 @@ export function JustificacionesContainer() {
                   onApprove={openApprove}
                   onReject={openReject}
                   onViewDocument={openDocumento}
+                  onDelete={handleDelete}
                 />
               )}
             </section>
@@ -347,6 +461,49 @@ export function JustificacionesContainer() {
           selectedJustificacion && reject(selectedJustificacion.id, mot)
         }
       />
+      <Dialog
+        open={!!aEliminar}
+        onOpenChange={(open) => {
+          if (!open && !eliminando) setAEliminar(null);
+        }}
+      >
+        <DialogContent className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-black text-red-600 dark:text-red-400">
+              Eliminar justificación
+            </DialogTitle>
+            <DialogDescription className="text-sm text-slate-600 dark:text-slate-300">
+              Se eliminará la justificación{" "}
+              <strong>{aEliminar?.codigo}</strong> de{" "}
+              <strong>{aEliminar?.empleado}</strong> junto con su documento
+              adjunto. Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+          {errorEliminar && (
+            <p className="text-xs font-bold text-red-500">{errorEliminar}</p>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={eliminando}
+              onClick={() => setAEliminar(null)}
+              className="rounded-full text-[11px] font-black uppercase"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={eliminando}
+              onClick={confirmarEliminar}
+              className="rounded-full bg-red-600 text-[11px] font-black uppercase text-white hover:bg-red-700"
+            >
+              {eliminando ? "Eliminando..." : "Eliminar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <JustificacionDocumentModal
         isOpen={isDocumentoModalOpen}
         onClose={() => setIsDocumentoModalOpen(false)}

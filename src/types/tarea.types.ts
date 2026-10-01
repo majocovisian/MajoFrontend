@@ -23,6 +23,7 @@ export interface TareaPersona {
   nombre: string;
   rol: UserRole;
   departamento?: string;
+  tipoEmpleado?: string | null;
   email?: string;
   urlFotoPerfil?: string | null;
 }
@@ -69,6 +70,8 @@ export interface Tarea {
   fechaVencimiento?: string;
   entregadoEn?: string;
   aprobadoEn?: string;
+  canceladaEn?: string;
+  eliminacionEn?: string;
   etiquetas?: string[];
   entregableEsperado?: string;
   comentarioEntrega?: string;

@@ -165,13 +165,13 @@ export function BanosContainer() {
             <Toilet size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Control de instalaciones
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Gestión de Baños
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               {role === "admin" && "Panel de administración de baños"}
               {role === "supervisor" && "Supervisión de baños disponibles"}
               {role === "empleado" && "Reserva de baños disponibles"}

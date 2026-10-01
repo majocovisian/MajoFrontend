@@ -109,28 +109,20 @@ export function ControlAsistencia() {
             <Clock size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Módulo de control de asistencia
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Registro de Asistencia
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-              {cargoEmpleado ? (
-                <>
-                  Tipo de empleado: <span className="font-black text-[#0061bd]">{cargoEmpleado}</span>
-                </>
-              ) : (
-                <>
-                  Empleado: <span className="font-black text-[#0061bd]">{nombreEmpleado}</span>
-                </>
-              )}
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
+              Bienvenido, <span className="font-black text-[#0061bd]">{nombreEmpleado}</span>
             </p>
           </div>
         </div>
         {esSupervisor && <SupervisorAcciones />}
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
             {formattedTime}
           </p>
           <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">

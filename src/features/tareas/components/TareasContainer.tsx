@@ -21,6 +21,7 @@ import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import type { EstadoTarea, Tarea, TareaPersona } from "@/types/tarea.types";
 import { useTareas } from "../hooks/useTareas";
 import { TareaCard } from "./TareaCard";
+import { TareaCancelModal } from "./TareaCancelModal";
 import { TareaCompleteModal } from "./TareaCompleteModal";
 import { TareaCreateModal } from "./TareaCreateModal";
 import { TareaDeleteModal } from "./TareaDeleteModal";
@@ -106,6 +107,9 @@ export function TareasContainer() {
 
   const [activeFilter, setActiveFilter] = React.useState<"Todas" | EstadoTarea>(
     "Pendiente",
+  );
+  const [tareaACancelar, setTareaACancelar] = React.useState<Tarea | null>(
+    null,
   );
   const [detailsTarea, setDetailsTarea] = React.useState<Tarea | null>(null);
   const [currentTime, setCurrentTime] = React.useState(() => new Date());
@@ -348,7 +352,7 @@ export function TareasContainer() {
                     onStart={() => startTarea(tarea)}
                     onSubmit={() => openSubmit(tarea)}
                     onReview={() => openReview(tarea)}
-                    onCancel={() => cancelTarea(tarea)}
+                    onCancel={() => setTareaACancelar(tarea)}
                     onEdit={() => openEdit(tarea)}
                     onDelete={() => openDelete(tarea)}
                     onView={() => setDetailsTarea(tarea)}
@@ -370,13 +374,13 @@ export function TareasContainer() {
             <CheckSquare size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Gestión operativa
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Gestión de tareas
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               {role === "admin"
                 ? `Vista admin · ${tareas.length} tareas en seguimiento`
                 : `Bandeja de ${personaActual.nombre} · flujo de entrega y revisión`}
@@ -397,7 +401,7 @@ export function TareasContainer() {
           <div className="text-right">
             <p
               suppressHydrationWarning
-              className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl"
+              className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white"
             >
               {formattedTime}
             </p>
@@ -761,6 +765,15 @@ export function TareasContainer() {
         onReturn={(comentario) =>
           selectedTarea && returnTarea(selectedTarea, comentario)
         }
+      />
+      <TareaCancelModal
+        isOpen={Boolean(tareaACancelar)}
+        onClose={() => setTareaACancelar(null)}
+        tarea={tareaACancelar}
+        onConfirm={async () => {
+          if (tareaACancelar) await cancelTarea(tareaACancelar);
+          setTareaACancelar(null);
+        }}
       />
       <TareaDeleteModal
         isOpen={isDeleteModalOpen}

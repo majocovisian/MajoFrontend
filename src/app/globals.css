@@ -283,3 +283,44 @@ html.dark .tarjeta-horario.flash,
   border-color: #60a5fa !important;
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
 }
+
+/* ==========================================================================
+   CUMPLEAÑOS: confeti de emojis entrando desde afuera, pasando cerca del
+   centro (detrás del texto) y luego dispersándose otra vez hacia afuera
+   mientras se desvanecen (no terminan amontonados en el medio).
+   ========================================================================== */
+@keyframes confetti-fly {
+  0% {
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5)) scale(1) rotate(110deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.18), calc(var(--dy) * 0.18)) scale(1.05) rotate(200deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.7 + 25px)) scale(0.45) rotate(330deg);
+  }
+}
+
+.confetti-fly {
+  animation: confetti-fly 4.5s ease-in infinite;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-150%);
+  }
+  100% {
+    transform: translateX(150%);
+  }
+}
+
+.shimmer-sweep {
+  animation: shimmer-sweep 2.5s ease-in-out infinite;
+}

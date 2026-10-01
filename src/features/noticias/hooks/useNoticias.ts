@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
+import { getSocketNoticias, offReconnect } from "@/lib/socket";
 import { noticiasService } from "../services/noticiasService";
 import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
 
@@ -7,8 +8,8 @@ export function useNoticias() {
   const [jokes, setJokes] = useState<Chiste[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const cargarDatos = async () => {
-    setIsLoading(true);
+  const cargarDatos = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const [noticiasData, chistesData] = await Promise.all([
         noticiasService.getNoticias(),
@@ -19,13 +20,31 @@ export function useNoticias() {
     } catch (error) {
       console.error("Error al cargar datos de noticias:", error);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  // Tiempo real: cuando otro usuario crea/edita/elimina anuncios o chistes,
+  // se recarga en silencio (sin skeleton) para no cerrar modales abiertas.
+  const recargarSilencioso = useCallback(() => {
+    void cargarDatos(true);
+  }, []);
+
+  useEffect(() => {
+    const socket = getSocketNoticias(recargarSilencioso);
+    if (!socket) return;
+    socket.on("noticias:actualizado", recargarSilencioso);
+    socket.on("chistes:actualizado", recargarSilencioso);
+    return () => {
+      socket.off("noticias:actualizado", recargarSilencioso);
+      socket.off("chistes:actualizado", recargarSilencioso);
+      offReconnect("noticias", recargarSilencioso);
+    };
+  }, [recargarSilencioso]);
 
   const publishedJokes = useMemo(
     () => jokes.filter((joke) => joke.estado === "aprobado"),

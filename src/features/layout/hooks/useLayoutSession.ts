@@ -18,6 +18,13 @@ export function useLayoutSession() {
     disconnectChatSocket();
     window.localStorage.removeItem("userRole");
     window.localStorage.removeItem("authUser");
+    try {
+      Object.keys(window.sessionStorage)
+        .filter((key) => key.startsWith("majo:cumple-visto:"))
+        .forEach((key) => window.sessionStorage.removeItem(key));
+    } catch {
+      void 0;
+    }
     window.dispatchEvent(new Event("majo:session-change"));
     router.push("/login");
   }, [router]);

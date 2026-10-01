@@ -41,7 +41,6 @@ export function AsistenciaContainer() {
     setModoReporte,
     fechaReporte,
     tick,
-    recargar,
   } = useAsistenciaReporte(role, user?.id, tipoUsuario);
 
   return (
@@ -56,14 +55,14 @@ export function AsistenciaContainer() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Control de{" "}
               {tipoUsuario === "practicante" ? "Prácticas" : "Asistencia"}
             </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Reporte Diario
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               {role === "supervisor"
                 ? "Reporte diario solo de mi equipo"
                 : tipoUsuario === "practicante"
@@ -73,7 +72,7 @@ export function AsistenciaContainer() {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
             {formattedTime}
           </p>
           <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300">
@@ -86,7 +85,6 @@ export function AsistenciaContainer() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onClear={clearSearch}
-        onSearch={recargar}
         selectedDate={selectedDate}
         selectedFechaISO={selectedFechaISO}
         setSelectedFechaISO={setSelectedFechaISO}

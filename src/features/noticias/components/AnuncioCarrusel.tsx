@@ -102,7 +102,7 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
             </div>
 
-            <div className="relative z-10 h-full flex flex-col justify-end p-8 text-white">
+            <div className="relative z-10 h-full flex flex-col justify-end py-8 pl-20 pr-20 text-white">
                 <div className="flex flex-wrap items-center gap-3 mb-4">
                     <Badge className="bg-[#004a99] hover:bg-[#004a99] text-white border-none text-[10px] font-black uppercase px-3 py-1">
                         {anuncioActual.tag || anuncioActual.categoria || "Comunicado"}

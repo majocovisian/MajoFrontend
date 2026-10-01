@@ -9,6 +9,7 @@ import { useEmployeesBirthdays } from "../hooks/useEmployeesBirthdays";
 import { useClock } from "@/hooks/use-clock";
 import { AnuncioCarrusel } from "./AnuncioCarrusel";
 import { PanelCumpleanos } from "./PanelCumpleanos";
+import { BirthdayConfetti } from "./BirthdayConfetti";
 import { PanelFeriados } from "./PanelFeriados";
 import { SeccionChistes } from "./SeccionChistes";
 import { ModalCrearAnuncio } from "./ModalCrearAnuncio";
@@ -19,22 +20,6 @@ import { AdminNoticiasModal } from "./NoticiaModals";
 import type { Noticia, ImportanciaNoticia } from "@/types/noticia.types";
 import { useClientRole } from "@/features/layout/hooks/useClientRole";
 import { SolicitudesChistesModal } from "./SolicitudesChistesModal";
-
-// ✅ Piecitas de confeti que salen del contorno del avatar en la tarjeta de
-// "cumpleaños hoy". Repartidas en círculo (8 direcciones) con colores y
-// retrasos distintos para que no se vean todas sincronizadas.
-const CONFETTI_COLORS = ["#f472b6", "#fbbf24", "#34d399", "#60a5fa", "#c084fc", "#fb7185", "#facc15", "#38bdf8"];
-const CONFETTI_PIECES = Array.from({ length: 8 }).map((_, i) => {
-  const angle = (i / 8) * 2 * Math.PI;
-  const distancia = 32;
-  return {
-    tx: Math.cos(angle) * distancia,
-    ty: Math.sin(angle) * distancia,
-    rot: (i % 2 === 0 ? 1 : -1) * (180 + i * 25),
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-    delay: i * 0.15,
-  };
-});
 
 export function NoticiaContainer() {
   const {
@@ -59,7 +44,7 @@ export function NoticiaContainer() {
   } = useSpainHolidays();
 
   const {
-    birthdaysList,
+    yearBirthdays,
     isLoading: loadingCumpleanos,
   } = useEmployeesBirthdays();
 
@@ -127,18 +112,18 @@ export function NoticiaContainer() {
     <div className="px-6 pt-6 w-full max-w-[1600px] mx-auto space-y-6 font-sans pb-10">
       {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
             <Newspaper size={22} />
           </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd]">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
               Red Social Corporativa
             </p>
-            <h1 className="mt-1 text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl">
+            <h1 className="mt-1 truncate text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
               Noticias
             </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
               Covisian Social Network
             </p>
           </div>
@@ -150,30 +135,33 @@ export function NoticiaContainer() {
               <Button
                 onClick={() => setShowGestionModal(true)}
                 variant="outline"
-                className="h-10 rounded-xl border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-md font-black uppercase"
               >
-                <ListFilter size={15} className="mr-2" />
+                <ListFilter size={16} />
                 Gestionar Anuncios
               </Button>
               <Button
                 onClick={() => setShowCreateModal(true)}
-                className="h-10 rounded-xl bg-[#004a99] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#003875]"
+                className="rounded-md bg-[#004a99] font-black uppercase text-white hover:bg-[#0061bd]"
               >
-                <Plus size={15} className="mr-2" />
+                <Plus size={16} />
                 Crear Anuncio
               </Button>
             </div>
           )}
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800">
-            <CalendarIcon size={18} className="text-[#004a99] dark:text-[#5C9DFF]" />
-            <div className="text-right">
-              <p className="text-xl font-black leading-none text-[#004a99] tabular-nums">
-                {formattedTime}
-              </p>
-              <p className="mt-0.5 text-[10px] font-bold capitalize text-slate-500 dark:text-slate-300">
-                {formattedDate}
-              </p>
-            </div>
+          <div className="text-right">
+            <p
+              suppressHydrationWarning
+              className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white"
+            >
+              {formattedTime}
+            </p>
+            <p
+              suppressHydrationWarning
+              className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-300"
+            >
+              {formattedDate}
+            </p>
           </div>
         </div>
       </header>
@@ -186,7 +174,7 @@ export function NoticiaContainer() {
           onViewDetails={(anuncio: Noticia) => setSelectedAnuncio(anuncio)}
         />
         <PanelCumpleanos
-          birthdays={birthdaysList}
+          birthdays={yearBirthdays}
           isLoading={loadingCumpleanos}
           onViewAll={() => setShowBirthdaysModal(true)}
         />
@@ -391,16 +379,14 @@ export function NoticiaContainer() {
             </div>
             <div className="p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900/50 space-y-3 flex-1">
               <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
-                Todos los cumpleaños del equipo ({birthdaysList.length})
+                Cumpleaños que faltan este año ({yearBirthdays.length})
               </p>
-              {[...birthdaysList]
-                .sort((a: any, b: any) =>
-                  a.diffDays === 0 && b.diffDays !== 0
-                    ? -1
-                    : b.diffDays === 0 && a.diffDays !== 0
-                      ? 1
-                      : 0,
-                )
+              {yearBirthdays.length === 0 && (
+                <p className="py-8 text-center text-sm font-bold text-slate-400">
+                  No quedan cumpleaños este año.
+                </p>
+              )}
+              {[...yearBirthdays]
                 .map((item: any) => {
                   const esHoy = item.diffDays === 0;
 
@@ -411,26 +397,13 @@ export function NoticiaContainer() {
                     return (
                       <div
                         key={item.id}
-                        className="relative overflow-hidden bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 dark:from-pink-600 dark:via-rose-600 dark:to-amber-500 p-5 rounded-2xl flex items-center justify-between border-2 border-white/40 shadow-lg shadow-pink-500/30 dark:shadow-black/40"
+                        className="relative overflow-visible bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 dark:from-pink-600 dark:via-rose-600 dark:to-amber-500 p-5 rounded-2xl flex items-center justify-between border-2 border-white/40 shadow-lg shadow-pink-500/30 dark:shadow-black/40"
                       >
-                        <div className="pointer-events-none absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-                        <div className="relative flex items-center gap-3.5">
+                        <div className="pointer-events-none absolute inset-0 -translate-x-full shimmer-sweep bg-gradient-to-r from-transparent via-white/25 to-transparent rounded-2xl overflow-hidden" />
+                        <BirthdayConfetti scale={1.3} emojiClassName="text-lg" />
+                        <div className="relative z-10 flex items-center gap-3.5">
                           <div className="relative shrink-0">
                             <span className="absolute inset-0 rounded-full bg-white/50 animate-ping" />
-                            {/* ✅ Confeti saliendo del contorno (ring) del avatar */}
-                            {CONFETTI_PIECES.map((c, i) => (
-                              <span
-                                key={i}
-                                className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-sm animate-confetti-burst"
-                                style={{
-                                  backgroundColor: c.color,
-                                  ["--tx" as any]: `${c.tx}px`,
-                                  ["--ty" as any]: `${c.ty}px`,
-                                  ["--rot" as any]: `${c.rot}deg`,
-                                  animationDelay: `${c.delay}s`,
-                                }}
-                              />
-                            ))}
                             {item.photo ? (
                               <img
                                 src={item.photo}

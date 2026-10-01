@@ -21,7 +21,6 @@ interface Props {
   searchTerm: string;
   onSearchChange: (term: string) => void;
   onClear: () => void;
-  onSearch: () => void;
   selectedDate: string;
   selectedFechaISO: string;
   setSelectedFechaISO: (iso: string) => void;
@@ -43,7 +42,6 @@ export function AsistenciaFilters({
   searchTerm,
   onSearchChange,
   onClear,
-  onSearch,
   selectedDate,
   selectedFechaISO,
   setSelectedFechaISO,
@@ -236,15 +234,8 @@ export function AsistenciaFilters({
 
         <div className="flex gap-2">
           <Button
-            onClick={onSearch}
-            className="h-10 rounded-full bg-[#004a99] px-6 text-[10px] font-black uppercase text-white shadow-sm hover:bg-[#0061bd]"
-          >
-            Buscar
-          </Button>
-          <Button
-            variant="outline"
             onClick={onClear}
-            className="h-10 rounded-full border-slate-200 px-6 text-[10px] font-black uppercase text-slate-500 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="h-10 rounded-full border-none bg-[#004a99] px-6 text-[10px] font-black uppercase text-white shadow-sm hover:bg-[#0061bd] hover:text-white"
           >
             Limpiar
           </Button>

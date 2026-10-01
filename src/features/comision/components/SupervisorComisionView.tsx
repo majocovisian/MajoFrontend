@@ -17,6 +17,8 @@ import {
   XCircle,
   ShoppingCart,
 } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { getAvatarUrl, getInitials } from "@/lib/media";
 import { ComisionKpis } from "./ComisionKpis";
 import { ComisionTable } from "./ComisionTable";
 import { FormComisionModal } from "./FormComisionModal";
@@ -202,7 +204,21 @@ export function SupervisorComisionView({ role, userId }: Props) {
                         className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/3 dark:border-slate-800 dark:hover:bg-slate-800/50 text-left"
                       >
                         <TableCell className="px-6 py-4 font-semibold text-slate-900 dark:text-white text-sm">
-                          {asesor.nombre}
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-9 w-9 border border-slate-100 shadow-sm dark:border-slate-700">
+                              {getAvatarUrl(asesor.foto) ? (
+                                <AvatarImage
+                                  src={getAvatarUrl(asesor.foto) ?? undefined}
+                                  alt={asesor.nombre}
+                                  className="object-cover"
+                                />
+                              ) : null}
+                              <AvatarFallback className="bg-[#004a99] text-[10px] font-black text-white">
+                                {getInitials(asesor.nombre)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span>{asesor.nombre}</span>
+                          </div>
                         </TableCell>
                         <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
                           {asesor.equipo || "Sin equipo"}

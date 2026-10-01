@@ -212,13 +212,18 @@ export const ExportarCard = React.memo(function ExportarCard({
     let activo = true;
     (async () => {
       try {
-        const [listaEmpleados, listaPracticantes] = await Promise.all([
+        const [listaEmpleados, listaPracticantes, permitidos] = await Promise.all([
           exportarService.getEmpleados(),
           exportarService.getPracticantes().catch(() => [] as Empleado[]),
+          exportarService.getEmpleadosPermitidos().catch(() => null),
         ]);
         if (!activo) return;
-        setEmpleados(listaEmpleados);
-        setPracticantes(listaPracticantes);
+        // Supervisor: solo sus empleados asignados
+        const ok = permitidos ? new Set(permitidos) : null;
+        const filtrar = (l: Empleado[]) =>
+          ok ? l.filter((e) => ok.has(String(e.id))) : l;
+        setEmpleados(filtrar(listaEmpleados));
+        setPracticantes(filtrar(listaPracticantes));
       } catch (error) {
         console.error("Error al cargar empleados:", error);
       }

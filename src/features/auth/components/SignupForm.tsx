@@ -67,6 +67,7 @@ export function SignupForm({
   const [verificationCode, setVerificationCode] = useState("");
   const [notification, setNotification] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
   const [institutoId, setInstitutoId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { data: formularios, isLoading: cargandoFormularios } =
@@ -92,6 +93,13 @@ export function SignupForm({
       generarUsuarioRed(formValues.nombres, formValues.apellidos),
     );
   }, [formValues.nombres, formValues.apellidos]);
+
+  // 🖼️ Libera la URL local de previsualización al reemplazarla o desmontar
+  useEffect(() => {
+    return () => {
+      if (fotoPreview) URL.revokeObjectURL(fotoPreview);
+    };
+  }, [fotoPreview]);
 
   const clearFieldError = (f: string) =>
     setFieldErrors((prev) => {
@@ -533,8 +541,12 @@ export function SignupForm({
             </div>
             <div className="mb-4 flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-800">
               <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
-                {formValues.photo ? (
-                  <img src={abs(formValues.photo) ?? formValues.photo} alt="Foto" className="h-full w-full object-cover" />
+                {fotoPreview || formValues.photo ? (
+                  <img
+                    src={fotoPreview ?? (abs(formValues.photo) ?? formValues.photo)}
+                    alt="Foto"
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-slate-400">
                     <User size={28} />
@@ -543,24 +555,40 @@ export function SignupForm({
               </div>
               <div className="min-w-0">
                 <Label className={lbl}>Foto de perfil</Label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const fd = new FormData();
-                    fd.append("file", file);
-                    try {
-                      const res = await empleadosService.subirFotoPerfil(fd);
-                      const url = res?.url ?? res?.data?.url ?? null;
-                      if (url) setF("photo", url);
-                    } catch {
-                      setNotification("No se pudo subir la foto");
-                    }
-                  }}
-                  className="mt-2 block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
-                />
+                <div className="mt-2 flex items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      // ✅ Previsualiza al instante, sin esperar la subida al backend
+                      setFotoPreview(URL.createObjectURL(file));
+                      const fd = new FormData();
+                      fd.append("file", file);
+                      try {
+                        const res = await empleadosService.subirFotoPerfil(fd);
+                        const url = res?.url ?? res?.data?.url ?? null;
+                        if (url) setF("photo", url);
+                      } catch {
+                        setNotification("No se pudo subir la foto");
+                      }
+                    }}
+                    className="block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                  />
+                  {(fotoPreview || formValues.photo) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFotoPreview(null);
+                        setF("photo", "");
+                      }}
+                      className="shrink-0 text-[10px] font-black uppercase text-red-600 hover:text-red-500 dark:text-red-400"
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </div>
                 <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                   Se guarda en el perfil del empleado.
                 </p>
@@ -572,7 +600,6 @@ export function SignupForm({
                 <Input
                   value={formValues.nombres}
                   onChange={(e) => setF("nombres", e.target.value)}
-                  placeholder="Juan"
                   className={cn("mt-2", errCls("nombres"))}
                 />
                 <Err f="nombres" />
@@ -582,7 +609,6 @@ export function SignupForm({
                 <Input
                   value={formValues.apellidos}
                   onChange={(e) => setF("apellidos", e.target.value)}
-                  placeholder="Pérez López"
                   className={cn("mt-2", errCls("apellidos"))}
                 />
                 <Err f="apellidos" />
@@ -604,7 +630,6 @@ export function SignupForm({
                   value={formValues.email}
                   onChange={(e) => setF("email", e.target.value)}
                   onBlur={validarEmailUnico}
-                  placeholder="nombre@gmail.com"
                   className={cn("mt-2", errCls("email"))}
                 />
                 <Err f="email" />
@@ -616,7 +641,6 @@ export function SignupForm({
                   onChange={(e) =>
                     setF("telefono", limpiarTelefono(e.target.value))
                   }
-                  placeholder="999123456"
                   className={cn("mt-2", errCls("telefono"))}
                 />
                 <Err f="telefono" />
@@ -628,7 +652,6 @@ export function SignupForm({
                   onChange={(v) => setF("nacionalidad", v)}
                   options={nacionalidades}
                   placeholder="Selecciona nacionalidad"
-                  otroPlaceholder="Escribe tu nacionalidad"
                 />
                 <Err f="nacionalidad" />
               </div>
@@ -657,7 +680,7 @@ export function SignupForm({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="lg:col-span-2">
+              <div>
                 <Label className={lbl}>Nro. de documento</Label>
                 <Input
                   value={formValues.numeroDocumento}
@@ -684,7 +707,6 @@ export function SignupForm({
                             : "Documento inválido",
                       }));
                   }}
-                  placeholder={getDocRule(formValues.documentoTipo).placeholder}
                   className={cn("mt-2", errCls("numeroDocumento"))}
                 />
                 <Err f="numeroDocumento" />
@@ -711,7 +733,6 @@ export function SignupForm({
                 <Input
                   value={formValues.usuarioRed}
                   disabled
-                  placeholder="se genera automáticamente"
                   className="mt-2 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                 />
                 <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
@@ -724,7 +745,6 @@ export function SignupForm({
                   type="password"
                   value={formValues.password}
                   onChange={(e) => setF("password", e.target.value)}
-                  placeholder="••••••••"
                   className={cn("mt-2", errCls("password"))}
                 />
                 <Err f="password" />
@@ -770,7 +790,6 @@ export function SignupForm({
                       ? "Selecciona puesto de práctica"
                       : "Selecciona tipo de empleado"
                   }
-                  otroPlaceholder="Escribe el tipo de empleado"
                 />
               </div>
             </div>
@@ -800,7 +819,6 @@ export function SignupForm({
                 <Input
                   value={formValues.direccion}
                   onChange={(e) => setF("direccion", e.target.value)}
-                  placeholder="Av. Principal 123"
                   className={cn("mt-2", errCls("direccion"))}
                 />
                 <Err f="direccion" />
@@ -812,7 +830,6 @@ export function SignupForm({
                   onChange={(v) => setF("distrito", v)}
                   options={distritos}
                   placeholder="Selecciona distrito"
-                  otroPlaceholder="Escribe tu distrito"
                 />
                 <Err f="distrito" />
               </div>
@@ -859,7 +876,6 @@ export function SignupForm({
                   onChange={(e) =>
                     setF("cci", e.target.value.replace(/\D/g, "").slice(0, 20))
                   }
-                  placeholder="00000000000000000000"
                   className={cn("mt-2", errCls("cci"))}
                 />
                 <Err f="cci" />
@@ -869,7 +885,6 @@ export function SignupForm({
                 <Input
                   value={formValues.numeroCuenta}
                   onChange={(e) => setF("numeroCuenta", e.target.value.replace(/\D/g, "").slice(0, 20))}
-                  placeholder="Ej: 19400123456789"
                   className={cn("mt-2", errCls("numeroCuenta"))}
                 />
                 <Err f="numeroCuenta" />
@@ -1044,7 +1059,6 @@ export function SignupForm({
                         onChange={(e) =>
                           setH(hijo.id, "nombre", e.target.value)
                         }
-                        placeholder="María Fernanda"
                         className={cn("mt-2", errCls(`h-${hijo.id}-nombre`))}
                       />
                       <Err f={`h-${hijo.id}-nombre`} />
@@ -1056,7 +1070,6 @@ export function SignupForm({
                         onChange={(e) =>
                           setH(hijo.id, "apellidos", e.target.value)
                         }
-                        placeholder="Huaita Quispe"
                         className={cn("mt-2", errCls(`h-${hijo.id}-apellidos`))}
                       />
                       <Err f={`h-${hijo.id}-apellidos`} />
@@ -1110,7 +1123,6 @@ export function SignupForm({
                             ),
                           )
                         }
-                        placeholder={getDocRule(hijo.tipoDocumento).placeholder}
                         className={cn("mt-2", errCls(`h-${hijo.id}-dni`))}
                       />
                       <Err f={`h-${hijo.id}-dni`} />
@@ -1126,25 +1138,12 @@ export function SignupForm({
                         onChange={(e) =>
                           handleHijoFile(hijo.id, e.target.files?.[0])
                         }
-                        className="mt-2 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:px-4 file:py-2 file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
+                        className="mt-2 h-auto px-3 py-2.5 file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#0056b3] file:h-8 file:items-center file:px-5 file:py-0 file:leading-none file:text-xs file:font-black file:uppercase file:text-white hover:file:bg-[#004494]"
                       />
                       {(hijo as any).urlDocumento && (
                         <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-800">
-                          {String((hijo as any).urlDocumento)
-                            .toLowerCase()
-                            .endsWith(".pdf") ? (
-                            <span className="text-xs font-bold text-[#0056b3] dark:text-blue-400">
-                              📄 PDF cargado
-                            </span>
-                          ) : (
-                            <img
-                              src={(hijo as any).urlDocumento}
-                              alt="hijo"
-                              className="h-10 w-10 rounded-lg object-cover"
-                            />
-                          )}
-                          <span className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                            {(hijo as any).urlDocumento}
+                          <span className="text-xs font-bold text-[#0056b3] dark:text-blue-400">
+                            📎 Archivo cargado
                           </span>
                           <button
                             type="button"
@@ -1245,7 +1244,6 @@ export function SignupForm({
               <Input
                 value={verificationCode}
                 onChange={(e) => setVerificationCode(e.target.value)}
-                placeholder="MAJO-040726"
                 className="h-12 w-full rounded-xl border-slate-200 bg-white text-sm text-slate-900 dark:border-white/10 dark:bg-slate-950 dark:text-white sm:w-auto"
               />
             </div>

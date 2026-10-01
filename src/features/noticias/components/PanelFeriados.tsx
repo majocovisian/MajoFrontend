@@ -62,7 +62,7 @@ export function PanelFeriados({ todayHoliday, nextHoliday, isLoading, formattedD
             </div>
 
             {/* Próximo Feriado */}
-            <div className="bg-slate-900 rounded-3xl p-6 text-white shadow-xl text-left border border-slate-800 flex flex-col justify-between">
+            <div className="bg-slate-900 rounded-3xl p-6 text-white shadow-xl text-center border border-slate-800 flex flex-col justify-center items-center">
                 <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">
                     Próximo Feriado Laboral
                 </p>

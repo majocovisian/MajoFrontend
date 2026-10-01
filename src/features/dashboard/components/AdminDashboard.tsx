@@ -246,12 +246,12 @@ export function AdminDashboard() {
             <div className="p-2.5 bg-white/10 rounded-xl group-hover:bg-white/20 transition-colors">
               <Icon size={20} className="text-white/90" />
             </div>
-            <span className="text-sm font-bold uppercase tracking-wide leading-tight">
+            <span className="text-sm font-bold uppercase tracking-wide leading-tight text-white">
               {label}
             </span>
             <ArrowUpRight
               size={14}
-              className="ml-auto opacity-50 group-hover:opacity-100 transition-opacity"
+              className="ml-auto text-white opacity-50 group-hover:opacity-100 transition-opacity"
             />
           </a>
         ))}

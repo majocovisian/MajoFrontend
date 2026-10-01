@@ -15,6 +15,7 @@ import { DashboardNavbar } from "./DashboardNavbar";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { useNotificacionNoticias } from "@/features/noticias/hooks/useNotificacionNoticias";
 import { useChatPresence } from "@/features/chat/hooks/useChatPresence";
+import { BirthdayTodayModal } from "@/features/cumpleanos/components/BirthdayTodayModal";
 
 export function DashboardLayoutShell({ children }: { children: ReactNode }) {
   return (
@@ -53,6 +54,7 @@ function ShellContent({ children }: { children: ReactNode }) {
             </main>
           </div>
         </div>
+        <BirthdayTodayModal />
       </TooltipProvider>
     </SidebarProvider>
   );

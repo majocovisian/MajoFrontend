@@ -651,16 +651,15 @@ export function EstadisticasCalendar({
             <button
               onClick={modoMasivo ? handleSaveMasivo : handleToggleMasivo}
               disabled={savingMasivo}
-              className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-60 ${
-                modoMasivo
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
-                  : "bg-[#004a99] hover:bg-[#0061bd] text-white"
-              }`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-60 ${modoMasivo
+                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
+                : "bg-[#004a99] hover:bg-[#0061bd] text-white"
+                }`}
             >
               {savingMasivo && (
                 <Loader2 size={13} className="animate-spin" />
               )}
-              {modoMasivo ? "✓ Guardar horas masivas" : "⋮ Editar horas masivo"}
+              {modoMasivo ? "Guardar horas masivas" : "⋮ Editar horas masivo"}
             </button>
           </div>
         )}
@@ -720,7 +719,7 @@ export function EstadisticasCalendar({
               onClick={handleAplicarRango}
               className="bg-[#004a99] hover:bg-[#0061bd] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 uppercase tracking-wide"
             >
-              ⚡ Aplicar Rango
+              Aplicar Rango
             </button>
           </div>
         </div>

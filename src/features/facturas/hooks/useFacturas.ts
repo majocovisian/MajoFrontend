@@ -120,22 +120,39 @@ export function useFacturas() {
     }
   };
 
-  const downloadAllUploaded = () => {
+  const downloadAllUploaded = useCallback(async () => {
     const uploaded = facturas.filter((factura) => factura.fileUrl);
-    uploaded.forEach((factura, index) => {
-      window.setTimeout(() => {
-        const link = document.createElement("a");
-        link.href = urlFactura(factura.fileUrl) ?? "#";
-        link.download = factura.fileName || `Factura_${factura.empleado}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }, index * 120);
-    });
-  };
+    if (uploaded.length === 0) {
+      toast.error("No hay facturas subidas para descargar.");
+      return;
+    }
+    try {
+      await facturasService.descargarZip([], filtroMes === "todos" ? "" : filtroMes);
+    } catch (error) {
+      console.error("Error descargando ZIP:", error);
+      toast.error("Error al descargar el archivo ZIP");
+    }
+  }, [facturas, filtroMes]);
+
+  const downloadSelected = useCallback(
+    async (ids: number[]) => {
+      if (ids.length === 0) {
+        toast.error("Selecciona al menos un trabajador.");
+        return;
+      }
+      try {
+        await facturasService.descargarZip(ids, filtroMes === "todos" ? "" : filtroMes);
+      } catch (error) {
+        console.error("Error descargando ZIP:", error);
+        toast.error("Error al descargar el archivo ZIP");
+      }
+    },
+    [filtroMes],
+  );
 
   return {
     facturas: facturasFiltradas,
+    allFacturas: facturas,
     kpis,
     listaMeses,
     listaRoles,
@@ -152,5 +169,6 @@ export function useFacturas() {
     updateFacturaFile,
     removeFactura,
     downloadAllUploaded,
+    downloadSelected,
   };
 }

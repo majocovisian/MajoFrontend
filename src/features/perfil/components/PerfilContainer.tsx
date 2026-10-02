@@ -8,6 +8,7 @@ import { PerfilQuickStats } from "./PerfilQuickStats";
 import { PerfilPersonalData } from "./PerfilPersonalData";
 import { PerfilContactData } from "./PerfilContactData";
 import { PerfilSecurityData } from "./PerfilSecurityData";
+import { EliminarFotoModal } from "./EliminarFotoModal";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { UpdateUsuarioPayload } from "../types/perfil.types";
@@ -49,7 +50,7 @@ function SelectField({ label, value, name, options, onChange, placeholder = "Sel
         onChange={(e) => onChange(name, e.target.value ? Number(e.target.value) : undefined)}
         className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm font-medium focus:border-[#004a99] focus:outline-none focus:ring-2 focus:ring-[#004a99]/20"
       >
-        <option value="">{placeholder}</option>
+        <option value="" disabled hidden>{placeholder}</option>
         {options.map((opt) => (
           <option key={opt.id} value={opt.id}>{opt.name}</option>
         ))}
@@ -194,8 +195,13 @@ export function PerfilContainer() {
     }
   }, [uploadFoto]);
 
-  const handleDeleteFoto = React.useCallback(async () => {
-    if (!window.confirm("¿Eliminar tu foto de perfil? Se mostrará la imagen por defecto.")) return;
+  const [confirmDeleteFotoOpen, setConfirmDeleteFotoOpen] = React.useState(false);
+
+  const handleOpenConfirmDeleteFoto = React.useCallback(() => {
+    setConfirmDeleteFotoOpen(true);
+  }, []);
+
+  const handleConfirmDeleteFoto = React.useCallback(async () => {
     setDeletingFoto(true);
     setErrorMsg(null);
     try {
@@ -206,6 +212,7 @@ export function PerfilContainer() {
       setErrorMsg("Error al eliminar la foto");
     } finally {
       setDeletingFoto(false);
+      setConfirmDeleteFotoOpen(false);
     }
   }, [deleteFoto]);
 
@@ -391,7 +398,7 @@ export function PerfilContainer() {
               saveDisabled={saving || uploading}
               deletingAvatar={deletingFoto}
               onAvatarClick={handleAvatarClick}
-              onDeleteAvatarClick={handleDeleteFoto}
+              onDeleteAvatarClick={handleOpenConfirmDeleteFoto}
               onEditClick={handleStartEditing}
               onSaveClick={handleSave}
               onCancelClick={handleCancel}
@@ -569,6 +576,14 @@ export function PerfilContainer() {
           </div>
         </div>
       </div>
+
+      <EliminarFotoModal
+        isOpen={confirmDeleteFotoOpen}
+        onClose={() => setConfirmDeleteFotoOpen(false)}
+        onConfirm={handleConfirmDeleteFoto}
+        userName={`${profile.nombres} ${profile.apellidos}`.trim()}
+        isDeleting={deletingFoto}
+      />
     </div>
   );
 }

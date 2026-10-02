@@ -37,6 +37,7 @@ export const banosService = {
     if (data.nombre) form.append("nombre", data.nombre);
     if (data.piso) form.append("piso", data.piso);
     if (data.estado) form.append("estado", data.estado);
+    if (data.eliminar_imagen) form.append("eliminar_imagen", "true");
     if (imagen) form.append("imagen", imagen);
     const res = await api.put(`/banos/${id}`, form);
     return extraerBody(res);

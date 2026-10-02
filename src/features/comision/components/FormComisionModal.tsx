@@ -146,7 +146,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
               Campaña
             </Label>
-            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana} disabled={soloDatosCliente}>
+            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana}>
               <SelectTrigger className="h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20">
                 <SelectValue placeholder="Seleccionar campaña..." />
               </SelectTrigger>

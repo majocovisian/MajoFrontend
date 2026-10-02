@@ -196,10 +196,13 @@ export function ModalsContainer({
                     <FileText size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
-                      {doc.nombre ?? doc.name ?? doc.nombre_archivo}
+                    <p className="text-xs font-bold text-slate-800 dark:text-white truncate max-w-[280px] sm:max-w-[380px]" title={doc.nombre ?? doc.name ?? doc.nombre_archivo}>
+                      {(() => {
+                        const raw = doc.nombre ?? doc.name ?? doc.nombre_archivo ?? "";
+                        return raw.length > 45 ? `${raw.slice(0, 45)}...` : raw;
+                      })()}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold break-words">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate max-w-[280px] sm:max-w-[380px]">
                       {doc.categoria ?? doc.category ?? "Documento"} · {doc.tamano ?? doc.size ?? ""} · Subido el {doc.fecha ?? doc.date ?? ""}
                     </p>
                   </div>

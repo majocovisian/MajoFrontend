@@ -143,6 +143,12 @@ export function JustificacionDocumentModal({
                   label="Estado"
                   value={etiquetaEstado[justificacion.estado as keyof typeof etiquetaEstado]}
                 />
+                {justificacion.casoDetalle && (
+                  <Info label="Detalle / Motivo" value={justificacion.casoDetalle} />
+                )}
+                {justificacion.comentarioAdmin && (
+                  <Info label="Comentario Admin" value={justificacion.comentarioAdmin} />
+                )}
               </div>
               <div className="mt-6 grid gap-2">
                 <Button

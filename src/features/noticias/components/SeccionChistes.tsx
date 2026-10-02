@@ -57,7 +57,7 @@ export function SeccionChistes({
                             <Settings size={14} className="mr-1.5" /> Gestionar
                         </Button>
                     )}
-                    <Button onClick={() => setShowJokeForm(!showJokeForm)} className="bg-[#0089bd] text-white rounded-xl px-4 h-9 font-black text-xs uppercase shadow-md hover:bg-[#006fa3]">
+                    <Button onClick={() => setShowJokeForm(!showJokeForm)} className="bg-[#004a99] text-white rounded-xl px-4 h-9 font-black text-xs uppercase shadow-md hover:bg-[#0061bd]">
                         <Plus size={14} className="mr-1.5" /> {showJokeForm ? "Cerrar" : "Postear"}
                     </Button>
                 </div>

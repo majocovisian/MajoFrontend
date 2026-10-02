@@ -296,9 +296,7 @@ export function BanoCard({
               <Button
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (confirm(`¿Desactivar baño "${bano.nombre}"?`)) {
-                    onEliminar?.();
-                  }
+                  onEliminar?.();
                 }}
                 variant="destructive"
                 size="sm"

@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { DarkCard } from "@/components/ui/dark-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClock } from "@/hooks/use-clock";
@@ -253,30 +254,34 @@ export function AdminEquipos({ canManage = true }: Props) {
       </header>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kpi
           label="Total Equipos"
           value={safeEquipos.length}
-          icon={<UsersRound size={20} />}
-          colorClass="bg-[#004a99]"
+          icon={UsersRound}
+          color="text-blue-600 dark:text-blue-300"
+          bg="bg-blue-50 dark:bg-blue-500/15"
         />
         <Kpi
           label="Activos"
           value={activos}
-          icon={<CheckCircle2 size={20} />}
-          colorClass="bg-emerald-500"
+          icon={CheckCircle2}
+          color="text-emerald-600 dark:text-emerald-300"
+          bg="bg-emerald-50 dark:bg-emerald-500/15"
         />
         <Kpi
           label="Integrantes"
           value={miembros}
-          icon={<Users size={20} />}
-          colorClass="bg-[#00a3e0]"
+          icon={Users}
+          color="text-cyan-600 dark:text-cyan-300"
+          bg="bg-cyan-50 dark:bg-cyan-500/15"
         />
         <Kpi
           label="Grupos Fusionados"
           value={(gruposFusionados || []).length}
-          icon={<Merge size={20} />}
-          colorClass="bg-purple-500"
+          icon={Merge}
+          color="text-purple-600 dark:text-purple-300"
+          bg="bg-purple-50 dark:bg-purple-500/15"
         />
       </div>
 
@@ -489,30 +494,34 @@ export function AdminEquipos({ canManage = true }: Props) {
 function Kpi({
   label,
   value,
-  icon,
-  colorClass,
+  icon: Icon,
+  color,
+  bg,
 }: {
   label: string;
   value: number;
-  icon: React.ReactNode;
-  colorClass: string;
+  icon: React.ElementType;
+  color: string;
+  bg: string;
 }) {
   return (
-    <div className="flex min-h-24 items-center justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-          {label}
-        </p>
-        <p className="mt-1 text-3xl font-black leading-none text-slate-950 dark:text-white">
+    <Card className="group rounded-md border-none bg-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl dark:bg-[#0b1120]">
+      <CardContent className="p-5 text-left">
+        <div className="flex justify-between items-start mb-3">
+          <span className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-none">
+            {label}
+          </span>
+          <div
+            className={`p-2 rounded-xl ${bg} transition-transform group-hover:scale-110 flex items-center justify-center shrink-0`}
+          >
+            <Icon size={16} className={color} />
+          </div>
+        </div>
+        <p className="text-4xl font-black text-slate-800 dark:text-slate-200 tracking-tighter leading-none mb-2">
           {value}
         </p>
-      </div>
-      <div
-        className={`flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm ${colorClass}`}
-      >
-        {icon}
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
 

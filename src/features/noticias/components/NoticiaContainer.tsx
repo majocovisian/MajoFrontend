@@ -17,9 +17,10 @@ import { GestionAnunciosModal } from "./GestionAnunciosModal";
 import { GestionChistesModal } from "./GestionChistesModal";
 import { ChistesPendientesModal } from "./ChistesPendientesModal";
 import { AdminNoticiasModal } from "./NoticiaModals";
-import type { Noticia, ImportanciaNoticia } from "@/types/noticia.types";
-import { useClientRole } from "@/features/layout/hooks/useClientRole";
 import { SolicitudesChistesModal } from "./SolicitudesChistesModal";
+import { EliminarChisteModal } from "./EliminarChisteModal";
+import type { Noticia, ImportanciaNoticia, Chiste } from "@/types/noticia.types";
+import { useClientRole } from "@/features/layout/hooks/useClientRole";
 
 export function NoticiaContainer() {
   const {
@@ -62,6 +63,15 @@ export function NoticiaContainer() {
   const [showFullImage, setShowFullImage] = React.useState(false);
   const [showSolicitudesModal, setShowSolicitudesModal] = React.useState(false);
   const [showBirthdaysModal, setShowBirthdaysModal] = React.useState(false);
+  const [chisteToDelete, setChisteToDelete] = React.useState<Chiste | null>(null);
+
+  const onRequestDeleteJoke = (id: number) => {
+    const target =
+      jokes.find((j) => j.id === id) ||
+      pendingJokes.find((j) => j.id === id) ||
+      ({ id, text: "", author: "", ago: "", estado: "aprobado" } as Chiste);
+    setChisteToDelete(target);
+  };
 
 
   const handleCreateAnuncio = async (data: {
@@ -188,7 +198,7 @@ export function NoticiaContainer() {
           onPostJoke={(text: string) => handlePostJoke(text)}
           onApproveJoke={approveJoke}
           onRejectJoke={rejectJoke}
-          onDeleteJoke={isAdmin ? handleDeleteJoke : undefined}
+          onDeleteJoke={isAdmin ? onRequestDeleteJoke : undefined}
           onOpenGestion={() => setShowGestionChistesModal(true)}
           onOpenSolicitudes={() => setShowSolicitudesModal(true)}
           userRole={userRole ?? "empleado"}
@@ -240,7 +250,20 @@ export function NoticiaContainer() {
         open={showGestionChistesModal}
         onClose={() => setShowGestionChistesModal(false)}
         chistes={jokes}
-        onDelete={handleDeleteJoke}
+        onDelete={onRequestDeleteJoke}
+      />
+
+      {/* Modal Eliminar Chiste */}
+      <EliminarChisteModal
+        isOpen={Boolean(chisteToDelete)}
+        onClose={() => setChisteToDelete(null)}
+        chiste={chisteToDelete}
+        onConfirm={async () => {
+          if (chisteToDelete) {
+            await handleDeleteJoke(chisteToDelete.id);
+            setChisteToDelete(null);
+          }
+        }}
       />
 
       {/* Modal Chistes Pendientes */}

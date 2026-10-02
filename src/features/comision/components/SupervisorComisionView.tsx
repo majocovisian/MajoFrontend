@@ -75,26 +75,30 @@ export function SupervisorComisionView({ role, userId }: Props) {
     {
       title: "Ventas Realizadas",
       value: `${metrics.total}`,
-      icon: <ShoppingCart size={24} />,
-      iconBg: "bg-blue-600",
+      icon: ShoppingCart,
+      color: "text-blue-600 dark:text-blue-300",
+      bg: "bg-blue-50 dark:bg-blue-500/15",
     },
     {
       title: "Ventas Firmadas",
       value: `${metrics.firmadas}`,
-      icon: <FileSignature size={24} />,
-      iconBg: "bg-amber-500",
+      icon: FileSignature,
+      color: "text-amber-600 dark:text-amber-300",
+      bg: "bg-amber-50 dark:bg-amber-500/15",
     },
     {
       title: "Cierres Completos",
       value: `${metrics.cierres}`,
-      icon: <CheckCircle size={24} />,
-      iconBg: "bg-emerald-500",
+      icon: CheckCircle,
+      color: "text-emerald-600 dark:text-emerald-300",
+      bg: "bg-emerald-50 dark:bg-emerald-500/15",
     },
     {
       title: "Canceladas",
       value: `${metrics.canceladas}`,
-      icon: <XCircle size={24} />,
-      iconBg: "bg-red-500",
+      icon: XCircle,
+      color: "text-rose-600 dark:text-rose-300",
+      bg: "bg-rose-50 dark:bg-rose-500/15",
     },
   ];
 
@@ -102,20 +106,23 @@ export function SupervisorComisionView({ role, userId }: Props) {
     {
       title: "Ventas Firmadas",
       value: `${metrics.firmadas}`,
-      icon: <FileSignature size={24} />,
-      iconBg: "bg-[#0061bd]",
+      icon: FileSignature,
+      color: "text-amber-600 dark:text-amber-300",
+      bg: "bg-amber-50 dark:bg-amber-500/15",
     },
     {
       title: "Cierres Completos",
       value: `${metrics.cierres}`,
-      icon: <CheckCircle size={24} />,
-      iconBg: "bg-[#22c55e]",
+      icon: CheckCircle,
+      color: "text-emerald-600 dark:text-emerald-300",
+      bg: "bg-emerald-50 dark:bg-emerald-500/15",
     },
     {
       title: "Canceladas",
       value: `${metrics.canceladas}`,
-      icon: <XCircle size={24} />,
-      iconBg: "bg-red-500",
+      icon: XCircle,
+      color: "text-rose-600 dark:text-rose-300",
+      bg: "bg-rose-50 dark:bg-rose-500/15",
     },
   ];
 
@@ -141,7 +148,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
       )}
 
       {!selectedAsesor && (
-        <div className="grid gap-4 md:grid-cols-4 px-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 px-6">
           <ComisionKpis data={kpisGlobales} />
         </div>
       )}
@@ -273,7 +280,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <ComisionKpis data={kpisAsesor} />
           </div>
 

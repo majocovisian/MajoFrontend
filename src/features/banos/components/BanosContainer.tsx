@@ -3,6 +3,7 @@ import React from "react";
 import { BanoCard } from "./BanoCard";
 import { CrearBanoModal } from "./CrearBanoModal";
 import { EditarBanoModal } from "./EditarBanoModal";
+import { EliminarBanoModal } from "./EliminarBanoModal";
 import { BanosModal } from "./BanosModal";
 import { HistorialBanoModal } from "./HistorialBanoModal";
 import { useBanos } from "../hooks/useBanos";
@@ -21,7 +22,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { toast } from "sonner";
-import type { CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
+import type { Bano, CreateBanoDto, UpdateBanoDto } from "@/types/bano.types";
 
 export function BanosContainer() {
   const { role, user } = useLayoutSession();
@@ -29,6 +30,7 @@ export function BanosContainer() {
   const { formattedTime, formattedDate } = useClock();
   const [mostrarInactivos, setMostrarInactivos] = React.useState(false);
   const [banosModalOpen, setBanosModalOpen] = React.useState(false);
+  const [banoADesactivar, setBanoADesactivar] = React.useState<Bano | null>(null);
 
   const esAdmin = role === "admin";
   const esSupervisor = role === "supervisor";
@@ -244,7 +246,7 @@ export function BanosContainer() {
             />
           )}
           <div className="text-right">
-            <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl">
+            <p className="text-2xl font-black leading-none text-[#004a99] dark:text-white tabular-nums md:text-3xl">
               {formattedTime}
             </p>
             <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400">
@@ -314,7 +316,7 @@ export function BanosContainer() {
             onOcupar={() => handleOcupar(bano.id)}
             onLiberar={() => handleLiberar(bano.id)}
             onMaintenance={() => handleMaintenance(bano.id)}
-            onEliminar={() => handleEliminar(bano.id)}
+            onEliminar={() => setBanoADesactivar(bano)}
             onReactivar={() => handleReactivar(bano.id)}
             editComponent={
               role === "admin" ? (
@@ -340,6 +342,16 @@ export function BanosContainer() {
           </p>
         </div>
       )}
+
+      <EliminarBanoModal
+        bano={banoADesactivar}
+        isOpen={Boolean(banoADesactivar)}
+        onClose={() => setBanoADesactivar(null)}
+        onConfirm={async (banoId) => {
+          await handleEliminar(banoId);
+          setBanoADesactivar(null);
+        }}
+      />
 
       {esAdmin && (
         <BanosModal

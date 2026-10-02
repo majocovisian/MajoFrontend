@@ -119,7 +119,6 @@ export function useNoticias() {
   };
 
   const handleDeleteJoke = async (id: number) => {
-    if (!confirm("¿Deseas eliminar este chiste de la base de datos?")) return;
     try {
       await noticiasService.deleteChiste(id);
       setJokes((prev) => prev.filter((joke) => joke.id !== id));

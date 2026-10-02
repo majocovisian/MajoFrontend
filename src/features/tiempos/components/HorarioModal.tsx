@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Horario } from "@/features/tiempos/hooks/useHorarios";
 import { DIAS } from "@/features/tiempos/dias";
+import { api } from "@/lib/axios";
 
 interface Props {
   abierto: boolean;
@@ -19,6 +20,32 @@ interface DiaEstado {
   hora_salida: string;
 }
 
+// Fecha de hoy en Lima (YYYY-MM-DD): desde cuándo rigen los cambios de un horario.
+function hoyLima(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+}
+
+interface VersionHorario {
+  vigente_desde: string;
+  vigente_hasta: string | null;
+  vigente_ahora: boolean;
+  registrado_en: string | null;
+  programada?: boolean;
+  editado_por?: string | null;
+  cambios: string[];
+  dias: {
+    dia_semana: number;
+    es_laborable: boolean;
+    hora_entrada: string;
+    hora_salida: string;
+  }[];
+}
+
+const fmtFecha = (k: string) => {
+  const [y, m, d] = k.split("-");
+  return `${d}/${m}/${y}`;
+};
+
 function parseHora(isoOrTime?: string | null): string {
   if (!isoOrTime) return "";
   if (isoOrTime.includes("T")) {
@@ -32,10 +59,32 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
   const [nombre, setNombre] = useState("");
   const [diasEstado, setDiasEstado] = useState<DiaEstado[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [fechaVigencia, setFechaVigencia] = useState(hoyLima());
+  const [historial, setHistorial] = useState<VersionHorario[]>([]);
+  const [verHistorial, setVerHistorial] = useState(false);
+  const [cargandoHistorial, setCargandoHistorial] = useState(false);
 
   useEffect(() => {
     if (!abierto) return;
     setError(null);
+    setFechaVigencia(hoyLima());
+    setVerHistorial(false);
+    setHistorial([]);
+    let activo = true;
+    if (horario) {
+      setCargandoHistorial(true);
+      api
+        .get(`/horarios/${horario.id}/historial`)
+        .then((r: any) => {
+          if (activo) setHistorial(Array.isArray(r) ? r : (r?.data ?? []));
+        })
+        .catch(() => {
+          if (activo) setHistorial([]);
+        })
+        .finally(() => {
+          if (activo) setCargandoHistorial(false);
+        });
+    }
 
     if (horario) {
       setNombre(horario.nombre);
@@ -72,6 +121,9 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
       });
       setDiasEstado(inicial);
     }
+    return () => {
+      activo = false;
+    };
   }, [abierto, horario]);
 
   if (!abierto) return null;
@@ -100,6 +152,8 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
 
   const guardar = () => {
     if (!nombre.trim()) return setError("El nombre del horario es obligatorio");
+    if (horario && fechaVigencia < hoyLima())
+      return setError("La fecha de vigencia no puede ser anterior a hoy");
 
     const laborables = diasEstado.filter((d) => d.es_laborable);
     if (laborables.length === 0) {
@@ -117,6 +171,7 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
       nombre: nombre.trim(),
       hora_entrada: primerLab.hora_entrada,
       hora_salida: primerLab.hora_salida,
+      ...(horario ? { fecha_vigencia: fechaVigencia } : {}),
       dias: diasEstado.map((d) => ({
         dia_semana: d.n,
         es_laborable: d.es_laborable,
@@ -158,6 +213,24 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
+
+          {horario && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
+              <label className="mb-1 block text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
+                Los cambios rigen desde
+              </label>
+              <input
+                type="date"
+                min={hoyLima()}
+                value={fechaVigencia}
+                onChange={(e) => setFechaVigencia(e.target.value)}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-amber-800 dark:bg-slate-950 dark:text-slate-100"
+              />
+              <p className="mt-1 text-[11px] font-medium text-amber-700/80 dark:text-amber-300/80">
+                Los días anteriores a esta fecha se siguen evaluando con el horario que tenían.
+              </p>
+            </div>
+          )}
 
           <div>
             <div className="grid grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -228,6 +301,87 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
             </div>
           </div>
         </div>
+
+        {horario && (
+          <div className="mt-5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setVerHistorial((v) => !v)}
+              className="flex w-full items-center justify-between px-3 py-2.5 text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-300"
+            >
+              <span>
+                Historial de cambios{historial.length ? ` (${historial.length})` : ""}
+              </span>
+              <span>{verHistorial ? "▲" : "▼"}</span>
+            </button>
+            {verHistorial && (
+              <div className="max-h-64 space-y-3 overflow-y-auto border-t border-slate-200 p-3 dark:border-slate-800">
+                {cargandoHistorial && (
+                  <p className="text-xs text-slate-500">Cargando historial…</p>
+                )}
+                {!cargandoHistorial && historial.length === 0 && (
+                  <p className="text-xs text-slate-500">Sin historial.</p>
+                )}
+                {historial.map((v, i) => {
+                  const esPrimera = i === historial.length - 1;
+                  return (
+                    <div
+                      key={v.vigente_desde}
+                      className="rounded-md border border-slate-200 p-2.5 text-xs dark:border-slate-800"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-black text-slate-800 dark:text-slate-100">
+                          {v.vigente_desde <= "2000-01-01"
+                            ? "Desde el inicio"
+                            : `Desde ${fmtFecha(v.vigente_desde)}`}
+                          {v.vigente_hasta
+                            ? ` hasta ${fmtFecha(v.vigente_hasta)}`
+                            : ""}
+                        </span>
+                        {v.vigente_ahora && (
+                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black uppercase text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                            Vigente
+                          </span>
+                        )}
+                        {v.programada && (
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-black uppercase text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                            Programado
+                          </span>
+                        )}
+                      </div>
+                      {v.registrado_en && !esPrimera && (
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Editado el{" "}
+                          {new Date(v.registrado_en).toLocaleString("es-PE", {
+                            timeZone: "America/Lima",
+                          })}
+                          {v.editado_por ? ` por ${v.editado_por}` : ""}
+                        </p>
+                      )}
+                      {v.cambios.length > 0 ? (
+                        <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-slate-700 dark:text-slate-300">
+                          {v.cambios.map((c, j) => (
+                            <li key={j}>{c}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1.5 text-slate-600 dark:text-slate-400">
+                          {v.dias
+                            .filter((d) => d.es_laborable)
+                            .map(
+                              (d) =>
+                                `${DIAS.find((x) => x.n === d.dia_semana)?.label} ${d.hora_entrada}-${d.hora_salida}`,
+                            )
+                            .join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         {error && (
           <div className="mt-4 rounded-lg bg-red-50 p-2.5 text-xs font-bold text-red-600 dark:bg-red-950/40 dark:text-red-400">

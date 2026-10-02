@@ -31,6 +31,8 @@ export interface RegistroAsistencia {
   | "tardanza"
   | "ausente"
   | "sin_marcar"
+  | "justificado"
+  | "no_laborable"
   | "ASISTIÓ"
   | "EN CURSO"
   | "AUSENCIA";

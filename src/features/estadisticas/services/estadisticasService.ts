@@ -43,6 +43,10 @@ export const estadisticasService = {
         esLaborable: !!d.esLaborable,
         esFuturo: !!d.esFuturo,
         justificacionDetalle: d.justificacionDetalle || null,
+        horarioProgramado: d.horario_programado ?? null,
+        sinHorario: !!d.sin_horario,
+        editableMasivo: d.editable_masivo !== false,
+        motivoBloqueoMasivo: d.motivo_bloqueo_masivo ?? null,
         semanaISO: d.semanaISO,
       }))
       .sort((a, b) => a.dia - b.dia);

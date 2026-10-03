@@ -12,10 +12,12 @@ import {
 } from "../constants/layout.constants";
 import { NotificationsProvider } from "../context/NotificationsContext";
 import { useLayoutSession } from "../hooks/useLayoutSession";
+import { useSessionGuard } from "../hooks/useSessionGuard";
 import { DashboardNavbar } from "./DashboardNavbar";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { useNotificacionNoticias } from "@/features/noticias/hooks/useNotificacionNoticias";
 import { useChatPresence } from "@/features/chat/hooks/useChatPresence";
+import { useChatNotificacionesGlobales } from "@/features/chat/hooks/useChatNotificacionesGlobales";
 import { BirthdayTodayModal } from "@/features/cumpleanos/components/BirthdayTodayModal";
 
 export function DashboardLayoutShell({ children }: { children: ReactNode }) {
@@ -29,11 +31,13 @@ export function DashboardLayoutShell({ children }: { children: ReactNode }) {
 // Componente separado para poder usar useNotifications() DENTRO del provider
 function ShellContent({ children }: { children: ReactNode }) {
   const { user } = useLayoutSession();
+  useSessionGuard();
   useNotificacionTareas(user?.id);
   useNotificacionJustificaciones(user?.id);
   useNotificacionFacturas(user?.id);
   useNotificacionNoticias(user?.id ? String(user.id) : null);
   useChatPresence(user?.id ?? null);
+  useChatNotificacionesGlobales(user?.id ?? null);
 
   return (
     <SidebarProvider

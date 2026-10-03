@@ -62,22 +62,31 @@ export function useChatNotifications() {
     };
   }, [getAudio, solicitarPermisoNotificaciones]);
 
-  const mostrarNotificacion = useCallback((titulo: string, cuerpo: string) => {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
-    if (Notification.permission !== "granted") return;
-    if (document.hasFocus()) return;
+  const mostrarNotificacion = useCallback(
+    (
+      titulo: string,
+      cuerpo: string,
+      opciones?: { tag?: string; onClick?: () => void },
+    ) => {
+      if (typeof window === "undefined" || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      if (document.hasFocus()) return;
 
-    try {
-      const n = new Notification(titulo, {
-        body: cuerpo,
-        icon: "/favicon.ico",
-      });
-      n.onclick = () => {
-        window.focus();
-        n.close();
-      };
-    } catch {}
-  }, []);
+      try {
+        const n = new Notification(titulo, {
+          body: cuerpo,
+          icon: "/images/logo-icono.png",
+          tag: opciones?.tag,
+        });
+        n.onclick = () => {
+          window.focus();
+          opciones?.onClick?.();
+          n.close();
+        };
+      } catch {}
+    },
+    [],
+  );
 
   return {
     reproducirSonido,

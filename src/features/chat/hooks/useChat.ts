@@ -367,6 +367,11 @@ export function useChat() {
       }
 
       setConversacionActiva(convConNombre);
+      setConversaciones((prev) =>
+        prev.map((c) =>
+          c.id === convConNombre.id ? { ...c, no_leidos: 0 } : c,
+        ),
+      );
       setCargandoMensajes(true);
 
       try {

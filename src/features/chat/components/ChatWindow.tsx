@@ -114,6 +114,7 @@ export function ChatWindow({
     texto: string;
   }>({ mostrar: false, adjuntos: [], indice: 0, texto: "" });
   const [subiendo, setSubiendo] = useState(false);
+  const [mostrarIrAbajo, setMostrarIrAbajo] = useState(false);
 
   const mensajesEndRef = useRef<HTMLDivElement>(null);
   const contenedorRef = useRef<HTMLDivElement>(null);
@@ -126,7 +127,19 @@ export function ChatWindow({
 
   useEffect(() => {
     cambioConversacionRef.current = true;
+    setMostrarIrAbajo(false);
   }, [conversacion?.id]);
+
+  const handleScrollMensajes = useCallback(() => {
+    const el = contenedorRef.current;
+    if (!el) return;
+    const distanciaAlFinal = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setMostrarIrAbajo(distanciaAlFinal > 240);
+  }, []);
+
+  const irAlMensajeReciente = useCallback(() => {
+    mensajesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
     if (mensajes.length === 0) return;
@@ -496,10 +509,11 @@ export function ChatWindow({
           />
         </div>
       ) : (
-        // ✅ RELATIVE PARA ANCLAR EL DROPZONE DEL INPUT
+        <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={contenedorRef}
-          className="custom-scrollbar relative flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
+          onScroll={handleScrollMensajes}
+          className="custom-scrollbar relative min-h-0 flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
         >
           {cargandoMensajes && (
             <div className="text-center text-gray-500 dark:text-gray-400 text-sm py-4 font-medium">
@@ -545,6 +559,18 @@ export function ChatWindow({
             </div>
           )}
           <div ref={mensajesEndRef} />
+        </div>
+        {mostrarIrAbajo && (
+          <button
+            type="button"
+            onClick={irAlMensajeReciente}
+            title="Ir al mensaje más reciente"
+            aria-label="Ir al mensaje más reciente"
+            className="absolute bottom-4 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-[#004a99] shadow-lg transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-[#5C9DFF] dark:hover:bg-slate-700"
+          >
+            <ChevronDown size={20} />
+          </button>
+        )}
         </div>
       )}
 

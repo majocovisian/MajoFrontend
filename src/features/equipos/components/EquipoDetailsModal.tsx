@@ -143,7 +143,7 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
                             <td className="px-4 py-3">
                               <Badge
                                 className={`w-fit rounded-full px-3 py-1 text-[10px] font-black uppercase text-white ${
-                                  miembro.estado === "Activo" ? "bg-emerald-500" : "bg-slate-500"
+                                  miembro.estado === "Activo" ? "bg-emerald-500" : miembro.estado === "Inactivo" ? "bg-red-500" : "bg-slate-500"
                                 }`}
                               >
                                 {miembro.estado}

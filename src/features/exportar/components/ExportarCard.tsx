@@ -50,6 +50,9 @@ const OPCIONES_ANIO = (() => {
   }));
 })();
 
+const coincideEstado = (estadoEmp: string, filtro: EstadoEmpleado) =>
+  filtro === "todos" || (filtro === "activo") === (estadoEmp === "activo");
+
 const hoyStr = () => new Date().toISOString().split("T")[0];
 
 type TipoReporte = "diario" | "mensual" | "ventas" | "practicantes";
@@ -241,14 +244,35 @@ export const ExportarCard = React.memo(function ExportarCard({
     };
   }, []);
 
-  const opcionesEmpleados = React.useMemo(
-    () => empleados.map((emp) => ({ value: emp.id, label: emp.nombre })),
-    [empleados],
+  const opcionesEmpleadosMensual = React.useMemo(
+    () =>
+      empleados
+        .filter((emp) => coincideEstado(emp.estado, estadoEmpleadoMensual))
+        .map((emp) => ({ value: emp.id, label: emp.nombre })),
+    [empleados, estadoEmpleadoMensual],
+  );
+  const opcionesEmpleadosVentas = React.useMemo(
+    () =>
+      empleados
+        .filter((emp) => coincideEstado(emp.estado, estadoEmpleadoVentas))
+        .map((emp) => ({ value: emp.id, label: emp.nombre })),
+    [empleados, estadoEmpleadoVentas],
   );
   const opcionesPracticantes = React.useMemo(
     () => practicantes.map((p) => ({ value: p.id, label: p.nombre })),
     [practicantes],
   );
+
+  const cambiarEstadoMensual = React.useCallback((v: string) => {
+    setEstadoEmpleadoMensual(v as EstadoEmpleado);
+    setEmpleadosMensual([]);
+    setTodosEmpleadosMensual(true);
+  }, []);
+  const cambiarEstadoVentas = React.useCallback((v: string) => {
+    setEstadoEmpleadoVentas(v as EstadoEmpleado);
+    setEmpleadosVentas([]);
+    setTodosEmpleadosVentas(true);
+  }, []);
 
   const handleExport = React.useCallback(() => {
     if (tipoReporte === "diario") {
@@ -370,28 +394,21 @@ export const ExportarCard = React.memo(function ExportarCard({
 
         {tipoReporte === "mensual" && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <CampoFiltro label="ESTADO EMPLEADO">
+              <CustomSelect
+                value={estadoEmpleadoMensual}
+                onChange={cambiarEstadoMensual}
+                options={OPCIONES_ESTADO_EMPLEADO}
+              />
+            </CampoFiltro>
             <CampoFiltro label="EMPLEADOS">
               <CustomMultiSelect
                 value={empleadosMensual}
                 onChange={setEmpleadosMensual}
-                options={opcionesEmpleados}
+                options={opcionesEmpleadosMensual}
                 placeholder="Seleccionar empleados"
                 allSelected={todosEmpleadosMensual}
                 onToggleAll={setTodosEmpleadosMensual}
-              />
-            </CampoFiltro>
-            <CampoFiltro label="ESTADO EMPLEADO">
-              <CustomSelect
-                value={estadoEmpleadoMensual}
-                onChange={(v) => setEstadoEmpleadoMensual(v as EstadoEmpleado)}
-                options={OPCIONES_ESTADO_EMPLEADO}
-              />
-            </CampoFiltro>
-            <CampoFiltro label="MES">
-              <CustomSelect
-                value={mesMensual.toString()}
-                onChange={(v) => setMesMensual(parseInt(v))}
-                options={OPCIONES_MES}
               />
             </CampoFiltro>
             <CampoFiltro label="AÑO">
@@ -401,33 +418,33 @@ export const ExportarCard = React.memo(function ExportarCard({
                 options={OPCIONES_ANIO}
               />
             </CampoFiltro>
+            <CampoFiltro label="MES">
+              <CustomSelect
+                value={mesMensual.toString()}
+                onChange={(v) => setMesMensual(parseInt(v))}
+                options={OPCIONES_MES}
+              />
+            </CampoFiltro>
           </div>
         )}
 
         {tipoReporte === "ventas" && (
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <CampoFiltro label="ESTADO EMPLEADO">
+              <CustomSelect
+                value={estadoEmpleadoVentas}
+                onChange={cambiarEstadoVentas}
+                options={OPCIONES_ESTADO_EMPLEADO}
+              />
+            </CampoFiltro>
             <CampoFiltro label="EMPLEADOS">
               <CustomMultiSelect
                 value={empleadosVentas}
                 onChange={setEmpleadosVentas}
-                options={opcionesEmpleados}
+                options={opcionesEmpleadosVentas}
                 placeholder="Seleccionar empleados"
                 allSelected={todosEmpleadosVentas}
                 onToggleAll={setTodosEmpleadosVentas}
-              />
-            </CampoFiltro>
-            <CampoFiltro label="ESTADO EMPLEADO">
-              <CustomSelect
-                value={estadoEmpleadoVentas}
-                onChange={(v) => setEstadoEmpleadoVentas(v as EstadoEmpleado)}
-                options={OPCIONES_ESTADO_EMPLEADO}
-              />
-            </CampoFiltro>
-            <CampoFiltro label="MES">
-              <CustomSelect
-                value={mesVentas.toString()}
-                onChange={(v) => setMesVentas(parseInt(v))}
-                options={OPCIONES_MES}
               />
             </CampoFiltro>
             <CampoFiltro label="AÑO">
@@ -435,6 +452,13 @@ export const ExportarCard = React.memo(function ExportarCard({
                 value={anioVentas.toString()}
                 onChange={(v) => setAnioVentas(parseInt(v))}
                 options={OPCIONES_ANIO}
+              />
+            </CampoFiltro>
+            <CampoFiltro label="MES">
+              <CustomSelect
+                value={mesVentas.toString()}
+                onChange={(v) => setMesVentas(parseInt(v))}
+                options={OPCIONES_MES}
               />
             </CampoFiltro>
             <CampoFiltro label="ESTADOS VENTA">

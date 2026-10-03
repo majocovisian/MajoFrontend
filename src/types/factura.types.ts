@@ -1,5 +1,6 @@
 export interface Factura {
   id: number;
+  clave: string;
   trabajadorId: number;
   empleado: string;
   photo?: string | null;

@@ -75,26 +75,26 @@ export function SupervisorComisionView({ role, userId }: Props) {
     {
       title: "Ventas Realizadas",
       value: `${metrics.total}`,
-      icon: <ShoppingCart size={24} />,
-      iconBg: "bg-blue-600",
+      icon: <ShoppingCart size={16} />,
+      tone: "blue" as const,
     },
     {
       title: "Ventas Firmadas",
       value: `${metrics.firmadas}`,
-      icon: <FileSignature size={24} />,
-      iconBg: "bg-amber-500",
+      icon: <FileSignature size={16} />,
+      tone: "amber" as const,
     },
     {
       title: "Cierres Completos",
       value: `${metrics.cierres}`,
-      icon: <CheckCircle size={24} />,
-      iconBg: "bg-emerald-500",
+      icon: <CheckCircle size={16} />,
+      tone: "emerald" as const,
     },
     {
       title: "Canceladas",
       value: `${metrics.canceladas}`,
-      icon: <XCircle size={24} />,
-      iconBg: "bg-red-500",
+      icon: <XCircle size={16} />,
+      tone: "rose" as const,
     },
   ];
 
@@ -102,20 +102,20 @@ export function SupervisorComisionView({ role, userId }: Props) {
     {
       title: "Ventas Firmadas",
       value: `${metrics.firmadas}`,
-      icon: <FileSignature size={24} />,
-      iconBg: "bg-[#0061bd]",
+      icon: <FileSignature size={16} />,
+      tone: "blue" as const,
     },
     {
       title: "Cierres Completos",
       value: `${metrics.cierres}`,
-      icon: <CheckCircle size={24} />,
-      iconBg: "bg-[#22c55e]",
+      icon: <CheckCircle size={16} />,
+      tone: "emerald" as const,
     },
     {
       title: "Canceladas",
       value: `${metrics.canceladas}`,
-      icon: <XCircle size={24} />,
-      iconBg: "bg-red-500",
+      icon: <XCircle size={16} />,
+      tone: "rose" as const,
     },
   ];
 

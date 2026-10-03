@@ -1,6 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import type { AuthUser, UserRole } from "@/types/auth.types";
+import { markTabSession } from "@/lib/auth-session";
 
 const ROLE_KEY = "userRole";
 const USER_KEY = "authUser";
@@ -27,6 +28,7 @@ export function useSession() {
   }, []);
 
   const setSession = useCallback((user: AuthUser) => {
+    markTabSession();
     localStorage.setItem(ROLE_KEY, user.rol);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     window.dispatchEvent(new Event("majo:session-change"));

@@ -14,17 +14,20 @@ import {
 import { getAvatarUrl, getInitials } from "@/lib/media";
 import type { Factura } from "@/types/factura.types";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { FacturaDetalleModal } from "./FacturaDetalleModal";
+import { descargarFactura } from "@/features/facturas/services/facturasService";
 
 const PAGE_SIZE = 10;
 
 interface Props {
   facturas: Factura[];
-  onUpload: (id: number) => void;
-  onDelete: (id: number) => void;
+  onUpload: (clave: string) => void;
+  onDelete: (clave: string) => void;
 }
 
 export function FacturasList({ facturas, onUpload, onDelete }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
+  const [facturaVista, setFacturaVista] = useState<Factura | null>(null);
   const totalPages = Math.max(1, Math.ceil(facturas.length / PAGE_SIZE));
   const pageFacturas = facturas.slice(
     (currentPage - 1) * PAGE_SIZE,
@@ -40,12 +43,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
       alert("No hay factura disponible.");
       return;
     }
-    const link = document.createElement("a");
-    link.href = factura.fileUrl;
-    link.download = factura.fileName || `Factura_${factura.empleado}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    void descargarFactura(factura);
   };
 
   const verFactura = (factura: Factura) => {
@@ -53,7 +51,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
       alert("Todavía no hay factura subida para este trabajador.");
       return;
     }
-    window.open(`/facturas/${factura.id}`, "_blank");
+    setFacturaVista(factura);
   };
 
   return (
@@ -100,7 +98,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
           <TableBody>
             {pageFacturas.map((item) => (
               <TableRow
-                key={item.id}
+                key={item.clave}
                 className="group border-b border-slate-100 transition-colors hover:bg-[#004a99]/[0.03] dark:border-slate-800 dark:hover:bg-slate-800/50"
               >
                 <TableCell className="px-6 py-4">
@@ -160,7 +158,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                       <Download size={16} />
                     </button>
                     <button
-                      onClick={() => onDelete(item.id)}
+                      onClick={() => onDelete(item.clave)}
                       className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
                     >
                       <Trash2 size={16} />
@@ -169,7 +167,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                 </TableCell>
                 <TableCell className="pr-6 text-right">
                   <Button
-                    onClick={() => onUpload(item.id)}
+                    onClick={() => onUpload(item.clave)}
                     className={`h-9 rounded-full px-4 text-[10px] font-black uppercase shadow-sm ${
                       item.fileUrl
                         ? "bg-slate-900 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
@@ -205,6 +203,13 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
         totalItems={facturas.length}
         pageSize={PAGE_SIZE}
         onPageChange={setCurrentPage}
+      />
+
+      <FacturaDetalleModal
+        factura={facturaVista}
+        onOpenChange={(open) => {
+          if (!open) setFacturaVista(null);
+        }}
       />
     </div>
   );

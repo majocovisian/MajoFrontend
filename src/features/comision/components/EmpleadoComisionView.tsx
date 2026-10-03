@@ -35,26 +35,26 @@ export function EmpleadoComisionView() {
     {
       title: "Ventas Realizadas",
       value: `${metrics.total}`,
-      icon: <ShoppingCart size={24} />,
-      iconBg: "bg-[#0061bd]",
+      icon: <ShoppingCart size={16} />,
+      tone: "blue" as const,
     },
     {
       title: "Firmado",
       value: `${metrics.firmadas}`,
-      icon: <FileSignature size={24} />,
-      iconBg: "bg-amber-500",
+      icon: <FileSignature size={16} />,
+      tone: "amber" as const,
     },
     {
       title: "Cierre Completo",
       value: `${metrics.cierres}`,
-      icon: <CheckCircle size={24} />,
-      iconBg: "bg-[#22c55e]",
+      icon: <CheckCircle size={16} />,
+      tone: "emerald" as const,
     },
     {
       title: "Cancelada",
       value: `${metrics.canceladas}`,
-      icon: <XCircle size={24} />,
-      iconBg: "bg-red-500",
+      icon: <XCircle size={16} />,
+      tone: "rose" as const,
     },
   ];
 

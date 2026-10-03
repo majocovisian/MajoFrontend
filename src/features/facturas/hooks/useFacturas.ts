@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { getSocketFacturas, offReconnect } from "@/lib/socket";
 import { toast } from "sonner";
-import { facturasService, urlFactura } from "../services/facturasService"; // ✅ Quitamos BASE_BACKEND de aquí
+import { facturasService, descargarFactura } from "../services/facturasService";
 import type { Factura } from "@/types/factura.types";
 
 export function useFacturas() {
@@ -90,8 +90,8 @@ export function useFacturas() {
     };
   }, [facturas]);
 
-  const updateFacturaFile = async (id: number, file: File) => {
-    const f = facturas.find((x) => x.id === id);
+  const updateFacturaFile = async (clave: string, file: File) => {
+    const f = facturas.find((x) => x.clave === clave);
     if (!f) return;
     try {
       await facturasService.subirFactura(f.trabajadorId, f.mes, f.periodo, file);
@@ -107,8 +107,8 @@ export function useFacturas() {
     }
   };
 
-  const removeFactura = async (id: number) => {
-    const f = facturas.find((x) => x.id === id);
+  const removeFactura = async (clave: string) => {
+    const f = facturas.find((x) => x.clave === clave);
     if (!f) return;
     try {
       await facturasService.eliminarFactura(f.trabajadorId, f.mes);
@@ -120,18 +120,11 @@ export function useFacturas() {
     }
   };
 
-  const downloadAllUploaded = () => {
+  const downloadAllUploaded = async () => {
     const uploaded = facturas.filter((factura) => factura.fileUrl);
-    uploaded.forEach((factura, index) => {
-      window.setTimeout(() => {
-        const link = document.createElement("a");
-        link.href = urlFactura(factura.fileUrl) ?? "#";
-        link.download = factura.fileName || `Factura_${factura.empleado}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }, index * 120);
-    });
+    for (const factura of uploaded) {
+      await descargarFactura(factura);
+    }
   };
 
   return {

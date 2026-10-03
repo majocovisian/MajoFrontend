@@ -98,7 +98,7 @@ export function NoticiaContainer() {
 
   if (loadingNoticias || loadingHolidays || loadingCumpleanos) {
     return (
-      <div className="px-6 pt-6 w-full max-w-[1600px] mx-auto space-y-6">
+      <div className="w-full space-y-6 p-4 md:p-8">
         <Skeleton className="h-20 w-full rounded-2xl" />
         <div className="flex gap-6">
           <Skeleton className="flex-1 h-[420px] rounded-3xl" />
@@ -109,7 +109,7 @@ export function NoticiaContainer() {
   }
 
   return (
-    <div className="px-6 pt-6 w-full max-w-[1600px] mx-auto space-y-6 font-sans pb-10">
+    <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
       {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
@@ -377,7 +377,7 @@ export function NoticiaContainer() {
                 <X size={20} />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900/50 space-y-3 flex-1">
+            <div className="p-6 overflow-y-auto overflow-x-hidden bg-slate-50 dark:bg-slate-900/50 space-y-3 flex-1">
               <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
                 Cumpleaños que faltan este año ({yearBirthdays.length})
               </p>

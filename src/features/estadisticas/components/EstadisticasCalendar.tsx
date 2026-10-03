@@ -194,6 +194,8 @@ interface DiaCalendario {
   esLaborable?: boolean;
   esFuturo?: boolean;
   sinHorario?: boolean;
+  horarioId?: string | null;
+  horarioNombre?: string | null;
   editableMasivo?: boolean;
   motivoBloqueoMasivo?: string | null;
   horarioProgramado?: {
@@ -335,7 +337,6 @@ export function EstadisticasCalendar({
     setHorasMasivas((prev) => {
       const next = { ...prev };
       for (const dia of dias) {
-        if (data.find((x) => x.dia === dia)?.editableMasivo === false) continue;
         const actual = next[dia] ?? { entrada: "", salida: "" };
         next[dia] = {
           entrada: entrada || actual.entrada,
@@ -356,7 +357,7 @@ export function EstadisticasCalendar({
     try {
       // ✅ Validación de horas obligatorias en edición masiva
       for (const d of data) {
-        if (d.esFuturo || d.editableMasivo === false) continue;
+        if (d.esFuturo) continue;
         const editado = horasMasivas[d.dia];
         if (!editado) continue;
 
@@ -387,12 +388,11 @@ export function EstadisticasCalendar({
 
       const promesas: Promise<any>[] = [];
       data.forEach((d) => {
-        if (d.esFuturo || d.editableMasivo === false) return;
+        if (d.esFuturo) return;
         const editado = horasMasivas[d.dia];
         if (!editado) return;
         const fechaBase = aFechaKey(filtros.anio, filtros.mes, d.dia);
-        // masivo: el servidor exige que el día sea del horario actual del empleado.
-        const payload: any = { masivo: true };
+        const payload: any = {};
         const entradaOrig = toInputTime(d.entrada);
         const salidaOrig = toInputTime(d.salida);
         if (editado.entrada !== entradaOrig) {
@@ -783,19 +783,17 @@ export function EstadisticasCalendar({
               {/* MINI-INPUTS MODO MASIVO: aparecen dentro de la celda en modo edición masiva */}
               {modoMasivo && esDiaValido && info && !info.esFuturo && (
                 <div
-                  className={`mt-1.5 w-full px-1 space-y-1 ${info.editableMasivo === false ? "opacity-40" : ""}`}
-                  title={info.editableMasivo === false ? (info.motivoBloqueoMasivo ?? "Día no editable") : undefined}
+                  className="mt-1.5 w-full px-1 space-y-1"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Entrada (rojo) */}
                   <div className="flex items-center gap-1">
-                    <span className="text-[8px] font-black text-red-500 uppercase w-5 shrink-0">
+                    <span className="text-[10px] font-black text-red-500 uppercase w-5 shrink-0">
                       E
                     </span>
                     <input
                       type="time"
                       value={horasMasivas[dayNumber]?.entrada ?? ""}
-                      disabled={info.editableMasivo === false}
                       onChange={(e) =>
                         setHorasMasivas((prev) => ({
                           ...prev,
@@ -805,19 +803,19 @@ export function EstadisticasCalendar({
                           },
                         }))
                       }
-                      className="w-full rounded border border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-[10px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-red-500"
+                      className="w-full rounded border border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-[12px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-red-500"
                       style={{ colorScheme: "light" }}
                     />
                   </div>
                   {/* Salida (azul) */}
                   <div className="flex items-center gap-1">
-                    <span className="text-[8px] font-black text-blue-500 uppercase w-5 shrink-0">
+                    <span className="text-[10px] font-black text-blue-500 uppercase w-5 shrink-0">
                       S
                     </span>
                     <input
                       type="time"
                       value={horasMasivas[dayNumber]?.salida ?? ""}
-                      disabled={info.editableMasivo === false || role !== "admin"}
+                      disabled={role !== "admin"}
                       title={role !== "admin" ? "Solo el administrador puede cambiar la salida" : undefined}
                       onChange={(e) =>
                         setHorasMasivas((prev) => ({
@@ -828,9 +826,43 @@ export function EstadisticasCalendar({
                           },
                         }))
                       }
-                      className="w-full rounded border border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-[10px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded border border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-[12px] font-bold px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       style={{ colorScheme: "light" }}
                     />
+                  </div>
+                  {/* Badge: horario que tenía ese día (en cada celda) */}
+                  <div className="flex justify-center pt-1">
+                    {info.horarioProgramado ? (
+                      <span
+                        title={`Horario del día: ${info.horarioProgramado.entrada ?? "--:--"} – ${info.horarioProgramado.salida ?? "--:--"}${info.horarioNombre ? ` · ${info.horarioNombre}` : ""}`}
+                        className="max-w-full rounded-lg border border-slate-400/60 bg-slate-500/25 px-2 py-1 text-center text-[10px] font-bold leading-tight text-slate-800 dark:border-slate-400/50 dark:bg-slate-400/20 dark:text-slate-100"
+                      >
+                        <span className="block tabular-nums">
+                          {info.horarioProgramado.entrada ?? "--:--"} –{" "}
+                          {info.horarioProgramado.salida ?? "--:--"}
+                        </span>
+                        {info.horarioNombre && (
+                          <span className="block text-[9px] font-semibold opacity-80">
+                            {info.horarioNombre}
+                          </span>
+                        )}
+                      </span>
+                    ) : info.sinHorario ? (
+                      <span className="rounded-lg border border-slate-400/40 bg-slate-500/15 px-2 py-1 text-[10px] font-bold text-slate-500 dark:text-slate-300">
+                        Sin horario
+                      </span>
+                    ) : (
+                      <span
+                        title={
+                          info.horarioNombre
+                            ? `Horario: ${info.horarioNombre} (día de descanso)`
+                            : undefined
+                        }
+                        className="rounded-lg border border-slate-400/40 bg-slate-500/15 px-2 py-1 text-[10px] font-bold text-slate-500 dark:text-slate-300"
+                      >
+                        Descanso
+                      </span>
+                    )}
                   </div>
                 </div>
               )}

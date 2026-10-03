@@ -45,6 +45,8 @@ export const estadisticasService = {
         justificacionDetalle: d.justificacionDetalle || null,
         horarioProgramado: d.horario_programado ?? null,
         sinHorario: !!d.sin_horario,
+        horarioId: d.horario_id ?? null,
+        horarioNombre: d.horario_nombre ?? null,
         editableMasivo: d.editable_masivo !== false,
         motivoBloqueoMasivo: d.motivo_bloqueo_masivo ?? null,
         semanaISO: d.semanaISO,

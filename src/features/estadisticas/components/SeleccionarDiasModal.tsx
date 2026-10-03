@@ -18,7 +18,10 @@ export interface DiaSeleccionable {
   esLaborable?: boolean;
   esFuturo?: boolean;
   feriado?: { nombre: string } | null;
-  /** Solo se pueden editar los días del horario actual del empleado. */
+  /** Horario que tenía el empleado ese día. */
+  horarioId?: string | null;
+  horarioNombre?: string | null;
+  /** Día elegible (pasado y laborable según su horario). */
   editableMasivo?: boolean;
   motivoBloqueoMasivo?: string | null;
 }
@@ -49,6 +52,8 @@ export function SeleccionarDiasModal({
   const [seleccion, setSeleccion] = useState<Set<number>>(new Set());
   const [entrada, setEntrada] = useState("");
   const [salida, setSalida] = useState("");
+  // Solo se pueden mezclar días de un mismo horario: se trabaja con uno a la vez.
+  const [horarioActivo, setHorarioActivo] = useState<string | null>(null);
   const ultimoClic = useRef<number | null>(null);
 
   useEffect(() => {
@@ -59,6 +64,35 @@ export function SeleccionarDiasModal({
     ultimoClic.current = null;
   }, [abierto]);
 
+  // Días elegibles agrupados por el horario que tenían.
+  const grupos = useMemo(() => {
+    const m = new Map<string, { nombre: string; dias: number[] }>();
+    for (const d of dias) {
+      if (d.esFuturo || d.editableMasivo === false) continue;
+      const id = d.horarioId ?? "sin";
+      const g = m.get(id) ?? { nombre: d.horarioNombre ?? "Sin horario", dias: [] };
+      g.dias.push(d.dia);
+      m.set(id, g);
+    }
+    return m;
+  }, [dias]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    // Por defecto, el horario del día elegible más reciente (el actual).
+    let masReciente = -1;
+    let id: string | null = null;
+    for (const [hid, g] of grupos) {
+      const ult = Math.max(...g.dias);
+      if (ult > masReciente) {
+        masReciente = ult;
+        id = hid;
+      }
+    }
+    setHorarioActivo(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abierto]);
+
   const diasEnMes = new Date(anio, mes, 0).getDate();
   const primerDiaSemana = new Date(anio, mes - 1, 1).getDay();
   const porDia = useMemo(() => new Map(dias.map((d) => [d.dia, d])), [dias]);
@@ -66,8 +100,17 @@ export function SeleccionarDiasModal({
   const seleccionable = (n: number) => {
     const d = porDia.get(n);
     if (!d || d.esFuturo) return false;
-    // Regla: solo días del horario actual del empleado (y laborables en él).
-    return d.editableMasivo !== false;
+    if (d.editableMasivo === false) return false;
+    // Con varios horarios en el mes, solo se pueden marcar los del horario elegido.
+    if (grupos.size > 1 && (d.horarioId ?? "sin") !== horarioActivo) return false;
+    return true;
+  };
+
+  const cambiarHorario = (id: string) => {
+    if (id === horarioActivo) return;
+    setHorarioActivo(id);
+    setSeleccion(new Set());
+    ultimoClic.current = null;
   };
 
   const alternar = (n: number, rango: boolean) => {
@@ -193,6 +236,31 @@ export function SeleccionarDiasModal({
             </button>
           </div>
 
+          {grupos.size > 1 && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 dark:border-amber-900/50 dark:bg-amber-950/30">
+              <p className="mb-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                Este mes el empleado tuvo varios horarios. Una misma hora solo se
+                puede aplicar a días del mismo horario: elige cuál.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {[...grupos].map(([id, g]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => cambiarHorario(id)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-black transition-colors ${
+                      id === horarioActivo
+                        ? "border-[#004a99] bg-[#004a99] text-white dark:border-blue-500 dark:bg-blue-600"
+                        : "border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    }`}
+                  >
+                    {g.nombre} · {g.dias.length} día(s)
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="grid grid-cols-7 gap-1.5 pb-1">
               {CABECERA.map((c, i) => (
@@ -222,7 +290,9 @@ export function SeleccionarDiasModal({
                       d?.editableMasivo === false
                         ? (d.motivoBloqueoMasivo ??
                           (d.esFuturo ? "Día futuro" : "No editable"))
-                        : d?.registroId
+                        : !seleccionable(n)
+                          ? `Tenía otro horario (${d?.horarioNombre ?? "—"}). Elígelo arriba para editar estos días.`
+                          : d?.registroId
                           ? "Tiene marcación (se reemplazará la hora)"
                           : "Sin marcación"
                     }
@@ -237,11 +307,10 @@ export function SeleccionarDiasModal({
               })}
             </div>
             <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-              Solo se pueden editar los días laborables del horario que el
-              empleado tiene ahora; los días grises están bloqueados (pasa el
-              cursor para ver el motivo). Clic para marcar · Shift+clic para un
-              tramo · Clic en la letra de la semana para toda la columna. El punto
-              verde indica que el día ya tiene marcación.
+              Los días grises están bloqueados: futuros, no laborables o de otro
+              horario (pasa el cursor para ver el motivo). Clic para marcar ·
+              Shift+clic para un tramo · Clic en la letra de la semana para toda
+              la columna. El punto verde indica que el día ya tiene marcación.
             </p>
           </div>
 

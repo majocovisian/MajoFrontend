@@ -65,6 +65,8 @@ export interface DiaDetalle {
   justificacionDetalle?: JustificacionDetalleCalendario | null;
   horario_programado?: HorarioProgramado | null;
   sin_horario?: boolean;
+  horario_id?: string | null;
+  horario_nombre?: string | null;
   editable_masivo?: boolean;
   motivo_bloqueo_masivo?: string | null;
   semanaISO?: number;
@@ -118,6 +120,8 @@ export interface CalendarDayData {
   esFuturo?: boolean;
   horarioProgramado?: HorarioProgramado | null;
   sinHorario?: boolean;
+  horarioId?: string | null;
+  horarioNombre?: string | null;
   editableMasivo?: boolean;
   motivoBloqueoMasivo?: string | null;
   semanaISO?: number;

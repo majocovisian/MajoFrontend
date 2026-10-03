@@ -43,6 +43,8 @@ const estadoBadge = (
       return { bg: "#f59e0b", text: "#ffffff" };
     case "ausente":
       return { bg: "#ef4444", text: "#ffffff" };
+    case "justificado":
+      return { bg: "#9333ea", text: "#ffffff" };
     default:
       return { bg: "#94a3b8", text: "#ffffff" };
   }
@@ -56,6 +58,10 @@ const estadoLabel = (estado: RegistroAsistencia["estado"]): string => {
       return "TARDANZA";
     case "ausente":
       return "AUSENTE";
+    case "justificado":
+      return "JUSTIFICADO";
+    case "no_laborable":
+      return "NO LABORABLE";
     default:
       return "SIN MARCAR";
   }

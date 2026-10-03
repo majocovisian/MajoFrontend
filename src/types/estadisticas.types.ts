@@ -27,6 +27,12 @@ export interface FeriadoInfo {
   horas_extras_aplica: boolean;
 }
 
+export interface HorarioProgramado {
+  entrada: string | null;
+  salida: string | null;
+  horario: string | null;
+}
+
 export interface DiaDetalle {
   dia: number;
   estado:
@@ -57,6 +63,10 @@ export interface DiaDetalle {
   esFuturo?: boolean;
   feriado?: FeriadoInfo | null;
   justificacionDetalle?: JustificacionDetalleCalendario | null;
+  horario_programado?: HorarioProgramado | null;
+  sin_horario?: boolean;
+  editable_masivo?: boolean;
+  motivo_bloqueo_masivo?: string | null;
   semanaISO?: number;
 }
 
@@ -106,5 +116,9 @@ export interface CalendarDayData {
   exceso_almuerzo: number;
   esLaborable: boolean;
   esFuturo?: boolean;
+  horarioProgramado?: HorarioProgramado | null;
+  sinHorario?: boolean;
+  editableMasivo?: boolean;
+  motivoBloqueoMasivo?: string | null;
   semanaISO?: number;
 }

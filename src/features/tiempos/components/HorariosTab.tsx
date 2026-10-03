@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, UserCheck } from "lucide-react";
 import { useHorarios, Horario } from "@/features/tiempos/hooks/useHorarios";
 import { DIAS } from "src/features/tiempos/dias";
 import { SwitchEstado } from "./SwitchEstado";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { HorarioModal } from "./HorarioModal";
+import { AsignarHorarioModal } from "./AsignarHorarioModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TablePagination } from "@/components/shared/TablePagination";
 
@@ -21,12 +22,16 @@ export function HorariosTab() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("activos");
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [asignarAbierto, setAsignarAbierto] = useState(false);
   const [editando, setEditando] = useState<Horario | null>(null);
   const [confirm, setConfirm] = useState<{
     mensaje: string;
     accion: () => Promise<any>;
+    // Si el servidor pide confirmar el reemplazo de cambios programados.
+    reintento?: () => Promise<any>;
   } | null>(null);
   const [procesando, setProcesando] = useState(false);
+  const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
 
   const filtrados = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -80,12 +85,17 @@ export function HorariosTab() {
   };
 
   const onGuardar = (payload: any) => {
+    setErrorGuardar(null);
+    const idEditando = editando?.id;
     setConfirm({
       mensaje: editando
         ? `¿Guardar los cambios del horario "${payload.nombre}"?`
         : `¿Crear el nuevo horario "${payload.nombre}"?`,
       accion: () =>
-        editando ? actualizar(editando.id, payload) : crear(payload),
+        idEditando ? actualizar(idEditando, payload) : crear(payload),
+      reintento: idEditando
+        ? () => actualizar(idEditando, { ...payload, confirmar_reemplazo: true })
+        : undefined,
     });
   };
 
@@ -95,9 +105,25 @@ export function HorariosTab() {
     try {
       await confirm.accion();
       setModalAbierto(false);
+      setConfirm(null);
+    } catch (err: any) {
+      const data = err?.response?.data;
+      if (
+        err?.response?.status === 409 &&
+        data?.code === "VERSIONES_FUTURAS" &&
+        confirm.reintento
+      ) {
+        // Segunda confirmación: se reemplazarían cambios programados.
+        setConfirm({ mensaje: data.message, accion: confirm.reintento });
+      } else {
+        setConfirm(null);
+        setErrorGuardar(
+          (Array.isArray(data?.message) ? data.message.join(". ") : data?.message) ||
+            "No se pudo completar la acción.",
+        );
+      }
     } finally {
       setProcesando(false);
-      setConfirm(null);
     }
   };
 
@@ -107,12 +133,20 @@ export function HorariosTab() {
         <h2 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
           Listado de horarios
         </h2>
-        <button
-          onClick={abrirCrear}
-          className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500"
-        >
-          <Plus size={16} /> Nuevo horario
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setAsignarAbierto(true)}
+            className="flex items-center gap-2 rounded-lg border border-[#004a99] bg-white px-4 py-2 text-sm font-bold text-[#004a99] hover:bg-blue-50 transition-colors dark:border-blue-500 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-950/40"
+          >
+            <UserCheck size={16} /> Asignar horario
+          </button>
+          <button
+            onClick={abrirCrear}
+            className="flex items-center gap-2 rounded-lg bg-[#004a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#0061bd] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500"
+          >
+            <Plus size={16} /> Nuevo horario
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4 rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-end">
@@ -262,6 +296,21 @@ export function HorariosTab() {
         horario={editando}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={onGuardar}
+      />
+
+      {errorGuardar && (
+        <div className="fixed bottom-6 left-1/2 z-[70] flex max-w-md -translate-x-1/2 items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700 shadow-xl dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+          <span>⚠️ {errorGuardar}</span>
+          <button onClick={() => setErrorGuardar(null)} className="text-red-400 hover:text-red-600">
+            ✕
+          </button>
+        </div>
+      )}
+
+      <AsignarHorarioModal
+        abierto={asignarAbierto}
+        horarios={horarios}
+        onCerrar={() => setAsignarAbierto(false)}
       />
 
       <ConfirmDialog

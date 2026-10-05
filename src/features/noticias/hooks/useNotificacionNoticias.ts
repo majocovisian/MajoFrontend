@@ -26,7 +26,7 @@ export function useNotificacionNoticias(usuarioId: string | null) {
             href?: string;
             createdAt: string;
         }) => {
-            console.log('📢 Nuevo anuncio recibido en tiempo real:', data);
+            console.log('Nuevo anuncio recibido en tiempo real:', data);
 
             pushRef.current({
                 id: Date.now(),
@@ -47,8 +47,8 @@ export function useNotificacionNoticias(usuarioId: string | null) {
 
         socket.emit('join_user_room', { userId: usuarioId });
 
-        socket.on('connect', () => console.log('✅ Conectado al servidor de notificaciones'));
-        socket.on('disconnect', () => console.log('❌ Desconectado del servidor de notificaciones'));
+        socket.on('connect', () => console.log('Conectado al servidor de notificaciones'));
+        socket.on('disconnect', () => console.log('Desconectado del servidor de notificaciones'));
 
         return () => {
             socket.disconnect();

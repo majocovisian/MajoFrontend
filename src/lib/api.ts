@@ -3,13 +3,12 @@ import { API_BASE_URL } from "@/lib/config";
 import { endSession } from "@/lib/auth-session";
 
 const api = axios.create({
-  baseURL: API_BASE_URL, // ✅ Sin hardcodeo
+  baseURL: API_BASE_URL,
   timeout: 30000,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
 });
 
-// Request Interceptor
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("token");
@@ -23,7 +22,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response Interceptor
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {

@@ -1,25 +1,19 @@
-// src/features/perfil/services/perfilService.ts
 import api from "@/lib/api";
 import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
 
 const DEFAULT_AVATAR_URL = "/images/perfildefault.png";
 
-// ✅ Tolerante: funciona con response completa de Axios o ya desempaquetada
 const unwrap = (res: any) =>
   res && typeof res === "object" && "status" in res && "data" in res
     ? res.data
     : res;
 
-// ✅✅ FUENTE DE VERDAD: la sesión del backend (cookie) vía /auth/me.
-// localStorage queda SOLO como fallback de último recurso.
 async function getSessionEmployeeId(): Promise<number> {
   try {
     const me = unwrap(await api.get("/auth/me"));
     const id = Number(me?.id_empleado ?? me?.id);
     if (id) return id;
-  } catch {
-    /* usar fallback */
-  }
+  } catch {}
   try {
     const stored = JSON.parse(localStorage.getItem("authUser") || "null");
     return Number(stored?.id_empleado || stored?.id) || 1;
@@ -88,11 +82,9 @@ export const perfilService = {
     formData.append("foto", file);
     const res = unwrap(await api.post(`/usuarios/${id}/foto`, formData));
 
-    // ✅ Caso A: el backend devuelve el usuario completo (o envuelto en { usuario })
     const user = res?.usuario ?? (res?.id ? res : null);
     if (user) return { profile: mapResponse(user), url: null };
 
-    // ✅ Caso B: el backend devuelve solo { url }
     return { profile: null, url: res?.url ?? res?.url_foto_perfil ?? null };
   },
 

@@ -19,7 +19,6 @@ export function SolicitudesChistesModal({ open, onClose, chistes, onApprove, onR
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
             <div className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-                {/* Header */}
                 <div className="bg-amber-500 p-6 text-white flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Clock size={24} />
@@ -38,7 +37,6 @@ export function SolicitudesChistesModal({ open, onClose, chistes, onApprove, onR
                     </button>
                 </div>
 
-                {/* Lista de chistes pendientes */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                     {chistes.length > 0 ? (
                         chistes.map((chiste) => (
@@ -99,7 +97,6 @@ export function SolicitudesChistesModal({ open, onClose, chistes, onApprove, onR
                     )}
                 </div>
 
-                {/* Footer */}
                 <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
                     <Button onClick={onClose} className="w-full bg-[#004a99] hover:bg-[#003875] text-white font-black uppercase text-xs rounded-xl h-11">
                         Cerrar

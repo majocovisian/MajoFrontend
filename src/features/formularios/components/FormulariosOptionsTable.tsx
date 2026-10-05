@@ -48,7 +48,6 @@ export function FormulariosOptionsTable({
   const [editValue, setEditValue] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  // Al cambiar de catálogo o de filtro se vuelve a la primera página
   React.useEffect(() => {
     setCurrentPage(1);
   }, [currentMeta?.key, filtroEstado]);

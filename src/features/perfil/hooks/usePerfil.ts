@@ -1,4 +1,4 @@
-// src/features/perfil/hooks/usePerfil.ts
+
 import { useState, useEffect, useCallback } from "react";
 import { perfilService } from "../services/perfilService";
 import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
@@ -17,7 +17,6 @@ const DEFAULT_PROFILE: UserProfile = {
   horario: null, practicante: null, hijos: [],
 };
 
-// ✅✅ Si el localStorage quedó "viejo" o se actualiza perfil, lo alinea en tiempo real
 function syncLocalSession(data: UserProfile): void {
   try {
     const stored = JSON.parse(localStorage.getItem("authUser") || "null");

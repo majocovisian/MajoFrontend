@@ -64,8 +64,8 @@ export function useNotificacionTareas(userId?: string | number) {
 
         const soyAsignado = idEmpleado === yo;
         const titulo = soyAsignado
-          ? "📋 Te asignaron una tarea"
-          : "📋 Tarea creada";
+          ? "Te asignaron una tarea"
+          : "Tarea creada";
         const descripcion = soyAsignado
           ? `Recibiste "${tarea.titulo}" · vence ${tarea.fechaVencimiento ?? "sin fecha"}`
           : `${nombreEmpleado} recibió "${tarea.titulo}"`;
@@ -90,7 +90,7 @@ export function useNotificacionTareas(userId?: string | number) {
       if (action === "UPDATE" && estado === "en progreso") {
         if (idCreador !== yo) return;
 
-        const titulo = "▶️ Tarea iniciada";
+        const titulo = "Tarea iniciada";
         const descripcion = `${nombreEmpleado} inició "${tarea.titulo}".`;
         toast.info(titulo, { description: descripcion, duration: 5000 });
         push({
@@ -114,7 +114,7 @@ export function useNotificacionTareas(userId?: string | number) {
         notificacionesVistas.add(clave);
         setTimeout(() => notificacionesVistas.delete(clave), 30000);
 
-        toast.info("📨 Entrega por revisar", {
+        toast.info("Entrega por revisar", {
           description: `${nombreEmpleado} entregó "${tarea.titulo}" para revisión.`,
         });
         push({
@@ -145,7 +145,7 @@ export function useNotificacionTareas(userId?: string | number) {
         setTimeout(() => notificacionesVistas.delete(clave), 30000);
 
         const aprobada = estado === "completada";
-        const titulo = aprobada ? "✅ Tarea aprobada" : "Tarea rechazada";
+        const titulo = aprobada ? "Tarea aprobada" : "Tarea rechazada";
         const descripcionToast = aprobada
           ? `"${tarea.titulo}" fue aprobada exitosamente.`
           : `"${tarea.titulo}" tiene observaciones de ${nombreCreador}.`;

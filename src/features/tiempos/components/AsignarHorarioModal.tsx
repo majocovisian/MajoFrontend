@@ -57,12 +57,11 @@ export function AsignarHorarioModal({ abierto, horarios, onCerrar }: Props) {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
 
   const [busqueda, setBusqueda] = useState("");
-  const [filtroHorario, setFiltroHorario] = useState("todos"); // "todos" | "sin" | id
+  const [filtroHorario, setFiltroHorario] = useState("todos");
   const [filtroAsignacion, setFiltroAsignacion] =
     useState<FiltroAsignacion>("todos");
   const [pagina, setPagina] = useState(1);
 
-  // Empleado al que se le está eligiendo horario y el horario elegido
   const [editando, setEditando] = useState<EmpleadoAsignacion | null>(null);
   const [nuevoHorarioId, setNuevoHorarioId] = useState("");
   const [confirmando, setConfirmando] = useState(false);
@@ -331,7 +330,6 @@ export function AsignarHorarioModal({ abierto, horarios, onCerrar }: Props) {
         </div>
       </div>
 
-      {/* Paso 1: elegir el horario */}
       {editando && !confirmando && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
           <div className="tarjeta-horario w-full max-w-sm rounded-md border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900">
@@ -382,7 +380,6 @@ export function AsignarHorarioModal({ abierto, horarios, onCerrar }: Props) {
         </div>
       )}
 
-      {/* Paso 2: confirmación */}
       <ConfirmDialog
         abierto={confirmando}
         mensaje={mensajeConfirmacion()}

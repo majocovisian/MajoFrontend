@@ -37,7 +37,6 @@ export function DashboardNavbar() {
     (section) => section.items,
   ).find((item) => item.href === pathname);
 
-  // Evita que el usuario se renderice hasta que esté montado para evitar mismatches
   const safeUser = mounted ? user : null;
 
   return (
@@ -68,7 +67,6 @@ export function DashboardNavbar() {
       </div>
 
       <div className="flex items-center gap-2">
-        {/* ✅ CORRECCIÓN DE HIDRATACIÓN: Placeholder estático hasta que 'mounted' sea true */}
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -82,12 +80,10 @@ export function DashboardNavbar() {
           </div>
 
           {!mounted ? (
-            // Este placeholder se renderiza en el servidor Y en el primer pintado del cliente (coinciden = sin error)
             <div className="absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-transform duration-300 translate-x-0 dark:bg-slate-900 dark:text-white">
               <Sun size={12} className="opacity-50" />
             </div>
           ) : (
-            // Una vez montado, se muestra el estado real del tema
             <div
               className={cn(
                 "absolute flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#004a99] shadow-md transition-transform duration-300 dark:bg-slate-900 dark:text-white",

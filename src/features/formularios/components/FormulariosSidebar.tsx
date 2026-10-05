@@ -23,7 +23,6 @@ export function FormulariosSidebar({
 }: Props) {
   const [newOption, setNewOption] = React.useState("");
 
-  // 🚫 Filtramos "roles" exclusivamente para la vista
   const visibleCatalogos = React.useMemo(
     () => catalogosMeta.filter((item) => item.key !== "roles"),
     [catalogosMeta],
@@ -36,7 +35,6 @@ export function FormulariosSidebar({
     }
   };
 
-  // Usamos visibleCatalogos para agrupar
   const groups = [...new Set(visibleCatalogos.map((item) => item.group))];
 
   if (!currentMeta || !visibleCatalogos.length) {

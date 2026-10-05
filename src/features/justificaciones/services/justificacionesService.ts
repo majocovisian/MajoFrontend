@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { API_BASE_URL } from "@/lib/config";
 
 const formatearRango = (inicio: string, fin: string): string => {
   const fmt = (iso: string) => {
@@ -67,7 +67,6 @@ async function fetchAPI<T>(
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
 
-  // ✅ Usamos API_BASE_URL importado
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",

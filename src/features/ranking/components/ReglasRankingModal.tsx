@@ -49,7 +49,6 @@ export function ReglasRankingModal({ open, onOpenChange }: Props) {
         </DialogHeader>
 
         <div className="space-y-5 pt-3 font-inter text-xs">
-          {/* BANNER SUPERIOR: VENTANA DE HABILITACIÓN 10 MIN */}
           <div className="rounded-2xl border border-blue-200/70 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50/50 p-4 dark:border-blue-900/50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-blue-950/20 shadow-xs">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
@@ -66,9 +65,7 @@ export function ReglasRankingModal({ open, onOpenChange }: Props) {
             </div>
           </div>
 
-          {/* LAYOUT HORIZONTAL DE 2 COLUMNAS */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* COLUMNA IZQUIERDA: TABLA DE PUNTAJES DIARIOS (7 COLUMNAS) */}
             <div className="lg:col-span-7 space-y-2.5">
               <div className="flex items-center gap-2">
                 <Award size={16} className="text-blue-600 dark:text-blue-400" />
@@ -182,7 +179,6 @@ export function ReglasRankingModal({ open, onOpenChange }: Props) {
               </div>
             </div>
 
-            {/* COLUMNA DERECHA: BONOS POR RACHAS SEMANALES (5 COLUMNAS) */}
             <div className="lg:col-span-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Zap size={16} className="text-blue-500" />
@@ -229,7 +225,6 @@ export function ReglasRankingModal({ open, onOpenChange }: Props) {
                 </div>
               </div>
 
-              {/* CONSEJO PRO */}
               <div className="rounded-2xl border border-blue-200/60 bg-blue-50/50 p-3 text-[11px] font-medium text-blue-900 dark:border-blue-900/30 dark:bg-blue-950/20 dark:text-blue-200 flex items-center gap-2">
                 <Sparkles size={16} className="text-blue-500 shrink-0" />
                 <span><strong>Tip:</strong> Mantener una racha durante el mes te dará bonos semanales acumulativos para liderar el ranking.</span>

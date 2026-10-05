@@ -23,7 +23,6 @@ interface Props {
 }
 
 export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
-    // Solo los cumpleaños que quedan este año (ya vienen filtrados y con diffDays).
     const upcomingBirthdays = React.useMemo(
         () => [...(birthdays ?? [])].sort((a, b) => a.diffDays - b.diffDays).slice(0, 5),
         [birthdays],
@@ -44,7 +43,6 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-xl h-[420px] flex flex-col">
-            {/* Header */}
             <div className="flex items-center gap-3 mb-6 bg-gradient-to-r from-pink-500 to-rose-500 text-white p-4 rounded-2xl shadow-md">
                 <div className="p-1.5 bg-white/20 rounded-lg">
                     <Gift size={20} className="animate-bounce" />
@@ -60,12 +58,11 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
                 <Sparkles size={16} className="ml-auto animate-pulse text-yellow-300" />
             </div>
 
-            {/* Lista con scroll oculto */}
             <div
                 className="flex-1 space-y-3 overflow-y-auto pr-1 no-scrollbar"
                 style={{
-                    scrollbarWidth: 'none', // Firefox
-                    msOverflowStyle: 'none', // IE/Edge
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
                 }}
             >
                 {upcomingBirthdays.length > 0 ? (
@@ -139,7 +136,6 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
                 )}
             </div>
 
-            {/* Footer */}
             <Button
                 onClick={onViewAll}
                 variant="ghost"

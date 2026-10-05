@@ -17,7 +17,6 @@ import { BACKEND_URL } from "@/lib/config";
 import type { Justificacion } from "@/types/justificacion.types";
 import { etiquetaEstado } from "@/types/justificacion.types";
 
-// ✅ INTERFAZ Props DEFINIDA ANTES DE USARLA
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -101,7 +100,6 @@ export function openJustificacionPdf(justificacion: Justificacion) {
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 }
 
-// ✅ AHORA Props ESTÁ DEFINIDO ANTES
 export function JustificacionDocumentModal({
   isOpen,
   onClose,

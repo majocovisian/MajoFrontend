@@ -60,7 +60,6 @@ export const GestionAnunciosModal = ({
   const handleEditClick = (e: React.MouseEvent, item: Noticia) => {
     e.stopPropagation();
     e.preventDefault();
-    // Cerramos el modal de gestión y abrimos el de edición
     onClose();
     setTimeout(() => {
       onEdit(item);
@@ -106,7 +105,6 @@ export const GestionAnunciosModal = ({
           </div>
         </DialogHeader>
 
-        {/* Barra de Búsqueda */}
         <div className="relative my-4">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
@@ -118,7 +116,6 @@ export const GestionAnunciosModal = ({
           />
         </div>
 
-        {/* Tabla de Anuncios */}
         <div className="flex-1 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
           <table className="w-full text-left border-collapse">
             <thead className="bg-slate-50 dark:bg-slate-800/50 sticky top-0 border-b border-slate-200 dark:border-slate-700 text-[11px] font-black uppercase text-slate-500">
@@ -224,7 +221,6 @@ export const GestionAnunciosModal = ({
           </table>
         </div>
 
-        {/* FLYER / ANUNCIO DENTRO DEL COMPONENTE */}
         {selectedFlyer && (
           <div
             onClick={handleCloseFlyer}
@@ -234,7 +230,6 @@ export const GestionAnunciosModal = ({
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-2xl lg:max-w-3xl overflow-hidden rounded-[36px] bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 text-left my-auto"
             >
-              {/* Botón X del Flyer */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -255,7 +250,6 @@ export const GestionAnunciosModal = ({
                       alt={selectedFlyer.titulo}
                       className="h-full w-full object-cover"
                     />
-                    {/* BOTÓN VER IMAGEN COMPLETA */}
                     <button
                       onClick={(e) => handleViewFullImage(e, selectedFlyer)}
                       className="absolute top-4 left-4 z-[310] flex items-center gap-2 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-xl text-xs font-black uppercase hover:bg-black/80 transition-all"
@@ -310,7 +304,6 @@ export const GestionAnunciosModal = ({
           </div>
         )}
 
-        {/* MODAL DE IMAGEN COMPLETA */}
         {showFullImage && selectedFlyer?.imageUrl && (
           <div
             onClick={() => {

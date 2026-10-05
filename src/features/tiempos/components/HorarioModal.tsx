@@ -20,7 +20,6 @@ interface DiaEstado {
   hora_salida: string;
 }
 
-// Fecha de hoy en Lima (YYYY-MM-DD): desde cuándo rigen los cambios de un horario.
 function hoyLima(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
 }
@@ -109,7 +108,7 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
     } else {
       setNombre("");
       const inicial = DIAS.map((d) => {
-        const esLab = d.n <= 5; // Lunes a Viernes activados por defecto, Sábado y Domingo desactivados
+        const esLab = d.n <= 5; 
         return {
           n: d.n,
           label: d.label,
@@ -136,7 +135,6 @@ export function HorarioModal({ abierto, horario, onCerrar, onGuardar }: Props) {
         return {
           ...d,
           es_laborable: nuevoEsLab,
-          // Si se activa, asigna valor sugerido si está vacío; si se desactiva, limpia los inputs
           hora_entrada: nuevoEsLab ? d.hora_entrada || "07:00" : "",
           hora_salida: nuevoEsLab ? d.hora_salida || "15:00" : "",
         };

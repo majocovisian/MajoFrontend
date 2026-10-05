@@ -1,4 +1,3 @@
-// src/features/perfil/components/PerfilContainer.tsx
 "use client";
 import * as React from "react";
 import { usePerfil } from "../hooks/usePerfil";
@@ -16,8 +15,6 @@ import {
   UserCircle, Loader2, CheckCircle2, AlertCircle, Baby, GraduationCap, Briefcase,
 } from "lucide-react";
 import { getDocRule, limpiarDocumento } from "@/features/empleados/constants/empleados.constants";
-
-/* ─────────── sub-componentes estáticos ─────────── */
 
 function EditableField({ label, value, name, onChange, placeholder, disabled, type = "text" }: {
   label: string; value: string; name: keyof UpdateUsuarioPayload;
@@ -68,7 +65,7 @@ const InfoItem = React.memo(function InfoItem({ label, value }: { label: string;
   );
 });
 
-/* ✅✅ RELOJ AISLADO: solo este bloque re-renderiza cada segundo (VPS/CPU felices) */
+
 const RelojHeader = React.memo(function RelojHeader() {
   const [now, setNow] = React.useState(() => new Date());
   React.useEffect(() => {
@@ -93,8 +90,6 @@ const RelojHeader = React.memo(function RelojHeader() {
   );
 });
 
-/* ─────────── contenedor principal ─────────── */
-
 export function PerfilContainer() {
   const { profile, loading, error, updateProfile, uploadFoto, deleteFoto } = usePerfil();
   const { data: catalogos } = useFormularios();
@@ -112,7 +107,6 @@ export function PerfilContainer() {
 
   React.useEffect(() => { isEditingRef.current = isEditing; }, [isEditing]);
 
-  // ✅ Inicializa o resincroniza el form cuando cambia el perfil o al salir del modo edición
   React.useEffect(() => {
     if (!profile.id || isEditing) return;
     const matchByName = (list: { id: number; name: string }[] | undefined, name: string | null) =>
@@ -176,7 +170,6 @@ export function PerfilContainer() {
 
   const handleAvatarClick = React.useCallback(() => fileInputRef.current?.click(), []);
 
-  // ✅✅ FOTO: sin reload — el estado + contexto actualizan todo el UI al instante
   const handleAvatarFile = React.useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -244,11 +237,9 @@ export function PerfilContainer() {
     });
   }, [profile]);
 
-  // ✅✅ GUARDAR: con validaciones estrictas y actualización en tiempo real
   const handleSave = React.useCallback(async () => {
     setErrorMsg(null);
 
-    // 1. Validación de Correo Personal
     if (formValues.correo_personal && formValues.correo_personal.trim() !== "") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formValues.correo_personal.trim())) {
@@ -257,7 +248,6 @@ export function PerfilContainer() {
       }
     }
 
-    // 2. Validación de Número de Cuenta (10 a 20 dígitos)
     if (formValues.numero_cuenta && formValues.numero_cuenta.trim() !== "") {
       const cuentaClean = formValues.numero_cuenta.trim();
       if (!/^\d{10,20}$/.test(cuentaClean)) {
@@ -266,7 +256,6 @@ export function PerfilContainer() {
       }
     }
 
-    // 3. Validación de CCI (exactamente 20 dígitos)
     if (formValues.cci && formValues.cci.trim() !== "") {
       const cciClean = formValues.cci.trim();
       if (!/^\d{20}$/.test(cciClean)) {
@@ -275,7 +264,6 @@ export function PerfilContainer() {
       }
     }
 
-    // 4. Validación de Documento de Identidad según reglas por tipo
     if (formValues.id_doc_identidad && formValues.numero_documento && formValues.numero_documento.trim() !== "") {
       const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === formValues.id_doc_identidad)?.name ?? "";
       const rule = getDocRule(tipoNombre);
@@ -315,7 +303,7 @@ export function PerfilContainer() {
       const updated = await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
       isEditingRef.current = false;
-      setIsEditing(false); // ✅ vuelve a la vista con los datos nuevos, sin recargar
+      setIsEditing(false);
     } catch {
       setErrorMsg("Error al guardar los cambios");
     } finally {
@@ -435,7 +423,6 @@ export function PerfilContainer() {
                         value={formValues.id_doc_identidad ?? ""}
                         options={catalogos?.["doc-identidad"] ?? []}
                         onChange={(name, value) => {
-                          // Al cambiar tipo, limpiar y reformatear el número según las reglas nuevas
                           const tipoNombre = catalogos?.["doc-identidad"]?.find((d) => d.id === value)?.name ?? "";
                           const rule = getDocRule(tipoNombre);
                           const numLimpio = limpiarDocumento(formValues.numero_documento ?? "", rule);
@@ -519,7 +506,6 @@ export function PerfilContainer() {
                   </div>
                 </section>
 
-                {/* ✅✅ BLOQUE G: prácticas con ciclo y etiquetas claras */}
                 {profile.practicante && (
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b-2" style={{ borderColor: "rgba(192,38,211,0.3)" }}>

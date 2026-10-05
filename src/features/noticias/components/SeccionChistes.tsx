@@ -40,7 +40,6 @@ export function SeccionChistes({
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg">
-            {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <h3 className="text-lg font-black uppercase flex items-center gap-2 text-slate-800 dark:text-white">
                     <Smile size={24} className="text-[#0089bd]" /> Comunidad de Humor
@@ -63,7 +62,6 @@ export function SeccionChistes({
                 </div>
             </div>
 
-            {/* Formulario */}
             {showJokeForm && (
                 <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 border-2 border-dashed border-blue-200 dark:border-blue-800 mb-6 animate-in slide-in-from-top-2">
                     <textarea value={jokeInput} onChange={(e) => setJokeInput(e.target.value)} placeholder="Escribe algo gracioso..." className="w-full bg-white dark:bg-slate-900 rounded-xl p-4 text-sm outline-none min-h-[100px] mb-3 border border-slate-200 dark:border-slate-700" />
@@ -73,12 +71,9 @@ export function SeccionChistes({
                     </div>
                 </div>
             )}
-
-            {/* Lista de chistes */}
             <div className="space-y-4">
                 {jokes.length > 0 ? (
                     jokes.map((joke) => {
-                        // ✅ Extrae el nombre real que envía el backend
                         const autor = (joke as any).author || "Usuario";
                         const initials = (joke as any).initials || autor.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
 

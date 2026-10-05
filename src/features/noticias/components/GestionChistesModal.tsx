@@ -30,7 +30,6 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
             <div className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-                {/* Header */}
                 <div className="bg-slate-900 dark:bg-slate-950 p-6 text-white flex items-center justify-between">
                     <div>
                         <h2 className="text-xl font-black uppercase">Gestión de Chistes</h2>
@@ -44,7 +43,6 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                     </button>
                 </div>
 
-                {/* Búsqueda */}
                 <div className="p-4 border-b border-slate-200 dark:border-slate-800">
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -58,7 +56,6 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                     </div>
                 </div>
 
-                {/* Tabla */}
                 <div className="flex-1 overflow-y-auto p-4">
                     {chistesFiltrados.length > 0 ? (
                         <div className="space-y-3">
@@ -105,7 +102,6 @@ export function GestionChistesModal({ open, onClose, chistes, onDelete }: Props)
                     )}
                 </div>
 
-                {/* Footer */}
                 <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
                     <Button onClick={onClose} className="w-full bg-[#004a99] hover:bg-[#003875] text-white font-black uppercase text-xs rounded-xl h-11">
                         Cerrar

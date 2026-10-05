@@ -11,7 +11,7 @@ export interface Feriado {
   fecha_fin: string | null;
   nombre: string;
   descripcion?: string | null;
-  tipo: string; // 'feriado' | 'no_laborable' | 'jornada_parcial'
+  tipo: string;
   aplica_todos: boolean;
   id_empleado: string | null;
   es_laborable: boolean;
@@ -40,7 +40,6 @@ export function useFeriados() {
 
     (async () => {
       try {
-        // ✅ el 2º genérico: el interceptor ya devuelve el array directo
         const data = await api.get<any, Feriado[]>("/feriados");
         if (activo) setFeriados(data);
       } finally {
@@ -48,7 +47,6 @@ export function useFeriados() {
       }
     })();
 
-    // tiempo real: merge sin refetch → sin parpadeo
     const s = getSocketFeriados();
     const onCambio = ({ tipo, feriado }: any) => {
       setFeriados((prev) => {
@@ -71,19 +69,16 @@ export function useFeriados() {
     };
   }, []);
 
-  // ===== operaciones =====
   const crear = (payload: any) => api.post("/feriados", payload);
 
   const actualizar = (id: string, payload: any) =>
     api.put(`/feriados/${id}`, payload);
 
-  // ✅ edita el grupo completo (borra y recrea los N registros)
   const actualizarGrupo = (id: string, payload: any) =>
     api.put(`/feriados/grupo/${id}`, payload);
 
   const eliminar = (id: string) => api.delete(`/feriados/${id}`, {});
 
-  // ✅ elimina todos los registros del grupo
   const eliminarGrupo = (id: string) => api.delete(`/feriados/grupo/${id}`, {});
 
   return {

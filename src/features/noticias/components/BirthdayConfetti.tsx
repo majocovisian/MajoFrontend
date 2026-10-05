@@ -29,17 +29,10 @@ const RIGHT_CONFETTI: ConfettiPiece[] = [
 const ALL_CONFETTI = [...LEFT_CONFETTI, ...RIGHT_CONFETTI];
 
 interface BirthdayConfettiProps {
-    /** Multiplica la distancia de vuelo (usar >1 en tarjetas más grandes). */
     scale?: number;
-    /** Clase de tamaño de fuente para los emojis (Tailwind). */
     emojiClassName?: string;
 }
 
-/**
- * Emojis de confeti/torta que entran desde afuera de la tarjeta hacia el
- * centro (pasan detrás del texto, ya que llevan z-index 0) y se desvanecen
- * ahí. Pensado para superponerse sobre la fila del cumpleañero de hoy.
- */
 export function BirthdayConfetti({ scale = 1, emojiClassName = "text-base" }: BirthdayConfettiProps) {
     return (
         <div className="pointer-events-none absolute inset-0 z-0 overflow-visible">

@@ -17,25 +17,20 @@ export const CATALOGOS_META: CatalogoMeta[] = [
   { key: "ciclo", label: "Ciclos", description: "Ciclos académicos para practicantes", group: "Prácticas" },
 ];
 
-// ✅✅ Helper centralizado: extrae el body útil sin importar el formato de Axios
 const extraer = <T = any>(raw: any): T => {
   if (raw == null) return [] as T;
-  // Caso 1: Respuesta completa de Axios { data: ..., status, headers }
   if (raw && typeof raw === "object" && "data" in raw && "status" in raw) {
     return raw.data as T;
   }
-  // Caso 2: Body envuelto { data: [...] }
   if (raw && typeof raw === "object" && "data" in raw && !Array.isArray(raw.data)) {
     return raw.data as T;
   }
-  // Caso 3: Ya es el body directo
   return raw as T;
 };
 
 export const formulariosService = {
   getCatalogosMeta: () => CATALOGOS_META,
 
-  // ✅✅ GET de catálogo: devuelve SIEMPRE un array
   getCatalogo: async (endpoint: string): Promise<any[]> => {
     try {
       const raw = await api.get(endpoint);
@@ -47,7 +42,6 @@ export const formulariosService = {
     }
   },
 
-  // ✅✅ POST: devuelve el item creado normalizado
   createCatalogoItem: async (
     endpoint: string,
     data: { name: string; parentId?: number },
@@ -58,7 +52,6 @@ export const formulariosService = {
     return extraer<OptionItem>(raw);
   },
 
-  // ✅✅ PUT: devuelve el item actualizado normalizado
   updateCatalogoItem: async (
     endpoint: string,
     id: string,

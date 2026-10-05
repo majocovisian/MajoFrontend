@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { LAYOUT_NAV_SECTIONS } from "../constants/layout.constants";
 import type { LayoutNavSection, LayoutRole } from "../types/layout.types";
 
-// ✅ REGLA: Comisiones = Admin / Supervisor / Empleado con cargo Asesor
 export function puedeVerComisiones(
   role: LayoutRole | string,
   cargo?: string | null,

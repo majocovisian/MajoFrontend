@@ -1,4 +1,3 @@
-// src/features/perfil/types/perfil.types.ts
 export interface Hijo {
   id: string;
   nombres: string;
@@ -6,7 +5,6 @@ export interface Hijo {
   fecha_nacimiento: string;
 }
 
-// ✅✅ Bloque G: practicante con instituto/ciclo
 export interface Practicante {
   institucion: string | null;
   instituto?: string | null;

@@ -64,8 +64,8 @@ export type JustificacionesPorEstado = Record<
 export interface CrearJustificacionPayload {
   id_empleado: string;
   tipo_justificacion: string;
-  fecha_inicio: string; // YYYY-MM-DD
-  fecha_fin: string; // YYYY-MM-DD
+  fecha_inicio: string;
+  fecha_fin: string;
   motivo: string;
   archivo: File | null;
 }

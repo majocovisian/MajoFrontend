@@ -1,11 +1,10 @@
-// src/features/practicante/hooks/usePracticante.ts
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { practicanteService } from "../services/practicanteService";
 import type { EstadoPracticante } from "../services/practicanteService";
 
-const CUOTA_SEMANA_MIN = 2400; // 40h
+const CUOTA_SEMANA_MIN = 2400;
 
 export function usePracticante(activo: boolean) {
   const [estado, setEstado] = useState<EstadoPracticante | null>(null);
@@ -93,7 +92,7 @@ export function usePracticante(activo: boolean) {
     pausaInicio: estado?.pausaInicio ?? null,
     banoUsadoSeg: estado?.banoUsadoSeg ?? 0,
     entrada: () => run(practicanteService.entrada, "entrada"),
-    reanudar: () => run(practicanteService.reanudar, "reanudar"), // ✅ Usa el nuevo endpoint
+    reanudar: () => run(practicanteService.reanudar, "reanudar"),
     pausa: (tipo?: "break" | "almuerzo" | "bano") =>
       run(() => practicanteService.pausa(tipo), "pausa"),
     pararHoras: () => run(practicanteService.pararHoras, "parar"),

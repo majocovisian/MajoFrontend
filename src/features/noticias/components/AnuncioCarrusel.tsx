@@ -139,7 +139,6 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                 </div>
             </div>
 
-            {/* ✅ FLECHAS SIEMPRE VISIBLES */}
             {anunciosOrdenados.length > 1 && (
                 <>
                     <button
@@ -163,7 +162,6 @@ export function AnuncioCarrusel({ anuncios, isLoading, onViewDetails }: Props) {
                         <ChevronRight size={24} />
                     </button>
 
-                    {/* Indicadores */}
                     <div className="absolute bottom-4 right-8 flex gap-2 z-20">
                         {anunciosOrdenados.map((_, index) => (
                             <button

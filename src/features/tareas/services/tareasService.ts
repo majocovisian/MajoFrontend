@@ -1,12 +1,10 @@
 import type { LayoutRole } from "@/features/layout/types/layout.types";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
 import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
-import { API_BASE_URL, BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos las URLs centralizadas
-
-// ✅ ELIMINADAS las definiciones manuales hardcodeadas de API_URL y BASE_BACKEND
+import { API_BASE_URL, BACKEND_URL } from "@/lib/config";
 
 export const urlArchivo = (ruta?: string) =>
-  ruta ? `${BACKEND_URL}${ruta}` : undefined; // ✅ Usamos BACKEND_URL importado
+  ruta ? `${BACKEND_URL}${ruta}` : undefined;
 
 function getAuthToken(): string {
   if (typeof window === "undefined") return "";
@@ -28,7 +26,6 @@ async function fetchAPI<T>(
   const esFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
 
-  // ✅ Usamos API_BASE_URL importado
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",

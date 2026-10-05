@@ -1,5 +1,5 @@
 import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
-import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { API_BASE_URL } from "@/lib/config";
 
 function getAuthHeaders(): HeadersInit {
   if (typeof window === "undefined") {
@@ -33,9 +33,7 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export const noticiasService = {
-  // Obtiene los anuncios/noticias guardados en la BD
   getNoticias: async (): Promise<Noticia[]> => {
-    // ✅ Usamos API_BASE_URL importado
     const res = await fetch(`${API_BASE_URL}/noticias`, {
       headers: getAuthHeaders(),
     });
@@ -61,7 +59,6 @@ export const noticiasService = {
     return res.json();
   },
 
-  // Guarda o edita un anuncio
   saveNoticia: async (noticia: Partial<Noticia>): Promise<Noticia> => {
     const isEdit = Boolean(noticia.id);
     const url = isEdit ? `${API_BASE_URL}/noticias/${noticia.id}` : `${API_BASE_URL}/noticias`;
@@ -101,7 +98,6 @@ export const noticiasService = {
     return res.json();
   },
 
-  // Elimina un anuncio por ID
   deleteNoticia: async (id: number | string): Promise<void> => {
     const res = await fetch(`${API_BASE_URL}/noticias/${id}`, {
       method: "DELETE",

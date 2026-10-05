@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { getSocketHorarios } from "@/lib/socket";
-import { API_BASE_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { API_BASE_URL } from "@/lib/config";
 
 export interface HorarioDia {
   id?: string;
@@ -22,7 +22,6 @@ export interface Horario {
   horario_dias: HorarioDia[];
 }
 
-// ✅ Usamos API_BASE_URL importado en lugar del hardcodeo
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -52,7 +51,6 @@ export function useHorarios() {
       }
     })();
 
-    // tiempo real: merge sin refetch → sin parpadeo
     const s = getSocketHorarios();
     const onCambio = ({ tipo, horario }: any) => {
       setHorarios((prev) => {

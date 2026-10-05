@@ -44,7 +44,6 @@ const deduplicarJustificaciones = (lista: Justificacion[]): Justificacion[] =>
 
 const PERU_TZ = "America/Lima";
 
-/** YYYY-MM (hora de Perú) de una fecha ISO real. */
 const mesPeru = (iso: string): string => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -236,9 +235,6 @@ export function JustificacionesContainer() {
     }
   };
 
-  // Las aprobadas/desaprobadas solo se ven del mes en que se resolvieron: al terminar
-  // el mes dejan de mostrarse (no se borran) y solo se puede consultar el mes anterior.
-  // Las pendientes siempre se muestran.
   const mesActual = React.useMemo(() => mesPeru(new Date().toISOString()), []);
   const mesAnterior = React.useMemo(() => restarMes(mesActual), [mesActual]);
   const [verMesAnterior, setVerMesAnterior] = React.useState(false);

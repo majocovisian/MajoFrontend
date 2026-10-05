@@ -53,7 +53,6 @@ export function NoticiaContainer() {
   const userRole = useClientRole();
   const isAdmin = userRole === "admin";
 
-  // Estados de modales
   const [showCreateModal, setShowCreateModal] = React.useState(false);
   const [showGestionModal, setShowGestionModal] = React.useState(false);
   const [showGestionChistesModal, setShowGestionChistesModal] = React.useState(false);
@@ -120,7 +119,6 @@ export function NoticiaContainer() {
 
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
-      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -176,7 +174,6 @@ export function NoticiaContainer() {
         </div>
       </header>
 
-      {/* SECCIÓN PRINCIPAL */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
         <AnuncioCarrusel
           anuncios={noticias}
@@ -190,7 +187,6 @@ export function NoticiaContainer() {
         />
       </div>
 
-      {/* SECCIÓN INFERIOR */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
         <SeccionChistes
           jokes={jokes}
@@ -211,7 +207,6 @@ export function NoticiaContainer() {
         />
       </div>
 
-      {/* MODALES */}
       {showCreateModal && (
         <ModalCrearAnuncio
           open={showCreateModal}
@@ -253,7 +248,6 @@ export function NoticiaContainer() {
         onDelete={onRequestDeleteJoke}
       />
 
-      {/* Modal Eliminar Chiste */}
       <EliminarChisteModal
         isOpen={Boolean(chisteToDelete)}
         onClose={() => setChisteToDelete(null)}
@@ -266,7 +260,6 @@ export function NoticiaContainer() {
         }}
       />
 
-      {/* Modal Chistes Pendientes */}
       <ChistesPendientesModal
         open={showPendientesModal}
         onClose={() => setShowPendientesModal(false)}
@@ -283,7 +276,6 @@ export function NoticiaContainer() {
         onReject={rejectJoke}
       />
 
-      {/* Modal Detalle de Anuncio */}
       {selectedAnuncio && !showFullImage && (
         <div
           onClick={() => {
@@ -354,7 +346,6 @@ export function NoticiaContainer() {
         </div>
       )}
 
-      {/* Modal Imagen Completa */}
       {showFullImage && selectedAnuncio?.imageUrl && (
         <div
           onClick={() => setShowFullImage(false)}
@@ -413,9 +404,6 @@ export function NoticiaContainer() {
                 .map((item: any) => {
                   const esHoy = item.diffDays === 0;
 
-                  // ✅ Fila especial para cumpleaños de HOY: texto siempre blanco
-                  // sobre un degradado sólido (no depende de dark:/light:), así
-                  // el contraste queda garantizado en ambos modos sin excepciones.
                   if (esHoy) {
                     return (
                       <div

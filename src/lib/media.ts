@@ -24,7 +24,6 @@ export function getInitials(nombre?: string | null): string {
   return (primera + segunda).toUpperCase() || primera.toUpperCase();
 }
 
-/** Primera letra del nombre + primera letra del apellido (campos separados). */
 export function getInitialsFromNombreApellido(
   nombres?: string | null,
   apellidos?: string | null,

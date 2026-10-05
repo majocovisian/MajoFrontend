@@ -28,8 +28,6 @@ export function useNoticias() {
     cargarDatos();
   }, []);
 
-  // Tiempo real: cuando otro usuario crea/edita/elimina anuncios o chistes,
-  // se recarga en silencio (sin skeleton) para no cerrar modales abiertas.
   const recargarSilencioso = useCallback(() => {
     void cargarDatos(true);
   }, []);

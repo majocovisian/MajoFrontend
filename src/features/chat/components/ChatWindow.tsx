@@ -5,7 +5,7 @@ import { Send, ChevronDown, Pin, X, Settings, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { BACKEND_URL } from "@/lib/config";
 import type { Mensaje, Conversacion, Adjunto } from "../types/chat.types";
 import { MessageBubble } from "./MessageBubble";
 import { ChatInput } from "./ChatInput";
@@ -13,14 +13,10 @@ import { DateSeparator } from "./DateSeparator";
 import { AttachmentPreview, AdjuntoPendiente } from "./AttachmentPreview";
 import { fechaPeruKey } from "../utils/fecha";
 
-// ✅ Reemplazo seguro (sin el dominio hardcodeado)
 const API_URL = BACKEND_URL;
 
-const MAX_ARCHIVO_BYTES = 100 * 1024 * 1024; // 100 MB
+const MAX_ARCHIVO_BYTES = 100 * 1024 * 1024;
 
-/** "Hace 5 minutos" / "Hace 2 horas" / "Hace 3 días" / "Hace 2 meses"...
- * date-fns ya resuelve la unidad y el plural correctos en español - no hay
- * que reinventar los umbrales a mano. */
 function formatearUltimaVez(fechaIso: string | null | undefined): string {
   if (!fechaIso) return "desconectado";
   try {
@@ -114,19 +110,29 @@ export function ChatWindow({
     texto: string;
   }>({ mostrar: false, adjuntos: [], indice: 0, texto: "" });
   const [subiendo, setSubiendo] = useState(false);
+  const [mostrarIrAbajo, setMostrarIrAbajo] = useState(false);
 
   const mensajesEndRef = useRef<HTMLDivElement>(null);
   const contenedorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Se marca cuando cambia la conversación activa (o se abre una por
-  // primera vez), para saltar al final una vez lleguen sus mensajes.
   const cambioConversacionRef = useRef(true);
   const ultimoMensajeIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     cambioConversacionRef.current = true;
+    setMostrarIrAbajo(false);
   }, [conversacion?.id]);
+
+  const handleScrollMensajes = useCallback(() => {
+    const el = contenedorRef.current;
+    if (!el) return;
+    const distanciaAlFinal = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setMostrarIrAbajo(distanciaAlFinal > 240);
+  }, []);
+
+  const irAlMensajeReciente = useCallback(() => {
+    mensajesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
     if (mensajes.length === 0) return;
@@ -134,19 +140,13 @@ export function ChatWindow({
     const esMensajeNuevoAlFinal = ultimoMensaje.id !== ultimoMensajeIdRef.current;
 
     if (cambioConversacionRef.current) {
-      // Apertura de conversación / carga inicial: ir al final sin animar.
       mensajesEndRef.current?.scrollIntoView({ behavior: "auto" });
       cambioConversacionRef.current = false;
     } else if (esMensajeNuevoAlFinal) {
-      // "cargarMasMensajes" antepone mensajes viejos y no cambia el último,
-      // así que solo entra aquí cuando el mensaje del final es realmente
-      // nuevo (enviado o recibido en tiempo real).
       const esPropio = Number(ultimoMensaje.id_remitente) === userId;
       if (esPropio) {
         mensajesEndRef.current?.scrollIntoView({ behavior: "smooth" });
       }
-      // Si es de otro usuario, no forzamos el scroll: se queda donde el
-      // usuario estaba leyendo.
     }
 
     ultimoMensajeIdRef.current = ultimoMensaje.id;
@@ -242,7 +242,6 @@ export function ChatWindow({
         if (item.kind === "file" && item.type.startsWith("image/")) {
           const file = item.getAsFile();
           if (file) {
-            // Las capturas pegadas llegan como "image.png": nombre único.
             const ext = file.type.split("/")[1] || "png";
             imagenes.push(
               new File([file], `captura_${Date.now()}_${imagenes.length}.${ext}`, {
@@ -343,8 +342,6 @@ export function ChatWindow({
   const nombreConv = conv.nombre ?? "Conversación";
   const estaBloqueado = esConversacionConAdmin && !tienePermisoAdmin;
 
-  // El estado (en línea / última vez) solo existe para chats directos - un
-  // grupo no "está en línea" como entidad.
   const otroParticipanteId =
     conv.tipo === "directo"
       ? conv.participantes?.find((id) => id !== userId)
@@ -388,7 +385,6 @@ export function ChatWindow({
       onPaste={handlePaste}
       className="flex-1 flex flex-col h-full bg-slate-50 dark:bg-[#0f172a] text-base font-sans overflow-hidden"
     >
-      {/* Cabecera del Chat */}
       <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#1e293b] border-b border-gray-200 dark:border-[#334155] shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
           {conv.url_foto ? (
@@ -453,7 +449,6 @@ export function ChatWindow({
         </div>
       </div>
 
-      {/* Mensaje Fijado */}
       {!previewState.mostrar && mensajeFijado && (
         <div
           onClick={() => scrollToMensaje(mensajeFijado.id)}
@@ -467,7 +462,6 @@ export function ChatWindow({
         </div>
       )}
 
-      {/* Área de Mensajes o Preview */}
       {previewState.mostrar ? (
         <div className="flex-1 min-h-0">
           <AttachmentPreview
@@ -496,10 +490,11 @@ export function ChatWindow({
           />
         </div>
       ) : (
-        // ✅ RELATIVE PARA ANCLAR EL DROPZONE DEL INPUT
+        <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={contenedorRef}
-          className="custom-scrollbar relative flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
+          onScroll={handleScrollMensajes}
+          className="custom-scrollbar relative min-h-0 flex-1 overflow-y-auto px-[6%] py-4 bg-slate-50 dark:bg-[#0f172a]"
         >
           {cargandoMensajes && (
             <div className="text-center text-gray-500 dark:text-gray-400 text-sm py-4 font-medium">
@@ -546,9 +541,20 @@ export function ChatWindow({
           )}
           <div ref={mensajesEndRef} />
         </div>
+        {mostrarIrAbajo && (
+          <button
+            type="button"
+            onClick={irAlMensajeReciente}
+            title="Ir al mensaje más reciente"
+            aria-label="Ir al mensaje más reciente"
+            className="absolute bottom-4 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-[#004a99] shadow-lg transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-[#5C9DFF] dark:hover:bg-slate-700"
+          >
+            <ChevronDown size={20} />
+          </button>
+        )}
+        </div>
       )}
 
-      {/* Input Area con Dropzone Integrado */}
       {!previewState.mostrar && (
         <ChatInput
           conversacionId={conv.id}
@@ -566,7 +572,6 @@ export function ChatWindow({
           onAgregarAdjuntos={handleAgregarAdjuntos}
           onEnviarAdjuntosPendientes={handlePreviewEnviar}
           fileInputRef={fileInputRef}
-          // ✅ CONEXIÓN CRÍTICA PARA EL DROPZONE
           onDropFiles={procesarArchivos}
         />
       )}
@@ -585,7 +590,6 @@ export function ChatWindow({
         }}
       />
 
-      {/* Modal Imagen */}
       {imagenPreview && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/80"
@@ -606,7 +610,6 @@ export function ChatWindow({
         </div>
       )}
 
-      {/* Modal Archivo */}
       {archivoPreview && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-black/80"

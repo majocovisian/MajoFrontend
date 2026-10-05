@@ -58,13 +58,11 @@ export const banosService = {
     return extraerBody(res);
   },
 
-  /** Empleado libera SU PROPIO baño (usa el JWT para identificarlo). */
   liberar: async () => {
     const res = await api.post(`/banos/liberar`);
     return extraerBody(res);
   },
 
-  /** Admin/Supervisor libera el baño de OTRO empleado por id. */
   liberarPorAdmin: async (idBano: string, idEmpleado: string) => {
     const res = await api.post(`/banos/${idBano}/liberar`, {
       userId: idEmpleado,
@@ -77,7 +75,6 @@ export const banosService = {
     return extraerBody(res);
   },
 
-  /** Historial de uso de baños del día de HOY (solo hoy). Admin/Supervisor. */
   historialHoy: async (): Promise<HistorialBanoItem[]> => {
     const res = await api.get(`/banos/historial-hoy`);
     return extraerBody<HistorialBanoItem[]>(res);

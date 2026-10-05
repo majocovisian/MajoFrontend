@@ -71,10 +71,7 @@ export function ChatContainer() {
 
   const esConversacionConAdmin =
     !esAdminGlobal && !!chat.conversacionActiva?.tiene_admin_en_chat;
-  // Puede GESTIONAR este grupo (creador o admin promovido) - no "es
-  // participante", eso lo calcula el backend en cada conversación.
   const esAdminDeGrupoActivo = !!chat.conversacionActiva?.es_admin_grupo;
-  // Solo quien CREÓ el grupo: único que otorga/quita admin y borra el grupo.
   const esCreadorDeGrupoActivo = !!chat.conversacionActiva?.es_creador_grupo;
 
   const handleEliminarConfirmar = useCallback(
@@ -165,9 +162,6 @@ export function ChatContainer() {
         await chat.agregarMiembrosGrupo(chat.conversacionActiva.id, nuevosIds);
       } catch (error: any) {
         console.error("Error agregando miembros:", error);
-        // ✅ Antes esto fallaba en silencio (solo console.error) - si el
-        // backend rechazaba el pedido (ej. 403 por permisos) no pasaba nada
-        // visible en pantalla y parecía que "no se guardaba".
         alert(
           error?.response?.data?.message ||
             error?.message ||

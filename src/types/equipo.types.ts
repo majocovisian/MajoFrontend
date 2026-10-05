@@ -37,7 +37,7 @@ export interface MiembroEquipoDetalle {
   puesto: string;
   campania?: string;
   tipoEmpleado?: string;
-  estado: "Activo" | "Ausente" | "Capacitación";
+  estado: "Activo" | "Inactivo" | "Ausente" | "Capacitación";
   productividad: number;
   fechaRegistro: string;
   avatar?: string;

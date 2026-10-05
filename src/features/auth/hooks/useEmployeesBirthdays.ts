@@ -35,8 +35,7 @@ export function useEmployeesBirthdays() {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Mes y año actual
-        const currentMonth = today.getMonth(); // 0-11
+        const currentMonth = today.getMonth();
         const currentYear = today.getFullYear();
 
         const processedItems: (EmpleadoCumpleanos & { targetMonth: number })[] = [];
@@ -48,10 +47,9 @@ export function useEmployeesBirthdays() {
           const dateParts = rawDate.split("T")[0].split("-");
           if (dateParts.length < 3) return;
 
-          const birthMonth = parseInt(dateParts[1], 10) - 1; // 0-11
+          const birthMonth = parseInt(dateParts[1], 10) - 1;
           const birthDay = parseInt(dateParts[2], 10);
 
-          // Calcular la fecha del próximo cumpleaños
           let nextBirthday = new Date(currentYear, birthMonth, birthDay);
           if (nextBirthday < today) {
             nextBirthday.setFullYear(currentYear + 1);
@@ -67,7 +65,6 @@ export function useEmployeesBirthdays() {
           let photoUrl: string | null = null;
           const rawPhoto = item.photo || item.foto;
           if (rawPhoto) {
-            // ✅ Usamos BACKEND_URL para la URL de la imagen (sin /api)
             photoUrl = rawPhoto.startsWith("http") ? rawPhoto : `${BACKEND_URL}${rawPhoto}`;
           }
 
@@ -84,16 +81,13 @@ export function useEmployeesBirthdays() {
           });
         });
 
-        // 1. Filtrar los del mes actual
         let filtered = processedItems.filter((item) => item.targetMonth === currentMonth);
 
-        // 2. Si ya no hay cumpleaños este mes o se terminó, tomar el mes siguiente dinámicamente
         if (filtered.length === 0) {
           const nextMonth = (currentMonth + 1) % 12;
           filtered = processedItems.filter((item) => item.targetMonth === nextMonth);
         }
 
-        // 3. Ordenar del más cercano al más lejano
         filtered.sort((a, b) => a.diffDays - b.diffDays);
 
         setBirthdaysList(filtered);

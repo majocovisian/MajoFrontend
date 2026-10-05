@@ -22,14 +22,11 @@ interface ActualizarVentaPayload {
   estado?: EstadoVentaBackend;
 }
 
-// ✅ Tolerante: funciona con response completa de Axios o ya desempaquetada
 const unwrap = (res: any) =>
   res && typeof res === "object" && "status" in res && "data" in res
     ? res.data
     : res;
 
-// ✅✅ Cache de campañas (5 min): la modal y las vistas NO repiten el GET
-// cada vez que se abren → menos requests al VPS
 let campanasCache: { data: Campana[]; exp: number } | null = null;
 
 export const comisionService = {
@@ -78,7 +75,6 @@ export const comisionService = {
     return api.put(`/comisiones/${idVenta}`, data);
   },
 
-  // ✅✅ Con cache: 1 request cada 5 min, no 1 por cada apertura de modal/vista
   getCampanas: async (): Promise<Campana[]> => {
     const now = Date.now();
     if (campanasCache && campanasCache.exp > now) return campanasCache.data;

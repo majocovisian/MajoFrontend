@@ -1,5 +1,6 @@
 import axios from "axios";
-import { API_BASE_URL } from "@/lib/config"; // ✅ Importamos la URL centralizada
+import { API_BASE_URL } from "@/lib/config";
+import { endSession } from "@/lib/auth-session";
 
 const api = axios.create({
   baseURL: API_BASE_URL, // ✅ Sin hardcodeo
@@ -33,8 +34,7 @@ api.interceptors.response.use(
         !window.location.pathname.startsWith("/login") &&
         !window.location.pathname.startsWith("/register")
       ) {
-        localStorage.removeItem("token");
-        window.location.href = "/login";
+        endSession("expirada");
       }
     }
     return Promise.reject(error);

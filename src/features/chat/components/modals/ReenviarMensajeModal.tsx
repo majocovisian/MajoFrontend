@@ -13,8 +13,6 @@ interface ReenviarMensajeModalProps {
   onCerrar: () => void;
 }
 
-// Reenvía copiando texto + adjuntos del mensaje original a una o varias
-// conversaciones elegidas (selección múltiple, estilo NewGroupModal).
 export function ReenviarMensajeModal({
   abierto,
   mensaje,
@@ -65,11 +63,10 @@ export function ReenviarMensajeModal({
   const previewTexto = mensaje.texto?.trim()
     ? mensaje.texto
     : mensaje.adjuntos?.length
-      ? `📎 ${
-          mensaje.adjuntos.length > 1
-            ? `${mensaje.adjuntos.length} archivos`
-            : mensaje.adjuntos[0].nombre
-        }`
+      ? `📎 ${mensaje.adjuntos.length > 1
+        ? `${mensaje.adjuntos.length} archivos`
+        : mensaje.adjuntos[0].nombre
+      }`
       : "Mensaje";
 
   return (
@@ -81,7 +78,6 @@ export function ReenviarMensajeModal({
         className="bg-white dark:bg-[#0f172a] rounded-xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl border border-gray-200 dark:border-[#1e293b] animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -99,7 +95,6 @@ export function ReenviarMensajeModal({
           </button>
         </div>
 
-        {/* Vista previa del mensaje */}
         <div className="px-5 py-3 border-b border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#1e293b]/40">
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
             Mensaje a reenviar
@@ -109,7 +104,6 @@ export function ReenviarMensajeModal({
           </p>
         </div>
 
-        {/* Buscador */}
         <div className="p-4 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -128,7 +122,6 @@ export function ReenviarMensajeModal({
           )}
         </div>
 
-        {/* Lista de conversaciones (selección múltiple) */}
         <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
           {filtradas.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400 text-sm gap-2">
@@ -151,11 +144,10 @@ export function ReenviarMensajeModal({
                   <button
                     key={c.id}
                     onClick={() => toggleSeleccion(c.id)}
-                    className={`flex items-center gap-3 w-full p-3 rounded-lg transition-all group ${
-                      isSelected
+                    className={`flex items-center gap-3 w-full p-3 rounded-lg transition-all group ${isSelected
                         ? "bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/30"
                         : "hover:bg-gray-50 dark:hover:bg-[#1e293b]/50 border border-transparent"
-                    }`}
+                      }`}
                   >
                     <div className="relative shrink-0">
                       {fotoUrl && (
@@ -172,9 +164,8 @@ export function ReenviarMensajeModal({
                         />
                       )}
                       <div
-                        className={`w-10 h-10 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white text-sm font-bold ${
-                          fotoUrl ? "hidden" : ""
-                        }`}
+                        className={`w-10 h-10 rounded-full bg-[#004a99] dark:bg-blue-700 flex items-center justify-center text-white text-sm font-bold ${fotoUrl ? "hidden" : ""
+                          }`}
                       >
                         {nombre.charAt(0).toUpperCase()}
                       </div>
@@ -190,11 +181,10 @@ export function ReenviarMensajeModal({
                     </div>
 
                     <div
-                      className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-colors ${
-                        isSelected
+                      className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-colors ${isSelected
                           ? "bg-[#004a99] dark:bg-blue-600 border-[#004a99] dark:border-blue-600"
                           : "border-gray-300 dark:border-[#334155]"
-                      }`}
+                        }`}
                     >
                       {isSelected && (
                         <Check className="w-3.5 h-3.5 text-white" />
@@ -207,7 +197,6 @@ export function ReenviarMensajeModal({
           )}
         </div>
 
-        {/* Botón de acción */}
         <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl">
           <button
             disabled={seleccionados.size === 0}

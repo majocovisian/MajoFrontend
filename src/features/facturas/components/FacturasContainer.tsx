@@ -33,7 +33,7 @@ export function FacturasContainer() {
   } = useFacturas();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [selectedId, setSelectedId] = React.useState<number | null>(null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const { formattedTime, formattedDate } = useClock();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,8 +45,8 @@ export function FacturasContainer() {
     }
   };
 
-  const iniciarSubida = (id: number) => {
-    setSelectedId(id);
+  const iniciarSubida = (clave: string) => {
+    setSelectedId(clave);
     fileInputRef.current?.click();
   };
 

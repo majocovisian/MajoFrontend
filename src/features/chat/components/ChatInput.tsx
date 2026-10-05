@@ -69,9 +69,6 @@ export function ChatInput({
   const containerRef = useRef<HTMLDivElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiBotonRef = useRef<HTMLButtonElement>(null);
-
-  // ✅ Toda la lógica de grabación (getUserMedia, cadena de audio,
-  // MediaRecorder, cleanup) vive ahora en este hook separado.
   const {
     grabando,
     duracionSegundos,
@@ -79,10 +76,6 @@ export function ChatInput({
     detenerGrabacion,
     cancelarGrabacion,
   } = useAudioRecorder((audio) => {
-    // El tipo real depende del navegador (webm en Chrome, mp4/AAC en
-    // Safari) - usamos ".m4a" para el caso mp4 en vez de ".mp4": el backend
-    // bloquea ".mp4" a propósito (whitelist anti-video en chat.controller),
-    // y ".m4a" es la extensión estándar para audio AAC en contenedor MP4.
     const extension = audio.tipo.includes("mp4") ? "m4a" : "webm";
     const nuevoAdjunto: AdjuntoPendiente = {
       nombre: `audio_${Date.now()}.${extension}`,
@@ -102,7 +95,6 @@ export function ChatInput({
     return `${mm}:${ss}`;
   };
 
-  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
@@ -119,7 +111,6 @@ export function ChatInput({
     }
   }, [editandoMensajeId, respondiendoA]);
 
-  // ✅ DRAG & DROP GLOBAL: Detecta arrastre en toda la ventana
   useEffect(() => {
     const handleDragOver = (e: DragEvent) => {
       e.preventDefault();
@@ -159,8 +150,6 @@ export function ChatInput({
     };
   }, [estaBloqueado, onDropFiles]);
 
-  // Cierra el selector de emoji al hacer clic afuera (del picker y del
-  // botón que lo abre/cierra, para no cerrarlo y reabrirlo en el mismo clic).
   useEffect(() => {
     if (!mostrarEmojis) return;
     const handler = (e: MouseEvent) => {
@@ -218,7 +207,6 @@ export function ChatInput({
       ref={containerRef}
       className="relative flex flex-col bg-white dark:bg-[#1e293b] border-t border-gray-200 dark:border-[#334155]"
     >
-      {/* ✅ DROPZONE ÁREA DE MENSAJES - Tapa solo la zona roja */}
       {esArrastrando && !estaBloqueado && (
         <div className="absolute inset-x-0 bottom-full z-50 flex flex-col items-center justify-center h-[calc(100vh-200px)] min-h-[400px] bg-[#004a99]/95 backdrop-blur-md border-[6px] border-dashed border-white/40 rounded-b-none transition-all duration-200 animate-in fade-in zoom-in-95 pointer-events-none">
           <UploadCloud className="w-24 h-24 text-white mb-6 opacity-90 animate-bounce" />
@@ -231,7 +219,6 @@ export function ChatInput({
         </div>
       )}
 
-      {/* BARRA DE EDICIÓN / RESPUESTA */}
       {editandoMensajeId && (
         <div className="flex items-center gap-2 px-4 py-2 border-l-4 border-[#004a99] bg-blue-50 dark:bg-[#0f172a]/50">
           <Pencil className="w-4 h-4 text-[#004a99] dark:text-blue-400 shrink-0" />
@@ -275,7 +262,6 @@ export function ChatInput({
         </div>
       )}
 
-      {/* BARRA DE GRABACIÓN */}
       {grabando && (
         <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-[#334155] bg-red-50 dark:bg-red-900/10">
           <span className="w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]" />
@@ -297,7 +283,6 @@ export function ChatInput({
         </div>
       )}
 
-      {/* INPUT AREA PRINCIPAL */}
       <div className="flex items-end gap-2 px-3 py-3">
         <div className="relative mb-1">
           <button

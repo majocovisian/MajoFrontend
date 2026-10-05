@@ -1,4 +1,3 @@
-// src/features/asistencia/services/asistenciaService.ts
 import { api } from "@/lib/axios";
 import type {
   HorarioRegistro,
@@ -21,13 +20,12 @@ export interface EstadoDiaResponse {
 
 export interface DiaCalendarioMensual {
   fecha: string;
-  diaSemana: number; // 1 (lunes) - 7 (domingo)
+  diaSemana: number;
   estado: string;
   color: string;
   motivo?: string;
   entrada: string | null;
   salida: string | null;
-  /** Solo en la libreta de empleados (datos de Estadísticas) */
   laborable?: boolean;
   futuro?: boolean;
   tardanza?: boolean;
@@ -50,7 +48,6 @@ export interface CalendarioMensualResponse {
   metricas: MetricasCalendarioMensual;
 }
 
-// ✅ SIN obtenerEstadisticasMensuales: eso vive en estadisticasService
 export const asistenciaService = {
   obtenerEstadoDelDia: async (
     idEmpleado: string,

@@ -14,14 +14,12 @@ interface Props {
 
 const PERU_TZ = "America/Lima";
 
-/** YYYY-MM-DD en hora de Perú de una fecha ISO. */
 const diaPeru = (iso: string): string => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", { timeZone: PERU_TZ }).format(d);
 };
 
-/** YYYY-MM-DD del lunes de la semana actual en hora de Perú. */
 const inicioSemanaPeru = (): string => {
   const hoy = diaPeru(new Date().toISOString());
   const [y, m, d] = hoy.split("-").map(Number);
@@ -39,8 +37,7 @@ export function RegistrationRequestsPanel({
   onRemove,
 }: Props) {
   const pending = requests.filter((request) => request.estado === "Pendiente");
-  // El historial solo muestra lo resuelto en la semana actual (lunes-domingo, hora de
-  // Perú). Lo anterior se oculta, no se borra de la base de datos.
+
   const inicioSemana = inicioSemanaPeru();
   const reviewed = requests.filter((request) => {
     if (request.estado === "Pendiente") return false;

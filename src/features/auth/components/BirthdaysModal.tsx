@@ -17,7 +17,6 @@ export function BirthdaysModal({ isOpen, onClose }: BirthdaysModalProps) {
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
       <div className="bg-white dark:bg-[#151c2c] rounded-[32px] w-full max-w-lg max-h-[80vh] overflow-hidden flex flex-col text-left border border-slate-200 dark:border-[#243049] shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         
-        {/* Header */}
         <div className="bg-gradient-to-r from-pink-500 to-rose-500 p-5 text-white flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Cake size={22} />
@@ -34,7 +33,6 @@ export function BirthdaysModal({ isOpen, onClose }: BirthdaysModalProps) {
           </button>
         </div>
 
-        {/* Lista de Cumpleaños desde la BD */}
         <div className="p-5 overflow-y-auto bg-slate-50 dark:bg-[#0b0f19] space-y-3 flex-1">
           {isLoading ? (
             <p className="text-center py-8 text-xs font-bold text-slate-400">
@@ -55,7 +53,6 @@ export function BirthdaysModal({ isOpen, onClose }: BirthdaysModalProps) {
                     />
                   ) : (
                     <div className="h-9 w-9 rounded-full bg-pink-100 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 flex items-center justify-center font-black text-xs uppercase">
-                      {/* Solución aplicada en esta línea */}
                       {item.name?.substring(0, 2) || "??"}
                     </div>
                   )}

@@ -28,7 +28,6 @@ const MESES = [
   "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre",
 ];
 
-// ✅ Estilos por color lógico del backend (verde/amarillo/rojo/morado/azul_claro/celeste/naranja/gris)
 const COLOR_STYLES: Record<string, string> = {
   verde: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20",
   amarillo: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/20",
@@ -53,13 +52,9 @@ const ESTADO_LABEL: Record<string, string> = {
   none: "Futuro",
 };
 
-// diaSemana del backend: 1=lunes..7=domingo. El calendario va DOMINGO → SÁBADO.
 const DIAS_SEMANA_CORTO = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
 const CABECERA_DOM_SAB = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
-// Las horas guardadas en BD ya son hora de Perú (hora de pared) escrita con sufijo "Z".
-// Se leen tal cual del string ISO, sin convertir con la zona del navegador (si no, se
-// restarían 5 h). Igual que el calendario de Estadísticas.
 const fmtHora = (iso: string | null | undefined) => {
   if (!iso) return "--:--";
   const match = iso.match(/T(\d{2}):(\d{2})/);
@@ -70,7 +65,6 @@ const fmtHora = (iso: string | null | undefined) => {
   return `${String(h).padStart(2, "0")}:${match[2]} ${ampm}`;
 };
 
-// `fecha` es medianoche UTC que ya representa el día calendario de Perú.
 const fmtFecha = (iso: string) =>
   new Date(iso).toLocaleDateString("es-PE", {
     timeZone: "UTC",
@@ -81,9 +75,6 @@ const fmtFecha = (iso: string) =>
 
 const PERU_TZ = "America/Lima";
 
-// `fecha` llega como medianoche UTC que ya representa el día calendario de Perú
-// (ver `soloFecha`/`ahoraPeru` en el backend), por eso se compara por componentes UTC
-// contra el día de HOY calculado también en hora de Perú (nunca la hora local del navegador).
 const peruDateKey = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: PERU_TZ }).format(d);
 
@@ -129,9 +120,6 @@ export function EmpleadoLibretaModal({
   onPrevMonth,
   onNextMonth,
 }: EmpleadoLibretaModalProps) {
-  // ✅ Padding de celdas vacías al inicio/fin del grid según el día de semana del
-  // 1° y el último día del mes, para que cada fila de 7 sea siempre LUN→DOM real
-  // (dias[].diaSemana ya viene 1=lunes..7=domingo desde el backend).
   const celdas = React.useMemo(() => {
     const leadingBlanks = dias.length > 0 ? dias[0].diaSemana % 7 : 0;
     const arr: (DiaCalendarioMensual | null)[] = [
@@ -142,11 +130,6 @@ export function EmpleadoLibretaModal({
     return arr;
   }, [dias]);
 
-  // ✅ Paginación por semana calendario real (lunes a domingo): se parte el grid
-  // ya alineado en bloques de 7, así cada página son los mismos 7 días que se ven
-  // arriba en el calendario (antes se paginaba una lista filtrada de "actividad",
-  // lo que mezclaba días de semanas distintas cuando había fines de semana/feriados
-  // sin marca en medio).
   const semanas = React.useMemo(() => {
     const paginas: (DiaCalendarioMensual | null)[][] = [];
     for (let i = 0; i < celdas.length; i += 7) {
@@ -155,7 +138,6 @@ export function EmpleadoLibretaModal({
     return paginas;
   }, [celdas]);
 
-  // Registro de actividad: solo días laborables según el horario del empleado, ya vencidos. Semanas domingo → sábado.
   const semanasActividad = React.useMemo(
     () =>
       semanas
@@ -171,9 +153,6 @@ export function EmpleadoLibretaModal({
 
   const [paginaActual, setPaginaActual] = React.useState(0);
 
-  // Al cambiar de empleado o de mes se recalculan las semanas: si el mes mostrado
-  // es el actual, abrir en la semana que contiene HOY (hora de Perú); si no,
-  // mostrar la última semana con días reales del mes.
   React.useEffect(() => {
     const idxHoy = semanasActividad.findIndex((semana) =>
       semana.some((d) => esHoy(d.fecha)),

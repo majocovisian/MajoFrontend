@@ -47,9 +47,6 @@ function generarUsuarioRed(nombres: string, apellidos: string): string {
   return [n[0], a[0]].filter(Boolean).join(".").toUpperCase();
 }
 
-// Etiqueta "humana" que corresponde a cada tarjeta del paso 0. Se usa
-// únicamente para buscar el nombre real dentro del catálogo de roles
-// (formularios.roles) que viene de la API — nunca se manda directo al backend.
 const ETIQUETA_ROL: Record<EmpleadoFormType, string> = {
   normal: "Empleado",
   practicante: "Practicante",
@@ -86,7 +83,6 @@ export function SignupForm({
     updateChild,
   } = useEmpleadoForm(undefined, "normal");
 
-  // 🔒 Usuario de red auto-generado
   useEffect(() => {
     setField(
       "usuarioRed",
@@ -94,7 +90,6 @@ export function SignupForm({
     );
   }, [formValues.nombres, formValues.apellidos]);
 
-  // 🖼️ Libera la URL local de previsualización al reemplazarla o desmontar
   useEffect(() => {
     return () => {
       if (fotoPreview) URL.revokeObjectURL(fotoPreview);
@@ -117,7 +112,6 @@ export function SignupForm({
     clearFieldError(f as string);
   };
 
-  // ✅ Ahora acepta fechaNacimiento y urlDocumento (nuevos campos del hijo)
   const setH = (
     id: number,
     f:
@@ -142,8 +136,6 @@ export function SignupForm({
         {fieldErrors[f]}
       </p>
     ) : null;
-
-  // ═══════════ CATÁLOGOS DESDE LA API (nada de constants) ═══════════
 
   const cargos = useMemo(() => {
     if (!formularios?.["tipo-empleado"]?.length) return [];
@@ -213,7 +205,6 @@ export function SignupForm({
   const docIdentidadOpciones = useMemo(() => {
     const items = formularios?.["doc-identidad"]?.filter((d) => d.activo !== false);
     if (items?.length) return items.map((d) => d.name);
-    // Fallback mientras carga el catálogo
     return ["DNI", "Pasaporte", "Carnet de Extranjería"];
   }, [formularios]);
 
@@ -319,7 +310,6 @@ export function SignupForm({
           errors[`h-${h.id}-nombre`] = "Falta llenar nombres";
         if (!h.apellidos.trim())
           errors[`h-${h.id}-apellidos`] = "Falta llenar apellidos";
-        // ✅ Ahora valida fecha de nacimiento (ya no edad)
         if (!(h as any).fechaNacimiento)
           errors[`h-${h.id}-fechaNacimiento`] =
             "Falta llenar fecha de nacimiento";
@@ -331,7 +321,6 @@ export function SignupForm({
 
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
-      // 🩺 DEBUG: muestra los campos que están bloqueando
       setNotification("Campos con error: " + Object.keys(errors).join(", "));
       return false;
     }
@@ -359,9 +348,7 @@ export function SignupForm({
         setNotification("Este correo ya está registrado");
         return false;
       }
-    } catch {
-      /* sin backend no bloqueamos */
-    }
+    } catch {}
     return true;
   };
 
@@ -371,8 +358,6 @@ export function SignupForm({
     setCurrentStep((c) => Math.min(c + 1, pasos.length - 1));
   };
   const goBack = () => setCurrentStep((c) => Math.max(c - 1, 0));
-
-  // ✅ Inicialización del hijo con fechaNacimiento y urlDocumento (sin edad)
   const handleHijosToggle = (activo: boolean) => {
     setIsPadreMadre(activo);
     if (!activo)
@@ -389,7 +374,6 @@ export function SignupForm({
       ] as any);
   };
 
-  // ✅ Sube la foto/PDF del hijo y guarda la URL en su estado
   const handleHijoFile = async (id: number, file?: File) => {
     if (!file) return;
     const fd = new FormData();
@@ -526,7 +510,6 @@ export function SignupForm({
     if (currentStep === 1) {
       return (
         <div className="space-y-6">
-          {/* SECCIÓN 1: DATOS PERSONALES */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
             <div className="mb-3 flex items-center gap-3">
               <User className="h-5 w-5 text-[#004a99]" />
@@ -562,7 +545,6 @@ export function SignupForm({
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      // ✅ Previsualiza al instante, sin esperar la subida al backend
                       setFotoPreview(URL.createObjectURL(file));
                       const fd = new FormData();
                       fd.append("file", file);
@@ -714,7 +696,6 @@ export function SignupForm({
             </div>
           </div>
 
-          {/* SECCIÓN 2: REGISTRO EN LA EMPRESA */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
             <div className="mb-4 flex items-center gap-3">
               <Briefcase className="h-5 w-5 text-[#004a99]" />
@@ -800,7 +781,6 @@ export function SignupForm({
     if (stepKey === "Ubicación") {
       return (
         <div className="space-y-6">
-          {/* SECCIÓN 1: UBICACIÓN */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
             <div className="mb-4 flex items-center gap-3">
               <MapPin className="h-5 w-5 text-[#004a99]" />
@@ -836,7 +816,6 @@ export function SignupForm({
             </div>
           </div>
 
-          {/* SECCIÓN 2: BANCO */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-950">
             <div className="mb-4 flex items-center gap-3">
               <Briefcase className="h-5 w-5 text-[#004a99]" />
@@ -1074,7 +1053,6 @@ export function SignupForm({
                       />
                       <Err f={`h-${hijo.id}-apellidos`} />
                     </div>
-                    {/* ✅ FECHA DE NACIMIENTO (input calendario, reemplaza a EDAD) */}
                     <div>
                       <Label className={lbl}>Fecha de nacimiento</Label>
                       <Input
@@ -1127,7 +1105,6 @@ export function SignupForm({
                       />
                       <Err f={`h-${hijo.id}-dni`} />
                     </div>
-                    {/* ✅ FOTO / PDF DEL HIJO (imagen o PDF) */}
                     <div className="md:col-span-2">
                       <Label className={lbl}>
                         Foto / documento del hijo (imagen o PDF)

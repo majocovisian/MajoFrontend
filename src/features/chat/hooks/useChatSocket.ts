@@ -37,11 +37,8 @@ interface UseChatSocketProps {
     idEmpleado: number;
     permitido: boolean;
   }) => void;
-  /** Se dispara solo tras una RECONEXIÓN exitosa (no en la conexión inicial).
-   * Úsalo para volver a pedir el estado actual una sola vez (ej. GET /api/chat/...)
-   * y así no perder mensajes que llegaron mientras el socket estuvo caído. */
+
   onReconectado?: () => void;
-  /** Alguien te agregó a una conversación (grupo nuevo o existente). */
   onAgregadoAConversacion?: (data: { id_conversacion: number }) => void;
 }
 
@@ -101,26 +98,16 @@ export function useChatSocket({
   ]);
 
   useEffect(() => {
-    // ✅ El socket es un singleton compartido (ver services/chatSocket.ts):
-    // useChatPresence ya lo conecta apenas hay sesión, desde el layout. Acá
-    // solo lo reutilizamos y colgamos los listeners de la página de chat -
-    // nunca creamos una segunda conexión al namespace /chat.
     const socket = getChatSocket();
     if (!socket) {
       console.warn("[useChatSocket] No hay token disponible, no se conectará");
       return;
     }
 
-    // "reconnect" (nivel manager) solo dispara tras una RECONEXIÓN exitosa,
-    // nunca en la conexión inicial. Es el punto correcto para re-sincronizar
-    // los mensajes/estado que se hayan perdido mientras el socket estuvo
-    // caído - una sola llamada, no un polling recurrente.
     socket.io.on("reconnect", () => {
       console.log("[useChatSocket] reconectado - resincronizando estado");
       callbacksRef.current.onReconectado?.();
     });
-
-    // Listeners estándar
     socket.on("nuevo_mensaje", (data) =>
       callbacksRef.current.onNuevoMensaje(data),
     );
@@ -164,11 +151,6 @@ export function useChatSocket({
       socket.off("permiso_admin_actualizado");
       socket.off("agregado_a_conversacion");
       socket.io.off("reconnect");
-      // ✅ NO socket.disconnect(): la conexión es compartida con el resto
-      // de la sesión (useChatPresence, en el layout). Cortarla acá haría
-      // que el usuario apareciera desconectado apenas sale de /chat, y
-      // desconectaría a los demás módulos que reusen este mismo socket.
-      // Se desconecta solo en useAuth.logout() -> disconnectChatSocket().
     };
   }, []);
 
@@ -176,7 +158,6 @@ export function useChatSocket({
     getChatSocket()?.emit(event, data);
   }, []);
 
-  // Métodos SIN idEmpleado en el payload (el backend lo obtiene del JWT)
   return {
     enviarMensaje: useCallback(
       (dto: CrearMensajeDto) => emit("enviar_mensaje", dto),

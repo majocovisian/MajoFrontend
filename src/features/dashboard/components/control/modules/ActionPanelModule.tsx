@@ -140,32 +140,27 @@ export function ActionPanelModule({
     horarioHoy,
   } = logic;
 
-  // ✅✅ CLAVES POR EMPLEADO (decisiones no compartidas entre usuarios)
   const empId = String((logic as any).user?.id ?? (logic as any).user?.id_empleado ?? "0");
   const fechaKey = new Date(ahoraPeruMs()).toISOString().slice(0, 10);
   const keyExtras = `extras_${fechaKey}_${empId}`;
   const keyBano = `banoextras_${fechaKey}_${empId}`;
   const keyInicioExtras = `inicioextras_${fechaKey}_${empId}`;
 
-  // Estados de modales
   const [confirmSalida, setConfirmSalida] = useState(false);
   const [confirmBreak, setConfirmBreak] = useState(false);
   const [confirmAlmuerzo, setConfirmAlmuerzo] = useState(false);
 
-  // Decisión de extras del día (por empleado)
   const [decisionExtras, setDecisionExtras] = useState<"si" | "no" | null>(() => {
     if (typeof window === "undefined") return null;
     return (localStorage.getItem(keyExtras) as "si" | "no") ?? null;
   });
 
-  // Snapshot de baño al iniciar extras
   const [banoSegAlExtras, setBanoSegAlExtras] = useState<number | null>(() => {
     if (typeof window === "undefined") return null;
     const v = localStorage.getItem(keyBano);
     return v !== null ? Number(v) : null;
   });
 
-  // ✅✅ Instante exacto del SÍ (las extras cuentan desde aquí)
   const [inicioExtrasMs, setInicioExtrasMs] = useState<number | null>(() => {
     if (typeof window === "undefined") return null;
     const v = localStorage.getItem(keyInicioExtras);
@@ -174,7 +169,6 @@ export function ActionPanelModule({
 
   const [preguntaOpen, setPreguntaOpen] = useState(false);
 
-  // Límites reales del backend
   const breakLimite = logic.limitesBreakAlmuerzo?.break_min ?? 15;
   const almuerzoLimite = logic.limitesBreakAlmuerzo?.almuerzo_min ?? 40;
   const breakDur = minutosEntreISO(reg?.inicio_break, reg?.fin_break);
@@ -202,7 +196,6 @@ export function ActionPanelModule({
 
   const msDe = (iso: string) => new Date(iso).getTime();
 
-  // Hora de salida programada (corrige el ISO 1970 de la BD)
   const salidaProgMs = (() => {
     const iso = logic.horarioHoy?.hora_salida;
     if (!iso) return null;
@@ -222,14 +215,12 @@ export function ActionPanelModule({
   const llegoHoraSalida =
     !!reg?.entrada && !reg?.salida && salidaProgMs !== null && ahoraPeruMs() >= salidaProgMs;
 
-  // ✅ Modal automático al llegar la hora de salida
   useEffect(() => {
     if (llegoHoraSalida && decisionExtras === null && !preguntaOpen) {
       setPreguntaOpen(true);
     }
   }, [llegoHoraSalida, decisionExtras, preguntaOpen]);
 
-  // ✅ Auto-repara snapshot de baño
   useEffect(() => {
     if (decisionExtras === "si" && banoSegAlExtras === null) {
       const seg = parseCountdown(banoUsadoHoy);
@@ -238,7 +229,6 @@ export function ActionPanelModule({
     }
   }, [decisionExtras, banoSegAlExtras, banoUsadoHoy, keyBano]);
 
-  // ✅✅ 10 min sin responder → salida A LA HORA PROGRAMADA (no cuentan)
   useEffect(() => {
     if (!preguntaOpen) return;
     const t = setTimeout(async () => {
@@ -249,12 +239,9 @@ export function ActionPanelModule({
     return () => clearTimeout(t);
   }, [preguntaOpen]);
 
-  // ✅ Si el cron ya registró salida, cierra el modal
   useEffect(() => {
     if (preguntaOpen && reg?.salida) setPreguntaOpen(false);
   }, [preguntaOpen, reg?.salida]);
-
-  // ✅ Sincroniza el instante del SÍ desde el backend
   useEffect(() => {
     const be = (reg as any)?.inicio_extras;
     if (be && inicioExtrasMs === null) {
@@ -269,7 +256,6 @@ export function ActionPanelModule({
     setDecisionExtras(d);
   };
 
-  // HORAS LABORALES: finalizadas en la hora programada
   const horasLab = (): string => {
     if (!reg?.entrada) return "--:--";
     if (reg.salida) {
@@ -297,21 +283,17 @@ export function ActionPanelModule({
     return formatMinutos(Math.floor(Math.max(0, totalSeg - pausasSeg) / 60));
   };
 
-  // ✅✅ HORAS EXTRAS: desde el instante del SÍ (nunca retroactivo)
   const horasExtras = (): string => {
     if (!reg?.entrada) return "--:--";
     if (reg.salida) {
-      // ✅ 1) Oficial del reporte
       const oficial = (reporteHoy as any)?.horas_extras_minutos ?? 0;
       if (oficial > 0) return formatMinutos(oficial);
-      // ✅ 2) Fallback: salida − instante del SÍ (del registro)
       const ini = (reg as any)?.inicio_extras;
       if (ini) {
         return formatMinutos(
           Math.max(0, Math.floor((msDe(reg.salida) - msDe(ini)) / 60000)),
         );
       }
-      // ✅ 3) Fallback local: salida − instante guardado en localStorage
       if (decisionExtras === "si" && inicioExtrasMs !== null) {
         return formatMinutos(
           Math.max(0, Math.floor((msDe(reg.salida) - inicioExtrasMs) / 60000)),
@@ -424,7 +406,6 @@ export function ActionPanelModule({
 
   return (
     <>
-      {/* PANEL DE BOTONES */}
       <section className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-5 shadow-lg flex flex-col gap-4 text-slate-900 dark:text-white">
         <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
           <LogIn size={14} /> Panel de Acciones de Jornada
@@ -536,7 +517,6 @@ export function ActionPanelModule({
         </div>
       </section>
 
-      {/* HISTORIAL DE TIMESTAMPS */}
       <section className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-5 shadow-lg text-slate-900 dark:text-white">
         <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
           <Clock size={14} /> Historial de Timestamps del día de hoy
@@ -554,7 +534,6 @@ export function ActionPanelModule({
         </div>
       </section>
 
-      {/* MODALES */}
       <ConfirmSalidaModal
         open={confirmSalida}
         onOpenChange={setConfirmSalida}

@@ -1,4 +1,3 @@
-// src/features/dashboard/hooks/useAdminDashboard.ts
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { adminDashboardService } from "../services/adminDashboardService";
@@ -46,7 +45,6 @@ export function useAdminDashboard() {
     cargar(period);
   }, [period, cargar]);
 
-  // Refresco silencioso cuando alguien marca o el admin edita
   useEffect(() => {
     const sAsis = getSocketAsistencia();
     const sEst = getSocketEstadisticas();

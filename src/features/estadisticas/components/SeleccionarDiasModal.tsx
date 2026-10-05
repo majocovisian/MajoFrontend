@@ -18,10 +18,8 @@ export interface DiaSeleccionable {
   esLaborable?: boolean;
   esFuturo?: boolean;
   feriado?: { nombre: string } | null;
-  /** Horario que tenía el empleado ese día. */
   horarioId?: string | null;
   horarioNombre?: string | null;
-  /** Día elegible (pasado y laborable según su horario). */
   editableMasivo?: boolean;
   motivoBloqueoMasivo?: string | null;
 }
@@ -32,7 +30,6 @@ interface Props {
   anio: number;
   mes: number;
   dias: DiaSeleccionable[];
-  /** El supervisor solo puede cambiar la hora de entrada. */
   puedeEditarSalida: boolean;
   onAplicar: (dias: number[], entrada: string, salida: string) => void;
 }
@@ -52,7 +49,6 @@ export function SeleccionarDiasModal({
   const [seleccion, setSeleccion] = useState<Set<number>>(new Set());
   const [entrada, setEntrada] = useState("");
   const [salida, setSalida] = useState("");
-  // Solo se pueden mezclar días de un mismo horario: se trabaja con uno a la vez.
   const [horarioActivo, setHorarioActivo] = useState<string | null>(null);
   const ultimoClic = useRef<number | null>(null);
 
@@ -64,7 +60,6 @@ export function SeleccionarDiasModal({
     ultimoClic.current = null;
   }, [abierto]);
 
-  // Días elegibles agrupados por el horario que tenían.
   const grupos = useMemo(() => {
     const m = new Map<string, { nombre: string; dias: number[] }>();
     for (const d of dias) {
@@ -79,7 +74,6 @@ export function SeleccionarDiasModal({
 
   useEffect(() => {
     if (!abierto) return;
-    // Por defecto, el horario del día elegible más reciente (el actual).
     let masReciente = -1;
     let id: string | null = null;
     for (const [hid, g] of grupos) {
@@ -90,7 +84,6 @@ export function SeleccionarDiasModal({
       }
     }
     setHorarioActivo(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto]);
 
   const diasEnMes = new Date(anio, mes, 0).getDate();
@@ -101,7 +94,6 @@ export function SeleccionarDiasModal({
     const d = porDia.get(n);
     if (!d || d.esFuturo) return false;
     if (d.editableMasivo === false) return false;
-    // Con varios horarios en el mes, solo se pueden marcar los del horario elegido.
     if (grupos.size > 1 && (d.horarioId ?? "sin") !== horarioActivo) return false;
     return true;
   };

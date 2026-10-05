@@ -8,9 +8,7 @@ import type { Conversacion } from "../../types/chat.types";
 interface GroupSettingsModalProps {
   abierto: boolean;
   conversacion: Conversacion | null;
-  /** Puede gestionar el grupo: es el creador o un admin promovido. */
   esAdminDeGrupo: boolean;
-  /** Solo true para quien creó el grupo - único que otorga/quita admin. */
   esCreadorDeGrupo: boolean;
   usuariosDisponibles: any[];
   onEditarGrupo: (data: { nombre?: string; url_avatar?: string }) => void;
@@ -21,10 +19,6 @@ interface GroupSettingsModalProps {
   onCerrar: () => void;
 }
 
-// Mismo lenguaje visual que NewGroupModal/NewChatModal/ReenviarMensajeModal.
-// Dos columnas cuando quien mira puede gestionar el grupo (info+miembros a
-// la izquierda, agregar miembros a la derecha); una sola columna de solo
-// lectura para el resto (nombre, foto, integrantes).
 export function GroupSettingsModal({
   abierto,
   conversacion,
@@ -58,7 +52,6 @@ export function GroupSettingsModal({
       setBusquedaAgregar("");
       setSeleccionadosAgregar(new Set());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto, conversacion]);
 
   const listaUsuarios = Array.isArray(usuariosDisponibles)
@@ -136,7 +129,6 @@ export function GroupSettingsModal({
         } max-h-[85vh] flex flex-col shadow-2xl border border-gray-200 dark:border-[#1e293b] animate-in fade-in zoom-in-95 duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -154,9 +146,7 @@ export function GroupSettingsModal({
           </button>
         </div>
 
-        {/* Cuerpo: 2 columnas si puede gestionar, 1 sola si solo mira */}
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col md:flex-row">
-          {/* Columna izquierda: foto, nombre, integrantes */}
           <div
             className={`flex-1 min-w-0 ${
               esAdminDeGrupo
@@ -307,7 +297,6 @@ export function GroupSettingsModal({
             </div>
           </div>
 
-          {/* Columna derecha: agregar miembros (solo quien gestiona) */}
           {esAdminDeGrupo && (
             <div className="flex-1 min-w-0 p-5">
               <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase font-semibold mb-2">
@@ -385,9 +374,6 @@ export function GroupSettingsModal({
           )}
         </div>
 
-        {/* Acciones - pie FIJO (no dentro del área con scroll), así el botón
-            de agregar siempre queda visible sin importar el tamaño de
-            pantalla ni cuánto se haya scrolleado la lista de candidatos. */}
         <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl flex flex-col gap-2">
           {esAdminDeGrupo && seleccionadosAgregar.size > 0 && (
             <button

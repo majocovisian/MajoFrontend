@@ -15,6 +15,7 @@ interface Props {
   feriado: Feriado | null;
   idsGrupo?: string[];
   fechaInicial?: string;
+  fechaMinima?: string;
   onCerrar: () => void;
   onGuardar: (payload: any) => void;
 }
@@ -24,6 +25,7 @@ export function FeriadoModal({
   feriado,
   idsGrupo,
   fechaInicial,
+  fechaMinima,
   onCerrar,
   onGuardar,
 }: Props) {
@@ -165,6 +167,7 @@ export function FeriadoModal({
             <label className={lbl}>Fecha inicio</label>
             <input
               type="date"
+              min={fechaMinima}
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -174,6 +177,7 @@ export function FeriadoModal({
             <label className={lbl}>Fecha fin</label>
             <input
               type="date"
+              min={fecha || fechaMinima}
               value={fechaFin}
               onChange={(e) => setFechaFin(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"

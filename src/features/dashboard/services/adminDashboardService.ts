@@ -1,4 +1,3 @@
-// src/features/dashboard/services/adminDashboardService.ts
 import { api } from "@/lib/axios";
 
 export interface KpisHoy {
@@ -7,6 +6,10 @@ export interface KpisHoy {
   presentes: number;
   tardanzas: number;
   ausentes: number;
+  activosNuevosMes: number;
+  presentesAyer: number;
+  tardanzasAyer: number;
+  ausentesAyer: number;
 }
 
 export interface SerieDataPoint {

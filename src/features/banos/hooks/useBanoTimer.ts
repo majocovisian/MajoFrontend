@@ -1,4 +1,3 @@
-// src/features/banos/hooks/useBanoTimer.ts
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { banosService } from "../services/banosService";
@@ -8,9 +7,9 @@ const LIMITE_FALLBACK_SEG = 20 * 60;
 
 export function useBanoTimer(idEmpleado: string | null = null) {
   const [limiteSeg, setLimiteSeg] = useState(LIMITE_FALLBACK_SEG);
-  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0); // ✅ usado HOY (cerrados + actual)
+  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0);
   const [exceso, setExceso] = useState(0);
-  const [restante, setRestante] = useState(LIMITE_FALLBACK_SEG); // ✅ remanente HOY
+  const [restante, setRestante] = useState(LIMITE_FALLBACK_SEG);
   const [activo, setActivo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isInBano, setIsInBano] = useState(false);
@@ -110,13 +109,11 @@ export function useBanoTimer(idEmpleado: string | null = null) {
 
   const getAllRecords = useCallback(() => records, [records]);
 
-  // exceso y restante siempre derivados del total diario
   useEffect(() => {
     setExceso(Math.max(0, tiempoTranscurrido - limiteSeg));
     setRestante(Math.max(0, limiteSeg - tiempoTranscurrido));
   }, [tiempoTranscurrido, limiteSeg]);
 
-  // ✅ El servidor es la fuente de verdad: usado = cerrados + turno actual (en segundos)
   const sincronizarConBackend = useCallback(async () => {
     if (!idEmpleado) return;
     try {
@@ -130,7 +127,7 @@ export function useBanoTimer(idEmpleado: string | null = null) {
         (data.tiempo_total_min ?? 0) * 60 + (activoSeg ?? 0);
 
       setActivo(activoSeg !== null);
-      setTiempoTranscurrido(usadoSeg); // ✅ nunca parte de 0 si ya usaste baño hoy
+      setTiempoTranscurrido(usadoSeg);
 
       if (activoSeg !== null) arrancarIntervalo();
       else detenerIntervalo();
@@ -139,21 +136,17 @@ export function useBanoTimer(idEmpleado: string | null = null) {
     }
   }, [idEmpleado, arrancarIntervalo, detenerIntervalo]);
 
-  // Hidratación al montar / F5
   useEffect(() => {
     sincronizarConBackend();
     return detenerIntervalo;
   }, [sincronizarConBackend, detenerIntervalo]);
 
-  // ✅ Resincroniza periódicamente para detectar liberación automática u otro dispositivo.
-  // Los cambios normales llegan por Socket.IO; este polling es solo respaldo.
   useEffect(() => {
     if (!idEmpleado) return;
     const iv = setInterval(() => sincronizarConBackend(), 30_000);
     return () => clearInterval(iv);
   }, [sincronizarConBackend]);
 
-  // ✅ Resincroniza AL INSTANTE cuando ocurre un evento MIO de baño (ocupar/liberar)
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket || !idEmpleado) return;
@@ -176,7 +169,6 @@ export function useBanoTimer(idEmpleado: string | null = null) {
   const detenerTimer = useCallback(async () => {
     detenerIntervalo();
     setActivo(false);
-    // ✅ Pequeña pausa para que al backend le dé tiempo a guardar hora_fin
     await new Promise((resolve) => setTimeout(resolve, 250));
     await sincronizarConBackend();
   }, [sincronizarConBackend, detenerIntervalo]);

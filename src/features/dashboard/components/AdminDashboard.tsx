@@ -1,4 +1,3 @@
-// src/features/dashboard/components/AdminDashboard.tsx
 "use client";
 import * as React from "react";
 import {
@@ -14,6 +13,7 @@ import {
   FileText,
   Receipt,
   ClipboardCheck,
+  Minus,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -36,6 +36,22 @@ export function AdminDashboard() {
     desgloseHoy,
   } = useAdminDashboard();
 
+  const tendenciaVsAyer = (hoy: number, ayer: number, masEsBueno: boolean) => {
+    const diff = hoy - ayer;
+    if (diff === 0) return { trend: "Igual que ayer", dir: 0, bueno: null };
+    return {
+      trend: `${diff > 0 ? "+" : "-"}${Math.abs(diff)} vs ayer`,
+      dir: diff,
+      bueno: diff > 0 === masEsBueno,
+    };
+  };
+
+  const tendActivos = kpisHoy
+    ? kpisHoy.activosNuevosMes > 0
+      ? { trend: `+${kpisHoy.activosNuevosMes} este mes`, dir: 1, bueno: true }
+      : { trend: "Sin altas este mes", dir: 0, bueno: null }
+    : null;
+
   const kpiData = kpisHoy
     ? [
       {
@@ -44,8 +60,7 @@ export function AdminDashboard() {
         icon: Users,
         color: "text-blue-600 dark:text-blue-300",
         bg: "bg-blue-50 dark:bg-blue-500/15",
-        trend: "+2 este mes",
-        trendUp: true,
+        ...tendActivos!,
       },
       {
         label: "Asistencia Hoy",
@@ -53,8 +68,7 @@ export function AdminDashboard() {
         icon: UserCheck,
         color: "text-emerald-600 dark:text-emerald-300",
         bg: "bg-emerald-50 dark:bg-emerald-500/15",
-        trend: "+1.2% vs ayer",
-        trendUp: true,
+        ...tendenciaVsAyer(kpisHoy.presentes, kpisHoy.presentesAyer, true),
       },
       {
         label: "Tardanzas Hoy",
@@ -62,8 +76,7 @@ export function AdminDashboard() {
         icon: Clock,
         color: "text-amber-600 dark:text-amber-300",
         bg: "bg-amber-50 dark:bg-amber-500/15",
-        trend: "-3 vs ayer",
-        trendUp: false,
+        ...tendenciaVsAyer(kpisHoy.tardanzas, kpisHoy.tardanzasAyer, false),
       },
       {
         label: "Ausentes Hoy",
@@ -71,8 +84,7 @@ export function AdminDashboard() {
         icon: UserMinus,
         color: "text-rose-600 dark:text-rose-300",
         bg: "bg-rose-50 dark:bg-rose-500/15",
-        trend: "Estable",
-        trendUp: false,
+        ...tendenciaVsAyer(kpisHoy.ausentes, kpisHoy.ausentesAyer, false),
       },
     ]
     : [];
@@ -109,7 +121,6 @@ export function AdminDashboard() {
 
       <Separator className="bg-slate-200 dark:bg-white/10" />
 
-      {/* KPI CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
@@ -141,12 +152,14 @@ export function AdminDashboard() {
                   {kpi.value}
                 </p>
                 <div
-                  className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"}`}
+                  className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.bueno === null ? "text-slate-400" : kpi.bueno ? "text-emerald-500" : "text-rose-500"}`}
                 >
-                  {kpi.trendUp ? (
+                  {kpi.dir > 0 ? (
                     <ArrowUpRight size={12} />
-                  ) : (
+                  ) : kpi.dir < 0 ? (
                     <ArrowDownRight size={12} />
+                  ) : (
+                    <Minus size={12} />
                   )}
                   {kpi.trend}
                 </div>
@@ -155,7 +168,6 @@ export function AdminDashboard() {
           ))}
       </div>
 
-      {/* GRÁFICO */}
       <AttendanceChart
         isLoading={loading}
         currentTime={currentTime}
@@ -165,12 +177,9 @@ export function AdminDashboard() {
         desgloseHoy={desgloseHoy}
       />
 
-      {/* TABLA DE ACTIVIDAD RECIENTE + RANKING */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Actividad reciente */}
         <RegistrosRecientes registros={registrosRecientes} loading={loading} />
 
-        {/* Top 5 Ranking */}
         <Card className="overflow-hidden rounded-md border-none bg-white shadow-xl dark:bg-[#0b1120]">
           <CardHeader className="bg-gradient-to-b from-[#004a99]/5 to-transparent px-6 pb-3 pt-6 dark:from-[#0061bd]/10">
             <CardTitle className="flex items-center gap-2 text-lg font-bold uppercase tracking-tight text-slate-800 dark:text-slate-100">
@@ -210,7 +219,6 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* ACCESOS RÁPIDOS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-8">
         {[
           {

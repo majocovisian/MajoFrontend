@@ -1,4 +1,3 @@
-// src/features/dashboard/components/AttendanceChart.tsx
 "use client";
 import * as React from "react";
 import { BarChart3, PieChart as PieIcon } from "lucide-react";
@@ -44,7 +43,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
     [currentTime],
   );
 
-  // ✅✅ 4 porciones: suman el TOTAL de empleados activos
   const pieData = React.useMemo(
     () => [
       { name: "Temprano", value: desgloseHoy?.temprano ?? 0, color: "#22c55e" },
@@ -93,7 +91,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
           <Skeleton className="h-48 w-full rounded-md" />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* ✅ ÁREA: semana / mes */}
             <div className="lg:col-span-2 lg:border-r lg:border-slate-200/80 lg:pr-4 dark:lg:border-slate-700">
               <ChartContainer config={chartConfig} className="h-56 min-h-56 w-full min-w-0">
                 <AreaChart data={serie} margin={{ top: 6, right: 16, left: -20, bottom: 0 }}>
@@ -135,7 +132,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
               </ChartContainer>
             </div>
 
-            {/* ✅✅ DONUT: los 4 estados + total al centro + leyenda con conteos */}
             <div className="lg:col-span-1 flex flex-col">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-4 flex items-center gap-1">
                 <PieIcon size={12} /> Hoy · {marcaron} de {totalEmpleados} marcaron
@@ -160,7 +156,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                     </Pie>
                   </PieChart>
                 </ChartContainer>
-                {/* Total al centro del donut */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-black text-slate-800 dark:text-slate-200 tabular-nums">
                     {totalEmpleados}
@@ -171,7 +166,6 @@ export const AttendanceChart = React.memo(function AttendanceChart({
                 </div>
               </div>
 
-              {/* Leyenda con conteos (siempre muestra las 4 categorías) */}
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 px-4 pb-2">
                 {pieData.map((d) => (
                   <div key={d.name} className="flex items-center justify-between gap-2">

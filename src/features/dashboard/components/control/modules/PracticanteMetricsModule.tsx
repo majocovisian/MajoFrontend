@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/modules/PracticanteMetricsModule.tsx
 "use client";
 import * as React from "react";
 import {
@@ -63,7 +62,6 @@ export function PracticanteMetricsModule() {
   const cards = stats?.cards;
   const ausencias = cards?.ausencias ?? cards?.faltas ?? 0;
 
-  // ✅ Cards mensuales alineadas con modelo diario
   const items = [
     {
       label: "Asistencias",
@@ -166,7 +164,6 @@ export function PracticanteMetricsModule() {
         </div>
       </div>
 
-      {/* CARDS MENSUALES */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-4">
         {items.map((it) => (
           <div
@@ -188,7 +185,6 @@ export function PracticanteMetricsModule() {
         ))}
       </div>
 
-      {/* CALENDARIO */}
       <div className="mt-5">
         <div className="grid grid-cols-7 gap-1.5 text-center">
           {["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].map((d) => (
@@ -253,7 +249,6 @@ export function PracticanteMetricsModule() {
         </p>
       )}
 
-      {/* MODAL DEL DÍA - Alineado con modelo por horas */}
       <Dialog open={!!diaSel} onOpenChange={(v) => !v && setDiaSel(null)}>
         <DialogContent className="sm:max-w-sm p-6 rounded-2xl border-none shadow-2xl">
           <DialogHeader>

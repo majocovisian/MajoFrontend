@@ -10,8 +10,6 @@ import { useBanoTimer } from "@/features/banos/hooks/useBanoTimer"
 import { useBanos } from "@/features/banos/hooks/useBanos"
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession"
 
-// 🟢 BUENA PRÁCTICA: Centralizar las reglas de negocio del negocio.
-// Controla qué botón se habilita según el estado actual del flujo.
 function getButtonAuthorization(shiftState: string) {
   return {
     isEntradaHabilitada: shiftState === 'NOT_STARTED',
@@ -27,33 +25,24 @@ export function EmpleadoDashboard() {
   const { user } = useLayoutSession()
   const { isInBano, tiempoTranscurrido, formatDuracion, startBanoUsage, endBanoUsage, getAllRecords } = useBanoTimer()
   const { banos, ocupar, liberar } = useBanos(user?.id?.toString())
-  
-  // Estado inicial limpio
   const [shiftState, setShiftState] = useState<'NOT_STARTED' | 'WORKING' | 'BREAK' | 'LUNCH' | 'BATH' | 'ENDED'>('NOT_STARTED')
   const [history, setHistory] = useState<Array<{ type: string, time: string, border: string }>>([])
   const [timers, setTimers] = useState({ entrada: 0, break: 0, lunch: 0, bath: 1200 })
   const [banosModalOpen, setBanosModalOpen] = useState(false)
   const [banoRecords, setBanoRecords] = useState<any[]>([])
 
-  // 🟢 LA SOLUCIÓN CORRECTA AL RECARGAR: 
-  // Cuando la página se monta por primera vez, limpiamos los residuos del localStorage/sessionStorage
-  // para liberar los botones sin alterar las propiedades del componente.
   useEffect(() => {
     if (typeof window !== "undefined") {
-      // Revisa cómo llamaste a las llaves en tu Zustand o Contexto. Comúnmente son así:
       localStorage.removeItem("attendance-storage") 
       localStorage.removeItem("shift-state")
-      sessionStorage.clear() // Limpieza total de sesión de pruebas
+      sessionStorage.clear() 
     }
   }, [])
-
-  // Cargar registros de baños
   useEffect(() => {
     const records = getAllRecords()
     setBanoRecords(records)
   }, [])
 
-  // Cronómetros activos
   useEffect(() => {
     const interval = setInterval(() => {
       setTimers(prev => {
@@ -104,13 +93,11 @@ export function EmpleadoDashboard() {
     }
   }
 
-  // Evaluamos las reglas de negocio dinámicamente
   const auth = getButtonAuthorization(shiftState)
 
   return (
     <div className="w-full space-y-6 p-6 bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-white font-sans">
       
-      {/* BANNER BIENVENIDA */}
       <div className="bg-white dark:bg-[#1a2333] border border-slate-100 dark:border-[#2a374a] rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
           <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Módulo de Control de Asistencia</span>
@@ -125,7 +112,6 @@ export function EmpleadoDashboard() {
         </div>
       </div>
 
-      {/* PANEL DE ACCIONES DE JORNADA */}
       <Card className="border border-slate-100 dark:border-[#2a374a] shadow-sm rounded-2xl bg-white dark:bg-[#1a2333]">
         <div className="p-4 bg-slate-50/50 dark:bg-[#141b2d] border-b border-slate-100 dark:border-[#2a374a] flex items-center gap-2">
           <Clock size={16} className="text-blue-600" />
@@ -133,7 +119,6 @@ export function EmpleadoDashboard() {
         </div>
         <CardContent className="p-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
           
-          {/* ENTRADA */}
           <Button
             disabled={!auth.isEntradaHabilitada}
             onClick={() => handleMarcar('Entrada', 'WORKING', 'border-l-blue-500')}
@@ -146,7 +131,6 @@ export function EmpleadoDashboard() {
             <span className="text-[10px] font-mono">{formatTimer(timers.entrada)}</span>
           </Button>
 
-          {/* SALIDA */}
           <Button
             disabled={!auth.isSalidaHabilitada}
             onClick={() => handleMarcar('Salida', 'ENDED', 'border-l-red-500')}
@@ -158,7 +142,6 @@ export function EmpleadoDashboard() {
             <span className="text-xs font-bold uppercase">Salida</span>
           </Button>
 
-          {/* IR AL BAÑO */}
           <Button
             disabled={!auth.isBathHabilitado}
             onClick={() => isInBano ? handleRetornarBano() : setBanosModalOpen(true)}
@@ -171,7 +154,6 @@ export function EmpleadoDashboard() {
             <span className="text-[10px] font-mono">{isInBano ? formatDuracion(tiempoTranscurrido ?? 0) : formatTimer(timers.bath)}</span>
           </Button>
 
-          {/* INICIAR BREAK */}
           <Button
             disabled={!auth.isBreakHabilitado}
             onClick={() => handleMarcar(shiftState === 'BREAK' ? 'Break Fin' : 'Break Inicio', shiftState === 'BREAK' ? 'WORKING' : 'BREAK', 'border-l-amber-500')}
@@ -183,7 +165,6 @@ export function EmpleadoDashboard() {
             <span className="text-xs font-bold uppercase">{shiftState === 'BREAK' ? 'Fin Break' : 'Iniciar Break'}</span>
           </Button>
 
-          {/* INICIAR ALMUERZO */}
           <Button
             disabled={!auth.isLunchHabilitado}
             onClick={() => handleMarcar(shiftState === 'LUNCH' ? 'Almuerzo Fin' : 'Almuerzo Inicio', shiftState === 'LUNCH' ? 'WORKING' : 'LUNCH', 'border-l-purple-500')}
@@ -195,13 +176,10 @@ export function EmpleadoDashboard() {
             <span className="text-xs font-bold uppercase">{shiftState === 'LUNCH' ? 'Fin Almuerzo' : 'Almuerzo'}</span>
           </Button>
 
-          {/* DOCUMENTOS */}
           <a href="#" className="h-24 flex flex-col items-center justify-center gap-2 rounded-xl bg-blue-600 text-white shadow-md text-center">
             <FileText size={20} />
             <span className="text-xs font-bold uppercase">Documentos</span>
           </a>
-
-          {/* RECIBOS POR HONORARIOS */}
           <a href="#" className="h-24 flex flex-col items-center justify-center gap-2 rounded-xl bg-purple-600 text-white shadow-md text-center">
             <Receipt size={20} />
             <span className="text-xs font-bold uppercase text-[11px]">Rec. Honorarios</span>
@@ -210,7 +188,6 @@ export function EmpleadoDashboard() {
         </CardContent>
       </Card>
 
-      {/* HISTORIAL DE TIMESTAMPS */}
       <Card className="border border-slate-100 dark:border-[#2a374a] shadow-sm rounded-2xl bg-white dark:bg-[#1a2333]">
         <div className="p-4 bg-slate-50/50 dark:bg-[#141b2d] border-b border-slate-100 dark:border-[#2a374a] flex items-center gap-2">
           <Clock size={16} className="text-blue-600" />
@@ -230,7 +207,6 @@ export function EmpleadoDashboard() {
         </CardContent>
       </Card>
 
-      {/* REGISTROS DE BAÑOS */}
       {banoRecords.length > 0 && (
         <Card className="border border-slate-100 dark:border-[#2a374a] shadow-sm rounded-2xl bg-white dark:bg-[#1a2333]">
           <div className="p-4 bg-slate-50/50 dark:bg-[#141b2d] border-b border-slate-100 dark:border-[#2a374a] flex items-center gap-2">
@@ -258,7 +234,6 @@ export function EmpleadoDashboard() {
         </Card>
       )}
 
-      {/* MODAL DE SELECCIÓN DE BAÑOS */}
       <BanosModal
         open={banosModalOpen}
         onOpenChange={setBanosModalOpen}

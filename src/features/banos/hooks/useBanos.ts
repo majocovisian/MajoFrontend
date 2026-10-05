@@ -41,7 +41,6 @@ export function useBanos(empleadoId: string | undefined) {
     }
   }, [empleadoId]);
 
-  // ✅ Lista de baños EN VIVO: ocupado/disponible/cambiado cambia al instante para todos
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket) return;
@@ -49,7 +48,6 @@ export function useBanos(empleadoId: string | undefined) {
     const handleActualizado = (data: any) => {
       const { tipo, bano, id } = data ?? {};
 
-      // ⚠️ CORREGIDO: Se eliminaron los espacios en blanco dentro de los strings
       if (tipo === "bano_eliminado") {
         if (bano) {
           setBanos((prev) =>
@@ -78,7 +76,6 @@ export function useBanos(empleadoId: string | undefined) {
       }
     };
 
-    // ⚠️ CORREGIDO: Se eliminó el espacio en blanco en el nombre del evento
     socket.on("bano:actualizado", handleActualizado);
 
     return () => {
@@ -86,7 +83,6 @@ export function useBanos(empleadoId: string | undefined) {
     };
   }, []);
 
-  // Si el evento es mío, refresca mi exceso sin F5
   useEffect(() => {
     const socket = getSocketBanos();
     if (!socket || !empleadoId) return;
@@ -103,7 +99,6 @@ export function useBanos(empleadoId: string | undefined) {
     };
   }, [empleadoId, refrescarExceso]);
 
-  // ✅ OCUPAR: socket con ACK + timeout → fallback REST (nunca se cuelga)
   const ocupar = async (idBano: string) => {
     const socket = getSocketBanos();
     if (socket?.connected) {
@@ -133,7 +128,6 @@ export function useBanos(empleadoId: string | undefined) {
     return out;
   };
 
-  // ✅ LIBERAR: mismo patrón
   const liberar = async () => {
     const socket = getSocketBanos();
     if (socket?.connected) {

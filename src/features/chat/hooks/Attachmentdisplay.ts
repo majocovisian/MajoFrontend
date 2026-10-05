@@ -1,4 +1,3 @@
-// Utilidades compartidas para mostrar adjuntos
 export interface InfoTipoArchivo {
   icon: string;
   color: string;
@@ -8,8 +7,6 @@ export interface InfoTipoArchivo {
 export function getIconoTipo(tipo: string): InfoTipoArchivo {
   const t = tipo.toLowerCase();
 
-  // ✅ CATEGORÍA UNIFICADA DE DOCUMENTOS
-  // Detecta Word, Excel, PowerPoint, PDF, CSV, TXT y otros documentos de oficina
   if (
     t.includes("word") ||
     t.includes("document") ||
@@ -31,13 +28,11 @@ export function getIconoTipo(tipo: string): InfoTipoArchivo {
     t.includes("ods")
   ) {
     return {
-      icon: "📄", // Icono universal de documento
-      color: "bg-blue-600", // Color corporativo profesional
-      label: "DOC", // Etiqueta limpia y corta
+      icon: "📄",
+      color: "bg-blue-600",
+      label: "DOC",
     };
   }
-
-  // ✅ ARCHIVOS COMPRIMIDOS
   if (
     t.includes("zip") ||
     t.includes("rar") ||
@@ -48,7 +43,6 @@ export function getIconoTipo(tipo: string): InfoTipoArchivo {
     return { icon: "", color: "bg-yellow-600", label: "ZIP" };
   }
 
-  // ✅ AUDIO
   if (
     t.includes("audio") ||
     t.includes("mp3") ||
@@ -60,7 +54,6 @@ export function getIconoTipo(tipo: string): InfoTipoArchivo {
     return { icon: "🎵", color: "bg-purple-600", label: "AUDIO" };
   }
 
-  // ✅ IMÁGENES
   if (
     t.includes("image") ||
     t.includes("jpg") ||
@@ -73,7 +66,6 @@ export function getIconoTipo(tipo: string): InfoTipoArchivo {
     return { icon: "️", color: "bg-indigo-600", label: "IMG" };
   }
 
-  // ✅ FALLBACK GENÉRICO
   return {
     icon: "📎",
     color: "bg-gray-500",

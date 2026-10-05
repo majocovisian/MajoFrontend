@@ -5,6 +5,25 @@ import { API_BASE_URL, BACKEND_URL } from "@/lib/config";
 export const urlFactura = (ruta?: string | null) =>
   ruta ? `${BACKEND_URL}${ruta}` : null;
 
+export async function descargarFactura(factura: Factura): Promise<void> {
+  const url = urlFactura(factura.fileUrl);
+  if (!url) return;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    const blob = await res.blob();
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = factura.fileName || `Factura_${factura.empleado}.pdf`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(enlace.href);
+  } catch {
+    window.open(url, "_blank");
+  }
+}
+
 const extract = <T,>(res: any): T =>
   res?.data !== undefined ? (res.data as T) : (res as T);
 

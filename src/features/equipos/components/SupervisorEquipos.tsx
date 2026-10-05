@@ -10,6 +10,7 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { equiposService } from "../services/equiposService";
 import { useEquiposSocket } from "../hooks/useEquiposSocket";
 import { getAvatarUrl, getInitials } from "@/lib/media";
+import { CustomSelect } from "@/features/exportar/components/CustomSelect";
 import type {
   Equipo,
   GrupoFusionado,
@@ -25,6 +26,10 @@ export function SupervisorEquipos() {
     React.useState<GrupoFusionado | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [tipoFiltro, setTipoFiltro] = React.useState("todos");
+  const [miembrosCombinados, setMiembrosCombinados] = React.useState<
+    MiembroEquipoDetalle[]
+  >([]);
 
   // Mapa para rastrear de qué equipo original viene cada empleado
   const [origenMap, setOrigenMap] = React.useState<Map<number, string>>(
@@ -58,6 +63,21 @@ export function SupervisorEquipos() {
         );
         setGrupoFusionado(miGrupo || null);
 
+        if (miGrupo) {
+          const idsEquipos = new Set(
+            miGrupo.equiposOriginales.map((eq) => eq.equipoId),
+          );
+          const porId = new Map<number, MiembroEquipoDetalle>();
+          todosEquipos
+            .filter((eq) => idsEquipos.has(eq.id))
+            .forEach((eq) =>
+              (eq.miembros ?? []).forEach((m) => porId.set(m.id, m)),
+            );
+          setMiembrosCombinados([...porId.values()]);
+        } else {
+          setMiembrosCombinados(miEquipo?.miembros ?? []);
+        }
+
         // 3. Construir mapa de origen si hay grupo fusionado
         if (miGrupo) {
           const map = new Map<number, string>();
@@ -88,57 +108,24 @@ export function SupervisorEquipos() {
     fetchData(true);
   });
 
-  // Lógica para obtener miembros combinados
-  // NOTA: Como getGruposFusionados solo devuelve IDs, necesitamos cruzar con empleadosPool
-  // o asumir que tenemos los detalles. Para esta vista, usaremos una estrategia híbrida.
-  // Si tienes acceso a un endpoint de empleados por IDs, úsalo aquí.
-  // Por ahora, simulamos la lista basándonos en lo que tenemos disponible en el hook useEquipos
-  // o filtrando desde un pool global si estuviera disponible.
+  const opcionesTipo = React.useMemo(() => {
+    const tipos = Array.from(
+      new Set(
+        miembrosCombinados
+          .map((m) => m.tipoEmpleado)
+          .filter((t): t is string => Boolean(t)),
+      ),
+    ).sort();
+    return [
+      { value: "todos", label: "TODOS LOS TIPOS" },
+      ...tipos.map((t) => ({ value: t, label: t.toUpperCase() })),
+    ];
+  }, [miembrosCombinados]);
 
-  // Para mantenerlo funcional sin romper tu arquitectura actual:
-  // Asumimos que si hay grupo, mostramos placeholders o buscamos en un pool externo.
-  // Dado que no veo 'empleadosPool' en este componente, te sugiero usar el hook useEquipos
-  // o pasar los empleados como prop si vienen de un layout padre.
-
-  // SOLUCIÓN INMEDIATA: Usaremos los miembros del equipo único si existe,
-  // y si es grupo, necesitaremos fetchear los detalles de esos IDs.
-  const [miembrosCombinados, setMiembrosCombinados] = React.useState<
-    MiembroEquipoDetalle[]
-  >([]);
-
-  React.useEffect(() => {
-    if (grupoFusionado) {
-      // Fetchear detalles de empleados del grupo fusionado
-      // OJO: Necesitas un endpoint como GET /empleados?ids=1,2,3 o similar
-      // Como workaround temporal, si no tienes ese endpoint,
-      // podrías usar getEmpleadosDisponibles y filtrar, aunque es ineficiente.
-      const cargarDetallesGrupo = async () => {
-        try {
-          // Intento 1: Si tienes un endpoint bulk
-          // const ids = grupoFusionado.empleadosIds.join(',');
-          // const res = await api.get(`/empleados/bulk?ids=${ids}`);
-
-          // Intento 2 (Fallback): Usar getEmpleadosDisponibles y filtrar (menos ideal pero funciona)
-          const todosEmpleados = await equiposService.getEmpleadosDisponibles();
-          const detalles = todosEmpleados.filter((e) =>
-            grupoFusionado.empleadosIds?.includes(e.id),
-          );
-          setMiembrosCombinados(detalles);
-        } catch (err) {
-          console.error("Error cargando miembros del grupo", err);
-          setMiembrosCombinados([]);
-        }
-      };
-      cargarDetallesGrupo();
-    } else if (equipoUnico) {
-      setMiembrosCombinados(equipoUnico.miembros || []);
-    } else {
-      setMiembrosCombinados([]);
-    }
-  }, [grupoFusionado, equipoUnico]);
-
-  const empleadosFiltrados = miembrosCombinados.filter((m) =>
-    m.nombre.toLowerCase().includes(searchTerm.toLowerCase()),
+  const empleadosFiltrados = miembrosCombinados.filter(
+    (m) =>
+      m.nombre.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      (tipoFiltro === "todos" || m.tipoEmpleado === tipoFiltro),
   );
 
   const asistencia = grupoFusionado
@@ -149,9 +136,7 @@ export function SupervisorEquipos() {
     ? grupoFusionado.nombre
     : equipoUnico?.nombre;
 
-  const totalIntegrantes = grupoFusionado
-    ? grupoFusionado.empleadosIds?.length || 0
-    : miembrosCombinados.length;
+  const totalIntegrantes = miembrosCombinados.length;
 
   if (isLoading) {
     return (
@@ -245,8 +230,9 @@ export function SupervisorEquipos() {
 
       {/* BARRA DE BÚSQUEDA Y KPI */}
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 sm:max-w-xs">
+        <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               type="text"
@@ -255,6 +241,14 @@ export function SupervisorEquipos() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+          </div>
+          <div className="flex-1">
+            <CustomSelect
+              value={tipoFiltro}
+              onChange={setTipoFiltro}
+              options={opcionesTipo}
+            />
+          </div>
           </div>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Mostrando {empleadosFiltrados.length} de {totalIntegrantes}{" "}
@@ -322,7 +316,7 @@ export function SupervisorEquipos() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-300">
-                        {miembro.tipoEmpleado || miembro.puesto || "-"}
+                        {miembro.tipoEmpleado || "-"}
                       </td>
                       <td className="px-6 py-4">
                         {origen && (
@@ -334,7 +328,7 @@ export function SupervisorEquipos() {
                       <td className="px-6 py-4 text-center">
                         <span
                           className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white ${
-                            miembro.estado === "Activo" ? "bg-emerald-500" : "bg-slate-500"
+                            miembro.estado === "Activo" ? "bg-emerald-500" : miembro.estado === "Inactivo" ? "bg-red-500" : "bg-slate-500"
                           }`}
                         >
                           {miembro.estado}

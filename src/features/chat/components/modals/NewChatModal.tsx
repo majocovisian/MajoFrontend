@@ -17,11 +17,6 @@ interface NewChatModalProps {
   onCerrar: () => void;
   userId?: number;
   esAdminGlobal?: boolean;
-  /** Permiso del usuario ACTUAL para hablarle al admin. Se pasa como prop
-   * (en vez de leerlo del snapshot de `usuarios`) porque viene de
-   * chat.tienePermisoAdmin, que useChat mantiene sincronizado en vivo por
-   * socket (evento permiso_admin_actualizado) - así si te lo otorgan/quitan
-   * mientras la modal está abierta, se refleja al toque. */
   tienePermisoAdmin?: boolean;
 }
 
@@ -35,7 +30,6 @@ export function NewChatModal({
   esAdminGlobal = false,
   tienePermisoAdmin = false,
 }: NewChatModalProps) {
-  // ✅ SELECCIÓN ÚNICA: Usamos un solo ID en lugar de un array
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
   const [busqueda, setBusqueda] = useState("");
 
@@ -60,8 +54,6 @@ export function NewChatModal({
 
   const mostrarAdmins = esAdminGlobal || tienePermisoAdmin;
 
-  // Filtramos admins si no tenemos permiso, excluimos al usuario actual y
-  // ordenamos Admin > Supervisor > Empleado > Practicante.
   const usuariosDisponibles = useMemo(
     () =>
       ordenarPorRol(
@@ -78,8 +70,6 @@ export function NewChatModal({
   );
 
   const handleSeleccionar = (id: number) => {
-    // ✅ LÓGICA DE SELECCIÓN ÚNICA: Si ya está seleccionado, lo deseleccionamos.
-    // Si es otro, reemplazamos la selección anterior.
     setSeleccionadoId((prev) => (prev === id ? null : id));
   };
 
@@ -98,7 +88,6 @@ export function NewChatModal({
         className="bg-white dark:bg-[#0f172a] rounded-xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl border border-gray-200 dark:border-[#1e293b] animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -116,7 +105,6 @@ export function NewChatModal({
           </button>
         </div>
 
-        {/* Buscador */}
         <div className="p-4 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -129,7 +117,6 @@ export function NewChatModal({
           </div>
         </div>
 
-        {/* Lista de Usuarios (Selección Única) */}
         <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
           {usuariosDisponibles.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400 text-sm gap-2">
@@ -191,7 +178,6 @@ export function NewChatModal({
                       </p>
                     </div>
 
-                    {/* Indicador de Selección Única */}
                     {isSelected && (
                       <div className="shrink-0 w-5 h-5 rounded-full bg-[#004a99] dark:bg-blue-600 flex items-center justify-center shadow-sm">
                         <Check className="w-3.5 h-3.5 text-white" />
@@ -204,7 +190,6 @@ export function NewChatModal({
           )}
         </div>
 
-        {/* Botón de Acción */}
         <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl">
           <button
             disabled={!seleccionadoId}

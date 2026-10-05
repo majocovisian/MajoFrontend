@@ -28,21 +28,16 @@ export function SupervisorAcciones() {
     const cargar = useCallback(async () => {
         try {
             setCode(await empleadosService.getCodigo());
-        } catch {
-            /* sin permiso de código: no se muestra */
-        }
+        } catch {}
         try {
             setRequests(await empleadosService.getSolicitudes());
-        } catch {
-            /* idem */
-        }
+        } catch {}
     }, []);
 
     useEffect(() => {
         cargar();
     }, [cargar]);
 
-    // Tiempo real: recarga al llegar/cambiar una solicitud (sin F5)
     useEffect(() => {
         const onReconnect = () => cargar();
         const socket = getSocketEmpleados(onReconnect);
@@ -95,14 +90,11 @@ export function SupervisorAcciones() {
         try {
             await empleadosService.borrarSolicitud(id);
             cargar();
-        } catch {
-            /* opcional para supervisor */
-        }
+        } catch {}
     };
 
     return (
         <div className="flex flex-wrap items-center justify-end gap-2">
-            {/* ✅ Código diario visible para el supervisor */}
             {code?.codigo && code.codigo !== "—" && (
                 <span
                     title="Código diario de registro"
@@ -132,13 +124,11 @@ export function SupervisorAcciones() {
                 )}
             </Button>
 
-            {/* ✅ Crear sin código (igual que admin) */}
             <EmpleadoSignupModal
                 isOpen={createOpen}
                 onClose={() => setCreateOpen(false)}
             />
 
-            {/* ✅ Lista de solicitudes: aprobar / rechazar */}
             <Dialog open={approvalsOpen} onOpenChange={setApprovalsOpen}>
                 <DialogContent className="sm:max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-0 shadow-2xl">
                     <DialogHeader className="border-b border-slate-200 bg-white px-6 py-5 text-left">

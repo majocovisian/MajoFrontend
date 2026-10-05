@@ -17,7 +17,7 @@ import {
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { BACKEND_URL } from "@/lib/config";
 import type { Conversacion } from "../types/chat.types";
 import { esRolAdminOSupervisor } from "../utils/rolOrder";
 
@@ -97,14 +97,14 @@ export function ChatSidebar({
     if (escribiendoEnConv(c)) return "escribiendo...";
     if (!c.ultimo_mensaje) return "Sin mensajes";
     const msg = c.ultimo_mensaje;
-    if (msg.anulado) return "🚫 Mensaje eliminado";
+    if (msg.anulado) return "Mensaje eliminado";
     const prefijo =
       c.tipo === "grupo" && msg.id_remitente !== userId
         ? `${msg.remitente.usuario_detalle?.nombres ?? ""}: `
         : "";
     if (msg.adjuntos.length > 0 && !msg.texto)
       return `${prefijo}📎 Archivo adjunto`;
-    return `${prefijo}${msg.texto ?? "📎 Archivo adjunto"}`;
+    return `${prefijo}${msg.texto ?? "Archivo adjunto"}`;
   };
 
   const obtenerHora = (c: Conversacion) => {
@@ -125,7 +125,6 @@ export function ChatSidebar({
 
   return (
     <div className="w-full md:w-[380px] lg:w-[420px] h-full flex flex-col bg-white dark:bg-[#0f172a] border-r border-gray-200 dark:border-[#1e293b] text-base font-sans">
-      {/* Cabecera del Sidebar */}
       <div className="flex items-center justify-between px-4 py-4 bg-slate-50 dark:bg-[#1e293b] border-b border-gray-200 dark:border-[#1e293b]">
         <h2 className="text-xl font-bold text-[#004a99] dark:text-blue-400">
           Chats
@@ -159,7 +158,6 @@ export function ChatSidebar({
         </div>
       </div>
 
-      {/* Buscador */}
       <div className="px-4 py-3 bg-white dark:bg-[#0f172a]">
         <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#1e293b] rounded-lg px-3 py-2 border border-transparent focus-within:border-[#004a99] dark:focus-within:border-blue-500 transition-colors">
           <Search className="w-4 h-4 text-gray-500 dark:text-gray-400" />
@@ -172,7 +170,6 @@ export function ChatSidebar({
         </div>
       </div>
 
-      {/* Lista de Conversaciones */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {cargando ? (
           <div className="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400 text-sm">
@@ -201,7 +198,7 @@ export function ChatSidebar({
                     src={
                       c.url_foto.startsWith("http")
                         ? c.url_foto
-                        : `${BACKEND_URL}${c.url_foto}` // ✅ Usamos BACKEND_URL en lugar de API_URL
+                        : `${BACKEND_URL}${c.url_foto}`
                     }
                     alt=""
                     className="w-12 h-12 rounded-full object-cover bg-gray-200 dark:bg-[#334155]"
@@ -272,7 +269,6 @@ export function ChatSidebar({
                 </div>
               </div>
 
-              {/* Menú de opciones (V invertida / Tres puntos) */}
               <div
                 ref={menuAbierto === c.id ? menuRef : undefined}
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"

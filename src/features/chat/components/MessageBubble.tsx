@@ -20,7 +20,7 @@ import type { Mensaje, Adjunto } from "../types/chat.types";
 import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
 import { getAvatarUrl } from "@/lib/media";
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { BACKEND_URL } from "@/lib/config";
 
 const parseEmoji = (text: string) =>
   twemoji.parse(text, {
@@ -101,9 +101,6 @@ export function MessageBubble({
     mensaje.remitente?.usuario_detalle?.url_foto_perfil ?? undefined;
 
   const MENU_WIDTH = 240;
-  // Estimado (el menú más largo trae Responder/Copiar/Reenviar/Fijar/Editar/
-  // Eliminar) - solo se usa para no dejar que se salga de la pantalla al
-  // calcular hacia dónde abrir, no hace falta ser exacto.
   const MENU_ALTO_ESTIMADO = 320;
   const MARGEN = 8;
 
@@ -151,11 +148,6 @@ export function MessageBubble({
     setMostrarMenu(!mostrarMenu);
   };
 
-  // Mientras el menú está abierto: si el usuario scrollea la lista de
-  // mensajes, lo seguimos re-posicionando para que se mantenga pegado al
-  // mensaje (en vez de quedarse flotando en su posición original); y si el
-  // mensaje se sale por completo de la pantalla, ya no tiene a qué estar
-  // "pegado" así que cerramos el menú en vez de dejarlo huérfano.
   useEffect(() => {
     if (!mostrarMenu) return;
 
@@ -170,19 +162,14 @@ export function MessageBubble({
       setMenuPos(calcularPosicion(rect));
     };
 
-    // capture:true porque el evento "scroll" de un div interno no hace
-    // bubbling, pero sí se puede escuchar en la fase de captura desde un
-    // ancestro (acá, document) sin necesitar una ref al contenedor scrolleable.
     document.addEventListener("scroll", actualizarPosicion, true);
     window.addEventListener("resize", actualizarPosicion);
     return () => {
       document.removeEventListener("scroll", actualizarPosicion, true);
       window.removeEventListener("resize", actualizarPosicion);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mostrarMenu, esPropio]);
 
-  // ✅ Función simplificada usando BACKEND_URL (sin hardcodeo)
   const getFullUrl = (path: string) => {
     if (!path) return "";
     if (path.startsWith("http")) return path;
@@ -223,7 +210,6 @@ export function MessageBubble({
     }
   };
 
-  // ✅ ESTILOS DE BURBUJA CON SOMBRA INTEGRADA (DROP-SHADOW)
   const estilosBurbuja = esPropio
     ? "bg-[#004a99] dark:bg-[#003a7a] text-white rounded-tr-none [filter:drop-shadow(0_4px_6px_rgba(0,74,153,0.25))]"
     : "bg-white dark:bg-[#1e293b] text-gray-900 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-[#334155] [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.08))]";
@@ -236,7 +222,6 @@ export function MessageBubble({
     "border-[#004a99] dark:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20";
   const colorTextoRespuesta = "text-[#004a99] dark:text-blue-400 font-semibold";
 
-  // ✅ METADATOS: Color adaptativo según si es propio o ajeno
   const colorMeta = esPropio
     ? "text-white/70 dark:text-gray-300"
     : "text-gray-500 dark:text-gray-400";
@@ -270,7 +255,6 @@ export function MessageBubble({
         id={`msg-${mensaje.id}`}
         className={`relative max-w-[75%] rounded-xl px-3 py-2 text-[15px] leading-snug ${estilosBurbuja}`}
       >
-        {/* COLA DE LA BURBUJA */}
         <span
           className={`absolute top-0 w-0 h-0 border-b-[10px] border-b-transparent ${esPropio
               ? `right-[-10px] border-l-[10px] ${colorColaPropia}`
@@ -278,7 +262,6 @@ export function MessageBubble({
             }`}
         />
 
-        {/* NOMBRE DEL REMITENTE */}
         {!esPropio && (
           <p
             className={`text-[11px] font-bold mb-1 leading-none ${colorNombre}`}
@@ -288,7 +271,6 @@ export function MessageBubble({
           </p>
         )}
 
-        {/* CITA / RESPUESTA */}
         {mensaje.respuesta_a && (
           <div
             onClick={() =>
@@ -319,9 +301,7 @@ export function MessageBubble({
           </div>
         )}
 
-        {/* ✅ CONTENIDO PRINCIPAL: FLEX COLUMN PARA ALINEAR HORA ABAJO */}
         <div className="flex flex-col gap-1">
-          {/* TEXTO DEL MENSAJE */}
           {mensaje.texto && (
             <p className="whitespace-pre-wrap break-words pr-14">
               <span
@@ -332,7 +312,6 @@ export function MessageBubble({
             </p>
           )}
 
-          {/* ADJUNTOS (IMÁGENES, AUDIOS, DOCS) */}
           {(mensaje.adjuntos ?? []).map((adj) => {
             const esImagen = adj.tipo.startsWith("image/");
             const esAudio = adj.tipo.startsWith("audio/");
@@ -408,7 +387,6 @@ export function MessageBubble({
             );
           })}
 
-          {/* ✅ METADATOS: SIEMPRE ABAJO Y A LA DERECHA */}
           <div
             className={`flex items-center justify-end gap-1 select-none mt-0.5 ${colorMeta}`}
           >
@@ -425,7 +403,6 @@ export function MessageBubble({
           </div>
         </div>
 
-        {/* REACCIONES */}
         {Object.keys(reaccionesAgrupadas).length > 0 && (
           <div
             className={`absolute -bottom-3 flex gap-1 z-10 ${esPropio ? "right-2" : "left-2"}`}
@@ -454,7 +431,6 @@ export function MessageBubble({
           </div>
         )}
 
-        {/* MENÚ DE TRES PUNTOS */}
         <div
           ref={menuRef}
           className={`absolute top-1 opacity-0 group-hover:opacity-100 transition-opacity z-20 ${esPropio ? "left-[-28px]" : "right-[-28px]"

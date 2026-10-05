@@ -65,10 +65,6 @@ export function useEmpleados() {
   }, [cargarTodo]);
 
   useEffect(() => {
-    // ✅ Usa el pool central (src/lib/socket.ts) en vez de abrir un io() propio:
-    // hereda reconnectionAttempts: Infinity y evita conexiones sin gestionar.
-    // Reconexión exitosa tras un corte - resincroniza una sola vez lo que
-    // se haya perdido mientras el socket estuvo caído.
     const onReconnect = () => cargarTodo();
     const socket = getSocketEmpleados(onReconnect);
     if (!socket) return;
@@ -159,7 +155,6 @@ export function useEmpleados() {
     }
   };
 
-  // ✅ REACTIVAR un empleado desactivado
   const reactivateEmpleado = async (id: number) => {
     try {
       const emp = await empleadosService.reactivar(id);
@@ -185,7 +180,6 @@ export function useEmpleados() {
     }
   };
 
-  // ✅ Al aprobar, registra QUIÉN aprobó (admin o supervisor)
   const approveRegistrationRequest = async (requestId: number) => {
     try {
       const solicitud = registrationRequests.find((r) => r.id === requestId);

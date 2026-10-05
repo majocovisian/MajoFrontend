@@ -53,9 +53,8 @@ export const ComisionKpis = React.memo(function ComisionKpis({ data }: ComisionK
               </p>
               {kpi.trend && (
                 <div
-                  className={`flex items-center gap-1 text-[10px] font-black uppercase ${
-                    kpi.trendUp ? "text-emerald-500" : "text-rose-500"
-                  }`}
+                  className={`flex items-center gap-1 text-[10px] font-black uppercase ${kpi.trendUp ? "text-emerald-500" : "text-rose-500"
+                    }`}
                 >
                   {kpi.trendUp ? (
                     <ArrowUpRight size={12} />

@@ -22,15 +22,15 @@ import type { HistorialBanoItem } from "@/types/bano.types";
 
 const PAGE_SIZE = 8;
 
-function formatoTranscurrido(segundos: number): string {
-  const total = Math.max(0, Math.floor(segundos));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) {
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+const formatoHora = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "America/Lima",
+});
+
+function horaCorta(iso: string): string {
+  return formatoHora.format(new Date(iso)).replace(/\s?(AM|PM)/, (_, p) => ` ${p.toLowerCase()}`);
 }
 
 function Avatar({ src, alt }: { src: string | null; alt: string }) {
@@ -65,23 +65,11 @@ export function HistorialBanoModal({
   loading,
 }: HistorialBanoModalProps) {
   const [open, setOpen] = useState(false);
-  const [, forceTick] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // El backend ya ordena por hora_inicio desc (lo más reciente primero),
-  // así que la página 1 siempre muestra los registros más nuevos y la
-  // última página los más antiguos del día.
   useEffect(() => {
     setCurrentPage(1);
   }, [historial.length]);
-
-  useEffect(() => {
-    if (!open) return;
-    const hayActivos = historial.some((h) => h.en_curso);
-    if (!hayActivos) return;
-    const iv = setInterval(() => forceTick((t) => t + 1), 1000);
-    return () => clearInterval(iv);
-  }, [historial, open]);
 
   const totalPages = Math.max(1, Math.ceil(historial.length / PAGE_SIZE));
   const paginaActual = Math.min(currentPage, totalPages);
@@ -121,12 +109,6 @@ export function HistorialBanoModal({
         ) : (
           <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
             {historialPagina.map((item) => {
-              const transcurrido = item.en_curso
-                ? Math.floor(
-                    (Date.now() - new Date(item.hora_inicio).getTime()) /
-                      1000,
-                  )
-                : item.duracion_segundos;
               return (
                 <div key={item.id} className="flex items-center gap-4 px-1 py-3">
                   <Avatar src={item.foto_perfil} alt={item.nombre_completo} />
@@ -146,7 +128,8 @@ export function HistorialBanoModal({
                           : "text-slate-700 dark:text-slate-300"
                       }`}
                     >
-                      {formatoTranscurrido(transcurrido)}
+                      {horaCorta(item.hora_inicio)} -{" "}
+                      {item.hora_fin ? horaCorta(item.hora_fin) : "En curso"}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {item.bano_nombre}

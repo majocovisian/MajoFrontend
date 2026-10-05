@@ -20,14 +20,6 @@ const ESTADO_COLOR: Record<string, { estado: string; color: string }> = {
 
 const dosDig = (n: number) => String(n).padStart(2, "0");
 
-/**
- * Adapta la misma fuente que la tabla de Estadísticas (`/estadisticas/:anio/:mes/:id`)
- * al formato que usa la libreta, para que calendario, métricas y registros coincidan.
- *
- * Regla de pintado (idéntica a EstadisticasCalendar): un día NO laborable según el
- * horario del empleado se pinta verde si en su semana (lunes-domingo) no hubo ninguna
- * falta en días laborables ya vencidos, y rojo si hubo alguna.
- */
 export function libretaDesdeEstadisticas(
   anio: number,
   mes: number,

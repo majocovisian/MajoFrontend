@@ -10,9 +10,6 @@ interface EliminarGrupoModalProps {
   onCancelar: () => void;
 }
 
-// A diferencia de DeleteConfirmModal (que oculta la conversación), esto
-// borra el grupo de la base de datos - irreversible, así que el texto y el
-// flujo son deliberadamente más pesados que un "eliminar para mí/todos".
 export function EliminarGrupoModal({
   abierto,
   nombreGrupo,

@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/modules/PracticanteModule.tsx
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -94,7 +93,6 @@ export function PracticanteModule({
   const puedeSalida = sesionAbierta && !enPausaActiva && !ocupado;
   const puedePausar = sesionAbierta && !enPausaActiva && !ocupado;
 
-  // ✅ Actualizar hora Perú cada segundo solo si hay pausa activa
   useEffect(() => {
     if (!pausaActiva) return;
     const updatePeruTime = () => {
@@ -216,7 +214,6 @@ export function PracticanteModule({
 
   return (
     <>
-      {/* PANEL DE BOTONES */}
       <section className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-5 shadow-lg flex flex-col gap-4 text-slate-900 dark:text-white">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
@@ -244,7 +241,6 @@ export function PracticanteModule({
         )}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          {/* ENTRADA / REANUDAR */}
           <Button
             onClick={handleEntrada}
             disabled={!puedeEntrada && !puedeReanudarHoras}
@@ -260,7 +256,6 @@ export function PracticanteModule({
             <span>{entradaLabel}</span>
           </Button>
 
-          {/* BAÑO */}
           <Button
             onClick={handleBano}
             disabled={pausaActiva === "bano" ? false : !puedePausar}
@@ -300,7 +295,6 @@ export function PracticanteModule({
             )}
           </Button>
 
-          {/* BREAK */}
           <Button
             onClick={handleBreak}
             disabled={
@@ -335,7 +329,6 @@ export function PracticanteModule({
             )}
           </Button>
 
-          {/* ALMUERZO */}
           <Button
             onClick={handleAlmuerzo}
             disabled={
@@ -370,7 +363,6 @@ export function PracticanteModule({
             )}
           </Button>
 
-          {/* SALIDA */}
           <Button
             onClick={() => setModalSalida(true)}
             disabled={!puedeSalida}
@@ -384,7 +376,6 @@ export function PracticanteModule({
             <LogOut size={22} /> <span>SALIDA</span>
           </Button>
 
-          {/* RECIBOS Y FACTURA */}
           <Button
             onClick={onReceiptsClick}
             className={cn(
@@ -406,7 +397,6 @@ export function PracticanteModule({
         </div>
       </section>
 
-      {/* RESUMEN SEMANAL */}
       <section className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-5 shadow-lg text-slate-900 dark:text-white">
         <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
           <Timer size={14} /> Resumen semanal
@@ -463,7 +453,6 @@ export function PracticanteModule({
         </div>
       </section>
 
-      {/* MODAL DE PAUSA */}
       <Dialog
         open={!!modalPausa}
         onOpenChange={(v) => !v && setModalPausa(null)}
@@ -506,7 +495,6 @@ export function PracticanteModule({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DE SALIDA */}
       <Dialog open={modalSalida} onOpenChange={setModalSalida}>
         <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-2xl p-6">
           <DialogHeader>

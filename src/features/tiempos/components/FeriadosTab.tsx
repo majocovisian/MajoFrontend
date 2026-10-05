@@ -96,6 +96,12 @@ export function FeriadosTab() {
   const [procesando, setProcesando] = useState(false);
 
   const hoyKey = dayjs().tz("America/Lima").format("YYYY-MM-DD");
+  const limiteKey = dayjs()
+    .tz("America/Lima")
+    .subtract(1, "month")
+    .format("YYYY-MM-DD");
+  const mesMinimo = dayjs.utc(limiteKey).startOf("month");
+  const esBloqueado = (fechaIso: string) => fechaIso.slice(0, 10) < limiteKey;
 
   const porDia = useMemo(() => {
     const map = new Map<string, Feriado>();
@@ -246,7 +252,8 @@ export function FeriadosTab() {
       <div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <button
           onClick={() => setMesRef((m) => m.subtract(1, "month"))}
-          className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          disabled={!mesRef.isAfter(mesMinimo, "month")}
+          className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ChevronLeft size={16} />
         </button>
@@ -280,6 +287,7 @@ export function FeriadosTab() {
               const key = c.format("YYYY-MM-DD");
               const fer = porDia.get(key);
               const enMes = c.month() === mesRef.month();
+              const bloqueado = key < limiteKey;
               const grupoDelDia = fer
                 ? grupos.find((x) =>
                     x.items.some((it) => String(it.id) === String(fer.id)),
@@ -289,19 +297,22 @@ export function FeriadosTab() {
                 <div
                   key={i}
                   onClick={() => {
+                    if (bloqueado) return;
                     if (grupoDelDia) abrirEditar(grupoDelDia);
                     else abrirCrear(key);
                   }}
                   title={
                     fer
                       ? `${fer.nombre} (${tipoTexto(fer.tipo)})`
-                      : "Crear feriado en este día"
+                      : bloqueado
+                        ? "No se pueden registrar feriados con más de 1 mes de antigüedad"
+                        : "Crear feriado en este día"
                   }
                   className={`group relative min-h-16 border-b border-r border-slate-100 p-1.5 dark:border-slate-800 ${
                     enMes
                       ? "bg-white dark:bg-slate-900"
                       : "bg-slate-50 opacity-50 dark:bg-slate-800"
-                  } cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 ${key === hoyKey ? "ring-2 ring-inset ring-[#0061bd]" : ""}`}
+                  } ${bloqueado ? "cursor-not-allowed" : "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60"} ${key === hoyKey ? "ring-2 ring-inset ring-[#0061bd]" : ""}`}
                 >
                   <p className="text-[11px] font-black text-slate-500 dark:text-slate-400">
                     {c.date()}
@@ -317,7 +328,7 @@ export function FeriadosTab() {
                   {/* ✅ Borrar directamente desde la celda (antes solo se podía editar
                       aquí; borrar solo era posible desde la lista de "Próximos",
                       que no incluye feriados/no laborables pasados o más allá de los 8 próximos). */}
-                  {grupoDelDia && (
+                  {grupoDelDia && !bloqueado && (
                     <button
                       type="button"
                       title="Eliminar"
@@ -397,6 +408,12 @@ export function FeriadosTab() {
                           HE
                         </span>
                       )}
+                      {esBloqueado(g.rep.fecha) ? (
+                        <span className="rounded bg-slate-100 px-2 py-1 text-[10px] font-black uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          Bloqueado
+                        </span>
+                      ) : (
+                        <>
                       <button
                         title="Editar"
                         onClick={() => abrirEditar(g)}
@@ -411,6 +428,8 @@ export function FeriadosTab() {
                       >
                         <Trash2 size={14} />
                       </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))
@@ -431,6 +450,7 @@ export function FeriadosTab() {
         abierto={modalAbierto}
         feriado={editando?.rep ?? null}
         fechaInicial={fechaInicial}
+        fechaMinima={limiteKey}
         idsGrupo={editando?.items.map((i) => String(i.id_empleado))}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={onGuardar}

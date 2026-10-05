@@ -92,7 +92,6 @@ export const DOC_RULES: Record<string, DocRule> = {
   },
 };
 
-/** Normaliza a minúsculas sin acentos para buscar la regla correcta */
 function normalizarTipo(tipo: string): string {
   return tipo
     .toLowerCase()

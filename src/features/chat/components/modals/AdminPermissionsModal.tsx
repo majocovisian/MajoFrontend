@@ -79,7 +79,6 @@ export function AdminPermissionsModal({
         className="bg-white dark:bg-[#0f172a] rounded-xl shadow-2xl w-full max-w-2xl border border-gray-200 dark:border-[#1e293b] flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -97,7 +96,6 @@ export function AdminPermissionsModal({
           </button>
         </div>
 
-        {/* Buscador */}
         <div className="p-4 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -111,7 +109,6 @@ export function AdminPermissionsModal({
           </div>
         </div>
 
-        {/* Lista de Usuarios */}
         <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
           {cargando ? (
             <div className="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400 text-sm font-medium">
@@ -158,7 +155,6 @@ export function AdminPermissionsModal({
                         {tienePermiso ? "Con acceso" : "Sin acceso"}
                       </span>
 
-                      {/* Toggle Switch Azul Corporativo */}
                       <div className="relative inline-block w-11 h-6 align-middle">
                         <input
                           type="checkbox"
@@ -176,7 +172,6 @@ export function AdminPermissionsModal({
           )}
         </div>
 
-        {/* Footer Informativo */}
         <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl">
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center font-medium">
             Al desmarcar a un usuario, el chat con el administrador se ocultará

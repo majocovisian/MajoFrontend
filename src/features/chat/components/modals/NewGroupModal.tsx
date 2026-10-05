@@ -20,8 +20,6 @@ interface NewGroupModalProps {
 
 type Paso = "seleccion" | "detalles";
 
-// Creación de grupo al estilo WhatsApp: primero elegís a varios
-// participantes (selección múltiple), después ponés nombre/foto del grupo.
 export function NewGroupModal({
   abierto,
   usuarios = [],
@@ -50,7 +48,6 @@ export function NewGroupModal({
       setPreviewAvatar(null);
       setCreando(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto]);
 
   const listaUsuarios = Array.isArray(usuarios) ? usuarios : [];
@@ -124,7 +121,6 @@ export function NewGroupModal({
         className="bg-white dark:bg-[#0f172a] rounded-xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl border border-gray-200 dark:border-[#1e293b] animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabecera */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#1e293b]">
           <div className="flex items-center gap-3">
             {paso === "detalles" ? (
@@ -153,7 +149,6 @@ export function NewGroupModal({
 
         {paso === "seleccion" ? (
           <>
-            {/* Buscador */}
             <div className="p-4 border-b border-gray-200 dark:border-[#1e293b]">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -173,7 +168,6 @@ export function NewGroupModal({
               )}
             </div>
 
-            {/* Lista de Usuarios (Selección Múltiple) */}
             <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
               {filtrados.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400 text-sm gap-2">
@@ -248,7 +242,6 @@ export function NewGroupModal({
               )}
             </div>
 
-            {/* Botón Siguiente */}
             <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl">
               <button
                 disabled={seleccionados.size === 0}
@@ -262,7 +255,6 @@ export function NewGroupModal({
         ) : (
           <>
             <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
-              {/* Foto y nombre del grupo */}
               <div className="flex items-center gap-4 mb-5">
                 <button
                   onClick={() => fileInputRef.current?.click()}
@@ -300,7 +292,6 @@ export function NewGroupModal({
                 />
               </div>
 
-              {/* Miembros elegidos */}
               <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">
                 Participantes: {miembrosSeleccionados.length}
               </p>
@@ -342,7 +333,6 @@ export function NewGroupModal({
               </div>
             </div>
 
-            {/* Botón Crear */}
             <div className="p-4 border-t border-gray-200 dark:border-[#1e293b] bg-gray-50 dark:bg-[#0f172a]/50 rounded-b-xl">
               <button
                 disabled={

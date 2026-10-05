@@ -181,7 +181,9 @@ export function BirthdayTodayModal() {
           {esPropio ? (
             <>
               <p className="text-2xl font-black text-white drop-shadow-lg sm:text-3xl">
-                ¡Feliz cumpleaños, {actual.nombre}! Hoy cumples {actual.edad} años 🎉
+                {actual.edad > 0
+                  ? `¡Feliz cumpleaños, ${actual.nombre}! Hoy cumples ${actual.edad} años 🎉`
+                  : `¡Feliz cumpleaños, ${actual.nombre}! 🎉`}
               </p>
               <p className="text-base font-semibold text-slate-200 sm:text-lg">
                 Todo el equipo de Majo Covisian te desea un día increíble.
@@ -190,7 +192,9 @@ export function BirthdayTodayModal() {
           ) : (
             <>
               <p className="text-2xl font-black text-white drop-shadow-lg sm:text-3xl">
-                🎊 Celebremos los {actual.edad} años de {actual.nombreCompleto}
+                {actual.edad > 0
+                  ? `🎊 Celebremos los ${actual.edad} años de ${actual.nombreCompleto}`
+                  : `🎊 Celebremos el cumpleaños de ${actual.nombreCompleto}`}
               </p>
               <p className="text-base font-semibold text-slate-200 sm:text-lg">
                 Hoy es su cumpleaños, ¡no olvides felicitarle!

@@ -24,11 +24,8 @@ export function useFacturas() {
     }
   }, []);
 
-  // Carga inicial + tiempo real
   useEffect(() => {
     cargar();
-    // ✅ Usa el pool central (src/lib/socket.ts): reconexión infinita y sin
-    // abrir una conexión io() suelta por fuera del cache.
     const onReconnect = () => cargar();
     const socket = getSocketFacturas(onReconnect);
     if (!socket) return;
@@ -120,7 +117,6 @@ export function useFacturas() {
     }
   };
 
-<<<<<<< HEAD
   const downloadAllUploaded = useCallback(async () => {
     const uploaded = facturas.filter((factura) => factura.fileUrl);
     if (uploaded.length === 0) {
@@ -150,14 +146,6 @@ export function useFacturas() {
     },
     [filtroMes],
   );
-=======
-  const downloadAllUploaded = async () => {
-    const uploaded = facturas.filter((factura) => factura.fileUrl);
-    for (const factura of uploaded) {
-      await descargarFactura(factura);
-    }
-  };
->>>>>>> f46f4f99acf7c0a8aad44fddb46f1f884e8a6088
 
   return {
     facturas: facturasFiltradas,

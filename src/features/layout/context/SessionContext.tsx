@@ -12,6 +12,7 @@ import type { AuthUser } from "@/types/auth.types";
 import { authService } from "@/features/auth/services/authService";
 import { withCacheBuster } from "@/lib/imageCacheBuster";
 import { getAvatarUrl } from "@/lib/media";
+import { getSocketPerfiles } from "@/lib/socket";
 import {
   DEFAULT_LAYOUT_ROLE,
   DEFAULT_LAYOUT_USER,
@@ -175,6 +176,40 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("majo:session-change", handleLocalChange);
     };
   }, [refreshUser]);
+
+  useEffect(() => {
+    const socket = getSocketPerfiles();
+    if (!socket) return;
+
+    const handlePerfilActualizado = (data: any) => {
+      const payload = data?.payload;
+      if (!payload) return;
+
+      const timestamp = Date.now();
+      setPhotoVersion(timestamp);
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("majo:foto-actualizada", { detail: payload })
+        );
+      }
+
+      const stored = readStoredAuthUser();
+      const currentId = (stored as any)?.id_empleado ?? stored?.id;
+      if (stored && payload.id && String(currentId) === String(payload.id)) {
+        applyProfileUpdate({
+          url_foto_perfil: payload.url_foto_perfil,
+          nombres: payload.nombres,
+          apellidos: payload.apellidos,
+        });
+      }
+    };
+
+    socket.on("perfil_actualizado", handlePerfilActualizado);
+    return () => {
+      socket.off("perfil_actualizado", handlePerfilActualizado);
+    };
+  }, [applyProfileUpdate]);
 
   const user = useMemo(
     () => buildLayoutUser(authUser, role, photoVersion),

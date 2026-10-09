@@ -389,11 +389,24 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={(event) => {
+                        onChange={async (event) => {
                           const file = event.target.files?.[0];
                           if (file) {
-                            const url = URL.createObjectURL(file);
-                            setField("photo", url);
+                            try {
+                              const formData = new FormData();
+                              formData.append("file", file);
+                              const res = await empleadosService.subirFotoPerfil(formData);
+                              if (res?.url) {
+                                setField("photo", res.url);
+                                toast.success("Foto cargada correctamente");
+                              } else {
+                                const url = URL.createObjectURL(file);
+                                setField("photo", url);
+                              }
+                            } catch {
+                              const url = URL.createObjectURL(file);
+                              setField("photo", url);
+                            }
                           }
                         }}
                       />

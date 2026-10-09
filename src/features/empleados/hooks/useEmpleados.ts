@@ -78,10 +78,32 @@ export function useEmpleados() {
     socket.on("solicitudes_cambio", handleSolicitudCambio);
     socket.on("solicitud_nueva", handleSolicitudCambio);
 
+    const handleFotoActualizada = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (!detail?.id) return;
+      setEmpleados((prev) =>
+        prev.map((emp) => {
+          if (String(emp.id) === String(detail.id)) {
+            return {
+              ...emp,
+              photo: detail.url_foto_perfil !== undefined ? (detail.url_foto_perfil || "") : emp.photo,
+              ...(detail.nombres && detail.apellidos
+                ? { name: `${detail.nombres} ${detail.apellidos}`.trim() }
+                : {}),
+            };
+          }
+          return emp;
+        })
+      );
+    };
+
+    window.addEventListener("majo:foto-actualizada", handleFotoActualizada);
+
     return () => {
       socket.off("empleados_cambio");
       socket.off("solicitudes_cambio", handleSolicitudCambio);
       socket.off("solicitud_nueva", handleSolicitudCambio);
+      window.removeEventListener("majo:foto-actualizada", handleFotoActualizada);
       offReconnect("empleados", onReconnect);
     };
   }, [cargarEmpleados, cargarSolicitudes, cargarCodigo, cargarTodo]);

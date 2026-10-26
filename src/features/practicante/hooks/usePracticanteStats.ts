@@ -1,6 +1,6 @@
 // src/features/practicante/hooks/usePracticanteStats.ts
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { practicanteService } from "../services/practicanteService";
 import { getSocketEstadisticas } from "@/lib/socket";
 
@@ -81,13 +81,33 @@ export function usePracticanteStats(activo: boolean) {
     };
   }, [activo, periodo, cargar]);
 
+  const [periodoMin, periodoMax] = useMemo(() => {
+    const hoy = new Date();
+    const fmt = (d: Date) =>
+      `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    const actual = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), 1));
+    const anterior = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - 1, 1));
+    return [fmt(anterior), fmt(actual)];
+  }, []);
+
+  const puedeRetroceder = periodo > periodoMin;
+  const puedeAvanzar = periodo < periodoMax;
+
   const cambiarMes = (delta: number) =>
     setPeriodo((prev) => {
       const [a, m] = prev.split("-").map(Number);
-      // Usar UTC para evitar problemas de zona horaria al cambiar de mes
       const d = new Date(Date.UTC(a, m - 1 + delta, 1));
-      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      const next = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      if (next < periodoMin || next > periodoMax) return prev;
+      return next;
     });
 
-  return { stats, periodo, loading, cambiarMes };
+  return {
+    stats,
+    periodo,
+    loading,
+    cambiarMes,
+    puedeRetroceder,
+    puedeAvanzar,
+  };
 }

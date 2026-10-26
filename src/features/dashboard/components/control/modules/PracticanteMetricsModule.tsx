@@ -56,7 +56,8 @@ const fmtBano = (seg: number): string => {
 };
 
 export function PracticanteMetricsModule() {
-  const { stats, periodo, loading, cambiarMes } = usePracticanteStats(true);
+  const { stats, periodo, loading, cambiarMes, puedeRetroceder, puedeAvanzar } =
+    usePracticanteStats(true);
   const [diaSel, setDiaSel] = React.useState<any | null>(null);
   const [anio, mes] = periodo.split("-").map(Number);
 
@@ -149,7 +150,8 @@ export function PracticanteMetricsModule() {
           <button
             type="button"
             onClick={() => cambiarMes(-1)}
-            className="rounded-full border border-slate-200 dark:border-white/10 p-1.5 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+            disabled={!puedeRetroceder}
+            className="rounded-full border border-slate-200 dark:border-white/10 p-1.5 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <ChevronLeft size={14} />
           </button>
@@ -159,7 +161,8 @@ export function PracticanteMetricsModule() {
           <button
             type="button"
             onClick={() => cambiarMes(1)}
-            className="rounded-full border border-slate-200 dark:border-white/10 p-1.5 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+            disabled={!puedeAvanzar}
+            className="rounded-full border border-slate-200 dark:border-white/10 p-1.5 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <ChevronRight size={14} />
           </button>

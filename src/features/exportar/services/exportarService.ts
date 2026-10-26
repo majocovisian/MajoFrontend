@@ -33,7 +33,6 @@ export interface ReportePracticantesParams {
 }
 
 export const exportarService = {
-  // null = sin restricción (admin); lista = solo esos empleados (supervisor)
   getEmpleadosPermitidos: async (): Promise<{
     ids: string[] | null;
     tienePracticantes: boolean;

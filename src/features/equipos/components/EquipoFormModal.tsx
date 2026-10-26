@@ -1,4 +1,3 @@
-// src/features/equipos/components/EquipoFormModal.tsx
 "use client";
 import * as React from "react";
 import {
@@ -196,7 +195,6 @@ export function EquipoFormModal({
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-6 lg:grid-cols-[1fr_420px]">
-          {/* COLUMNA IZQUIERDA: DATOS DEL EQUIPO + INTEGRANTES */}
           <div className="flex min-w-0 flex-col gap-5">
             <div className="grid gap-4 md:grid-cols-2">
             <Field label="Nombre">
@@ -361,7 +359,6 @@ export function EquipoFormModal({
             )}
           </div>
 
-          {/* COLUMNA DERECHA: AGREGAR (EDICIÓN) / MIEMBROS (CREACIÓN) */}
           {isEditing && (
             <section className="flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
               <div className="mb-3">
@@ -443,7 +440,7 @@ export function EquipoFormModal({
                 </p>
                 {!isEditing && form.miembroIds.length === 0 && (
                   <p className="mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                    ⚠️ Debes seleccionar al menos 1 empleado para crear el equipo.
+                    Debes seleccionar al menos 1 empleado para crear el equipo.
                   </p>
                 )}
               </div>

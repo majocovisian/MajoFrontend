@@ -40,7 +40,6 @@ export const PerfilSidebar = React.memo(function PerfilSidebar({
     return `${base}${separator}pv=${photoVersion}`;
   }, [profile.url_foto_perfil, photoVersion]);
 
-  // ✅ Solo habilita "eliminar foto" cuando hay una foto real (no el perfildefault.png)
   const hasCustomPhoto = Boolean(
     profile.url_foto_perfil && !profile.url_foto_perfil.includes("perfildefault"),
   );

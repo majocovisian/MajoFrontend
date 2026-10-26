@@ -24,11 +24,8 @@ export function useFacturas() {
     }
   }, []);
 
-  // Carga inicial + tiempo real
   useEffect(() => {
     cargar();
-    // ✅ Usa el pool central (src/lib/socket.ts): reconexión infinita y sin
-    // abrir una conexión io() suelta por fuera del cache.
     const onReconnect = () => cargar();
     const socket = getSocketFacturas(onReconnect);
     if (!socket) return;
@@ -120,15 +117,39 @@ export function useFacturas() {
     }
   };
 
-  const downloadAllUploaded = async () => {
+  const downloadAllUploaded = useCallback(async () => {
     const uploaded = facturas.filter((factura) => factura.fileUrl);
-    for (const factura of uploaded) {
-      await descargarFactura(factura);
+    if (uploaded.length === 0) {
+      toast.error("No hay facturas subidas para descargar.");
+      return;
     }
-  };
+    try {
+      await facturasService.descargarZip([], filtroMes === "todos" ? "" : filtroMes);
+    } catch (error) {
+      console.error("Error descargando ZIP:", error);
+      toast.error("Error al descargar el archivo ZIP");
+    }
+  }, [facturas, filtroMes]);
+
+  const downloadSelected = useCallback(
+    async (ids: number[]) => {
+      if (ids.length === 0) {
+        toast.error("Selecciona al menos un trabajador.");
+        return;
+      }
+      try {
+        await facturasService.descargarZip(ids, filtroMes === "todos" ? "" : filtroMes);
+      } catch (error) {
+        console.error("Error descargando ZIP:", error);
+        toast.error("Error al descargar el archivo ZIP");
+      }
+    },
+    [filtroMes],
+  );
 
   return {
     facturas: facturasFiltradas,
+    allFacturas: facturas,
     kpis,
     listaMeses,
     listaRoles,
@@ -145,5 +166,6 @@ export function useFacturas() {
     updateFacturaFile,
     removeFactura,
     downloadAllUploaded,
+    downloadSelected,
   };
 }

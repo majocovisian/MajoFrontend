@@ -27,7 +27,6 @@ export function HorariosTab() {
   const [confirm, setConfirm] = useState<{
     mensaje: string;
     accion: () => Promise<any>;
-    // Si el servidor pide confirmar el reemplazo de cambios programados.
     reintento?: () => Promise<any>;
   } | null>(null);
   const [procesando, setProcesando] = useState(false);
@@ -113,7 +112,6 @@ export function HorariosTab() {
         data?.code === "VERSIONES_FUTURAS" &&
         confirm.reintento
       ) {
-        // Segunda confirmación: se reemplazarían cambios programados.
         setConfirm({ mensaje: data.message, accion: confirm.reintento });
       } else {
         setConfirm(null);

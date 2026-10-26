@@ -1,4 +1,3 @@
-// src/features/perfil/components/PerfilQuickStats.tsx
 import * as React from "react";
 import { Clock, Briefcase, CalendarDays, GraduationCap } from "lucide-react";
 import type { UserProfile } from "../types/perfil.types";
@@ -46,7 +45,6 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, sub, c
 });
 
 export const PerfilQuickStats = React.memo(function PerfilQuickStats({ profile }: Props) {
-  // ✅✅ BLOQUE G: practicante → card de prácticas en vez de horario
   const esPracticante =
     Boolean(profile.practicante) ||
     (profile.rol || "").toLowerCase().includes("practicante");

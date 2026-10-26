@@ -1,4 +1,3 @@
-// src/hooks/use-clock.ts
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,8 +11,6 @@ interface UseClock {
   formattedDate: string;
 }
 
-// ✅ Reloj siempre en hora de Perú (America/Lima), sin importar la zona horaria
-// del sistema/navegador del usuario. `locale` solo controla el idioma/formato.
 const PERU_TZ = "America/Lima";
 
 export function useClock({ locale = "es-PE" }: UseClockOptions = {}): UseClock {

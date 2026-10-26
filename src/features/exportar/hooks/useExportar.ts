@@ -21,9 +21,9 @@ export function useExportar() {
 
     try {
       await exportarService.generarReporteDiario(params, (p) => setProgress(p));
-      console.log("✅ Reporte diario generado con éxito");
+      console.log("Reporte diario generado con éxito");
     } catch (error) {
-      console.error("❌ Error al exportar reporte diario:", error);
+      console.error("Error al exportar reporte diario:", error);
       alert("Error al generar el reporte diario. Intente nuevamente.");
     } finally {
       setTimeout(() => {
@@ -42,9 +42,9 @@ export function useExportar() {
       await exportarService.generarReporteMensual(params, (p) =>
         setProgress(p),
       );
-      console.log("✅ Reporte mensual generado con éxito");
+      console.log("Reporte mensual generado con éxito");
     } catch (error) {
-      console.error("❌ Error al exportar reporte mensual:", error);
+      console.error("Error al exportar reporte mensual:", error);
       alert("Error al generar el reporte mensual. Intente nuevamente.");
     } finally {
       setTimeout(() => {
@@ -61,9 +61,9 @@ export function useExportar() {
 
     try {
       await exportarService.generarReporteVentas(params, (p) => setProgress(p));
-      console.log("✅ Reporte de ventas generado con éxito");
+      console.log("Reporte de ventas generado con éxito");
     } catch (error) {
-      console.error("❌ Error al exportar reporte de ventas:", error);
+      console.error("Error al exportar reporte de ventas:", error);
       alert("Error al generar el reporte de ventas. Intente nuevamente.");
     } finally {
       setTimeout(() => {
@@ -82,9 +82,9 @@ export function useExportar() {
         await exportarService.generarReportePracticantes(params, (p) =>
           setProgress(p),
         );
-        console.log("✅ Reporte de practicantes generado con éxito");
+        console.log("Reporte de practicantes generado con éxito");
       } catch (error) {
-        console.error("❌ Error al exportar reporte de practicantes:", error);
+        console.error("Error al exportar reporte de practicantes:", error);
         alert("Error al generar el reporte de practicantes. Intente nuevamente.");
       } finally {
         setTimeout(() => {

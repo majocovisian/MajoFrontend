@@ -7,19 +7,14 @@ import type {
 } from "../types/chat.types";
 
 export const chatService = {
-  // ✅ El backend extrae idEmpleado del token JWT (request.user)
   async crearConversacion(dto: CrearConversacionDto): Promise<Conversacion> {
     return api.post("/chat/conversaciones", dto);
   },
 
-  // ✅ El backend usa request.user.id para filtrar conversaciones
   async obtenerConversaciones(): Promise<Conversacion[]> {
     return api.get("/chat/conversaciones");
   },
 
-  // ✅ Solo necesita idConversacion; el permiso se valida por token.
-  // Paginación por cursor: antesDeId trae mensajes anteriores a ese id (sin
-  // cursor, trae la página más reciente).
   async obtenerMensajes(
     idConversacion: number,
     antesDeId?: number,
@@ -30,7 +25,6 @@ export const chatService = {
     });
   },
 
-  // ✅ Eliminado idEmpleado del body
   async enviarMensajeRest(dto: CrearMensajeDto): Promise<Mensaje> {
     return api.post("/chat/mensajes", dto);
   },
@@ -62,13 +56,10 @@ export const chatService = {
     return api.post(`/chat/grupos/${idConversacion}/salir`);
   },
 
-  // ✅ Borrado real de la BD (a diferencia de eliminarConversacion, que solo
-  // oculta). Solo lo puede hacer el creador del grupo.
   async eliminarGrupoDefinitivamente(idConversacion: number): Promise<any> {
     return api.delete(`/chat/grupos/${idConversacion}`);
   },
 
-  // Solo el creador del grupo puede otorgar/quitar el rol admin a otro miembro.
   async otorgarAdminGrupo(
     idConversacion: number,
     idMiembro: number,
@@ -97,7 +88,6 @@ export const chatService = {
     });
   },
 
-  // Estas rutas de admin SÍ necesitan el ID en URL porque son acciones sobre OTROS usuarios
   async cambiarPermisoChatAdmin(
     idEmpleado: number,
     permitido: boolean,
@@ -105,7 +95,6 @@ export const chatService = {
     return api.put(`/chat/admin/permiso/${idEmpleado}`, { valor: permitido });
   },
 
-  // Verificar admin propio: el backend usa request.user
   async verificarAdmin(): Promise<{ esAdmin: boolean }> {
     return api.get("/chat/admin/verificar");
   },

@@ -1,4 +1,3 @@
-// src/lib/axios.ts
 import axios from "axios";
 import { API_BASE_URL } from "@/lib/config";
 import { endSession } from "@/lib/auth-session";
@@ -8,9 +7,6 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-// ✅ Interceptor de REQUEST: adjunta el token JWT en producción
-// (en localhost basta la cookie, pero en dominios cruzados la cookie
-// HttpOnly no viaja → hay que enviarla también como Bearer token)
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token =
@@ -23,7 +19,7 @@ api.interceptors.request.use((config) => {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
-  // Para FormData: dejar que el navegador ponga el Content-Type correcto
+
   if (typeof FormData !== "undefined" && config.data instanceof FormData) {
     delete (config.headers as any)["Content-Type"];
   }

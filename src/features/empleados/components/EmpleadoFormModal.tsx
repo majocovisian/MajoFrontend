@@ -210,7 +210,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
 
     try {
       const payload = buildPayload();
-      // El service real YA devuelve el Empleado directo (no { data })
       const saved =
         isEditing && empleadoAEditar
           ? await empleadosService.update(empleadoAEditar.id, payload)
@@ -234,7 +233,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
         <DialogTitle className="sr-only">{title}</DialogTitle>
 
         <form onSubmit={handleFinalSubmit} className="flex h-full flex-col">
-          {/* Header (sticky) */}
           <div className="sticky top-0 z-30 bg-slate-50/95 border-b border-slate-200 px-6 py-4 backdrop-blur-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -258,7 +256,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
               </DialogClose>
             </div>
 
-            {/* Stepper */}
             <div className="mt-4 flex flex-row justify-between items-center w-full gap-4">
               {steps.map((step, idx) => (
                 <button
@@ -279,7 +276,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
             </div>
           </div>
 
-          {/* Body (scrollable) */}
           <div className="flex-1 overflow-y-auto p-6">
             {currentStep === 0 && (
               <div className="space-y-6">
@@ -393,11 +389,24 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={(event) => {
+                        onChange={async (event) => {
                           const file = event.target.files?.[0];
                           if (file) {
-                            const url = URL.createObjectURL(file);
-                            setField("photo", url);
+                            try {
+                              const formData = new FormData();
+                              formData.append("file", file);
+                              const res = await empleadosService.subirFotoPerfil(formData);
+                              if (res?.url) {
+                                setField("photo", res.url);
+                                toast.success("Foto cargada correctamente");
+                              } else {
+                                const url = URL.createObjectURL(file);
+                                setField("photo", url);
+                              }
+                            } catch {
+                              const url = URL.createObjectURL(file);
+                              setField("photo", url);
+                            }
                           }
                         }}
                       />
@@ -669,7 +678,6 @@ export const EmpleadoFormModal: React.FC<EmpleadoFormModalProps> = ({
             )}
           </div>
 
-          {/* Footer */}
           <div className="border-t border-slate-200 bg-white px-6 py-4 flex items-center justify-between gap-4">
             <div>
               {currentStep > 0 && (

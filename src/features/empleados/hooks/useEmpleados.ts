@@ -65,10 +65,6 @@ export function useEmpleados() {
   }, [cargarTodo]);
 
   useEffect(() => {
-    // ✅ Usa el pool central (src/lib/socket.ts) en vez de abrir un io() propio:
-    // hereda reconnectionAttempts: Infinity y evita conexiones sin gestionar.
-    // Reconexión exitosa tras un corte - resincroniza una sola vez lo que
-    // se haya perdido mientras el socket estuvo caído.
     const onReconnect = () => cargarTodo();
     const socket = getSocketEmpleados(onReconnect);
     if (!socket) return;
@@ -82,10 +78,32 @@ export function useEmpleados() {
     socket.on("solicitudes_cambio", handleSolicitudCambio);
     socket.on("solicitud_nueva", handleSolicitudCambio);
 
+    const handleFotoActualizada = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (!detail?.id) return;
+      setEmpleados((prev) =>
+        prev.map((emp) => {
+          if (String(emp.id) === String(detail.id)) {
+            return {
+              ...emp,
+              photo: detail.url_foto_perfil !== undefined ? (detail.url_foto_perfil || "") : emp.photo,
+              ...(detail.nombres && detail.apellidos
+                ? { name: `${detail.nombres} ${detail.apellidos}`.trim() }
+                : {}),
+            };
+          }
+          return emp;
+        })
+      );
+    };
+
+    window.addEventListener("majo:foto-actualizada", handleFotoActualizada);
+
     return () => {
       socket.off("empleados_cambio");
       socket.off("solicitudes_cambio", handleSolicitudCambio);
       socket.off("solicitud_nueva", handleSolicitudCambio);
+      window.removeEventListener("majo:foto-actualizada", handleFotoActualizada);
       offReconnect("empleados", onReconnect);
     };
   }, [cargarEmpleados, cargarSolicitudes, cargarCodigo, cargarTodo]);
@@ -159,7 +177,6 @@ export function useEmpleados() {
     }
   };
 
-  // ✅ REACTIVAR un empleado desactivado
   const reactivateEmpleado = async (id: number) => {
     try {
       const emp = await empleadosService.reactivar(id);
@@ -185,7 +202,6 @@ export function useEmpleados() {
     }
   };
 
-  // ✅ Al aprobar, registra QUIÉN aprobó (admin o supervisor)
   const approveRegistrationRequest = async (requestId: number) => {
     try {
       const solicitud = registrationRequests.find((r) => r.id === requestId);

@@ -33,16 +33,13 @@ export function useSpainHolidays() {
         const holidays: Holiday[] = await response.json();
         const todayStr = new Date().toISOString().split("T")[0];
 
-        // 1. Verificar si hoy es feriado
         const holidayToday = holidays.find((h) => h.date === todayStr);
         setTodayHoliday(holidayToday || null);
 
-        // 2. Buscar el próximo feriado laboral a partir de hoy
         const upcoming = holidays
           .filter((h) => h.date >= todayStr)
           .sort((a, b) => a.date.localeCompare(b.date));
 
-        // Si hoy es festivo, el próximo festivo será el siguiente de la lista
         if (holidayToday && upcoming.length > 1) {
           setNextHoliday(upcoming[1]);
         } else if (upcoming.length > 0) {
@@ -58,7 +55,6 @@ export function useSpainHolidays() {
     fetchHolidays();
   }, []);
 
-  // Función helper para formatear fechas en español (ej: "Miércoles, 12 de Octubre")
   const formatHolidayDate = (dateStr: string) => {
     if (!dateStr) return "";
     const [year, month, day] = dateStr.split("-").map(Number);

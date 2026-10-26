@@ -28,7 +28,6 @@ export function DashboardLayoutShell({ children }: { children: ReactNode }) {
   );
 }
 
-// Componente separado para poder usar useNotifications() DENTRO del provider
 function ShellContent({ children }: { children: ReactNode }) {
   const { user } = useLayoutSession();
   useSessionGuard();

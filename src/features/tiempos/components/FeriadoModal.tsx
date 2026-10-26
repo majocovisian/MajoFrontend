@@ -1,4 +1,3 @@
-// src/features/tiempo/components/FeriadoModal.tsx
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/axios";

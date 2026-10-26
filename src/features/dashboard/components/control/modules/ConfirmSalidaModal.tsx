@@ -15,10 +15,10 @@ interface ConfirmSalidaModalProps {
     onOpenChange: (open: boolean) => void;
     loading?: boolean;
     onConfirm: () => void;
-    tone?: "salida" | "break" | "almuerzo" | "extras"; // ✅ extras nuevo
+    tone?: "salida" | "break" | "almuerzo" | "extras";
     limiteMin?: number;
-    textoCancelar?: string; // ✅ texto del botón izquierdo (default: "Cancelar")
-    onCancelar?: () => void; // ✅ acción del botón izquierdo (default: cerrar)
+    textoCancelar?: string;
+    onCancelar?: () => void;
 }
 
 export function ConfirmSalidaModal({

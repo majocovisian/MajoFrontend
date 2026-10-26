@@ -1,4 +1,3 @@
-// src/features/exportar/components/ExportarProgressModal.tsx
 import * as React from "react";
 import { FileText, Loader2 } from "lucide-react";
 import {
@@ -16,7 +15,6 @@ interface Props {
   tipoReporte: string;
 }
 
-// ✅✅ Mapa estático (se crea 1 sola vez) + caso practicantes
 const TITULOS: Record<string, string> = {
   diario: "Reporte Diario de Asistencia",
   mensual: "Reporte Mensual de Asistencia",

@@ -126,10 +126,10 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                 </TableCell>
                 <TableCell>
                   {item.fileName ? (
-                    <div className="min-w-[220px]">
-                      <p className="flex items-center gap-2 truncate text-xs font-black text-slate-800 dark:text-slate-200">
+                    <div className="min-w-0 max-w-[220px] sm:max-w-[300px]">
+                      <p className="flex items-center gap-2 text-xs font-black text-slate-800 dark:text-slate-200" title={item.fileName}>
                         <FileText className="h-4 w-4 shrink-0 text-[#004a99] dark:text-[#5C9DFF]" />
-                        {item.fileName}
+                        <span className="truncate">{item.fileName.length > 40 ? `${item.fileName.slice(0, 40)}...` : item.fileName}</span>
                       </p>
                       <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                         {item.periodo} · {item.fileSize ?? "Archivo"}

@@ -109,9 +109,11 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                       <div className="rounded-2xl bg-[#004a99]/10 p-2.5 text-[#004a99] transition-transform group-hover:scale-105 dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
                         <FileText className="h-5 w-5" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-black text-slate-900 dark:text-white">{doc.nombre}</p>
-                        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500 dark:text-slate-400">{doc.descripcion}</p>
+                      <div className="min-w-0 max-w-[260px] sm:max-w-[340px]">
+                        <p className="truncate text-sm font-black text-slate-900 dark:text-white" title={doc.nombre}>
+                          {doc.nombre.length > 45 ? `${doc.nombre.slice(0, 45)}...` : doc.nombre}
+                        </p>
+                        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500 dark:text-slate-400" title={doc.descripcion}>{doc.descripcion}</p>
                         <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
                           {doc.tipoArchivo} · {doc.tamano}
                         </p>

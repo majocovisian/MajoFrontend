@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/modules/ModalsContainer.tsx
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -54,10 +53,6 @@ interface ModalsContainerProps {
   logic: UseAttendanceLogicReturn;
 }
 
-// ─────────────────────────────────────────────────────────────
-// HELPERS
-// ─────────────────────────────────────────────────────────────
-
 const estadoBadgeClasses: Record<string, string> = {
   puntual: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-600/30",
   tardanza: "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-600/30",
@@ -93,7 +88,6 @@ const minutosEntreISO = (a?: string | null, b?: string | null): number | null =>
   return Math.floor((tb - ta) / 60000);
 };
 
-// ✅ "Ahora" en hora Perú (misma base que ActionPanelModule)
 const ahoraPeruMs = (): number => {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Lima",
@@ -109,10 +103,6 @@ const getEstadoBadgeClass = (estado: string): string => {
   const limpio = estado?.trim() ?? "";
   return estadoBadgeClasses[limpio] || estadoBadgeClasses.falta;
 };
-
-// ─────────────────────────────────────────────────────────────
-// COMPONENTE PRINCIPAL
-// ─────────────────────────────────────────────────────────────
 
 export function ModalsContainer({
   showDocs,
@@ -162,7 +152,6 @@ export function ModalsContainer({
 
   return (
     <>
-      {/* MODAL DOCUMENTOS */}
       <Dialog open={showDocs} onOpenChange={setShowDocs}>
         <DialogContent
           className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-y-auto overflow-x-hidden"
@@ -196,10 +185,13 @@ export function ModalsContainer({
                     <FileText size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
-                      {doc.nombre ?? doc.name ?? doc.nombre_archivo}
+                    <p className="text-xs font-bold text-slate-800 dark:text-white truncate max-w-[280px] sm:max-w-[380px]" title={doc.nombre ?? doc.name ?? doc.nombre_archivo}>
+                      {(() => {
+                        const raw = doc.nombre ?? doc.name ?? doc.nombre_archivo ?? "";
+                        return raw.length > 45 ? `${raw.slice(0, 45)}...` : raw;
+                      })()}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold break-words">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate max-w-[280px] sm:max-w-[380px]">
                       {doc.categoria ?? doc.category ?? "Documento"} · {doc.tamano ?? doc.size ?? ""} · Subido el {doc.fecha ?? doc.date ?? ""}
                     </p>
                   </div>
@@ -272,7 +264,6 @@ export function ModalsContainer({
         </DialogContent> 
       </Dialog> 
 
-      {/* MODAL RECIBOS POR HONORARIOS */}
       <Dialog open={showReceipts} onOpenChange={setShowReceipts}>
         <DialogContent
           className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] text-slate-900 dark:text-white rounded-2xl shadow-2xl p-6 overflow-hidden"
@@ -293,7 +284,6 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DETALLE DEL DIA */}
       <Dialog
         open={!!selectedDayInfo}
         onOpenChange={(open) => {
@@ -398,7 +388,6 @@ export function ModalsContainer({
               const fmtHM = (min: number) =>
                 `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-              // ✅✅ HORAS EXTRAS: SOLO con entrada propia y decisión propia (por empleado)
               const empIdModal = String(
                 (logic as any).user?.id ?? (logic as any).user?.id_empleado ?? "0",
               );
@@ -408,7 +397,6 @@ export function ModalsContainer({
                 ? ((reporteHoy as any)?.horas_extras_minutos ?? 0)
                 : ((diaMes as any)?.horas_extras_minutos ?? (diaMes as any)?.horasExtras ?? 0);
 
-              // ✅✅ En vivo: HOY, CON ENTRADA, sin salida y decisión PROPIA "si"
               if (isCurrentActiveDay && !!entrada && !salida && horasExtrasMin <= 0) {
                 const decision = localStorage.getItem(`extras_${fechaKeyModal}_${empIdModal}`);
                 const inicioRaw = localStorage.getItem(`inicioextras_${fechaKeyModal}_${empIdModal}`);
@@ -523,7 +511,7 @@ export function ModalsContainer({
                   )}
                   {jornadaIncompleta && (
                     <div className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border w-fit mb-1 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-700/40">
-                      ⚠️ Jornada cerrada sin pausas usadas
+                      Jornada cerrada sin pausas usadas
                     </div>
                   )}
                   {filasBase.map((r, i) => (
@@ -589,15 +577,10 @@ export function ModalsContainer({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL VER FACTURA (empleado) */}
       <FacturaEmpleadoModal open={showFactura} onOpenChange={setShowFactura} />
     </>
   );
 }
-
-// ─────────────────────────────────────────────────────────────
-// COMPONENTE INTERNO: RECIBOS HONORARIOS
-// ─────────────────────────────────────────────────────────────
 
 function RecibosHonorariosEmpleadoContent() {
   const [estado, setEstado] = React.useState<MiEstadoHonorarios | null>(null);

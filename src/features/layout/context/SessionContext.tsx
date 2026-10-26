@@ -12,6 +12,7 @@ import type { AuthUser } from "@/types/auth.types";
 import { authService } from "@/features/auth/services/authService";
 import { withCacheBuster } from "@/lib/imageCacheBuster";
 import { getAvatarUrl } from "@/lib/media";
+import { getSocketPerfiles } from "@/lib/socket";
 import {
   DEFAULT_LAYOUT_ROLE,
   DEFAULT_LAYOUT_USER,
@@ -149,23 +150,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setRole(readStoredRole());
     refreshUser();
 
-    // Cambios disparados por ESTA misma pestaña (login propio, actualizar
-    // foto de perfil, etc.) - solo hay que releer el estado, nunca recargar.
     const handleLocalChange = () => {
       setAuthUser(readStoredAuthUser());
       setRole(readStoredRole());
       refreshUser();
     };
 
-    // El evento nativo "storage" SOLO se dispara en OTRAS pestañas del
-    // mismo origen (nunca en la que escribió el cambio) - es la única señal
-    // que tenemos de que otra pestaña inició sesión con una cuenta
-    // DISTINTA acá. Sin esto, esta pestaña sigue con el usuario viejo en su
-    // estado de React mientras cosas como el socket del chat (que sí relee
-    // el token al reconectar) pueden terminar autenticadas como el usuario
-    // nuevo - la desincronización que hacía que un mensaje propio apareciera
-    // del lado equivocado al probar con dos pestañas del mismo navegador.
-    // Recargar es la única forma segura de no quedar en ese estado mixto.
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key && e.key !== USER_KEY && e.key !== ROLE_KEY) return;
       const usuarioNuevo = readStoredAuthUser();
@@ -186,6 +176,40 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("majo:session-change", handleLocalChange);
     };
   }, [refreshUser]);
+
+  useEffect(() => {
+    const socket = getSocketPerfiles();
+    if (!socket) return;
+
+    const handlePerfilActualizado = (data: any) => {
+      const payload = data?.payload;
+      if (!payload) return;
+
+      const timestamp = Date.now();
+      setPhotoVersion(timestamp);
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("majo:foto-actualizada", { detail: payload })
+        );
+      }
+
+      const stored = readStoredAuthUser();
+      const currentId = (stored as any)?.id_empleado ?? stored?.id;
+      if (stored && payload.id && String(currentId) === String(payload.id)) {
+        applyProfileUpdate({
+          url_foto_perfil: payload.url_foto_perfil,
+          nombres: payload.nombres,
+          apellidos: payload.apellidos,
+        });
+      }
+    };
+
+    socket.on("perfil_actualizado", handlePerfilActualizado);
+    return () => {
+      socket.off("perfil_actualizado", handlePerfilActualizado);
+    };
+  }, [applyProfileUpdate]);
 
   const user = useMemo(
     () => buildLayoutUser(authUser, role, photoVersion),

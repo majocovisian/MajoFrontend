@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
-import { SOCKET_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { SOCKET_URL } from "@/lib/config";
 import type { Tarea } from "@/types/tarea.types";
 
 interface PayloadSocket {
@@ -15,8 +15,6 @@ export interface PayloadNotificacion {
   destinatarioId: string;
   tarea: Tarea;
 }
-
-// ✅ ELIMINADA la definición manual hardcodeada de SOCKET_URL
 
 function getToken() {
   if (typeof window === "undefined") return null;
@@ -34,7 +32,6 @@ export function useTareasSocket(
   onTareaUpdated: (payload: PayloadSocket) => void,
   onNotificacion?: (payload: PayloadNotificacion) => void,
 ) {
-  // Refs: los handlers cambian entre renders pero el socket no debe reconectarse.
   const onUpdatedRef = useRef(onTareaUpdated);
   const onNotificacionRef = useRef(onNotificacion);
   useEffect(() => {
@@ -43,7 +40,6 @@ export function useTareasSocket(
   });
 
   useEffect(() => {
-    // El gateway del backend vive en el namespace /tareas
     const socketInstance: Socket = io(
       `${SOCKET_URL.replace(/\/+$/, "")}/tareas`,
       {
@@ -52,7 +48,6 @@ export function useTareasSocket(
         reconnection: true,
         reconnectionAttempts: Infinity,
         reconnectionDelayMax: 30_000,
-        // función: cada reconexión envía el token vigente
         auth: (cb) => cb({ token: getToken() }),
       },
     );

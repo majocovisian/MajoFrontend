@@ -24,7 +24,6 @@ interface Props {
   ventas: Venta[];
   showAsesor?: boolean;
   onEdit?: (venta: Venta) => void;
-  /** Si devuelve false, el botón de editar se muestra deshabilitado. */
   puedeEditar?: (venta: Venta) => boolean;
   onDelete?: (venta: Venta) => void;
 }
@@ -105,16 +104,12 @@ export function ComisionTable({
     setOrdenModificacion("none");
   };
 
-  // Si la lista de ventas cambia (por ejemplo, se aplicó un filtro nuevo),
-  // volvemos a la primera página para no quedar "varados" en una página vacía.
   React.useEffect(() => {
     setCurrentPage(1);
   }, [ventas]);
 
   const totalPages = Math.max(1, Math.ceil(ventas.length / PAGE_SIZE));
 
-  // Si por algún motivo la página actual quedó fuera de rango
-  // (ej. la lista se redujo), la ajustamos al último valor válido.
   const paginaActual = Math.min(currentPage, totalPages);
 
   const ventasPagina = React.useMemo(() => {

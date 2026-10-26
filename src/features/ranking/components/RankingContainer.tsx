@@ -46,7 +46,6 @@ export function RankingContainer() {
   const { role, user } = useLayoutSession();
   const { activeTab, setActiveTab, isLoading, data, top3, metrics } = useRanking(role, user.id);
 
-  // ✅✅ Meta mensual personalizable (mes/año actuales)
   const ahora = React.useMemo(() => new Date(), []);
   const mes = ahora.getMonth() + 1;
   const anio = ahora.getFullYear();
@@ -54,12 +53,10 @@ export function RankingContainer() {
   const [modalMeta, setModalMeta] = React.useState(false);
   const [modalReglas, setModalReglas] = React.useState(false);
 
-  // ✅ Solo admin ve el botón
   const esAdmin = String(role ?? "").toLowerCase().includes("admin");
 
   return (
     <div className="relative min-h-full w-full px-4 md:px-8 py-8 font-inter space-y-6 z-0 bg-transparent">
-      {/* ── HEADER ─ */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-700 dark:bg-[#0f172a] dark:shadow-[0_0_0_1px_rgba(148,163,184,0.1),0_18px_40px_rgba(15,23,42,0.8)]">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex dark:bg-[#2563eb] dark:shadow-[0_0_20px_rgba(37,99,235,0.35)]">
@@ -84,7 +81,6 @@ export function RankingContainer() {
         <RelojRanking />
       </header>
 
-      {/* ✅✅ TABS + BOTONES ACCIÓN */}
       <div className="flex flex-wrap items-center gap-2">
         {[
           { key: "asistencia", label: "Mejor Asistencia", icon: Users },
@@ -104,7 +100,6 @@ export function RankingContainer() {
           </button>
         ))}
 
-        {/* ✅ BOTÓN REGLAS Y PUNTOS (para todos los roles) */}
         <button
           type="button"
           onClick={() => setModalReglas(true)}
@@ -113,8 +108,6 @@ export function RankingContainer() {
           <Flame size={15} className="text-amber-500 animate-pulse" />
           Ver Reglas & Puntos
         </button>
-
-        {/* ✅ BOTÓN ADMIN: Colocar meta mensual */}
         {esAdmin && (
           <button
             type="button"
@@ -126,7 +119,6 @@ export function RankingContainer() {
         )}
       </div>
 
-      {/* PODIO */}
       {isLoading ? (
         <div className="flex items-end justify-center gap-4 pt-6 pb-2">
           {[120, 160, 100].map((h, i) => (
@@ -137,10 +129,8 @@ export function RankingContainer() {
         <RankingPodio top3={top3} />
       )}
 
-      {/* ✅ KPIs CON META DINÁMICA */}
       <RankingKpis metrics={metrics} tipo={activeTab} metaVentas={meta} />
 
-      {/* TABLA */}
       <div className="pb-8">
         <div className="flex items-center gap-2 px-1 mb-3">
           <Medal size={16} className="text-[#004a99] dark:text-white/80" />
@@ -162,10 +152,8 @@ export function RankingContainer() {
         )}
       </div>
 
-      {/* ✅✅ MODAL REGLAS & PUNTOS */}
       <ReglasRankingModal open={modalReglas} onOpenChange={setModalReglas} />
 
-      {/* ✅✅ MODAL META MENSUAL (solo admin) */}
       {esAdmin && (
         <MetaMensualModal
           open={modalMeta}

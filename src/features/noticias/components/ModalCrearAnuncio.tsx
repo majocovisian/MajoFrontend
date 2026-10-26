@@ -142,7 +142,6 @@ export function ModalCrearAnuncio({ open, onClose, onSave }: Props) {
                                 Vista previa de la imagen
                             </Label>
                             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 dark:border-slate-700">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={form.imageUrl}
                                     alt="Vista previa del anuncio"

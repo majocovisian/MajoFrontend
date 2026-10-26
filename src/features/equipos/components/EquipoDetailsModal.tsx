@@ -1,4 +1,3 @@
-// src/features/equipos/components/EquipoDetailsModal.tsx
 "use client";
 import {
   Mail,
@@ -53,7 +52,6 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
         {equipo && (
           <div className="grid max-h-[76vh] gap-4 overflow-y-auto p-5 lg:grid-cols-[1fr_340px]">
             <section className="space-y-4">
-              {/* Header del equipo */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -80,7 +78,6 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
                 </div>
               </div>
 
-              {/* Objetivo operativo */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                   Objetivo operativo
@@ -90,7 +87,6 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
                 </p>
               </div>
 
-              {/* Tabla de miembros */}
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                 <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -167,9 +163,7 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
               </div>
             </section>
 
-            {/* Columna derecha */}
             <aside className="space-y-4">
-              {/* Tarjeta de supervisor */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12 border border-slate-200 dark:border-slate-700">
@@ -199,7 +193,6 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
                 </div>
               </div>
 
-              {/* Métrica de Asistencia */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">

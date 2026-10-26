@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { comisionService } from "../services/comisionService";
-import { useComisionesSocket } from "./useComisionesSocket"; // 👈 Importamos el nuevo hook
+import { useComisionesSocket } from "./useComisionesSocket";
 import type {
   Venta,
   AsesorResumen,
@@ -26,8 +26,6 @@ export function useComisiones(role?: UserRole, userId?: number) {
     null,
   );
   const [loading, setLoading] = useState(true);
-
-  // Carga datos según el rol. Silencioso evita el loading/parpadeo.
   const cargarDatos = useCallback(
     async (silencioso = false) => {
       try {
@@ -55,7 +53,6 @@ export function useComisiones(role?: UserRole, userId?: number) {
     [role],
   );
 
-  // Carga ventas de un asesor específico.
   const cargarVentasAsesor = useCallback(
     async (idAsesor: string, silencioso = false) => {
       try {
@@ -77,26 +74,21 @@ export function useComisiones(role?: UserRole, userId?: number) {
     [role],
   );
 
-  // Carga inicial
   useEffect(() => {
     cargarDatos(false);
   }, [cargarDatos]);
-
-  // Carga al seleccionar asesor
   useEffect(() => {
     if (selectedAsesor) {
       cargarVentasAsesor(selectedAsesor.id_empleado, false);
     }
   }, [selectedAsesor, cargarVentasAsesor]);
 
-  // 🔥 AQUÍ ESTÁ LA MAGIA: Escuchamos el socket y actuamos en silencio
   useComisionesSocket((payload) => {
     console.log(
       `[WS Comisiones] Acción detectada: ${payload.action}`,
       payload.comision,
     );
 
-    // Determinamos si nos afecta (para no recargar innecesariamente)
     const idAsesorVenta = String(payload.comision.id_asesor);
     let nosAfecta = true;
 
@@ -106,7 +98,6 @@ export function useComisiones(role?: UserRole, userId?: number) {
       nosAfecta = idAsesorVenta === selectedAsesor.id_empleado;
     }
 
-    // Si nos afecta, recargamos los datos en modo "silencioso" (sin spinner de carga)
     if (nosAfecta) {
       if (selectedAsesor) {
         cargarVentasAsesor(selectedAsesor.id_empleado, true);

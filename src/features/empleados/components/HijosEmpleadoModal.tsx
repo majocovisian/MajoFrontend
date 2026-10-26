@@ -14,9 +14,8 @@ import {
   ExternalLink,
   FileText,
 } from "lucide-react";
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { BACKEND_URL } from "@/lib/config";
 
-// ✅ Convierte rutas relativas (/uploads/...) en absolutas
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
 
@@ -91,7 +90,6 @@ export function HijosEmpleadoModal({
                 className="rounded-2xl border border-slate-200 dark:border-[#243049] bg-slate-50 dark:bg-[#0b0f19] p-4"
               >
                 <div className="flex items-start gap-4">
-                  {/* ✅ Foto del hijo con URL absoluta al backend */}
                   {h.urlDocumento && !esPdf ? (
                     <img
                       src={abs(h.urlDocumento)!}
@@ -133,7 +131,6 @@ export function HijosEmpleadoModal({
                       )}
                     </div>
 
-                    {/* ✅ Link al PDF con URL absoluta al backend */}
                     {h.urlDocumento && esPdf && (
                       <a
                         href={abs(h.urlDocumento)!}

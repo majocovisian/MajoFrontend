@@ -1,4 +1,3 @@
-// src/types/asistencia.types.ts
 export type CalendarDayStatus =
   | "presente"
   | "tarde"
@@ -36,7 +35,7 @@ export interface HorarioRegistro {
   estado: string | null;
   observacion: string | null;
   fecha: string | null;
-  id_horario: string | null; // snapshot del horario al marcar entrada
+  id_horario: string | null;
   creado_en: string | null;
   actualizado_en: string | null;
 }
@@ -71,7 +70,6 @@ export interface EstadisticasMensuales {
   tardanza_minutos?: number;
 }
 
-// Uniones limpias, sin espacios al final
 export type EstadoCalendario =
   | "puntual"
   | "tardanza"

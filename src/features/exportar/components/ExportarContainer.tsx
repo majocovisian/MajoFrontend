@@ -1,4 +1,3 @@
-// src/features/exportar/components/ExportarContainer.tsx
 "use client";
 import * as React from "react";
 import { useExportar } from "../hooks/useExportar";
@@ -8,7 +7,6 @@ import { Download } from "lucide-react";
 
 const NOOP = () => { };
 
-// ✅✅ Reloj aislado: solo ESTE componente re-renderiza cada segundo
 function RelojHeader() {
   const [now, setNow] = React.useState(() => new Date());
 
@@ -49,13 +47,12 @@ export function ExportarContainer() {
     exportarDiario,
     exportarMensual,
     exportarVentas,
-    exportarPracticantes, // ✅ del hook (SIN stub local)
+    exportarPracticantes,
   } = useExportar();
 
   return (
     <div className="relative h-auto w-full font-inter p-4 md:p-8 space-y-8 bg-transparent text-slate-900 dark:text-slate-200 animate-in fade-in duration-500">
       <div className="relative z-10 space-y-8 flex flex-col w-full pb-10">
-        {/* ── HEADER ─ */}
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-4 text-left">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -76,7 +73,6 @@ export function ExportarContainer() {
           <RelojHeader />
         </header>
 
-        {/* CARD CENTRAL */}
         <div className="flex justify-center w-full">
           <div className="w-full max-w-5xl">
             <ExportarCard
@@ -90,7 +86,6 @@ export function ExportarContainer() {
         </div>
       </div>
 
-      {/* MODAL DE PROGRESO */}
       <ExportarProgressModal
         isOpen={isExporting}
         onOpenChange={NOOP}

@@ -19,8 +19,6 @@ const mapRoleToRol = (role: string | null): Rol => {
   }
 };
 
-/* ✅✅ RELOJ AISLADO: solo este componente tickea cada segundo.
-   Antes, useClock() re-renderizaba TODO el módulo (tablas, KPIs, modales) 1 vez/s. */
 const RelojComisiones = React.memo(function RelojComisiones() {
   const [now, setNow] = React.useState(() => new Date());
 
@@ -64,7 +62,6 @@ export function ComisionContainer() {
     setMounted(true);
   }, []);
 
-  // ✅ La vista se crea SOLO cuando cambia el rol/usuario (no en cada render)
   const view = React.useMemo(() => {
     switch (rol) {
       case "ADMIN":

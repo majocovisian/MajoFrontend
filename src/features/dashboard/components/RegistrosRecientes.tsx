@@ -12,7 +12,6 @@ import { getAvatarUrl } from "@/lib/media";
 
 const PAGE_SIZE = 4;
 
-// ✅ Función de estilos profesional para badges (soporta empleados y practicantes)
 function getEstadoStyles(estado: string) {
   switch (estado) {
     case "Puntual":
@@ -29,7 +28,6 @@ function getEstadoStyles(estado: string) {
   }
 }
 
-// ✅ Icono dinámico según el estado
 function EstadoIcon({ estado }: { estado: string }) {
   if (estado === "EN CURSO") return <Clock size={12} className="mr-1.5" />;
   if (estado === "Puntual" || estado === "ASISTIÓ")

@@ -1,4 +1,3 @@
-// src/features/dashboard/components/AdminDashboard.tsx
 "use client";
 import * as React from "react";
 import {
@@ -37,7 +36,6 @@ export function AdminDashboard() {
     desgloseHoy,
   } = useAdminDashboard();
 
-  // Compara contra ayer. `masEsBueno`: subir es positivo (asistencia) o negativo (tardanzas/ausentes).
   const tendenciaVsAyer = (hoy: number, ayer: number, masEsBueno: boolean) => {
     const diff = hoy - ayer;
     if (diff === 0) return { trend: "Igual que ayer", dir: 0, bueno: null };
@@ -123,7 +121,6 @@ export function AdminDashboard() {
 
       <Separator className="bg-slate-200 dark:bg-white/10" />
 
-      {/* KPI CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
@@ -171,7 +168,6 @@ export function AdminDashboard() {
           ))}
       </div>
 
-      {/* GRÁFICO */}
       <AttendanceChart
         isLoading={loading}
         currentTime={currentTime}
@@ -181,12 +177,9 @@ export function AdminDashboard() {
         desgloseHoy={desgloseHoy}
       />
 
-      {/* TABLA DE ACTIVIDAD RECIENTE + RANKING */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Actividad reciente */}
         <RegistrosRecientes registros={registrosRecientes} loading={loading} />
 
-        {/* Top 5 Ranking */}
         <Card className="overflow-hidden rounded-md border-none bg-white shadow-xl dark:bg-[#0b1120]">
           <CardHeader className="bg-gradient-to-b from-[#004a99]/5 to-transparent px-6 pb-3 pt-6 dark:from-[#0061bd]/10">
             <CardTitle className="flex items-center gap-2 text-lg font-bold uppercase tracking-tight text-slate-800 dark:text-slate-100">
@@ -226,7 +219,6 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* ACCESOS RÁPIDOS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-8">
         {[
           {

@@ -1,4 +1,3 @@
-// src/features/dashboard/components/ControlAsistencia.tsx
 "use client";
 import React, { useState, useCallback, useMemo } from "react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
@@ -20,7 +19,6 @@ export function ControlAsistencia() {
   const logic = useAttendanceLogic();
   const L: any = logic as any;
 
-  // ✅ Memoizar cálculo de rol (se calcula 1 vez, no en cada render)
   const userRole = useMemo(
     () => (logic.userRole ?? "").toLowerCase(),
     [logic.userRole]
@@ -34,22 +32,17 @@ export function ControlAsistencia() {
     [userRole]
   );
 
-  // ✅ Hooks reales de baños
   const idEmpleado = L.user?.id != null ? String(L.user.id) : null;
   const { banos, ocupar, liberar } = useBanos(idEmpleado ?? "");
   const banoTimer = useBanoTimer(idEmpleado);
-
-  // Hook del practicante (solo activo si es practicante)
   const pract = usePracticante(esPracticante);
 
-  // Estados de modales
   const [banosModalOpen, setBanosModalOpen] = useState(false);
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [showReceiptsModal, setShowReceiptsModal] = useState(false);
   const [showFacturaModal, setShowFacturaModal] = useState(false);
   const [selectedDayInfo, setSelectedDayInfo] = useState<any>(null);
 
-  // ✅ Handlers envueltos en useCallback (no se recrean en cada render)
   const handleReturnBano = useCallback(async () => {
     try {
       await liberar();
@@ -74,7 +67,6 @@ export function ControlAsistencia() {
     }
   }, [ocupar, banoTimer, esPracticante, pract]);
 
-  // ✅ Funciones de apertura de modales estables
   const openBanosModal = useCallback(() => setBanosModalOpen(true), []);
   const openDocsModal = useCallback(() => setShowDocsModal(true), []);
   const openReceiptsModal = useCallback(() => setShowReceiptsModal(true), []);
@@ -92,17 +84,13 @@ export function ControlAsistencia() {
     year: "numeric"
   });
 
-  // ✅ Header compatible con ambos hooks
   const nombreEmpleado = L.empData?.nombre ?? L.selectedEmployee ?? "";
   const cargoEmpleado = L.empData?.cargo ?? null;
   const areaEmpleado = L.empData?.area ?? null;
-
-  // ✅ Memoizar nowMs (solo cambia cada segundo, no causa re-renders innecesarios)
   const nowMs = useMemo(() => currentTime.getTime(), [currentTime]);
 
   return (
     <div className="w-full min-h-[calc(100vh-1rem)] p-4 md:p-8 flex flex-col gap-6 font-inter bg-slate-50 text-slate-900 dark:bg-background dark:text-white transition-colors duration-300">
-      {/* HEADER FIJO */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -131,7 +119,6 @@ export function ControlAsistencia() {
         </div>
       </header>
 
-      {/* MÓDULOS DINÁMICOS */}
       {esPracticante ? (
         <>
           <PracticanteModule
@@ -165,7 +152,6 @@ export function ControlAsistencia() {
         </>
       )}
 
-      {/* CONTENEDOR DE MODALES */}
       <ModalsContainer
         showDocs={showDocsModal}
         setShowDocs={setShowDocsModal}
@@ -178,7 +164,6 @@ export function ControlAsistencia() {
         logic={logic}
       />
 
-      {/* Modal de Baños */}
       <BanosModal
         open={banosModalOpen}
         onOpenChange={setBanosModalOpen}

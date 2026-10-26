@@ -11,9 +11,6 @@ export function DateSeparator({ date }: { date: string }) {
   if (claveMensaje === hoy) label = "Hoy";
   else if (claveMensaje === ayer) label = "Ayer";
   else {
-    // Reconstruimos la fecha "de calendario" (año/mes/día) a partir de la
-    // clave en hora de Perú, en vez de formatear el instante original, para
-    // que el resultado no dependa del huso horario del navegador.
     const [anio, mes, dia] = claveMensaje.split("-").map(Number);
     label = format(new Date(anio, mes - 1, dia), "dd 'de' MMMM 'de' yyyy", {
       locale: es,

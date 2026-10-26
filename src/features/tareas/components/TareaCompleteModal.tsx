@@ -58,7 +58,6 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
               </p>
             </div>
 
-            {/* ARCHIVO: OPCIONAL */}
             <div>
               <Label className="mb-2 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
                 <Paperclip size={12} />
@@ -81,7 +80,6 @@ export function TareaCompleteModal({ isOpen, onClose, tarea, onConfirm }: Props)
               )}
             </div>
 
-            {/* COMENTARIO: OBLIGATORIO */}
             <div>
               <Label className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Comentario de entrega *

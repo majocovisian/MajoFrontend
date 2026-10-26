@@ -35,7 +35,6 @@ interface EmpleadoViewModalProps {
   onEditProfile: (e: Empleado) => void;
 }
 
-// ✅ Revelado bajo demanda: la contraseña no viaja en el listado general de empleados
 function PasswordReveal({ employeeId }: { employeeId: number }) {
   const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState<string | null>(null);
@@ -85,7 +84,6 @@ export function EmpleadoViewModal({
   onClose,
   onEditProfile,
 }: EmpleadoViewModalProps) {
-  // ✅ Estado del modal de hijos (antes del early return, por reglas de hooks)
   const [hijosOpen, setHijosOpen] = useState(false);
   const { role } = useLayoutSession();
 
@@ -93,7 +91,6 @@ export function EmpleadoViewModal({
 
   const isAdmin = role === "admin";
 
-  // ✅ Lista de hijos (viene del backend; si no tiene, llega vacía)
   const hijos = (employee as any)?.hijos ?? [];
 
   const direccion = [
@@ -159,7 +156,6 @@ export function EmpleadoViewModal({
                 </div>
               </div>
 
-              {/* ✅ Botones de acción: Ver hijos (condicional) + Editar Perfil */}
               <div className="flex flex-col gap-3">
                 {hijos.length > 0 && (
                   <Button
@@ -181,7 +177,6 @@ export function EmpleadoViewModal({
               </div>
             </div>
 
-            {/* Body */}
             <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2 space-y-6">
                 <Card className="bg-white dark:bg-slate-900 border-none shadow-sm rounded-2xl">
@@ -335,7 +330,6 @@ export function EmpleadoViewModal({
         </DialogContent>
       </Dialog>
 
-      {/* ✅ MODAL DE HIJOS (solo se abre con el botón) */}
       <HijosEmpleadoModal
         open={hijosOpen}
         onOpenChange={setHijosOpen}

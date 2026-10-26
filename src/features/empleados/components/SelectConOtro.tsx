@@ -30,7 +30,6 @@ export function SelectConOtro({
   otroPlaceholder,
 }: Props) {
   const [otroActivo, setOtroActivo] = useState(false);
-  // ✅✅ Derivado: si el valor viene de edición y no está en el catálogo → modo "otro"
   const modoOtro =
     otroActivo || (value !== "" && !options.includes(value));
 

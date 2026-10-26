@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/modules/MetricsCalendarModule.tsx
 "use client";
 import React from "react";
 import {
@@ -22,7 +21,6 @@ interface MetricsCalendarModuleProps {
   ) => void;
 }
 
-// ✅✅ MISMA paleta que EstadisticasCalendar: fondo/borde vía rgba inline
 type EstiloEstado = {
   hex: string;
   bgOpacity: number;
@@ -106,7 +104,6 @@ const DIAS_SEMANA = [
   "SABADO",
 ];
 
-// Semana ISO local (para pintar "no laborable" verde/rojo según la semana)
 const semanaISODe = (y: number, m: number, d: number): number => {
   const date = new Date(Date.UTC(y, m - 1, d));
   const dayNum = date.getUTCDay() || 7;
@@ -193,7 +190,6 @@ export function MetricsCalendarModule({
     });
   };
 
-  // ✅ "No laborable" verde si la semana está limpia, rojo si hubo falta (igual que Estadísticas)
   const evaluarNoLaborable = (dayNumber: number): EstiloEstado => {
     const week = semanaISODe(Number(displayedAnio), Number(displayedMes), dayNumber);
     const huboFalta = (calendarioSemanal ?? []).some((item) => {
@@ -270,7 +266,6 @@ export function MetricsCalendarModule({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch text-slate-900 dark:text-white">
-      {/* ✅ MÉTRICAS: sin cambios */}
       <aside className="lg:col-span-5 flex flex-col gap-3">
         <div className="bg-white dark:bg-[#151c2c] border border-slate-200 dark:border-[#243049] rounded-xl p-4 flex items-center justify-between shadow-md">
           <h3 className="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-[#00e5ff] flex items-center gap-1.5">
@@ -302,7 +297,6 @@ export function MetricsCalendarModule({
         </div>
       </aside>
 
-      {/* ✅✅ CALENDARIO: diseño de Estadísticas, celdas bajas y números delgados */}
       <main className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-[450px]">
         {/* HEADER */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -343,7 +337,6 @@ export function MetricsCalendarModule({
           </button>
         </div>
 
-        {/* CABECERA DE DÍAS */}
         <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
           {DIAS_SEMANA.map((d) => (
             <div
@@ -355,7 +348,6 @@ export function MetricsCalendarModule({
           ))}
         </div>
 
-        {/* GRID: celdas BAJAS (auto-rows-[85px]) */}
         <div className="grid grid-cols-7 auto-rows-[85px] divide-x divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-900 flex-1">
           {Array.from({ length: 42 }).map((_, index) => {
             const dayNumber = index - firstWeekday + 1;
@@ -407,7 +399,6 @@ export function MetricsCalendarModule({
                     : ""
                   }`}
               >
-                {/* NÚMERO DELGADO Y COMPACTO */}
                 <span
                   className={`text-base md:text-lg font-bold mb-0.5 ${esDiaValido
                       ? "text-black dark:text-white"
@@ -416,7 +407,6 @@ export function MetricsCalendarModule({
                 >
                   {esDiaValido ? dayNumber : ""}
                 </span>
-                {/* TEXTO DEL ESTADO */}
                 {esDiaValido && diaData && !esFuturo && (
                   <span
                     className={`text-[9px] font-bold uppercase tracking-wider opacity-90 text-center ${textColorClass}`}
@@ -427,7 +417,6 @@ export function MetricsCalendarModule({
                 {esDiaValido && esFuturo && (
                   <span className={`text-[9px] font-bold ${textColorClass}`}>—</span>
                 )}
-                {/* DESCANSO para no laborables */}
                 {diaData?.estado === "no_laborable" && !esFuturo && (
                   <span className="text-[8px] font-bold mt-0.5 opacity-75">
                     DESCANSO

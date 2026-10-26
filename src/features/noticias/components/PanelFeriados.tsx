@@ -28,7 +28,6 @@ export function PanelFeriados({ todayHoliday, nextHoliday, isLoading, formattedD
 
     return (
         <div className="space-y-4">
-            {/* Hoy */}
             <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col justify-center items-center">
                 <div
                     className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${todayHoliday
@@ -61,7 +60,6 @@ export function PanelFeriados({ todayHoliday, nextHoliday, isLoading, formattedD
                 )}
             </div>
 
-            {/* Próximo Feriado */}
             <div className="bg-slate-900 rounded-3xl p-6 text-white shadow-xl text-center border border-slate-800 flex flex-col justify-center items-center">
                 <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-wider">
                     Próximo Feriado Laboral

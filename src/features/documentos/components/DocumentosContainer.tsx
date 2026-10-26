@@ -48,7 +48,6 @@ export function DocumentosContainer() {
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
       <div className="relative z-10 flex w-full flex-col space-y-6 pb-10">
-        {/* ── HEADER ── */}
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-4 text-left">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -100,7 +99,6 @@ export function DocumentosContainer() {
           />
         </div>
 
-        {/* ACCION SUBIR */}
         {canUpload && <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#0061bd]">
@@ -120,7 +118,6 @@ export function DocumentosContainer() {
           />
         </div>}
 
-        {/* FILTROS */}
         <DocumentosFilters
           equipos={equiposDestino}
           supervisores={supervisores}
@@ -134,7 +131,6 @@ export function DocumentosContainer() {
           totalDocumentos={allDocumentos.length}
         />
 
-        {/* LISTA */}
         <div className="w-full mt-4">
           <DocumentosList documentos={documentos} onDelete={removeDocumento} canDelete={role === "admin" || role === "supervisor"} />
         </div>

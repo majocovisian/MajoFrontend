@@ -22,19 +22,16 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
   const [areaFilter, setAreaFilter] = React.useState("todas");
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  // ✅ Al cambiar de pestaña (Asistencia ↔ Ventas), reiniciar los filtros
   React.useEffect(() => {
     setAreaFilter("todas");
     setSearch("");
     setCurrentPage(1);
   }, [tipo]);
 
-  // ✅ Lista de opciones para el desplegable de filtro según la sección/tab
   const areas = React.useMemo(() => {
     const rawAreas = Array.from(new Set(data.map((d) => d.area).filter(Boolean)));
 
     if (tipo === "ventas") {
-      // En sección Ventas, en el select SOLO deben figurar "Asesor" y "Asesor Vodafone"
       const allowed = ["Asesor", "Asesor Vodafone"];
       const matched = rawAreas.filter((a) =>
         allowed.some((c) => c.toLowerCase() === a.trim().toLowerCase())
@@ -45,14 +42,12 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
       return ["todas", ...combined];
     }
 
-    // En sección Asistencia, salen TODOS los tipos de cargos
     return ["todas", ...rawAreas];
   }, [data, tipo]);
 
   const filtered = React.useMemo(() => {
     const term = search.toLowerCase();
     return data.filter((item) => {
-      // En sección Ventas, incluir los que tengan cargo/área de asesor
       if (tipo === "ventas") {
         const areaNorm = (item.area || item.tipoEmpleado || "").trim().toLowerCase();
         const isSalesAdvisor = areaNorm.includes("asesor");

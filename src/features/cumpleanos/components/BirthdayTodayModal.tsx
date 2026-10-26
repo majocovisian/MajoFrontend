@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { X } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useCumpleanerosHoy } from "../hooks/useCumpleanerosHoy";
@@ -59,10 +59,12 @@ function escribirStorage(storage: Storage, key: string, value: string) {
 
 export function BirthdayTodayModal() {
   const { user } = useLayoutSession();
-  const userId = user?.id ? String(user.id) : null;
+  const userId = user?.id ? String(user.id) : (user as any)?.id_empleado ? String((user as any).id_empleado) : "guest";
   const fecha = useMemo(fechaLocalISO, []);
-  const ocultoKey = userId ? `majo:cumple-oculto:${fecha}:${userId}` : null;
-  const vistoKey = userId ? `majo:cumple-visto:${fecha}:${userId}` : null;
+  const ocultoKey = `majo:cumple-oculto:${fecha}:${userId}`;
+  const vistoKey = `majo:cumple-visto:${fecha}:${userId}`;
+  const fallbackOcultoKey = `majo:cumple-oculto:${fecha}`;
+  const fallbackVistoKey = `majo:cumple-visto:${fecha}`;
 
   const [habilitado, setHabilitado] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -71,17 +73,41 @@ export function BirthdayTodayModal() {
   const [fotoFallida, setFotoFallida] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!ocultoKey || !vistoKey) return;
-    const oculto = leerStorage(window.localStorage, ocultoKey) === "1";
-    const visto = leerStorage(window.sessionStorage, vistoKey) === "1";
+    const oculto =
+      leerStorage(window.localStorage, ocultoKey) === "1" ||
+      leerStorage(window.localStorage, fallbackOcultoKey) === "1";
+    const visto =
+      leerStorage(window.sessionStorage, vistoKey) === "1" ||
+      leerStorage(window.sessionStorage, fallbackVistoKey) === "1";
     setHabilitado(!oculto && !visto);
-  }, [ocultoKey, vistoKey]);
+  }, [ocultoKey, vistoKey, fallbackOcultoKey, fallbackVistoKey]);
 
   const { cumpleaneros } = useCumpleanerosHoy(habilitado);
 
   useEffect(() => {
     if (habilitado && cumpleaneros.length > 0) setVisible(true);
   }, [habilitado, cumpleaneros.length]);
+
+  const cerrar = useCallback(() => {
+    escribirStorage(window.sessionStorage, vistoKey, "1");
+    escribirStorage(window.sessionStorage, fallbackVistoKey, "1");
+    if (noMostrar) {
+      escribirStorage(window.localStorage, ocultoKey, "1");
+      escribirStorage(window.localStorage, fallbackOcultoKey, "1");
+    }
+    setVisible(false);
+  }, [vistoKey, fallbackVistoKey, ocultoKey, fallbackOcultoKey, noMostrar]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        cerrar();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [visible, cerrar]);
 
   const piezas = useMemo(
     () =>
@@ -100,25 +126,20 @@ export function BirthdayTodayModal() {
   if (!visible || cumpleaneros.length === 0) return null;
 
   const actual = cumpleaneros[Math.min(indice, cumpleaneros.length - 1)];
-  const esPropio = userId !== null && actual.id === userId;
+  const esPropio = userId !== "guest" && actual.id === userId;
   const hayVarios = cumpleaneros.length > 1;
   const esUltimo = indice >= cumpleaneros.length - 1;
   const mostrarFoto = actual.photo && !fotoFallida[actual.id];
   const iniciales =
     `${actual.nombre.charAt(0)}${actual.apellidos.charAt(0)}`.toUpperCase() || "?";
 
-  const cerrar = () => {
-    if (ocultoKey && noMostrar) escribirStorage(window.localStorage, ocultoKey, "1");
-    if (vistoKey) escribirStorage(window.sessionStorage, vistoKey, "1");
-    setVisible(false);
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Cumpleaños de hoy"
-      className="fixed inset-0 z-[300] flex items-center justify-center overflow-hidden bg-black/75 p-4 backdrop-blur-md"
+      onClick={cerrar}
+      className="fixed inset-0 z-[300] flex items-center justify-center overflow-hidden bg-black/80 p-4 backdrop-blur-md cursor-pointer select-none"
     >
       <style>{ANIMATION_CSS}</style>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -142,18 +163,24 @@ export function BirthdayTodayModal() {
         ))}
       </div>
 
+      {/* Botón X superior derecho */}
       <button
         type="button"
-        onClick={cerrar}
-        aria-label="Cerrar"
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/25"
+        onClick={(e) => {
+          e.stopPropagation();
+          cerrar();
+        }}
+        aria-label="Cerrar anuncio"
+        title="Cerrar (Esc)"
+        className="absolute right-5 top-5 z-[350] flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-2xl backdrop-blur-md transition-all hover:scale-110 hover:bg-white/45 active:scale-95 cursor-pointer pointer-events-auto"
       >
-        <X size={22} />
+        <X size={26} className="stroke-[2.5]" />
       </button>
 
       <div
         key={actual.id}
-        className="birthday-pop relative z-10 flex w-full max-w-xl flex-col items-center text-center"
+        onClick={(e) => e.stopPropagation()}
+        className="birthday-pop relative z-10 flex w-full max-w-xl flex-col items-center text-center cursor-default"
       >
         <h2 className="mb-32 whitespace-nowrap text-[clamp(1.25rem,5.5vw,3rem)] font-black uppercase tracking-tight text-white drop-shadow-lg sm:mb-36">
           🥳 ¡Feliz cumpleaños! 🎂
@@ -181,7 +208,9 @@ export function BirthdayTodayModal() {
           {esPropio ? (
             <>
               <p className="text-2xl font-black text-white drop-shadow-lg sm:text-3xl">
-                ¡Feliz cumpleaños, {actual.nombre}! Hoy cumples {actual.edad} años 🎉
+                {actual.edad > 0
+                  ? `¡Feliz cumpleaños, ${actual.nombre}! Hoy cumples ${actual.edad} años 🎉`
+                  : `¡Feliz cumpleaños, ${actual.nombre}! 🎉`}
               </p>
               <p className="text-base font-semibold text-slate-200 sm:text-lg">
                 Todo el equipo de Majo Covisian te desea un día increíble.
@@ -190,7 +219,9 @@ export function BirthdayTodayModal() {
           ) : (
             <>
               <p className="text-2xl font-black text-white drop-shadow-lg sm:text-3xl">
-                🎊 Celebremos los {actual.edad} años de {actual.nombreCompleto}
+                {actual.edad > 0
+                  ? `🎊 Celebremos los ${actual.edad} años de ${actual.nombreCompleto}`
+                  : `🎊 Celebremos el cumpleaños de ${actual.nombreCompleto}`}
               </p>
               <p className="text-base font-semibold text-slate-200 sm:text-lg">
                 Hoy es su cumpleaños, ¡no olvides felicitarle!
@@ -212,7 +243,7 @@ export function BirthdayTodayModal() {
           </div>
         )}
 
-        <label className="mt-8 flex cursor-pointer select-none items-center gap-2 text-sm font-semibold text-slate-300">
+        <label className="mt-6 flex cursor-pointer select-none items-center gap-2 text-sm font-semibold text-slate-300">
           <input
             type="checkbox"
             checked={noMostrar}
@@ -222,26 +253,35 @@ export function BirthdayTodayModal() {
           No volver a mostrar hoy
         </label>
 
-        {hayVarios && (
-          <div className="mt-6 flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setIndice((i) => Math.max(0, i - 1))}
-              disabled={indice === 0}
-              className="rounded-full bg-white/15 px-6 py-2 text-sm font-bold text-white transition-colors hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-white/15"
-            >
-              Anterior
-            </button>
-            <button
-              type="button"
-              onClick={() => setIndice((i) => Math.min(cumpleaneros.length - 1, i + 1))}
-              disabled={esUltimo}
-              className="rounded-full bg-white/15 px-6 py-2 text-sm font-bold text-white transition-colors hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-white/15"
-            >
-              Siguiente
-            </button>
-          </div>
-        )}
+        <div className="mt-6 flex items-center gap-4">
+          {hayVarios && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIndice((i) => Math.max(0, i - 1))}
+                disabled={indice === 0}
+                className="rounded-full bg-white/15 px-6 py-2 text-sm font-bold text-white transition-colors hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-white/15 cursor-pointer"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                onClick={() => setIndice((i) => Math.min(cumpleaneros.length - 1, i + 1))}
+                disabled={esUltimo}
+                className="rounded-full bg-white/15 px-6 py-2 text-sm font-bold text-white transition-colors hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-white/15 cursor-pointer"
+              >
+                Siguiente
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={cerrar}
+            className="rounded-full bg-gradient-to-r from-teal-400 to-emerald-500 px-8 py-2.5 text-sm font-black text-slate-950 shadow-lg shadow-teal-500/25 transition-all hover:scale-105 hover:from-teal-300 hover:to-emerald-400 active:scale-95 cursor-pointer"
+          >
+            Entendido
+          </button>
+        </div>
       </div>
     </div>
   );

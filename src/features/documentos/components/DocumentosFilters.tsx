@@ -1,6 +1,13 @@
 import * as React from "react";
 import { ChevronDown, DownloadCloud, Loader2 } from "lucide-react";
 import { DarkCard } from "@/components/ui/dark-card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MESES_DOCUMENTOS } from "../constants/documento.constants";
 import { documentosService } from "../services/documentosService";
 import type { Equipo } from "@/types/equipo.types";
@@ -98,55 +105,71 @@ export function DocumentosFilters({
         </div>
 
         {canDownload && (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setDownloadMenuOpen((open) => !open)}
-              disabled={downloading || totalDocumentos === 0}
-              className="group inline-flex h-10 items-center gap-3 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm transition hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-60"
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={downloading || totalDocumentos === 0}
+                className="group inline-flex h-10 items-center gap-3 rounded-full bg-[#004a99] px-5 text-xs font-black uppercase text-white shadow-sm transition hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              >
+                {downloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <DownloadCloud className="mr-1 h-4 w-4" />
+                )}
+                Descargar
+                <ChevronDown className="ml-1 h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-72 rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-800"
             >
-              {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadCloud className="mr-1 h-4 w-4" />}
-              Descargar
-              <ChevronDown className={`ml-1 h-3.5 w-3.5 transition-transform ${downloadMenuOpen ? "rotate-180" : ""}`} />
-            </button>
-
-            {downloadMenuOpen && !downloading && (
-              <div className="absolute right-0 top-12 z-20 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
-                <button
-                  type="button"
-                  onClick={() => void descargarDocumentos()}
-                  className="flex w-full items-center gap-3 border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
-                    <DownloadCloud className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block text-xs font-black uppercase text-slate-800 dark:text-white">Descarga masiva</span>
-                    <span className="mt-1 block text-[10px] font-medium text-slate-400">Todos los documentos en un ZIP</span>
-                  </span>
-                </button>
-
-                <div className="px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Seleccionar empleado</p>
-                  <div className="mt-2 max-h-48 overflow-y-auto">
-                    {listaSupervisores.length > 0 ? listaSupervisores.map((empleado) => (
+              <DropdownMenuItem
+                onSelect={() => void descargarDocumentos()}
+                className="flex items-center gap-3 rounded-none px-4 py-3.5 focus:bg-slate-50 dark:focus:bg-slate-700 cursor-pointer"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
+                  <DownloadCloud className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-slate-800 uppercase dark:text-white">
+                    Descarga masiva
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-400">
+                    Todos los documentos en un ZIP
+                  </p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="mx-0 my-0 bg-slate-100 dark:bg-slate-700" />
+              <div className="px-4 py-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                  Seleccionar supervisor
+                </p>
+                <div className="max-h-48 overflow-y-auto space-y-1">
+                  {listaSupervisores.length > 0 ? (
+                    listaSupervisores.map((empleado) => (
                       <button
                         key={empleado.id}
                         type="button"
                         onClick={() => void descargarDocumentos(empleado.id)}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-emerald-500/10"
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-emerald-500/10 cursor-pointer"
                       >
                         <span className="truncate">{empleado.nombre}</span>
-                        <span className="ml-3 shrink-0 text-[10px] font-black uppercase text-slate-400">Descargar</span>
+                        <span className="ml-3 shrink-0 text-[10px] font-black uppercase text-slate-400">
+                          Descargar
+                        </span>
                       </button>
-                    )) : (
-                      <p className="py-2 text-xs font-medium text-slate-400">No hay empleados con documentos.</p>
-                    )}
-                  </div>
+                    ))
+                  ) : (
+                    <p className="py-2 text-xs font-medium text-slate-400">
+                      No hay empleados con documentos.
+                    </p>
+                  )}
                 </div>
               </div>
-            )}
-          </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
     </DarkCard>

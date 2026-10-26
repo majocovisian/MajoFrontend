@@ -5,7 +5,7 @@ import { MetricasRanking } from "@/types/ranking.types";
 interface Props {
   metrics: MetricasRanking;
   tipo?: "ventas" | "asistencia";
-  metaVentas?: number; // ✅✅ Meta personalizable = VENTAS objetivo del mes (default 100)
+  metaVentas?: number;
 }
 
 export const RankingKpis = React.memo(function RankingKpis({
@@ -16,8 +16,6 @@ export const RankingKpis = React.memo(function RankingKpis({
   const isVentas = tipo === "ventas";
   const meta = Math.max(metaVentas ?? 100, 1);
 
-  // ✅ Ventas: progreso = ventas realizadas / meta de ventas
-  // ✅ Asistencia: progreso = promedio de asistencia (meta fija 100%)
   const progress = isVentas
     ? Math.min(100, Math.round((metrics.ventasTotales / meta) * 100))
     : Math.min(
@@ -29,13 +27,11 @@ export const RankingKpis = React.memo(function RankingKpis({
     ? [
       { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
       { label: "Ventas Realizadas", value: `${metrics.ventasTotales} ventas`, icon: ShoppingCart, color: "from-emerald-600 to-emerald-800" },
-      // ✅✅ La meta de VENTAS viene del admin (personalizable)
       { label: "Meta Mensual", value: `${meta} ventas`, icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
     ]
     : [
       { label: "Promedio Asistencia", value: metrics.promedioAsistencia, icon: Users, color: "from-blue-600 to-blue-800" },
       { label: "Asistencia del Mes", value: metrics.promedioAsistencia, icon: TrendingUp, color: "from-emerald-600 to-emerald-800" },
-      // ✅✅ Asistencia: meta FIJA 100% (no la toca el admin)
       { label: "Meta Mensual", value: "100%", icon: TrendingUp, color: "from-purple-600 to-purple-800", bar: true },
     ];
 

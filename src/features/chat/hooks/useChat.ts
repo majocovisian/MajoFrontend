@@ -36,15 +36,11 @@ export function useChat() {
   const [usuariosEnLinea, setUsuariosEnLinea] = useState<Set<number>>(
     new Set(),
   );
-  // idEmpleado -> ISO de su última conexión conocida (undefined = todavía
-  // no sabemos nada de él). Solo tiene sentido para usuarios que NO están
-  // en usuariosEnLinea.
+
   const [ultimasConexiones, setUltimasConexiones] = useState<
     Record<number, string | null>
   >({});
 
-  // Estado reactivo del permiso propio, independiente de localStorage.
-  // Se actualiza al instante cuando llega el evento por socket.
   const [permisoChatAdminLocal, setPermisoChatAdminLocal] = useState<boolean>(
     usuarioActual?.permiso_chat_admin ?? false,
   );
@@ -287,18 +283,10 @@ export function useChat() {
     reproducirSonido();
   }, [reproducirSonido]);
 
-  // Te agregaron a un grupo (nuevo o existente): refrescamos la lista para
-  // que aparezca sin esperar a que llegue un mensaje o recargar la página.
   const handleAgregadoAConversacion = useCallback(() => {
     cargarConversaciones();
   }, [cargarConversaciones]);
 
-  // La presencia (usuariosEnLinea / ultimasConexiones) vive en el socket
-  // singleton (services/chatSocket.ts), no en un listener montado solo
-  // mientras /chat está abierto: la conexión arranca desde el login
-  // (useChatPresence, en el layout) y el snapshot inicial puede llegar
-  // mucho antes de que este hook exista. Acá solo leemos ese estado ya
-  // acumulado y nos suscribimos a sus cambios.
   useEffect(() => {
     const sincronizar = () => {
       setUsuariosEnLinea(new Set(getUsuariosEnLinea()));
@@ -308,7 +296,7 @@ export function useChat() {
         return { ...prev, ...Object.fromEntries(desdeSocket) };
       });
     };
-    sincronizar(); // estado ya acumulado antes de este mount
+    sincronizar();
     return subscribePresencia(sincronizar);
   }, []);
 
@@ -325,11 +313,6 @@ export function useChat() {
     onAgregadoAConversacion: handleAgregadoAConversacion,
   });
 
-  // Semilla desde REST: mientras el snapshot del socket no llegue (o para
-  // usuarios que nunca se desconectaron/conectaron durante esta sesión del
-  // navegador), usamos el `otro_participante_ultimo_login` que ya calculó
-  // el backend con su propio fallback a ultimo_login. Nunca pisamos un
-  // valor que ya tengamos por socket (más reciente y confiable).
   useEffect(() => {
     setUltimasConexiones((prev) => {
       let cambio = false;
@@ -428,8 +411,6 @@ export function useChat() {
         50,
       );
       if (data.length > 0) {
-        // Dedupe por id: si algo llegó por socket en el medio y se
-        // solapa con esta página, no lo duplicamos en pantalla.
         setMensajes((prev) => {
           const idsExistentes = new Set(prev.map((m) => m.id));
           const nuevos = data.filter((m) => !idsExistentes.has(m.id));
@@ -526,12 +507,6 @@ export function useChat() {
         const conversacionCreada = await chatService.crearConversacion(dto);
         if (!conversacionCreada) return null;
 
-        // ✅ cargarConversaciones() devuelve la lista recién traída - hay que
-        // usar ESE valor, no el estado `conversaciones` de este closure
-        // (que todavía tiene la lista vieja mientras el fetch estaba en
-        // curso). Si no, casi siempre caía al fallback de abajo con el
-        // objeto "crudo" que devuelve el backend al crear, al que le falta
-        // el campo `participantes` (#chat-participantes-undefined).
         const listaActualizada = await cargarConversaciones();
         const idCreada = Number(conversacionCreada.id);
         let conversacionFinal = listaActualizada.find((c) => c.id === idCreada);
@@ -700,9 +675,7 @@ export function useChat() {
               }
             : c;
         setConversaciones((prev) => prev.map(actualizarParticipantes));
-        // ✅ El modal de configuración del grupo lee de conversacionActiva,
-        // no de la lista - sin esto el miembro agregado no aparecía hasta
-        // cerrar y volver a abrir la conversación (#chat-agregar-miembros).
+
         setConversacionActiva((prev) =>
           prev ? actualizarParticipantes(prev) : prev,
         );

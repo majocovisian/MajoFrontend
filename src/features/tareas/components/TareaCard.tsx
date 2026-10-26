@@ -75,16 +75,11 @@ export function TareaCard({
   const isOwner = String(tarea.asignadoA?.id) === String(currentUserId);
   const isCreator = String(tarea.idCreador) === String(currentUserId);
 
-  // Determinar si la tarea la asignó un Administrador
-  // (Asumiendo que si la tarea la creó un Admin o el creador no es el supervisor actual ni un empleado común)
   const fueAsignadaPorAdmin = !isCreator && !esAdmin;
 
-  // Lógica de Permisos solicitada
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
   const canReview = esJefe && tarea.estado === "En Revisión" && isCreator;
 
-  // Si es Supervisor y la tarea se la asignó un Admin, actúa como un Empleado Normal:
-  // Solo puede ver (Iniciar, Entregar/Completar y Cancelar).
   const esSupervisorComoEmpleado = esSupervisor && isOwner && fueAsignadaPorAdmin;
 
   const puedeEditar = esAdmin || (esSupervisor && isCreator);
@@ -190,7 +185,6 @@ export function TareaCard({
               <Eye size={14} /> Ver
             </Button>
 
-            {/* Solo si es Admin o si es Supervisor creador de la tarea */}
             {puedeEditar && (
               <Button
                 variant="outline"
@@ -203,7 +197,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Iniciar Tarea (Empleado o Supervisor asignado) */}
             {isOwner && canWork && tarea.estado === "Pendiente" && (
               <Button
                 size="icon"
@@ -215,7 +208,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Entregar Tarea (Empleado o Supervisor asignado) */}
             {isOwner && canWork && (
               <Button
                 size="icon"
@@ -227,7 +219,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Revisar Tarea (Solo si fue creada por el supervisor/admin) */}
             {canReview && (
               <Button
                 size="icon"
@@ -239,7 +230,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Cancelar Tarea */}
             {puedeCancelar && (
               <Button
                 variant="outline"
@@ -252,7 +242,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Rehabilitar tarea cancelada (se elimina sola si no se rehabilita a tiempo) */}
             {puedeRehabilitar && (
               <Button
                 size="icon"
@@ -265,7 +254,6 @@ export function TareaCard({
               </Button>
             )}
 
-            {/* Eliminar Tarea (Oculto para supervisores si la tarea es de Admin) */}
             {puedeEliminar && (
               <Button
                 variant="outline"

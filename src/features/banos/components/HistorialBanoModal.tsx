@@ -29,7 +29,6 @@ const formatoHora = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Lima",
 });
 
-/** "11:12 am" */
 function horaCorta(iso: string): string {
   return formatoHora.format(new Date(iso)).replace(/\s?(AM|PM)/, (_, p) => ` ${p.toLowerCase()}`);
 }
@@ -68,9 +67,6 @@ export function HistorialBanoModal({
   const [open, setOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // El backend ya ordena por hora_inicio desc (lo más reciente primero),
-  // así que la página 1 siempre muestra los registros más nuevos y la
-  // última página los más antiguos del día.
   useEffect(() => {
     setCurrentPage(1);
   }, [historial.length]);

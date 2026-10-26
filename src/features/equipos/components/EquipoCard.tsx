@@ -1,4 +1,3 @@
-// src/features/equipos/components/EquipoCard.tsx
 import {
   BarChart3,
   Eye,
@@ -42,7 +41,6 @@ export function EquipoCard({
   return (
     <Card className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex h-full flex-1 flex-col p-5">
-        {/* HEADER: Título + Badge */}
         <div className="flex items-center justify-between gap-3">
           <h3 className="min-w-0 flex-1 truncate text-lg font-black uppercase text-slate-900 dark:text-white">
             {equipo.nombre}
@@ -56,12 +54,10 @@ export function EquipoCard({
           </span>
         </div>
 
-        {/* Descripción / Objetivo */}
         <p className="mt-3 line-clamp-2 min-h-[40px] text-sm font-medium leading-5 text-slate-600 dark:text-slate-300">
           {objetivo}
         </p>
 
-        {/* Grid de Info */}
         <div className="mt-4 grid gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
           <InfoRow
             icon={UserRound}
@@ -75,7 +71,6 @@ export function EquipoCard({
           />
         </div>
 
-        {/* Asistencia */}
         <div className="mt-4">
           <Metric label="Asistencia" value={asistencia} />
           <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -87,7 +82,6 @@ export function EquipoCard({
           </p>
         </div>
 
-        {/* Botones de acción */}
         <div className="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
           <button
             type="button"

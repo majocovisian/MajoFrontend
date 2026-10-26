@@ -1,8 +1,6 @@
-// src/lib/socket.ts
 import { io, Socket } from "socket.io-client";
-import { SOCKET_URL } from './config';  // ✅ NUEVO: Importar desde config
+import { SOCKET_URL } from './config';
 
-// ✅ URL normalizada (sin barra final) → evita namespaces inválidos "//banos"
 const normalizedSocketUrl = SOCKET_URL.replace(/\/+$/, "");
 
 function getToken(): string | null {
@@ -20,10 +18,6 @@ function getToken(): string | null {
   }
 }
 
-// ✅ Opciones con token FRESCO
-// reconnectionAttempts: Infinity → el socket nunca deja de intentar reconectar
-// solo (no requiere recargar la página). reconnectionDelayMax subido a 30s para
-// no martillar el servidor con reintentos si el corte es largo.
 const buildOptions = () => ({
   transports: ["websocket", "polling"],
   withCredentials: false,
@@ -35,10 +29,6 @@ const buildOptions = () => ({
   query: { token: getToken() },
 });
 
-// ✅ Cache por socket. reconectListeners guarda TODOS los callbacks de resync
-// suscritos a esa clave - varios componentes pueden compartir un mismo socket
-// (ej. useFacturas.ts y FacturaEmpleadoModal.tsx ambos usan "facturas") y cada
-// uno debe recibir el evento de reconexión, no solo el primero que se montó.
 const cache = new Map<string, { socket: Socket; token: string | null }>();
 const reconectListeners = new Map<string, Set<(s: Socket) => void>>();
 
@@ -66,10 +56,6 @@ function conectar(
   socket.on("connect_error", (err) => {
     console.error(`[socket:${clave}] error de conexión:`, err.message);
   });
-  // "reconnect" (a nivel del manager) solo dispara tras una reconexión exitosa,
-  // no en la conexión inicial - es el punto correcto para re-sincronizar datos
-  // que se hayan perdido mientras el socket estuvo caído (una sola llamada REST,
-  // no un polling recurrente). Avisa a TODOS los suscriptores de esta clave.
   socket.io.on("reconnect", () => {
     reconectListeners.get(clave)?.forEach((cb) => cb(socket));
   });
@@ -78,13 +64,10 @@ function conectar(
   return socket;
 }
 
-// Llamar en el cleanup del useEffect que pasó onReconnect a un getter, para
-// que no se acumulen callbacks huérfanos en remounts.
 export const offReconnect = (clave: string, cb: (s: Socket) => void) => {
   reconectListeners.get(clave)?.delete(cb);
 };
 
-// ─── Getters (SOLO para módulos NO-CHAT) ──
 export const getSocket = (onReconnect?: (s: Socket) => void): Socket | null =>
   typeof window === "undefined"
     ? null
@@ -157,7 +140,6 @@ export const getSocketNoticias = (onReconnect?: (s: Socket) => void): Socket | n
     ? null
     : conectar("noticias", `${normalizedSocketUrl}/notificaciones`, undefined, onReconnect);
 
-// ✅ Corrige los namespaces para que coincidan exactamente con la pasarela NestJS (ej. /empleados, /facturas)
 export const getSocketEmpleados = (onReconnect?: (s: Socket) => void): Socket | null =>
   typeof window === "undefined"
     ? null
@@ -168,7 +150,6 @@ export const getSocketFacturas = (onReconnect?: (s: Socket) => void): Socket | n
     ? null
     : conectar("facturas", `${normalizedSocketUrl}/facturas`, undefined, onReconnect);
 
-// ── Desconexión (llámalo también en CERRAR SESIÓN) ───
 export const disconnectSockets = () => {
   cache.forEach(({ socket }) => {
     socket.removeAllListeners();
@@ -181,7 +162,6 @@ export const disconnectSockets = () => {
 export const initSocket = getSocket;
 export const disconnectSocket = disconnectSockets;
 
-// ─── Debug en consola del navegador ───
 if (typeof window !== "undefined") {
   (window as any).__sockets = {
     get asistencia() {

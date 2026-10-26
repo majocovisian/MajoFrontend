@@ -13,7 +13,6 @@ export function EmpleadosKpis({
   filteredEmployees,
   pendingRequests = 0,
 }: EmpleadosKpisProps) {
-  // ✅ Defensivo: nunca undefined
   const list = employees ?? [];
   const shown = filteredEmployees ?? [];
 

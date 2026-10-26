@@ -23,7 +23,6 @@ interface Props {
   onReject: () => void;
   onViewDocument: () => void;
   onDownloadDocument: () => void;
-  /** Solo se pasa para el administrador: muestra el botón de eliminar. */
   onDelete?: () => void;
 }
 
@@ -33,13 +32,6 @@ const estadoStyles: Record<EstadoJustificacion, string> = {
   rechazado: "bg-red-50 text-red-700 border-red-200",
 };
 
-// Color de la barra de acento superior según estado. Se aplica como
-// background-color inline sobre un div propio (no como border-top vía
-// clases de Tailwind), porque un border-top vía clases puede quedar
-// tapado por otras clases de borde (p.ej. dark:border-slate-800) según
-// el orden en que Tailwind genera las reglas en el CSS final. Un
-// background-color inline no tiene ninguna clase "dark:" que compita
-// con él, así que se ve igual en claro y oscuro.
 const estadoBorderColors: Record<EstadoJustificacion, string> = {
   pendiente: "#f59e0b",
   aprobado: "#10b981",
@@ -89,7 +81,6 @@ export function JustificacionCard({
         "group relative flex h-108.75 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900",
       )}
     >
-      {/* Barra de acento superior. Ver comentario de estadoBorderColors. */}
       <div
         className="absolute inset-x-0 top-0 h-1"
         style={{ backgroundColor: estadoBorderColors[justificacion.estado] }}

@@ -1,4 +1,3 @@
-// src/features/practicante/services/practicanteService.ts
 import api from "@/lib/api";
 
 export interface EstadoPracticante {
@@ -48,7 +47,6 @@ export const practicanteService = {
     }
   },
 
-  // ✅ NUEVO MÉTODO PARA EL MODELO DIARIO
   reanudar: async () => {
     try {
       const res = await api.post("/practicante/reanudar");
@@ -77,7 +75,6 @@ export const practicanteService = {
 
   pararHoras: async () => {
     try {
-      // En el nuevo modelo, parar horas es simplemente una pausa especial
       const res = await api.post("/practicante/pausa", { tipo: "parar_horas" });
       return res;
     } catch (error: any) {

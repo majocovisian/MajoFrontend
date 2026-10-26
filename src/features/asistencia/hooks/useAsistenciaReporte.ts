@@ -64,14 +64,12 @@ export interface EmpleadoOption {
   nombre: string;
 }
 
-/** Devuelve hoy en Lima como YYYY-MM-DD */
 function todayPeru(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(
     new Date()
   );
 }
 
-/** Formatea YYYY-MM-DD a texto legible en español */
 function formatLabel(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-PE", {
@@ -83,7 +81,6 @@ function formatLabel(iso: string): string {
   });
 }
 
-/** Suma días (puede ser negativo) a una fecha YYYY-MM-DD */
 function addDays(iso: string, delta: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d + delta));
@@ -110,7 +107,6 @@ export function useAsistenciaReporte(
   const todayISO = useMemo(() => todayPeru(), []);
   const isToday = selectedFechaISO === todayISO;
 
-  /** Límite mínimo: 1 mes atrás (30 días) desde hoy */
   const minFechaISO = useMemo(() => addDays(todayISO, -30), [todayISO]);
 
   const selectedDate = useMemo(

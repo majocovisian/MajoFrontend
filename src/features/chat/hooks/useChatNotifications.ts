@@ -32,9 +32,6 @@ export function useChatNotifications() {
     }
   }, []);
 
-  // Los navegadores bloquean el audio y el permiso de notificaciones hasta
-  // que hay un gesto del usuario: con el primer click/tecla se "ceba" el
-  // audio y se pide el permiso (pedirlo al cargar la página suele ignorarse).
   useEffect(() => {
     if (typeof window === "undefined") return;
     const habilitar = () => {

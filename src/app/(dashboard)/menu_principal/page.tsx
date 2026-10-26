@@ -10,7 +10,7 @@ async function getUserRole(): Promise<string | null> {
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
-    console.warn("[MenuPrincipal] No se encontró token en cookies");
+    console.warn("No se encontró token en cookies");
     return null;
   }
 
@@ -25,21 +25,20 @@ async function getUserRole(): Promise<string | null> {
     });
 
     if (!res.ok) {
-      console.error(`[MenuPrincipal] Backend respondió ${res.status}`);
+      console.error(`Backend respondió ${res.status}`);
       return null;
     }
 
     const data = await res.json();
 
-    // Validación defensiva del rol
     if (!data.rol) {
-      console.error("[MenuPrincipal] Respuesta sin campo 'rol'");
+      console.error("Respuesta sin campo 'rol'");
       return null;
     }
 
     return data.rol;
   } catch (error) {
-    console.error("[MenuPrincipal] Error obteniendo rol:", error);
+    console.error("Error obteniendo rol:", error);
     return null;
   }
 }

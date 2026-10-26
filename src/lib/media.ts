@@ -8,12 +8,16 @@ export function getApiOrigin(): string {
   return API_BASE_URL;
 }
 
-export function getAvatarUrl(path?: string | null): string | null {
+export function getAvatarUrl(path?: string | null, photoVersion?: number): string | null {
   if (!path) return null;
   if (/^(https?|blob|data):/i.test(path)) return path;
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  if (normalized === DEFAULT_AVATAR_PATH) return DEFAULT_AVATAR_URL;
-  return `${API_BASE_URL}${normalized}`;
+  let base = normalized === DEFAULT_AVATAR_PATH ? DEFAULT_AVATAR_URL : `${API_BASE_URL}${normalized}`;
+  if (photoVersion) {
+    const separator = base.includes("?") ? "&" : "?";
+    base = `${base}${separator}pv=${photoVersion}`;
+  }
+  return base;
 }
 
 export function getInitials(nombre?: string | null): string {
@@ -24,7 +28,6 @@ export function getInitials(nombre?: string | null): string {
   return (primera + segunda).toUpperCase() || primera.toUpperCase();
 }
 
-/** Primera letra del nombre + primera letra del apellido (campos separados). */
 export function getInitialsFromNombreApellido(
   nombres?: string | null,
   apellidos?: string | null,

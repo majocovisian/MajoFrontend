@@ -1,4 +1,3 @@
-// src/features/estadisticas/hooks/useEstadisticas.ts
 import { useState, useEffect, useMemo } from "react";
 import { estadisticasService } from "../services/estadisticasService";
 import { getSocketEstadisticas } from "@/lib/socket";
@@ -25,7 +24,7 @@ export function useEstadisticas(role: UserRole) {
   const [filtros, setFiltros] = useState<EstadisticaFiltros>(filtrosIniciales);
   const [filtroEstado, setFiltroEstado] = useState<
     "activo" | "inactivo" | "todos"
-  >("activo"); // ✅ FIX: tipo genérico corregido
+  >("activo");
   const [filtrosAplicados, setFiltrosAplicados] =
     useState<EstadisticaFiltros | null>(null);
   const [empleados, setEmpleados] = useState<EmpleadoOption[]>([]);
@@ -34,13 +33,11 @@ export function useEstadisticas(role: UserRole) {
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(new Date());
 
-  // Reloj del header
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(t);
   }, []);
 
-  // Lista de empleados según rol + filtro de estado
   useEffect(() => {
     let activo = true;
     estadisticasService
@@ -59,7 +56,6 @@ export function useEstadisticas(role: UserRole) {
     };
   }, [role, filtroEstado]);
 
-  // silencioso = true → refresco por socket sin spinner ni parpadeo
   const cargarResumen = async (f: EstadisticaFiltros, silencioso = false) => {
     if (!f.empleadoId) return;
     if (!silencioso) setLoading(true);
@@ -78,20 +74,17 @@ export function useEstadisticas(role: UserRole) {
     }
   };
 
-  // ✅ TIEMPO REAL: editar/borrar un registro refresca el mes al instante
   useEffect(() => {
     const s = getSocketEstadisticas();
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onEvento = ({ tipo, payload }: any) => {
       const idVisto = filtrosAplicados?.empleadoId;
       if (!idVisto) return;
-      // solo refresca si el cambio es del empleado que estás viendo
       if (
         payload?.id_empleado &&
         String(payload.id_empleado) !== String(idVisto)
       )
         return;
-      // el cambio masivo dispara un evento por día: se agrupan en una sola recarga
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => cargarResumen(filtrosAplicados, true), 300);
     };

@@ -1,4 +1,4 @@
-// src/features/perfil/hooks/usePerfil.ts
+
 import { useState, useEffect, useCallback } from "react";
 import { perfilService } from "../services/perfilService";
 import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
@@ -17,7 +17,6 @@ const DEFAULT_PROFILE: UserProfile = {
   horario: null, practicante: null, hijos: [],
 };
 
-// ✅✅ Si el localStorage quedó "viejo" o se actualiza perfil, lo alinea en tiempo real
 function syncLocalSession(data: UserProfile): void {
   try {
     const stored = JSON.parse(localStorage.getItem("authUser") || "null");
@@ -60,11 +59,30 @@ export function usePerfil() {
     }
   }, [applyProfileUpdate]);
 
-  // ✅ Al montar Y en cada cambio de sesión: recarga sola (sin botones)
+  // ✅ Al montar, en cada cambio de sesión, o cuando se actualiza la foto en tiempo real:
   useEffect(() => {
     fetchProfile();
+    const handleFotoActualizada = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const stored = JSON.parse(localStorage.getItem("authUser") || "null");
+      const currentId = stored?.id_empleado ?? stored?.id;
+      if (detail?.id && String(currentId) === String(detail.id)) {
+        if (detail.url_foto_perfil !== undefined) {
+          setProfile((prev) => ({
+            ...prev,
+            url_foto_perfil: detail.url_foto_perfil || "/images/perfildefault.png",
+            photoUrl: detail.url_foto_perfil || "/images/perfildefault.png",
+          }));
+        }
+      }
+    };
+
     window.addEventListener("majo:session-change", fetchProfile);
-    return () => window.removeEventListener("majo:session-change", fetchProfile);
+    window.addEventListener("majo:foto-actualizada", handleFotoActualizada);
+    return () => {
+      window.removeEventListener("majo:session-change", fetchProfile);
+      window.removeEventListener("majo:foto-actualizada", handleFotoActualizada);
+    };
   }, [fetchProfile]);
 
   // ✅✅ Guardar: usa la respuesta si es completa; si no, refetch silencioso (SIN reload)

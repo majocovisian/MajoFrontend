@@ -29,7 +29,6 @@ interface Props {
   saving: boolean;
   campanas: Campana[];
   onSave: () => void;
-  /** Empleado editando: solo puede cambiar DNI y nombre del cliente. */
   soloDatosCliente?: boolean;
 }
 
@@ -37,12 +36,10 @@ export const FormComisionModal = React.memo(function FormComisionModal({
   isOpen, onOpenChange, formData, setField, editingSaleId, saving, campanas, onSave, soloDatosCliente = false,
 }: Props) {
   const isEditing = Boolean(editingSaleId);
-  const estadoBloqueado = !isEditing || soloDatosCliente; // ✅ al crear, estado fijo en "firmado"
+  const estadoBloqueado = !isEditing || soloDatosCliente;
 
-  // ✅✅ DNI: solo números, tope 9 dígitos
   const handleDni = React.useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      // ✅✅ Letras + números, sin espacios/símbolos, mayúsculas, máx 9
       const limpio = e.target.value
         .replace(/[^a-zA-Z0-9]/g, "")
         .toUpperCase()
@@ -70,14 +67,12 @@ export const FormComisionModal = React.memo(function FormComisionModal({
     [setField],
   );
 
-  // ✅ Al abrir en modo creación: fuerza "firmado"
   React.useEffect(() => {
     if (isOpen && !isEditing && formData.estado !== "firmado") {
       setField("estado", "firmado");
     }
   }, [isOpen, isEditing, formData.estado, setField]);
 
-  // ✅ Bloquea el guardado si el DNI no cumple 8–9 dígitos
   const handleSaveClick = React.useCallback(() => {
     if (!dniValido) return;
     onSave();
@@ -86,7 +81,6 @@ export const FormComisionModal = React.memo(function FormComisionModal({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[560px] p-0 overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl">
-        {/* HEADER */}
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-700">
           <div className="flex items-start gap-4">
             <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#004a99] dark:text-[#5C9DFF] shrink-0">
@@ -105,9 +99,7 @@ export const FormComisionModal = React.memo(function FormComisionModal({
           </div>
         </DialogHeader>
 
-        {/* FORMULARIO */}
         <div className="p-6 space-y-5 text-left">
-          {/* ✅ DNI + Nombre en una fila (máximo aprovechamiento) */}
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
             <div className="sm:col-span-2 flex flex-col gap-2">
               <Label htmlFor="dni_cliente" className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
@@ -141,12 +133,11 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             </div>
           </div>
 
-          {/* ✅ Campaña a todo lo ancho */}
           <div className="flex flex-col gap-2">
             <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest">
               Campaña
             </Label>
-            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana} disabled={soloDatosCliente}>
+            <Select value={formData.id_campana ?? ""} onValueChange={handleCampana}>
               <SelectTrigger className="h-12 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold focus:border-[#0061bd] focus:ring-[#0061bd]/20">
                 <SelectValue placeholder="Seleccionar campaña..." />
               </SelectTrigger>
@@ -168,7 +159,6 @@ export const FormComisionModal = React.memo(function FormComisionModal({
             </Select>
           </div>
 
-          {/* ✅ Estado: bloqueado al crear */}
           <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
             <Label className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest flex items-center gap-2">
               Estado de la Venta

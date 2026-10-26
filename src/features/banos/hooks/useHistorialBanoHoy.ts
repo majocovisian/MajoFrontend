@@ -25,7 +25,6 @@ export function useHistorialBanoHoy(enabled: boolean) {
     if (enabled) cargar();
   }, [enabled, cargar]);
 
-  // ✅ Refresca al instante cuando cualquiera ocupa/libera un baño
   useEffect(() => {
     if (!enabled) return;
     const socket = getSocketBanos();
@@ -37,7 +36,6 @@ export function useHistorialBanoHoy(enabled: boolean) {
     };
   }, [enabled, cargar]);
 
-  // Respaldo por si el socket falla
   useEffect(() => {
     if (!enabled) return;
     const iv = setInterval(cargar, 30_000);

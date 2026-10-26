@@ -5,7 +5,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FileUp, X, Loader2 } from "lucide-react";
 
-// Datos que el formulario entrega al padre (sin departamento/solicita, con rango y 1 archivo)
 export interface JustificacionFormData {
   tipo_justificacion: string;
   fecha_inicio: string;
@@ -14,7 +13,6 @@ export interface JustificacionFormData {
   archivo: File | null;
 }
 
-// Categorias fijas para el select de tipo (una sola linea por entrada, tecnico)
 const TIPOS_JUSTIFICACION = [
   "Enfermedad",
   "Trámite personal",
@@ -24,10 +22,8 @@ const TIPOS_JUSTIFICACION = [
 ];
 
 interface Props {
-  // Valores iniciales opcionales (ej. fecha pre-rellenada desde el dia clickeado en el calendario)
   value?: Partial<JustificacionFormData>;
   onChange?: (data: JustificacionFormData) => void;
-  // Empleado solo lectura (se muestra pero no se edita; el id lo decide el padre)
   empleadoNombre?: string;
 }
 
@@ -45,14 +41,12 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
     motivo: value?.motivo ?? "",
   });
 
-  // Actualiza un campo de texto/select y notifica al padre
   const handleInputChange = (field: keyof typeof formData, val: string) => {
     const newFormData = { ...formData, [field]: val };
     setFormData(newFormData);
     onChange?.({ ...newFormData, archivo: file });
   };
 
-  // Selecciona UN solo archivo (limite del schema)
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selected = e.target.files[0];
@@ -65,7 +59,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
     }
   };
 
-  // Quita el archivo seleccionado
   const removeFile = () => {
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -74,7 +67,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
 
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-      {/* Empleado (solo lectura) */}
       {empleadoNombre && (
         <div className="space-y-1.5">
           <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Empleado</Label>
@@ -86,7 +78,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
         </div>
       )}
 
-      {/* Tipo de justificacion (select) */}
       <div className="space-y-1.5">
         <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Tipo de justificación</Label>
         <select
@@ -105,7 +96,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
         </select>
       </div>
 
-      {/* Rango de fechas: Desde / Hasta */}
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Desde</Label>
@@ -127,7 +117,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
         </div>
       </div>
 
-      {/* Detalle / motivo (texto libre) */}
       <div className="space-y-1.5">
         <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">Detalle</Label>
         <Textarea
@@ -138,7 +127,6 @@ export function JustificacionForm({ value, onChange, empleadoNombre }: Props) {
         />
       </div>
 
-      {/* UN solo documento */}
       <div className="space-y-1.5">
         <Label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
           Documento (PDF o foto, máx. 1)

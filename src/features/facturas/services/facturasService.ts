@@ -65,4 +65,41 @@ export const facturasService = {
 
   getPorEmpleado: async (id: string): Promise<Factura | null> =>
     extract(await api.get(`/facturas/por-empleado/${id}`)),
+
+  descargarZip: async (ids?: number[], mes?: string) => {
+    let token = "";
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("authUser");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          token = parsed?.token ?? "";
+        }
+      } catch {}
+    }
+    const zipName = `FACTURAS_${mes || "MAJO"}.zip`;
+    const response = await fetch(`${API_BASE_URL}/facturas/descargar-zip`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ ids: ids || [], mes: mes || "" }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.message || "Error descargando ZIP");
+    }
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = zipName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
+  },
 };

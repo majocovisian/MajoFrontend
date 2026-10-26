@@ -7,9 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { BannerPrincipal, CategoriaNoticia, ImportanciaNoticia, Noticia } from "@/types/noticia.types";
 
-// ==========================================
-// 1. MODAL DE BASES / REQUISITOS
-// ==========================================
 interface BasesModalProps {
   onClose: () => void;
   banner: BannerPrincipal;
@@ -52,9 +49,6 @@ export function BasesModal({ onClose, banner }: BasesModalProps) {
   );
 }
 
-// ==========================================
-// 2. MODAL DE ADMINISTRADOR (CREAR / EDITAR)
-// ==========================================
 interface AdminModalProps {
   onClose: () => void;
   categorias?: readonly { value: CategoriaNoticia; color: string }[];
@@ -69,7 +63,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
     descripcion: noticia?.descripcion ?? "",
     imageUrl: noticia?.imageUrl ?? "",
     importancia: noticia?.importancia ?? ("Media" as ImportanciaNoticia),
-    // ✅ ELIMINADO: posicion: noticia?.posicion ?? 1,
     fechaVencimiento: noticia?.fechaVencimiento
       ? new Date(noticia.fechaVencimiento).toISOString().split("T")[0]
       : "",
@@ -108,36 +101,32 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
       return;
     }
 
-    // CONSTRUIMOS UN PAYLOAD LIMPIO SIN 'categoria' NI 'requisitos'
     const cleanData = {
       titulo: form.titulo.trim(),
       descripcion: form.descripcion.trim(),
       imageUrl: form.imageUrl || fallbackImage,
       importancia: form.importancia,
-      // ✅ ELIMINADO: posicion: Number(form.posicion) || 1,
       fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
     };
 
     if (noticia) {
-      // MODO EDICIÓN: Conservamos el ID y otros campos internos
       const updatedNoticia: Noticia = {
         ...noticia,
         titulo: form.titulo.trim(),
         descripcion: form.descripcion.trim(),
         imageUrl: form.imageUrl || fallbackImage,
         importancia: form.importancia,
-        posicion: noticia.posicion, // ✅ MANTENEMOS la posición original
+        posicion: noticia.posicion,
         fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
       };
       onSave(updatedNoticia);
     } else {
-      // MODO CREACIÓN: Usamos posición 1 por defecto
       const newNoticia = {
         titulo: form.titulo.trim(),
         descripcion: form.descripcion.trim(),
         imageUrl: form.imageUrl || fallbackImage,
         importancia: form.importancia,
-        posicion: 1, // ✅ VALOR POR DEFECTO
+        posicion: 1,
         fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
       };
       onSave(newNoticia as Omit<Noticia, "id" | "tipo" | "activa" | "createdAt">);
@@ -154,7 +143,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
           onClose={onClose}
         />
         <div className="grid gap-5 overflow-y-auto bg-slate-50 p-7 text-left dark:bg-slate-950 md:grid-cols-2">
-          {/* TÍTULO */}
           <div className="md:col-span-2">
             <Field label="Título del Anuncio">
               <Input
@@ -165,7 +153,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             </Field>
           </div>
 
-          {/* IMPORTANCIA */}
           <Field label="Importancia / Prioridad">
             <NativeSelect
               value={form.importancia}
@@ -177,7 +164,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             </NativeSelect>
           </Field>
 
-          {/* FECHA DE VENCIMIENTO */}
           <Field label="Fecha de Vencimiento">
             <Input
               type="date"
@@ -187,7 +173,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             />
           </Field>
 
-          {/* DESCRIPCIÓN */}
           <div className="md:col-span-2">
             <Field label="Descripción del Anuncio">
               <Textarea
@@ -199,12 +184,10 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             </Field>
           </div>
 
-          {/* VISTA PREVIA */}
           {form.imageUrl && (
             <div className="md:col-span-2">
               <Field label="Vista previa de la imagen">
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 dark:border-slate-700">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={form.imageUrl}
                     alt="Vista previa del anuncio"
@@ -215,7 +198,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
             </div>
           )}
 
-          {/* IMAGEN */}
           <label className="md:col-span-2 flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-50 p-4 text-[11px] font-black uppercase text-[#004a99] hover:bg-blue-100 dark:bg-slate-900 dark:text-blue-200">
             <ImageIcon size={16} /> {form.imageUrl ? "Cambiar imagen" : "Subir imagen promocional"}
             <input
@@ -242,9 +224,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
   );
 }
 
-// ==========================================
-// COMPONENTES AUXILIARES
-// ==========================================
 function ModalHeader({ title, subtitle, onClose }: { title: string; subtitle: string; onClose: () => void }) {
   return (
     <div className="flex items-center justify-between bg-slate-900 p-7 text-left text-white dark:bg-slate-950">

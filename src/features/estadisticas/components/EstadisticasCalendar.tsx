@@ -58,42 +58,42 @@ const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
     text: "text-green-900 dark:text-green-300",
   },
   tardanza: {
-    hex: "#d97706", // amber-600
+    hex: "#d97706",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800",
     text: "text-amber-900 dark:text-amber-300",
   },
   falta: {
-    hex: "#dc2626", // red-600
+    hex: "#dc2626",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800",
     text: "text-red-900 dark:text-red-300",
   },
   justificado: {
-    hex: "#9333ea", // purple-600
+    hex: "#9333ea",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-purple-50 border-purple-200 dark:bg-purple-900/20 dark:border-purple-800",
     text: "text-purple-900 dark:text-purple-300",
   },
   pendiente: {
-    hex: "#92400e", // amber-800 (marrón)
+    hex: "#92400e",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-amber-100 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800",
     text: "text-amber-900 dark:text-amber-300",
   },
   feriado: {
-    hex: "#0284c7", // sky-600
+    hex: "#0284c7",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-sky-50 border-sky-200 dark:bg-sky-900/20 dark:border-sky-800",
     text: "text-sky-900 dark:text-sky-300",
   },
   jornada_parcial: {
-    hex: "#0891b2", // cyan-600
+    hex: "#0891b2",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-cyan-50 border-cyan-200 dark:bg-cyan-900/20 dark:border-cyan-800",
@@ -102,7 +102,7 @@ const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
 };
 
 const ESTILO_LIBRE: EstiloEstado = {
-  hex: "#64748b", // slate-500
+  hex: "#64748b",
   bgOpacity: 0.1,
   borderOpacity: 0.3,
   bg: "bg-slate-50 border-slate-200 dark:bg-slate-900/20 dark:border-slate-800",
@@ -110,14 +110,13 @@ const ESTILO_LIBRE: EstiloEstado = {
 };
 
 const ESTILO_FUTURO: EstiloEstado = {
-  hex: "#94a3b8", // slate-400
+  hex: "#94a3b8",
   bgOpacity: 0.03,
   borderOpacity: 0.1,
   bg: "bg-slate-50 border-slate-200 dark:bg-slate-900/10 dark:border-slate-700",
   text: "text-slate-300 dark:text-slate-600",
 };
 
-// Convierte "#rrggbb" + opacidad a "rgba(r, g, b, a)"
 const hexToRgba = (hex: string, opacity: number): string => {
   const sanitized = hex.replace("#", "");
   const r = parseInt(sanitized.substring(0, 2), 16);
@@ -129,8 +128,6 @@ const hexToRgba = (hex: string, opacity: number): string => {
 const ESTILO_NO_LABORABLE_OK: EstiloEstado = ESTILOS_ESTADO.puntual;
 const ESTILO_NO_LABORABLE_FALTA: EstiloEstado = ESTILOS_ESTADO.falta;
 
-// Días "no laborables" (fines de semana, etc.) se pintan en verde si nadie
-// faltó esa semana laboral, o en rojo si hubo alguna falta esa semana.
 const evaluarNoLaborable = (info: any, allData: any[]): EstiloEstado => {
   if (!info?.semanaISO) return ESTILO_LIBRE;
 
@@ -293,27 +290,21 @@ export function EstadisticasCalendar({
   const [justificacionData, setJustificacionData] =
     useState<JustificacionFormData | null>(null);
 
-  // ── MODO EDICIÓN MASIVA ──────────────────────────────────────────────────
   const [modoMasivo, setModoMasivo] = useState(false);
   const [savingMasivo, setSavingMasivo] = useState(false);
-  // Record<dia (number), { entrada: string; salida: string }>
   const [horasMasivas, setHorasMasivas] = useState<
     Record<number, { entrada: string; salida: string }>
   >({});
 
-  // ── MODAL PARA ELEGIR DÍAS Y APLICAR HORARIO ─────────────────────────────
   const [isSeleccionDiasOpen, setIsSeleccionDiasOpen] = useState(false);
   const [mensajeAplicado, setMensajeAplicado] = useState<string | null>(null);
 
-  /** Entra o sale del modo masivo. Al entrar inicializa con valores actuales. */
   const handleToggleMasivo = () => {
     if (modoMasivo) {
-      // Cancelar: salir sin guardar
       setModoMasivo(false);
       setHorasMasivas({});
       return;
     }
-    // Inicializar con los valores actuales de cada día no futuro (incluyendo faltas sin registro)
     const inicial: Record<number, { entrada: string; salida: string }> = {};
     data.forEach((d) => {
       if (!d.esFuturo) {
@@ -328,11 +319,6 @@ export function EstadisticasCalendar({
     setModoMasivo(true);
   };
 
-  /**
-   * Aplica la hora de entrada y/o salida a los días elegidos en el modal.
-   * Solo rellena los campos del modo masivo: nada se guarda hasta pulsar
-   * "Guardar horas masivas".
-   */
   const handleAplicarDias = (dias: number[], entrada: string, salida: string) => {
     setHorasMasivas((prev) => {
       const next = { ...prev };
@@ -351,11 +337,9 @@ export function EstadisticasCalendar({
     );
   };
 
-  /** Guarda todos los días modificados en paralelo. */
   const handleSaveMasivo = async () => {
     setSavingMasivo(true);
     try {
-      // ✅ Validación de horas obligatorias en edición masiva
       for (const d of data) {
         if (d.esFuturo) continue;
         const editado = horasMasivas[d.dia];
@@ -435,7 +419,6 @@ export function EstadisticasCalendar({
     }
   };
 
-  // Socket de Justificaciones (usando instancia persistente compartida)
   useJustificacionesSocket(onRegistroActualizado);
 
   const monthLabel = new Date(
@@ -626,7 +609,6 @@ export function EstadisticasCalendar({
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col flex-1 min-h-105">
-      {/* BARRA SUPERIOR: MES + BOTÓN EDICIÓN MASIVA */}
       <div className="p-4 border-b border-slate-100 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-3">
         <h2 className="text-lg font-black dark:text-white capitalize">
           {monthLabel} {filtros.anio}
@@ -645,22 +627,20 @@ export function EstadisticasCalendar({
             <button
               onClick={modoMasivo ? handleSaveMasivo : handleToggleMasivo}
               disabled={savingMasivo}
-              className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-60 ${
-                modoMasivo
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
-                  : "bg-[#004a99] hover:bg-[#0061bd] text-white"
-              }`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-60 ${modoMasivo
+                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
+                : "bg-[#004a99] hover:bg-[#0061bd] text-white"
+                }`}
             >
               {savingMasivo && (
                 <Loader2 size={13} className="animate-spin" />
               )}
-              {modoMasivo ? "✓ Guardar horas masivas" : "⋮ Editar horas masivo"}
+              {modoMasivo ? "Guardar horas masivas" : "⋮ Editar horas masivo"}
             </button>
           </div>
         )}
       </div>
 
-      {/* APLICAR HORARIO A DÍAS ELEGIDOS (SOLO EN MODO MASIVO) */}
       {modoMasivo && (
         <div className="p-3 bg-blue-50/80 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-black text-[#004a99] dark:text-blue-300 uppercase tracking-wide">
@@ -681,7 +661,6 @@ export function EstadisticasCalendar({
         </div>
       )}
 
-      {/* CABECERA DE DÍAS */}
       <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-700 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
         {DIAS_SEMANA.map((dia) => (
           <div
@@ -693,14 +672,12 @@ export function EstadisticasCalendar({
         ))}
       </div>
 
-      {/* GRID DEL CALENDARIO */}
       <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-900 flex-1">
         {Array.from({ length: 42 }).map((_, index) => {
           const dayNumber = index - firstWeekday + 1;
           const esDiaValido = dayNumber > 0 && dayNumber <= daysInMonth;
           const info = data.find((d) => d.dia === dayNumber);
 
-          // Determinar si es clickeable
           const esClickeable =
             esDiaValido &&
             !info?.esFuturo &&
@@ -711,10 +688,6 @@ export function EstadisticasCalendar({
               info?.estado === "justificado" ||
               !!info?.feriado);
 
-          // Obtener estilo visual (fondo+borde+texto) siempre coherente.
-          // El fondo/borde se aplican como estilo inline (rgba) para que
-          // el color se vea siempre, sin depender de las clases bg-*-200
-          // de Tailwind (que en este proyecto no se estaban aplicando).
           let cellStyle: React.CSSProperties = {};
           let textColorClass = "";
           if (!esDiaValido) {
@@ -734,7 +707,6 @@ export function EstadisticasCalendar({
             textColorClass = estilo.text;
           }
 
-          // Texto del estado (grande y centrado)
           const estadoTexto =
             info && !info.esFuturo
               ? info.sinHorario && info.estado === "libre"
@@ -751,14 +723,12 @@ export function EstadisticasCalendar({
               style={cellStyle}
               className={`group relative flex flex-col items-center justify-center p-2 min-h-24 transition-all ${!modoMasivo && esClickeable ? "cursor-pointer hover:brightness-95" : ""} ${!esDiaValido ? "bg-slate-50/50 dark:bg-slate-950/50" : ""}`}
             >
-              {/* NÚMERO DEL DÍA */}
               <span
                 className={`text-xl md:text-2xl font-black mb-1 ${esDiaValido ? "text-black dark:text-white" : "text-slate-300 dark:text-slate-700"}`}
               >
                 {esDiaValido ? dayNumber : ""}
               </span>
 
-              {/* TEXTO DEL ESTADO */}
               {esDiaValido && info && !info.esFuturo && (
                 <span
                   className={`text-[10px] font-bold uppercase tracking-wider opacity-90 ${textColorClass}`}
@@ -767,27 +737,23 @@ export function EstadisticasCalendar({
                 </span>
               )}
 
-              {/* NOMBRE Y DETALLE DEL FERIADO / JORNADA PARCIAL */}
               {esDiaValido && info?.feriado && (
                 <span className="mt-0.5 max-w-[90%] truncate rounded bg-sky-100/80 px-1 py-0.5 text-[9px] font-black text-sky-800 dark:bg-sky-950/60 dark:text-sky-300" title={info.feriado.nombre}>
                   {info.feriado.nombre} {info.feriado.tipo === "jornada_parcial" ? "(½ Día)" : ""}
                 </span>
               )}
 
-              {/* INDICADOR EXTRA PARA NO LABORABLE */}
               {info?.estado === "no_laborable" && !info.registroId && !info?.feriado && (
                 <span className="text-[9px] font-bold mt-1 opacity-75">
                   DESCANSO
                 </span>
               )}
 
-              {/* MINI-INPUTS MODO MASIVO: aparecen dentro de la celda en modo edición masiva */}
               {modoMasivo && esDiaValido && info && !info.esFuturo && (
                 <div
                   className="mt-1.5 w-full px-1 space-y-1"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Entrada (rojo) */}
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] font-black text-red-500 uppercase w-5 shrink-0">
                       E
@@ -808,7 +774,6 @@ export function EstadisticasCalendar({
                       style={{ colorScheme: "light" }}
                     />
                   </div>
-                  {/* Salida (azul) */}
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] font-black text-blue-500 uppercase w-5 shrink-0">
                       S
@@ -831,7 +796,6 @@ export function EstadisticasCalendar({
                       style={{ colorScheme: "light" }}
                     />
                   </div>
-                  {/* Badge: horario que tenía ese día (en cada celda) */}
                   <div className="flex justify-center pt-1">
                     {info.horarioProgramado ? (
                       <span
@@ -868,7 +832,6 @@ export function EstadisticasCalendar({
                 </div>
               )}
 
-              {/* BOTONES DE ACCIÓN (Editar/Borrar): solo visibles fuera del modo masivo */}
               {!modoMasivo && info?.registroId && (
                 <div
                   style={{ position: "absolute", top: "6px", right: "6px" }}
@@ -897,10 +860,6 @@ export function EstadisticasCalendar({
         })}
       </div>
 
-      {/* MODALES (Edición, Detalle, Justificación, Eliminación) SE MANTIENEN IGUAL QUE ANTES */}
-      {/* ... (Aquí irían los mismos modales del código anterior sin cambios visuales internos) ... */}
-
-      {/* MODAL DE EDICION */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="sm:max-w-125 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
           <DialogHeader className="border-b border-slate-100 pb-4 dark:border-slate-700">
@@ -1015,7 +974,6 @@ export function EstadisticasCalendar({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DE CONFIRMACIÓN DE BORRADO */}
       <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
         <DialogContent className="sm:max-w-95 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
           <DialogHeader className="border-b border-slate-100 pb-4 dark:border-slate-700">
@@ -1054,7 +1012,6 @@ export function EstadisticasCalendar({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL: ELEGIR DÍAS Y APLICAR HORARIO */}
       <SeleccionarDiasModal
         abierto={isSeleccionDiasOpen}
         onCerrar={() => setIsSeleccionDiasOpen(false)}
@@ -1065,7 +1022,6 @@ export function EstadisticasCalendar({
         onAplicar={handleAplicarDias}
       />
 
-      {/* MODAL DE DETALLES DEL DIA */}
       <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
         <DialogContent className="sm:max-w-95 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 max-h-[90vh] overflow-y-auto">
           <DialogHeader className="border-b border-slate-100 pb-4 sticky top-0 bg-white dark:bg-slate-900 dark:border-slate-700 z-10">
@@ -1269,7 +1225,6 @@ export function EstadisticasCalendar({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DE FORMULARIO JUSTIFICAR */}
       <Dialog
         open={isJustificarModalOpen}
         onOpenChange={setIsJustificarModalOpen}
@@ -1323,7 +1278,6 @@ export function EstadisticasCalendar({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL DE DETALLE DE JUSTIFICACIÓN */}
       <Dialog
         open={isJustificacionDetalleOpen}
         onOpenChange={setIsJustificacionDetalleOpen}

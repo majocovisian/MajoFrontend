@@ -71,7 +71,6 @@ export function useFormularios() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("activos");
 
-  // ✅✅ Ref para evitar race conditions si el componente se desmonta durante fetch
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -80,7 +79,6 @@ export function useFormularios() {
     };
   }, []);
 
-  // ✅✅ Fetch inicial: 1 sola llamada paralela a todos los catálogos
   useEffect(() => {
     let cancelado = false;
     setIsLoading(true);
@@ -90,7 +88,6 @@ export function useFormularios() {
       const results = await Promise.allSettled(
         keys.map(async (key) => {
           const endpoint = CATALOGO_ENDPOINTS[key];
-          // ✅ getCatalogo ya normaliza: siempre devuelve array (vacío si falla)
           const items: OptionItem[] = (
             await formulariosService.getCatalogo(endpoint)
           ).map((it: any) => mapBackendItem(it as BackendCatalogoItem));
@@ -120,10 +117,8 @@ export function useFormularios() {
     return () => {
       cancelado = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅✅ Socket: actualiza en vivo cuando el admin modifica un catálogo
   useEffect(() => {
     const socket = getSocketCatalogos();
     if (!socket) return;
@@ -159,7 +154,6 @@ export function useFormularios() {
     };
   }, []);
 
-  // ✅✅ Memos: evitan recalcular en cada render
   const currentOptions = useMemo<OptionItem[]>(
     () =>
       data[categoria]?.filter((o) =>
@@ -177,7 +171,6 @@ export function useFormularios() {
     [categoria],
   );
 
-  // ✅✅ Callbacks estables: no se recrean, no provocan re-renders en hijos
   const addOption = useCallback(
     async (name: string, parentId?: number) => {
       if (!name.trim()) return;

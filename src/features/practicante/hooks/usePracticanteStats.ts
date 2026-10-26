@@ -1,4 +1,3 @@
-// src/features/practicante/hooks/usePracticanteStats.ts
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { practicanteService } from "../services/practicanteService";
@@ -34,7 +33,6 @@ export function usePracticanteStats(activo: boolean) {
   const [stats, setStats] = useState<StatsPracticante | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Inicializar con el mes actual en formato YYYY-MM
   const [periodo, setPeriodo] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -46,10 +44,8 @@ export function usePracticanteStats(activo: boolean) {
 
       setLoading(true);
       try {
-        // ✅ Tu interceptor ya devuelve response.data, así que 'res' es directamente StatsPracticante
         const res = await practicanteService.estadisticas(p);
 
-        // Protección por si el backend devuelve null/undefined
         if (res && typeof res === "object") {
           setStats(res as unknown as StatsPracticante);
         } else {
@@ -58,7 +54,7 @@ export function usePracticanteStats(activo: boolean) {
         }
       } catch (e) {
         console.error(`Error cargando estadísticas para ${p}:`, e);
-        setStats(null); // Limpiar estado en caso de error
+        setStats(null);
       } finally {
         setLoading(false);
       }
@@ -66,7 +62,6 @@ export function usePracticanteStats(activo: boolean) {
     [activo],
   );
 
-  // Recargar cuando cambia el periodo o se activa el componente
   useEffect(() => {
     cargar(periodo);
   }, [activo, periodo, cargar]);

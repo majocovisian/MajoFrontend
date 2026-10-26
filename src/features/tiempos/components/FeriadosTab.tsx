@@ -325,9 +325,6 @@ export function FeriadosTab() {
                       {fer.nombre}
                     </span>
                   )}
-                  {/* ✅ Borrar directamente desde la celda (antes solo se podía editar
-                      aquí; borrar solo era posible desde la lista de "Próximos",
-                      que no incluye feriados/no laborables pasados o más allá de los 8 próximos). */}
                   {grupoDelDia && !bloqueado && (
                     <button
                       type="button"

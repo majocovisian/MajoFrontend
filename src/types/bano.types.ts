@@ -60,6 +60,7 @@ export type UpdateBanoDto = Partial<{
   nombre: string;
   piso: string;
   estado: EstadoBano;
+  eliminar_imagen: boolean;
 }>;
 
 export interface WSBanoActualizado {

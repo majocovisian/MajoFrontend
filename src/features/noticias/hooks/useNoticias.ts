@@ -28,8 +28,6 @@ export function useNoticias() {
     cargarDatos();
   }, []);
 
-  // Tiempo real: cuando otro usuario crea/edita/elimina anuncios o chistes,
-  // se recarga en silencio (sin skeleton) para no cerrar modales abiertas.
   const recargarSilencioso = useCallback(() => {
     void cargarDatos(true);
   }, []);
@@ -119,7 +117,6 @@ export function useNoticias() {
   };
 
   const handleDeleteJoke = async (id: number) => {
-    if (!confirm("¿Deseas eliminar este chiste de la base de datos?")) return;
     try {
       await noticiasService.deleteChiste(id);
       setJokes((prev) => prev.filter((joke) => joke.id !== id));

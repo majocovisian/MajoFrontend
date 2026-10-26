@@ -16,7 +16,6 @@ interface Props {
   formatMinutesToHHMM?: (mins: number) => string;
 }
 
-// Configuracion visual por titulo de KPI: icono + colores (una sola linea por entrada, tecnico)
 const CONFIG: Record<string, { icon: React.ReactNode; bgIcon: string }> = {
   ASISTENCIAS: {
     icon: <Users size={20} className="text-blue-500/80" />,
@@ -54,7 +53,6 @@ const CONFIG: Record<string, { icon: React.ReactNode; bgIcon: string }> = {
   },
 };
 
-// Configuracion por defecto para KPIs desconocidos (evita romper si el backend agrega uno nuevo)
 const DEFAULT_CFG = {
   icon: <Clock size={20} className="text-slate-400/80" />,
   bgIcon:
@@ -65,7 +63,6 @@ export function EstadisticasKpis({ metrics }: Props) {
   if (!metrics || metrics.length === 0) return null;
 
   return (
-    // Grid responsivo: 2 cols en movil, 4 en tablet, 7 en desktop grande
     <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
       {metrics.map((m, idx) => {
         const cfg = CONFIG[m.t] ?? DEFAULT_CFG;

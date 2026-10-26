@@ -12,6 +12,7 @@ import { FacturasList } from "./FacturasList";
 export function FacturasContainer() {
   const {
     facturas,
+    allFacturas,
     kpis,
     listaMeses,
     listaRoles,
@@ -28,6 +29,7 @@ export function FacturasContainer() {
     updateFacturaFile,
     removeFactura,
     downloadAllUploaded,
+    downloadSelected,
   } = useFacturas();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -139,6 +141,8 @@ export function FacturasContainer() {
         listaRoles={listaRoles}
         listaEstados={listaEstados}
         onDownloadAll={downloadAllUploaded}
+        onDownloadSelected={downloadSelected}
+        allFacturas={allFacturas}
       />
 
       <FacturasList

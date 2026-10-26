@@ -39,6 +39,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
   });
   const [imagenFile, setImagenFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [eliminarImagen, setEliminarImagen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
       });
       setPreviewUrl(getUrlImagen(bano.url_imagen));
       setImagenFile(null);
+      setEliminarImagen(false);
     }
   }, [open, bano]);
 
@@ -56,6 +58,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
     const file = e.target.files?.[0];
     if (file) {
       setImagenFile(file);
+      setEliminarImagen(false);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
     }
@@ -66,7 +69,8 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
     if (previewUrl && previewUrl.startsWith("blob:")) {
       URL.revokeObjectURL(previewUrl);
     }
-    setPreviewUrl(getUrlImagen(bano.url_imagen));
+    setPreviewUrl(null);
+    setEliminarImagen(true);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -82,6 +86,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
         {
           nombre: formData.nombre,
           piso: formData.piso,
+          eliminar_imagen: eliminarImagen,
         },
         imagenFile || undefined,
       );
@@ -190,7 +195,7 @@ export function EditarBanoModal({ bano, onActualizar }: EditarBanoModalProps) {
                 <Upload size={16} />
                 {imagenFile ? imagenFile.name : "Cambiar imagen"}
               </Button>
-              {(imagenFile || bano.url_imagen) && (
+              {(imagenFile || (bano.url_imagen && !eliminarImagen)) && (
                 <Button
                   type="button"
                   variant="ghost"

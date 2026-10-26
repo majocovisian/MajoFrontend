@@ -1,7 +1,6 @@
 import api from "@/lib/api";
 import type { UserCredentials, AuthUser, UserRole } from "@/types/auth.types";
 
-// ✅✅ Normaliza la respuesta: funciona con response completa O ya desempaquetada
 const bodyDe = (raw: any): any => {
   const body = raw?.data ?? raw;
   if (body?.user && typeof body.user === "object") return body.user;
@@ -40,10 +39,8 @@ function mapBackendRoleToUserRole(rol: string): UserRole {
 function saveToken(token: string | null): void {
   if (typeof window === "undefined") return;
 
-  // 1. Detectar automáticamente si estamos en localhost o en producción
   const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
-  // 2. Si es localhost, no ponemos dominio. Si es producción, usamos .majocovisian.es
   const domainConfig = isLocalhost ? '' : '; domain=.majocovisian.es';
 
   if (token) {
@@ -61,7 +58,7 @@ export const authService = {
   login: async ({ email, password }: UserCredentials): Promise<AuthUser> => {
     try {
       const raw: any = await api.post("/auth/login", { usuario: email, password });
-      const body = raw?.data ?? raw; // ✅ tolera ambos formatos
+      const body = raw?.data ?? raw;
 
       const token: string | null =
         body?.access_token ?? body?.token ?? body?.accessToken ?? null;
@@ -93,7 +90,7 @@ export const authService = {
 
   me: async (): Promise<AuthUser> => {
     const raw: any = await api.get("/auth/me");
-    const user = bodyDe(raw); // ✅✅ aquí estaba el bug
+    const user = bodyDe(raw);
 
     const userId =
       user?.id_empleado ?? user?.id ?? user?.empleadoId ?? user?.empleado_id ?? null;
@@ -121,7 +118,6 @@ export const authService = {
     try {
       await api.post("/auth/logout");
     } catch {
-      /* ignoramos */
     } finally {
       saveToken(null);
       if (

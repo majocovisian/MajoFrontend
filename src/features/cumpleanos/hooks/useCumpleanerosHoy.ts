@@ -44,8 +44,8 @@ export function useCumpleanerosHoy(enabled: boolean) {
           const dia = parseInt(partes[2], 10);
           if (mes !== hoyMes || dia !== hoyDia) return;
 
-          const edad = hoyAnio - anio;
-          if (!Number.isFinite(edad) || edad <= 0) return;
+          const edadCalculada = hoyAnio - anio;
+          const edad = Number.isFinite(edadCalculada) && edadCalculada > 0 ? edadCalculada : 0;
 
           const nombre = String(item.nombre ?? "").trim();
           const apellidos = String(item.apellidos ?? "").trim();

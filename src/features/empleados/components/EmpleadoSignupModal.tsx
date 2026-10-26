@@ -95,7 +95,6 @@ export function EmpleadoSignupModal({
         updateChild,
     } = useEmpleadoForm(empleadoAEditar ?? null, "normal");
 
-    // 🔒 Usuario de red auto-generado (SOLO al crear; al editar conserva el real)
     useEffect(() => {
         if (isEditing) return;
         setField(
@@ -145,7 +144,6 @@ export function EmpleadoSignupModal({
             </p>
         ) : null;
 
-    // ═══════════ CATÁLOGOS DESDE LA API ═══════════
     const cargos = useMemo(() => {
         if (!formularios?.["tipo-empleado"]?.length) return [];
         return formularios["tipo-empleado"]
@@ -212,7 +210,6 @@ export function EmpleadoSignupModal({
     const docIdentidadOpciones = useMemo(() => {
         const items = formularios?.["doc-identidad"]?.filter((d) => d.activo !== false);
         if (items?.length) return items.map((d) => d.name);
-        // Fallback mientras carga el catálogo
         return ["DNI", "Pasaporte", "Carnet de Extranjería"];
     }, [formularios]);
 
@@ -306,7 +303,6 @@ export function EmpleadoSignupModal({
 
         setFieldErrors(errors);
         if (Object.keys(errors).length) {
-            // 🩺 DEBUG: muestra los campos que están bloqueando
             setNotification("Campos con error: " + Object.keys(errors).join(", "));
             return false;
         }
@@ -326,11 +322,9 @@ export function EmpleadoSignupModal({
         if (empleadoAEditar) {
             const e = empleadoAEditar as any;
 
-            // ✅ Sincronizar nombres y apellidos exactos si vienen del backend
             if (e.nombres) setField("nombres", e.nombres);
             if (e.apellidos) setField("apellidos", e.apellidos);
 
-            // ✅ Obtener la contraseña actual del empleado al editar
             if (e.id) {
                 empleadosService
                     .obtenerPassword(Number(e.id))
@@ -340,14 +334,12 @@ export function EmpleadoSignupModal({
                     .catch(() => {});
             }
 
-            // ✅ FIX 1: sincronizar el tipo (radio buttons + paso Prácticas)
             const tipoBackend = (e.type || "").toLowerCase();
             if (tipoBackend.includes("practicante")) setEmployeeType("practicante");
             else if (tipoBackend.includes("admin")) setEmployeeType("admin");
             else if (tipoBackend.includes("supervisor")) setEmployeeType("supervisor");
             else setEmployeeType("normal");
 
-            // ✅ FIX 3: campos básicos (incluye email y teléfono)
             setField("fechaNacimiento", e.fechaNacimiento ?? "");
             setField("nacionalidad", e.nacionalidad ?? "");
             setField("documentoTipo", e.tipoDocumento || "DNI");
@@ -364,7 +356,6 @@ export function EmpleadoSignupModal({
             setField("telefono", e.telefono ?? "");
             if (e.usuarioRed) setField("usuarioRed", e.usuarioRed);
 
-            // ✅ Hijos (con DNI y documento)
             const hs = e.hijos ?? [];
             if (hs.length) {
                 setIsPadreMadre(true);
@@ -382,7 +373,6 @@ export function EmpleadoSignupModal({
                 );
             }
 
-            // ✅ FIX 2: prácticas + institutoId para habilitar el select de Carrera
             const pr = e.practica;
             if (pr) {
                 const instEncontrado = institutos.find(
@@ -397,7 +387,6 @@ export function EmpleadoSignupModal({
                 setField("practicaFin", pr.fin ?? "");
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, empleadoAEditar, institutos]);
 
     const validarEmailUnico = async (): Promise<boolean> => {
@@ -417,13 +406,10 @@ export function EmpleadoSignupModal({
                 setNotification("Este correo ya está registrado");
                 return false;
             }
-        } catch {
-            /* sin backend no bloqueamos */
-        }
+        } catch {}
         return true;
     };
 
-    // ✅ En EDICIÓN avanza libre (sin validación obligatoria)
     const goNext = async () => {
         if (!isEditing) {
             if (!validateStep(currentStep)) return;
@@ -452,7 +438,6 @@ export function EmpleadoSignupModal({
     const handleFotoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        // ✅ Previsualiza al instante, sin esperar la subida al backend
         setFotoPreview(URL.createObjectURL(file));
         const fd = new FormData();
         fd.append("file", file);
@@ -465,7 +450,6 @@ export function EmpleadoSignupModal({
         }
     };
 
-    // 🖼️ Libera la URL local de previsualización al reemplazarla o desmontar
     useEffect(() => {
         return () => {
             if (fotoPreview) URL.revokeObjectURL(fotoPreview);

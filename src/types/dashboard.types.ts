@@ -1,5 +1,3 @@
-// src/features/dashboard/types/dashboard.types.ts
-
 import type {
   HorarioRegistro,
   ReporteDiario,

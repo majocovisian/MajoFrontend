@@ -3,9 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { Play, Pause, Mic } from "lucide-react";
 import { getAvatarUrl } from "@/lib/media";
-import { BACKEND_URL } from "@/lib/config"; // ✅ NUEVO: Importamos la URL centralizada
+import { BACKEND_URL } from "@/lib/config";
 
-// ✅ Función simplificada usando BACKEND_URL (sin hardcodeo)
 const getFullUrl = (path?: string) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
@@ -97,7 +96,6 @@ export function AudioPlayer({
     return `${m}:${sec.toString().padStart(2, "0")}`;
   };
 
-  // ✅ Colores heredados de la burbuja padre, sin fondo verde fijo
   const colorBoton = esPropio
     ? "bg-white/90 hover:bg-white text-[#004a99]"
     : "bg-[#004a99] hover:bg-[#003a7a] text-white dark:bg-blue-500 dark:hover:bg-blue-600";

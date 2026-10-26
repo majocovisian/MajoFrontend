@@ -1,4 +1,3 @@
-// src/features/exportar/components/ExportarCard.tsx
 "use client";
 import * as React from "react";
 import {
@@ -17,8 +16,6 @@ import {
 } from "src/features/exportar/services/exportarService";
 import { CustomSelect } from "@/features/exportar/components/CustomSelect";
 import { CustomMultiSelect } from "@/features/exportar/components/CustomMultiSelect";
-
-/* ═══════════ CONSTANTES ESTÁTICAS (se crean 1 sola vez) ═══════════ */
 
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -62,11 +59,9 @@ interface Props {
   onExportDiario: (params: any) => void;
   onExportMensual: (params: any) => void;
   onExportVentas: (params: any) => void;
-  onExportPracticantes: (params: any) => void; // ✅✅ NUEVO
+  onExportPracticantes: (params: any) => void;
   isExporting: boolean;
 }
-
-/* ═══════════ SUB-COMPONENTES LIGEROS (evitan duplicado) ═══════════ */
 
 function TabButton({
   activo,
@@ -124,8 +119,6 @@ function ListaInfo({ items }: { items: string[] }) {
   );
 }
 
-/* ═══════════ INFO POR TIPO DE REPORTE ═══════════ */
-
 const INFO_POR_TIPO: Record<
   TipoReporte,
   { icon: React.ReactNode; titulo: string; items: string[] }
@@ -168,8 +161,6 @@ const INFO_POR_TIPO: Record<
   },
 };
 
-/* ═══════════ COMPONENTE PRINCIPAL (memo: no re-render por el reloj) ═══════════ */
-
 export const ExportarCard = React.memo(function ExportarCard({
   onExportDiario,
   onExportMensual,
@@ -182,11 +173,9 @@ export const ExportarCard = React.memo(function ExportarCard({
   const [tipoReporte, setTipoReporte] = React.useState<TipoReporte>("diario");
   const [verPracticantes, setVerPracticantes] = React.useState(true);
 
-  // ── Diario ─
   const [fechaDiario, setFechaDiario] = React.useState(hoyStr());
   const [estadoDiario, setEstadoDiario] = React.useState<EstadoEmpleado>("activo");
 
-  // ── Mensual ──
   const [mesMensual, setMesMensual] = React.useState(new Date().getMonth() + 1);
   const [anioMensual, setAnioMensual] = React.useState(new Date().getFullYear());
   const [estadoEmpleadoMensual, setEstadoEmpleadoMensual] =
@@ -194,7 +183,6 @@ export const ExportarCard = React.memo(function ExportarCard({
   const [empleadosMensual, setEmpleadosMensual] = React.useState<string[]>([]);
   const [todosEmpleadosMensual, setTodosEmpleadosMensual] = React.useState(true);
 
-  // ── Ventas ──
   const [periodoVentas, setPeriodoVentas] = React.useState<"dia" | "mes">("mes");
   const [fechaVentas, setFechaVentas] = React.useState(hoyStr());
   const [mesVentas, setMesVentas] = React.useState(new Date().getMonth() + 1);
@@ -205,13 +193,11 @@ export const ExportarCard = React.memo(function ExportarCard({
   const [todosEmpleadosVentas, setTodosEmpleadosVentas] = React.useState(true);
   const [estadosVentas, setEstadosVentas] = React.useState<string[]>([]);
 
-  // ── Practicantes ✅✅ ──
   const [mesPracticantes, setMesPracticantes] = React.useState(new Date().getMonth() + 1);
   const [anioPracticantes, setAnioPracticantes] = React.useState(new Date().getFullYear());
   const [practicantesSel, setPracticantesSel] = React.useState<string[]>([]);
   const [todosPracticantes, setTodosPracticantes] = React.useState(true);
 
-  // ✅✅ Carga en PARALELO (1 round-trip) con cleanup anti-memory-leak
   React.useEffect(() => {
     let activo = true;
     (async () => {
@@ -222,11 +208,9 @@ export const ExportarCard = React.memo(function ExportarCard({
           exportarService.getEmpleadosPermitidos().catch(() => null),
         ]);
         if (!activo) return;
-        // Supervisor: solo sus empleados asignados
         const ok = permitidos?.ids ? new Set(permitidos.ids) : null;
         const filtrar = (l: Empleado[]) =>
           ok ? l.filter((e) => ok.has(String(e.id))) : l;
-        // Supervisor: los reportes de empleados excluyen practicantes
         const idsPracticantes = new Set(listaPracticantes.map((p) => String(p.id)));
         setEmpleados(
           filtrar(listaEmpleados).filter(
@@ -350,7 +334,6 @@ export const ExportarCard = React.memo(function ExportarCard({
         </p>
       </div>
 
-      {/* ── TABS (4) ── */}
       <div className="w-full max-w-5xl">
         <div className={`grid grid-cols-2 ${verPracticantes ? "md:grid-cols-4" : "md:grid-cols-3"} gap-2 bg-slate-100 rounded-xl p-1 dark:bg-slate-800`}>
           <TabButton activo={tipoReporte === "diario"} onClick={() => setTipoReporte("diario")}>
@@ -370,7 +353,6 @@ export const ExportarCard = React.memo(function ExportarCard({
         </div>
       </div>
 
-      {/* ── FILTROS ── */}
       <div className="w-full max-w-5xl space-y-4">
         {tipoReporte === "diario" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -477,7 +459,6 @@ export const ExportarCard = React.memo(function ExportarCard({
           </div>
         )}
 
-        {/* ✅✅ FILTROS PRACTICANTES */}
         {tipoReporte === "practicantes" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <CampoFiltro label="PRACTICANTES">
@@ -508,7 +489,6 @@ export const ExportarCard = React.memo(function ExportarCard({
         )}
       </div>
 
-      {/* ── BOTÓN DESCARGAR ── */}
       <Button
         onClick={handleExport}
         disabled={isExporting}

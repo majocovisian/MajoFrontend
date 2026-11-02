@@ -1,18 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-export interface Holiday {
-  date: string;
-  localName: string;
-  name: string;
-  countryCode: string;
-  fixed: boolean;
-  global: boolean;
-  counties: string[] | null;
-  launchYear: number | null;
-  types: string[];
-}
+import type { Holiday } from "@/types/noticia.types";
 
 export function useSpainHolidays() {
   const [todayHoliday, setTodayHoliday] = useState<Holiday | null>(null);

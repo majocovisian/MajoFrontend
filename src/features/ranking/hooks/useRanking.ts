@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { rankingService } from "../services/rankingService";
 import { EntradaRanking, TipoRanking } from "@/types/ranking.types";
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 
 const emptyMetrics = {
   promedioAsistencia: "0%",

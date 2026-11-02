@@ -40,10 +40,6 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
     }
   }, [user?.id]);
 
-  // 🔔 Tiempo real: cuando el admin sube/reemplaza/elimina MI factura
-  // ✅ Usa el pool central (src/lib/socket.ts) - comparte conexión con
-  // useFacturas.ts (misma clave "facturas") en vez de abrir una segunda
-  // conexión io() propia, y reconecta solo sin límite de intentos.
   React.useEffect(() => {
     const onReconnect = () => cargar();
     const socket = getSocketFacturas(onReconnect);
@@ -97,7 +93,6 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
           </div>
         ) : url ? (
           <div className="my-4 w-full max-w-full space-y-3">
-            {/* Chip del archivo: trunca sin desbordar */}
             <div className="flex w-full max-w-full items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <FileText size={16} className="shrink-0 text-[#004a99] dark:text-[#5C9DFF]" />
@@ -110,7 +105,6 @@ export function FacturaEmpleadoModal({ open, onOpenChange }: Props) {
               </span>
             </div>
 
-            {/* PDF embebido: siempre dentro del ancho del modal */}
             <iframe
               src={url}
               title={`Factura ${factura?.periodo}`}

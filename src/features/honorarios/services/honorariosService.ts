@@ -1,63 +1,10 @@
 import { API_BASE_URL } from "@/lib/config";
-
-const MESES_NOMBRES = [
-  "ENERO",
-  "FEBRERO",
-  "MARZO",
-  "ABRIL",
-  "MAYO",
-  "JUNIO",
-  "JULIO",
-  "AGOSTO",
-  "SEPTIEMBRE",
-  "OCTUBRE",
-  "NOVIEMBRE",
-  "DICIEMBRE",
-];
-
-export interface ReciboHonorarios {
-  id: string;
-  empleadoId: number;
-  empleado: string;
-  rol: string;
-  area?: string;
-  estado: "Subido" | "No subido" | "Reemplazado";
-  mes: string;
-  periodo: string;
-  fileName: string | null;
-  fileUrl: string | null;
-  fileSize: string | null;
-  fecha: string;
-  hora?: string;
-  reciboId: string | null;
-  fotoPerfil?: string | null;
-  subidoPor?: string | null;
-}
-
-export interface MiEstadoHonorarios {
-  mesActual: number;
-  anioActual: number;
-  mesNombre: string;
-  puedeSubir: boolean;
-  yaEnvio: boolean;
-  recibo: {
-    id: string;
-    estado: string;
-    nombreArchivo: string | null;
-    fecha: string;
-  } | null;
-}
-
-export interface MiReciboHistorial {
-  id: string;
-  mes: number;
-  anio: number;
-  mesNombre: string;
-  periodo: string;
-  estado: string;
-  nombreArchivo: string | null;
-  fecha: string;
-}
+import { MESES_MAYUSCULA } from "@/lib/meses";
+import type {
+  MiEstadoHonorarios,
+  MiReciboHistorial,
+  ReciboHonorarios,
+} from "@/types/honorario.types";
 
 function getAuthToken(): string {
   if (typeof window === "undefined") return "";
@@ -199,7 +146,7 @@ export const honorariosService = {
     const now = new Date();
     const mesVal = mes || now.getMonth() + 1;
     const anioVal = anio || now.getFullYear();
-    const mesNombre = MESES_NOMBRES[mesVal - 1];
+    const mesNombre = MESES_MAYUSCULA[mesVal - 1];
     const zipName = `HONORARIOS_${mesNombre}_${anioVal}.zip`;
 
     const response = await fetch(`${API_BASE_URL}/honorarios/descargar-zip`, {

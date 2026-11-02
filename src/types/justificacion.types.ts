@@ -75,3 +75,9 @@ export const etiquetaEstado: Record<EstadoJustificacion, string> = {
   aprobado: "Aprobado",
   rechazado: "Desaprobado",
 };
+
+export interface JustificacionNotificationPayload {
+  tipo: "subida" | "aprobada" | "rechazada";
+  destinatarioId: string;
+  justificacion: any;
+}

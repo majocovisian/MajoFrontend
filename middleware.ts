@@ -31,7 +31,7 @@ export async function middleware(req: NextRequest) {
   const cargo = String(payload.cargo ?? "");
 
   if (!role || !canAccessPath(role, pathname, cargo)) {
-    return NextResponse.redirect(new URL("/menu_principal", req.url));
+    return NextResponse.redirect(new URL("/inicio", req.url));
   }
 
   return NextResponse.next();

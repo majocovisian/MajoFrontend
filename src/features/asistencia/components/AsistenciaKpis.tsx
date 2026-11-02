@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   Users,
   GraduationCap,
@@ -11,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import type {
   AsistenciaKpis as AsistenciaKpisType,
   TipoUsuario,
-} from "../hooks/useAsistenciaReporte";
+} from "@/types/asistencia.types";
 
 interface Props {
   kpis: AsistenciaKpisType | null;

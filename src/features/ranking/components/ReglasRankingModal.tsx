@@ -1,5 +1,4 @@
 "use client";
-import * as React from "react";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +14,6 @@ import {
   Sparkles,
   Gem,
   Trophy,
-  ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   AlertCircle,

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { BACKEND_URL } from "@/lib/config";
-import type { Mensaje, Conversacion, Adjunto } from "../types/chat.types";
+import type { Mensaje, Conversacion, Adjunto } from "@/types/chat.types";
 import { MessageBubble } from "./MessageBubble";
 import { ChatInput } from "./ChatInput";
 import { DateSeparator } from "./DateSeparator";

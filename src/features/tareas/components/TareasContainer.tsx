@@ -31,7 +31,7 @@ import { TareaStatusTabs } from "./TareaStatusTabs";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter } from "next/navigation";
 import { BACKEND_URL } from "@/lib/config";
-import { useFormularios } from "@/features/formularios/hooks/useFormularios";
+import { useFormularios } from "@/features/formularios-rrhh/hooks/useFormularios";
 import { TablePagination } from "@/components/shared/TablePagination";
 
 const DIRECTORIO_PAGE_SIZE = 6;
@@ -208,7 +208,6 @@ export function TareasContainer() {
 
   const activeBoardTasks = React.useMemo(() => {
     if (role === "supervisor" || role === "admin") {
-      // 1. Si el supervisor/admin seleccionó ver la bandeja de un empleado en específico
       if (viewingEmployee) {
         return tareas.filter(
           (tarea) => String(tarea.asignadoA?.id) === String(viewingEmployee.id)
@@ -216,7 +215,6 @@ export function TareasContainer() {
       }
 
       if (role === "supervisor") {
-        // 2. Vista "Mi Equipo"
         if (mainTab === "equipo") {
           if (teamSubTab === "tareas") {
             const teamIds = equipoVisible.map((e) => String(e.id));
@@ -230,14 +228,12 @@ export function TareasContainer() {
               const creadaPorSupervisor = idCreador === idUsuarioActual;
               const asignadaASupervisor = idAsignado === idUsuarioActual;
 
-              // Incluye tareas asignadas al equipo, creadas por el supervisor o asignadas a él
               return asignadoEnEquipo || creadaPorSupervisor || asignadaASupervisor;
             });
           }
-          return []; // Si está en la pestaña "directorio", el tablero no muestra tarjetas
+          return [];
         }
 
-        // 3. Vista "Mis Tareas" (únicamente tareas donde el supervisor es el asignado)
         if (mainTab === "personal") {
           return tareas.filter(
             (tarea) => String(tarea.asignadoA?.id) === String(personaActual.id)

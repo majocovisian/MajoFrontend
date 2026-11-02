@@ -163,7 +163,6 @@ export function BirthdayTodayModal() {
         ))}
       </div>
 
-      {/* Botón X superior derecho */}
       <button
         type="button"
         onClick={(e) => {

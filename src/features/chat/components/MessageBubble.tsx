@@ -16,7 +16,7 @@ import {
   CheckCheck,
   Download,
 } from "lucide-react";
-import type { Mensaje, Adjunto } from "../types/chat.types";
+import type { Mensaje, Adjunto } from "@/types/chat.types";
 import { AudioPlayer } from "./AudioPlayer";
 import { getIconoTipo, formatFileSize } from "../hooks/Attachmentdisplay";
 import { getAvatarUrl } from "@/lib/media";

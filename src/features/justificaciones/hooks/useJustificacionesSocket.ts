@@ -2,12 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getSocketJustificaciones } from "@/lib/socket";
-
-export interface JustificacionNotificationPayload {
-  tipo: "subida" | "aprobada" | "rechazada";
-  destinatarioId: string;
-  justificacion: any;
-}
+import type { JustificacionNotificationPayload } from "@/types/justificacion.types";
 
 export function useJustificacionesSocket(
   onJustificacionUpdated: () => void,

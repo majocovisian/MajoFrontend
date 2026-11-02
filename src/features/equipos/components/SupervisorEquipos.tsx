@@ -1,4 +1,3 @@
-// src/features/equipos/components/SupervisorEquipos.tsx
 "use client";
 import * as React from "react";
 import { UsersRound, Search, Loader2, Info } from "lucide-react";
@@ -10,7 +9,7 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { equiposService } from "../services/equiposService";
 import { useEquiposSocket } from "../hooks/useEquiposSocket";
 import { getAvatarUrl, getInitials } from "@/lib/media";
-import { CustomSelect } from "@/features/exportar/components/CustomSelect";
+import { CustomSelect } from "@/features/reportes/components/CustomSelect";
 import type {
   Equipo,
   GrupoFusionado,
@@ -31,7 +30,6 @@ export function SupervisorEquipos() {
     MiembroEquipoDetalle[]
   >([]);
 
-  // Mapa para rastrear de qué equipo original viene cada empleado
   const [origenMap, setOrigenMap] = React.useState<Map<number, string>>(
     new Map(),
   );
@@ -45,19 +43,16 @@ export function SupervisorEquipos() {
       try {
         if (!silencioso) setIsLoading(true);
 
-        // Cargamos equipos y grupos en paralelo
         const [todosEquipos, todosGrupos] = await Promise.all([
           equiposService.getEquipos(),
           equiposService.getGruposFusionados(),
         ]);
 
-        // 1. Buscar equipo único activo
         const miEquipo = todosEquipos.find(
           (eq) => eq.supervisor?.id === supervisorId && eq.estado === "Activo",
         );
         setEquipoUnico(miEquipo || null);
 
-        // 2. Buscar si este supervisor pertenece a algún grupo fusionado
         const miGrupo = todosGrupos.find((g) =>
           g.supervisoresIds.includes(supervisorId),
         );
@@ -78,7 +73,6 @@ export function SupervisorEquipos() {
           setMiembrosCombinados(miEquipo?.miembros ?? []);
         }
 
-        // 3. Construir mapa de origen si hay grupo fusionado
         if (miGrupo) {
           const map = new Map<number, string>();
           miGrupo.equiposOriginales.forEach((eq) => {
@@ -103,7 +97,6 @@ export function SupervisorEquipos() {
     fetchData(false);
   }, [fetchData]);
 
-  // Actualización en tiempo real vía WebSockets
   useEquiposSocket(() => {
     fetchData(true);
   });
@@ -129,7 +122,7 @@ export function SupervisorEquipos() {
   );
 
   const asistencia = grupoFusionado
-    ? 0 // TODO: Calcular asistencia combinada
+    ? 0
     : (equipoUnico?.asistencia ?? 0);
 
   const nombreMostrar = grupoFusionado
@@ -175,7 +168,6 @@ export function SupervisorEquipos() {
 
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-4 bg-transparent p-4 font-inter duration-500 md:p-8">
-      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -216,7 +208,6 @@ export function SupervisorEquipos() {
         </div>
       </header>
 
-      {/* OBJETIVO (Solo si es equipo único) */}
       {!grupoFusionado && equipoUnico?.objetivo && (
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -228,7 +219,6 @@ export function SupervisorEquipos() {
         </div>
       )}
 
-      {/* BARRA DE BÚSQUEDA Y KPI */}
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -277,7 +267,6 @@ export function SupervisorEquipos() {
         </div>
       </div>
 
-      {/* TABLA DE EMPLEADOS */}
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm text-slate-700 dark:text-slate-200">

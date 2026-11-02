@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Camera, Edit2, Save, X, Loader2, Trash2 } from "lucide-react";
-import { UserProfile } from "../types/perfil.types";
+import { UserProfile } from "@/types/perfil.types";
 import { withCacheBuster } from "@/lib/imageCacheBuster";
 import { useSessionContext } from "@/features/layout/context/SessionContext";
 

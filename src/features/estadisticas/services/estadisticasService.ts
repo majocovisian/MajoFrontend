@@ -3,9 +3,7 @@ import type {
   EstadisticaFiltros,
   MetricCardData,
   CalendarDayData,
-  UsuarioResumen,
   ResumenPorRutaResponse,
-  KpisMensual,
 } from "@/types/estadisticas.types";
 
 const extraerBody = <T>(res: any): T => (res?.data ?? res) as T;

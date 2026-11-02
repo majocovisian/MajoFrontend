@@ -15,22 +15,22 @@
 | ------------------------------------------ | ---------------------- | -------------------- | ----------------- | ------ |
 | [00](#00--layout-del-dashboard)            | 🧭 Layout Dashboard    | `(dashboard)`        | Todos             | ✅     |
 | [01](#01--autenticación---login--registro) | 🔐 Autenticación       | `/login` `/register` | Todos             | ✅     |
-| [02](#02--dashboard-principal)             | 📊 Dashboard Principal | `/menu_principal`    | Admin, Empleado   | ✅     |
-| [03](#03--reporte-diario-adminsupervisor)  | 📋 Reporte Diario      | `/asistencia`        | Admin, Supervisor | ✅     |
-| [04](#04--registro-de-asistencia-empleado) | 🕐 Registro Asistencia | `/reporte_diario`    | Empleado          | ⚠️     |
+| [02](#02--dashboard-principal)             | 📊 Dashboard Principal | `/inicio`    | Admin, Empleado   | ✅     |
+| [03](#03--reporte-diario-adminsupervisor)  | 📋 Reporte Diario      | `/control-asistencia`        | Admin, Supervisor | ✅     |
+| [04](#04--registro-de-asistencia-empleado) | 🕐 Registro Asistencia | `/reporte-diario`    | Empleado          | ⚠️     |
 | [05](#05--estadísticas--historial)         | 📈 Estadísticas        | `/estadisticas`      | Admin, Supervisor | ✅     |
 | [06](#06--ranking-de-empleados)            | 🏆 Ranking             | `/ranking`           | Todos             | ✅     |
 | [07](#07--gestión-de-empleados)            | 👥 Empleados           | `/empleados`         | Admin             | ✅     |
 | [08](#08--gestión-de-equipos)              | 🏢 Equipos             | `/equipos`           | Admin, Supervisor | ✅     |
-| [09](#09--comisiones-y-bonos)              | 💰 Comisiones          | `/comision`          | Todos             | ✅     |
+| [09](#09--comisiones-y-bonos)              | 💰 Comisiones          | `/comisiones`          | Todos             | ✅     |
 | [10](#10--noticias--comunicaciones)        | 📰 Noticias            | `/noticias`          | Todos             | ✅     |
 | [11](#11--chat-interno)                    | 💬 Chat                | `/chat`              | Todos             | ✅     |
 | [12](#12--documentos-y-archivos)           | 📁 Documentos          | `/documentos`        | Admin             | ✅     |
 | [13](#13--recibos-de-honorarios)           | 🧾 Honorarios          | `/honorarios`        | Admin             | ✅     |
 | [14](#14--facturación-de-pago)             | 🧾 Facturas            | `/facturas`          | Admin             | ✅     |
-| [15](#15--exportar-reportes)               | 📊 Exportar            | `/exportar`          | Admin, Supervisor | ✅     |
+| [15](#15--exportar-reportes)               | 📊 Exportar            | `/reportes`          | Admin, Supervisor | ✅     |
 | [16](#16--justificaciones)                 | 📝 Justificaciones     | `/justificaciones`   | Admin             | ✅     |
-| [17](#17--formularios-rrhh--catálogos)     | ⚙️ Formularios         | `/formularios`       | Admin             | ✅     |
+| [17](#17--formularios-rrhh--catálogos)     | ⚙️ Formularios         | `/formularios-rrhh`       | Admin             | ✅     |
 | [18](#18--gestión-de-tareas)               | ✅ Tareas              | `/tareas`            | Admin, Empleado   | ⚠️     |
 | [19](#19--perfil-corporativo)              | 👤 Perfil              | `/perfil`            | Todos             | ✅     |
 
@@ -108,7 +108,7 @@ handleLogin() busca en empleadosPrueba[]
     ├── Email+pass cualquier → localStorage.setItem('userRole', 'employee')
     └── Vacíos → alert("Credenciales inválidas")
     ↓
-router.push('/menu_principal')
+router.push('/inicio')
 ```
 
 ### 📂 Archivos actuales
@@ -199,7 +199,7 @@ features/auth/
 ### 🗺 Flujo
 
 ```
-/menu_principal
+/inicio
     ↓
 page.tsx lee userRole de localStorage
     ├── 'admin'    → <AdminDashboard />
@@ -337,7 +337,7 @@ const filtrados = registros.filter((r) =>
 ### 🗺 Flujo
 
 ```
-/reporte_diario
+/reporte-diario
     ↓
 Empleado ve sus botones de marcación
     ├── ENTRADA → POST /asistencia/entrada
@@ -667,7 +667,7 @@ export const supervisoresEquipoMock: SupervisorEquipo[] = [...]
 ### 🗺 Flujo por rol
 
 ```
-/comision
+/comisiones
     ↓
 page.tsx detecta rol
     ├── Admin      → <AdminComision>
@@ -1078,7 +1078,7 @@ interface Factura {
 ### 🗺 Flujo
 
 ```
-/exportar  [Admin + Supervisor]
+/reportes  [Admin + Supervisor]
     ↓
 Cards descriptivas por tipo de reporte:
   📊 Asistencia | 💰 Comisiones | 👥 Empleados | 🧾 Honorarios
@@ -1192,7 +1192,7 @@ interface Justificacion {
 ### 🗺 Flujo
 
 ```
-/formularios  [Solo Admin]
+/formularios-rrhh  [Solo Admin]
     ↓
 Selector de categoría: [ Bancos | Departamentos | Cargos ]
     ↓

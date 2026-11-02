@@ -1,5 +1,4 @@
 "use client";
-import * as React from "react";
 import {
   Users,
   UserCheck,
@@ -91,7 +90,6 @@ export function AdminDashboard() {
 
   return (
     <div className="w-full min-h-full p-5 md:p-8 space-y-6 font-inter">
-      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4 text-left">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -224,7 +222,7 @@ export function AdminDashboard() {
           {
             label: "Reporte Diario",
             icon: Calendar,
-            href: "/asistencia",
+            href: "/control-asistencia",
             color: "bg-[#0b61ab]",
           },
           {

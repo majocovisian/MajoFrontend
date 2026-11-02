@@ -1,4 +1,3 @@
-// src/features/banos/hooks/useHistorialBanoHoy.ts
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { banosService } from "../services/banosService";

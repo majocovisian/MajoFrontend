@@ -1,4 +1,3 @@
-// src/features/equipos/components/FusionarEquiposModal.tsx
 "use client";
 import * as React from "react";
 import { Merge, UsersRound, Check, X } from "lucide-react";
@@ -55,7 +54,6 @@ export function FusionarEquiposModal({
     }
   };
 
-  // ✅ CORRECCIÓN: Solo mostrar equipos Activos (antes filtraba por "Reestructuración")
   const equiposDisponibles = React.useMemo(() => {
     return (equipos || []).filter((e) => e.estado === "Activo");
   }, [equipos]);
@@ -86,7 +84,6 @@ export function FusionarEquiposModal({
         </DialogHeader>
 
         <div className="space-y-5 p-6">
-          {/* Nombre del Grupo */}
           <div>
             <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-300">
               Nombre del grupo fusionado
@@ -99,7 +96,6 @@ export function FusionarEquiposModal({
             />
           </div>
 
-          {/* Lista de Equipos */}
           <div>
             <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-300">
               Seleccionar equipos (mínimo 2)
@@ -167,7 +163,6 @@ export function FusionarEquiposModal({
             </div>
           </div>
 
-          {/* Resumen de Fusión */}
           {selectedEquipoIds.size >= 2 && (
             <div className="rounded-2xl border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-[#5C9DFF]/30 dark:bg-[#5C9DFF]/10">
               <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
@@ -206,7 +201,6 @@ export function FusionarEquiposModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
           <Button
             variant="outline"

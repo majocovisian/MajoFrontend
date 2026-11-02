@@ -16,7 +16,7 @@ import type {
   Reaccion,
   CrearMensajeDto,
   CrearConversacionDto,
-} from "../types/chat.types";
+} from "@/types/chat.types";
 
 export function useChat() {
   const { getUser } = useSession();

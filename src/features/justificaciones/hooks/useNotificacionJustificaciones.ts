@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
-import {
-  useJustificacionesSocket,
-  type JustificacionNotificationPayload,
-} from "./useJustificacionesSocket";
+import { useJustificacionesSocket } from "./useJustificacionesSocket";
+import type { JustificacionNotificationPayload } from "@/types/justificacion.types";
 
 function notificarNavegador(titulo: string, descripcion: string) {
   if (typeof window === "undefined") return;

@@ -6,7 +6,6 @@ import {
   Building2,
   Moon,
   Newspaper,
-  Search,
   ShieldCheck,
   Sun,
 } from "lucide-react";

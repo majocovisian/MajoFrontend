@@ -109,7 +109,6 @@ export function EmpleadoViewModal({
         <DialogContent className="sm:max-w-[850px] p-0 bg-slate-50 dark:bg-[#0b1120] rounded-3xl shadow-2xl border-none dark:border dark:border-white/10 overflow-hidden font-inter">
           <DialogTitle className="sr-only">Perfil del Empleado</DialogTitle>
           <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto">
-            {/* Header */}
             <div className="bg-white dark:bg-slate-900 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="flex items-center gap-6">
                 <Avatar className="h-28 w-28 rounded-2xl shadow-md border border-slate-100 dark:border-white/10">

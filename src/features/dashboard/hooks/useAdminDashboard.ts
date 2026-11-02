@@ -1,14 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { adminDashboardService } from "../services/adminDashboardService";
-import type {
-  KpisHoy,
-  SerieDataPoint,
-  RegistroReciente,
-  Top5Item,
-  DesgloseHoy,
-} from "../services/adminDashboardService";
 import { getSocketAsistencia, getSocketEstadisticas } from "@/lib/socket";
+import type { DesgloseHoy, KpisHoy, RegistroReciente, SerieDataPoint, Top5Item } from "@/types/dashboard.types";
 
 type Period = "diario" | "semanal" | "mensual";
 

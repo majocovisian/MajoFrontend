@@ -1,10 +1,9 @@
 "use client";
 import * as React from "react";
-import { Smile, Plus, ThumbsUp, ThumbsDown, Trash2, Settings, Clock } from "lucide-react";
+import { Smile, Plus, Trash2, Settings, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { Chiste } from "@/types/noticia.types";
-import { noticiasService } from "@/features/noticias/services/noticiasService";
 
 interface Props {
     jokes: Chiste[];
@@ -19,7 +18,7 @@ interface Props {
 }
 
 export function SeccionChistes({
-    jokes, pendingJokes, onPostJoke, onApproveJoke, onRejectJoke, onDeleteJoke, onOpenGestion, onOpenSolicitudes, userRole
+    jokes, pendingJokes, onPostJoke, onDeleteJoke, onOpenGestion, onOpenSolicitudes, userRole
 }: Props) {
     const [showJokeForm, setShowJokeForm] = React.useState(false);
     const [jokeInput, setJokeInput] = React.useState("");

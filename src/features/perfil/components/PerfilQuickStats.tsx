@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Clock, Briefcase, CalendarDays, GraduationCap } from "lucide-react";
-import type { UserProfile } from "../types/perfil.types";
+import type { UserProfile } from "@/types/perfil.types";
 
 interface Props { profile: UserProfile; }
 

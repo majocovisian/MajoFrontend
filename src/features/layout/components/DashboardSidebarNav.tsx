@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import type { LayoutNavItem } from "../types/layout.types";
+import type { LayoutNavItem } from "@/types/layout.types";
 
 export function DashboardSidebarNavSection({
   icon: Icon,

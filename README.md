@@ -78,9 +78,9 @@ La aplicación combina páginas del App Router con módulos funcionales en `src/
 |---|---|
 | `/login` | Inicio de sesión. |
 | `/register` | Registro de usuario. |
-| `/menu_principal` | Dashboard principal. |
-| `/asistencia` | Asistencia y reportes. |
-| `/reporte_diario` | Registro y control diario. |
+| `/inicio` | Dashboard principal. |
+| `/control-asistencia` | Asistencia y reportes. |
+| `/reporte-diario` | Registro y control diario. |
 | `/banos` | Gestión de baños. |
 | `/chat` | Comunicación interna. |
 | `/empleados` | Administración de empleados. |
@@ -93,8 +93,8 @@ La aplicación combina páginas del App Router con módulos funcionales en `src/
 | `/noticias` | Noticias y anuncios. |
 | `/tareas` | Tareas. |
 | `/ranking` | Ranking de desempeño. |
-| `/exportar` | Exportación de reportes. |
-| `/tiempos` | Horarios y feriados. |
+| `/reportes` | Exportación de reportes. |
+| `/horarios-feriados` | Horarios y feriados. |
 | `/perfil` | Perfil del usuario. |
 
 ## Comunicación con el backend

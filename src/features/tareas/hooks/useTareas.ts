@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
 import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 import { tareasService } from "../services/tareasService";

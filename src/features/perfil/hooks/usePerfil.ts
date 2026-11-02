@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { perfilService } from "../services/perfilService";
-import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
+import type { UserProfile, UpdateUsuarioPayload } from "@/types/perfil.types";
 import { useSessionContext } from "@/features/layout/context/SessionContext";
 
 const DEFAULT_PROFILE: UserProfile = {
@@ -30,7 +30,6 @@ function syncLocalSession(data: UserProfile): void {
     localStorage.setItem("authUser", JSON.stringify(stored));
     localStorage.setItem("userRole", (data.rol || "").toLowerCase());
   } catch {
-    /* nunca bloquear por esto */
   }
 }
 
@@ -59,7 +58,6 @@ export function usePerfil() {
     }
   }, [applyProfileUpdate]);
 
-  // ✅ Al montar, en cada cambio de sesión, o cuando se actualiza la foto en tiempo real:
   useEffect(() => {
     fetchProfile();
     const handleFotoActualizada = (e: Event) => {
@@ -85,7 +83,6 @@ export function usePerfil() {
     };
   }, [fetchProfile]);
 
-  // ✅✅ Guardar: usa la respuesta si es completa; si no, refetch silencioso (SIN reload)
   const updateProfile = useCallback(
     async (data: UpdateUsuarioPayload) => {
       const updated = await perfilService.updateProfile(data);
@@ -105,29 +102,23 @@ export function usePerfil() {
     [applyProfileUpdate, fetchProfile],
   );
 
-  // ✅✅ Foto: actualiza estado + contexto al instante (SIN reload)
   const uploadFoto = useCallback(
     async (file: File) => {
       const { profile: updated, url } = await perfilService.uploadFoto(file);
 
       if (updated?.id) {
-        // ✅ Backend devolvió el perfil completo
         setProfile(updated);
         applyProfileUpdate({ url_foto_perfil: updated.url_foto_perfil });
       } else if (url) {
-        // ✅✅ Backend devolvió solo la URL → la fusionamos AL INSTANTE
-        // (la imagen del contenedor, sidebar y navbar cambian ya)
         setProfile((prev) => ({ ...prev, url_foto_perfil: url, photoUrl: url }));
         applyProfileUpdate({ url_foto_perfil: url });
       } else {
-        // ✅ Backend no devolvió nada útil → refetch silencioso
         await fetchProfile();
       }
     },
     [applyProfileUpdate, fetchProfile],
   );
 
-  // ✅✅ Eliminar foto: vuelve al perfildefault.png, sin reload
   const deleteFoto = useCallback(async () => {
     const updated = await perfilService.deleteFoto();
     if (updated?.id) {

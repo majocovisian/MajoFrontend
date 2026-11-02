@@ -1,19 +1,9 @@
 "use client";
 import Image from "next/image";
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { ThemeToggle } from "@/features/auth/components/ThemeToggle";
-
-function AvisoSesionExpirada() {
-  const params = useSearchParams();
-  if (params.get("sesion") !== "expirada") return null;
-  return (
-    <div className="mb-5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
-      Tu sesión expiró por inactividad. Inicia sesión nuevamente.
-    </div>
-  );
-}
+import { AvisoSesionExpirada } from "@/features/auth/components/AvisoSesionExpirada";
 
 export default function LoginPage() {
   return (
@@ -21,15 +11,6 @@ export default function LoginPage() {
       <div className="absolute right-4 top-4 z-30">
         <ThemeToggle />
       </div>
-      {/* La S original (clipPath) — solo se usa desde lg */}
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id="s-curve" clipPathUnits="objectBoundingBox">
-            <path d="M 0.15,0 C 0.0,0.3 0.3,0.7 0.15,1 L 1,1 L 1,0 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
       {/* 1️⃣ Imagen: izquierda desde md, oculta en móvil */}
       <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[55%] select-none overflow-hidden md:block lg:w-[65%]">
         <Image

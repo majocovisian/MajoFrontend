@@ -15,7 +15,7 @@ import {
   ReenviarMensajeModal,
   EliminarGrupoModal,
 } from "./modals";
-import type { Adjunto, Mensaje } from "../types/chat.types";
+import type { Adjunto, Mensaje } from "@/types/chat.types";
 import { esRolAdminOSupervisor } from "../utils/rolOrder";
 
 export function ChatContainer() {

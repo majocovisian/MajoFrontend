@@ -1,6 +1,6 @@
 "use client";
 
-import type { Adjunto } from "../../types/chat.types";
+import type { Adjunto } from "@/types/chat.types";
 import { getAbsoluteUrl } from "@/lib/imageCacheBuster";
 
 interface FilePreviewModalProps {

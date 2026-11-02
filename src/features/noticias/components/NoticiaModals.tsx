@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { ImageIcon, Trophy, Upload, X } from "lucide-react";
+import { ImageIcon, Trophy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -100,14 +100,6 @@ export function AdminNoticiasModal({ onClose, onSave, noticia, fallbackImage }: 
       alert("Por favor, completa todos los campos obligatorios antes de publicar el anuncio.");
       return;
     }
-
-    const cleanData = {
-      titulo: form.titulo.trim(),
-      descripcion: form.descripcion.trim(),
-      imageUrl: form.imageUrl || fallbackImage,
-      importancia: form.importancia,
-      fechaVencimiento: form.fechaVencimiento ? form.fechaVencimiento : null,
-    };
 
     if (noticia) {
       const updatedNoticia: Noticia = {

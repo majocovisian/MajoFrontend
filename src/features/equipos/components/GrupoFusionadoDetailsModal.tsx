@@ -1,4 +1,3 @@
-// src/features/equipos/components/GrupoFusionadoDetailsModal.tsx
 "use client";
 import { Calendar, Layers, Merge, UserRound, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -61,9 +60,7 @@ export function GrupoFusionadoDetailsModal({
         </DialogHeader>
 
         <div className="grid max-h-[76vh] gap-4 overflow-y-auto p-5 lg:grid-cols-[1fr_340px]">
-          {/* COLUMNA IZQUIERDA */}
           <section className="space-y-4">
-            {/* Header del grupo */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -85,7 +82,6 @@ export function GrupoFusionadoDetailsModal({
               </p>
             </div>
 
-            {/* Grid de información rápida */}
             <div className="grid gap-3 md:grid-cols-3">
               <InfoCard
                 icon={UsersRound}
@@ -104,7 +100,6 @@ export function GrupoFusionadoDetailsModal({
               />
             </div>
 
-            {/* Equipos fusionados */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                 Equipos fusionados
@@ -136,7 +131,6 @@ export function GrupoFusionadoDetailsModal({
               </div>
             </div>
 
-            {/* Tabla de miembros del grupo */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -224,9 +218,7 @@ export function GrupoFusionadoDetailsModal({
             </div>
           </section>
 
-          {/* COLUMNA DERECHA */}
           <aside className="space-y-4">
-            {/* Información general */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-purple-200 bg-purple-100 dark:border-purple-800 dark:bg-purple-950">
@@ -263,7 +255,6 @@ export function GrupoFusionadoDetailsModal({
               </div>
             </div>
 
-            {/* Lista de supervisores */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                 Supervisores del grupo

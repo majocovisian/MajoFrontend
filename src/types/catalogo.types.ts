@@ -30,3 +30,13 @@ export interface CatalogoMeta {
   description: string;
   group: string;
 }
+
+export interface BackendCatalogoItem {
+  id: string | number;
+  nombre: string;
+  descripcion?: string | null;
+  activo?: boolean;
+  id_instituto?: string | number | null;
+}
+
+export type FiltroEstado = "activos" | "inactivos" | "todos";

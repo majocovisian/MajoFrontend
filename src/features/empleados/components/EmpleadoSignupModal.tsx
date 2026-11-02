@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Baby, Briefcase, MapPin, User, X, Eye, EyeOff } from "lucide-react";
 import { useEmpleadoForm } from "@/features/empleados/hooks/useEmpleadoForm";
-import { useFormularios } from "@/features/formularios/hooks/useFormularios";
+import { useFormularios } from "@/features/formularios-rrhh/hooks/useFormularios";
 import { empleadosService } from "@/features/empleados/services/empleadosService";
 import { SelectConOtro } from "@/features/empleados/components/SelectConOtro";
 import {
@@ -26,10 +26,9 @@ import {
     limpiarTelefono,
     EMPLEADO_CARGOS_PRACTICANTE,
 } from "@/features/empleados/constants/empleados.constants";
-import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
+import { useHorarios } from "@/features/horarios-feriados/hooks/useHorarios";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
-import type { Empleado } from "@/types/empleado.types";
+import type { Empleado, EmpleadoFormType } from "@/types/empleado.types";
 import { BACKEND_URL } from "@/lib/config";
 import { getInitialsFromNombreApellido } from "@/lib/media";
 

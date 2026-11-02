@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { honorariosService } from "../services/honorariosService";
 import { useHonorariosSocket } from "./useHonorariosSocket";
-import type { ReciboHonorarios } from "../services/honorariosService";
+import type { ReciboHonorarios } from "@/types/honorario.types";
 
 export function useHonorarios() {
   const [data, setData] = useState<ReciboHonorarios[]>([]);

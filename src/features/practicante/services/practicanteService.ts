@@ -1,20 +1,5 @@
 import api from "@/lib/api";
-
-export interface EstadoPracticante {
-  sesionAbierta: boolean;
-  diaFinalizado: boolean;
-  pausaActiva: "break" | "almuerzo" | "bano" | "tiempo" | null;
-  pausaInicio: string | null;
-  breakUsado: boolean;
-  almuerzoUsado: boolean;
-  minutosHoy: number;
-  minutosSemana: number;
-  debidasSemana: number;
-  minutosMes: number;
-  debidasMes: number;
-  extrasMes: number;
-  banoUsadoSeg: number;
-}
+import type { EstadoPracticante } from "@/types/practicante.types";
 
 export const practicanteService = {
   estado: async (): Promise<EstadoPracticante> => {

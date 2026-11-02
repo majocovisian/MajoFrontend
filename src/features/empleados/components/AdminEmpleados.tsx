@@ -7,41 +7,26 @@ import {
   Search,
   UserPlus,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DarkCard } from "@/components/ui/dark-card";
 import { useClock } from "@/hooks/use-clock";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
-import { cn } from "@/lib/utils";
-import type { Empleado } from "@/types/empleado.types";
+import type { Empleado, EmpleadoFormType } from "@/types/empleado.types";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
 import { libretaDesdeEstadisticas } from "../utils/libretaFromEstadisticas";
-import type {
-  DiaCalendarioMensual,
-  MetricasCalendarioMensual,
-} from "@/features/asistencia/services/asistenciaService";
 import {
   EMPLEADO_TIPOS,
   EMPLEADO_CARGOS,
   EMPLEADO_ESTADOS,
 } from "../constants/empleados.constants";
 import { useEmpleados } from "../hooks/useEmpleados";
-import { empleadosService } from "../services/empleadosService";
 import { EmpleadosKpis } from "./EmpleadosKpis";
 import { EmpleadosTable } from "./EmpleadosTable";
 import { EmpleadoViewModal } from "./EmpleadoViewModal";
 import { EmpleadoSignupModal } from "./EmpleadoSignupModal";
 import { EmpleadoLibretaModal } from "./EmpleadoLibretaModal";
 import { RegistrationRequestsModal } from "./RegistrationRequestsModal";
-import { useFormularios } from "@/features/formularios/hooks/useFormularios";
-import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
+import { useFormularios } from "@/features/formularios-rrhh/hooks/useFormularios";
+import type { DiaCalendarioMensual, MetricasCalendarioMensual } from "@/types/asistencia.types";
 
 export function AdminEmpleados() {
   const { data: formularios } = useFormularios();
@@ -58,10 +43,6 @@ export function AdminEmpleados() {
     setFilterCargo,
     filterEstado,
     setFilterEstado,
-    dateDesde,
-    setDateDesde,
-    dateHasta,
-    setDateHasta,
     resetFilters,
     deleteEmpleado,
     reactivateEmpleado, 
@@ -413,42 +394,5 @@ function FilterSelect({
         ))}
       </select>
     </div>
-  );
-}
-
-function DatePicker({
-  date,
-  setDate,
-}: {
-  date: Date | undefined;
-  setDate: (date: Date | undefined) => void;
-}) {
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant={"outline"}
-            className={cn(
-            "h-11 w-32 shrink-0 justify-start rounded-2xl border-slate-200 bg-white text-left text-sm font-semibold shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100",
-            !date && "text-muted-foreground",
-          )}
-        >
-          {date ? format(date, "dd/MM/yyyy") : <span>Seleccionar date</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-          className="w-auto overflow-hidden rounded-xl border-none shadow-2xl"
-        align="start"
-      >
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={setDate}
-          initialFocus
-          locale={es}
-          className="bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100"
-        />
-      </PopoverContent>
-    </Popover>
   );
 }

@@ -15,12 +15,9 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
-import type {
-  RegistroAsistencia,
-  ModoReporte,
-} from "../hooks/useAsistenciaReporte";
 import { useState } from "react";
 import { TablePagination } from "@/components/shared/TablePagination";
+import type { ModoReporte, RegistroAsistencia } from "@/types/asistencia.types";
 
 const PAGE_SIZE = 10;
 

@@ -21,7 +21,7 @@ import type {
   LayoutNavSection,
   LayoutRole,
   LayoutUser,
-} from "../types/layout.types";
+} from "@/types/layout.types";
 
 export const DASHBOARD_SIDEBAR_WIDTH = "14rem";
 export const DASHBOARD_SIDEBAR_ICON_WIDTH = "4rem";
@@ -53,7 +53,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: LayoutDashboard,
         label: "Control de Asistencia",
-        href: "/menu_principal",
+        href: "/inicio",
         roles: ["admin", "supervisor", "empleado", "practicante"],
       },
       {
@@ -65,7 +65,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: Calendar,
         label: "Reporte Diario",
-        href: "/asistencia",
+        href: "/control-asistencia",
         roles: ["admin", "supervisor"],
       },
       {
@@ -89,7 +89,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: Receipt,
         label: "Comisiones y Bonos",
-        href: "/comision",
+        href: "/comisiones",
         roles: ["empleado"],
       },
     ],
@@ -126,13 +126,13 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: Receipt,
         label: "Comisiones y Bonos",
-        href: "/comision",
+        href: "/comisiones",
         roles: ["admin", "supervisor"],
       },
       {
         icon: ClipboardList,
         label: "Formularios RRHH",
-        href: "/formularios",
+        href: "/formularios-rrhh",
         roles: ["admin", "supervisor"],
       },
       {
@@ -144,7 +144,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: CalendarClock,
         label: "Gestión de Tiempos",
-        href: "/tiempos",
+        href: "/horarios-feriados",
         roles: ["admin"],
       },
     ],
@@ -157,7 +157,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
       {
         icon: Download,
         label: "Exportar Reportes",
-        href: "/exportar",
+        href: "/reportes",
         roles: ["admin", "supervisor"],
       },
       {

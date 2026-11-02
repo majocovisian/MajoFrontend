@@ -1,4 +1,3 @@
-// src/features/asistencia/hooks/useAsistenciaReporte.ts
 "use client";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
@@ -7,78 +6,12 @@ import {
   getSocketEstadisticas,
   getSocketBanos,
 } from "@/lib/socket";
-
-export type ModoReporte = "recientes" | "todos";
-export type FiltroEstado = "todos" | "puntual" | "tardanza" | "ausente";
-export type TipoUsuario = "empleado" | "practicante";
-
-export interface AsistenciaKpis {
-  totalEmpleados: number;
-  asistieron: number;
-  puntuales: number;
-  tardanzas: number;
-  ausentes: number;
-}
-
-export interface RegistroAsistencia {
-  id: string;
-  empleadoNombre: string;
-  cargo?: string;
-  area?: string;
-
-  estado:
-  | "puntual"
-  | "tardanza"
-  | "ausente"
-  | "sin_marcar"
-  | "justificado"
-  | "no_laborable"
-  | "ASISTIÓ"
-  | "EN CURSO"
-  | "AUSENCIA";
-  tipoUsuario?: TipoUsuario;
-
-  horaEntrada: string | null;
-  inicioBreak: string | null;
-  finBreak: string | null;
-  inicioAlmuerzo: string | null;
-  finAlmuerzo: string | null;
-  horaSalida: string | null;
-  registroId: string | null;
-  foto?: string | null;
-
-  minutosTardanza?: number;
-  breakExcedido?: boolean;
-  almuerzoExcedido?: boolean;
-  banoLimiteMin?: number;
-  banoUsadoMin?: number;
-  banoActivo?: boolean;
-  banoActivoSeg?: number;
-
-  tiempoBanoMin?: number;
-  minutosTrabajados?: number;
-}
-
-export interface EmpleadoOption {
-  id: string;
-  nombre: string;
-}
+import type { AsistenciaKpis, EmpleadoOption, ModoReporte, RegistroAsistencia, TipoUsuario } from "@/types/asistencia.types";
 
 function todayPeru(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(
     new Date()
   );
-}
-
-function formatLabel(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-PE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
 
 function addDays(iso: string, delta: number): string {
@@ -87,11 +20,7 @@ function addDays(iso: string, delta: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(date);
 }
 
-export function useAsistenciaReporte(
-  role: string | undefined,
-  userId: string | number | bigint | undefined,
-  tipoUsuario: TipoUsuario = "empleado"
-) {
+export function useAsistenciaReporte(tipoUsuario: TipoUsuario = "empleado") {
   const [registros, setRegistros] = useState<RegistroAsistencia[]>([]);
   const [empleados, setEmpleados] = useState<EmpleadoOption[]>([]);
   const [kpis, setKpis] = useState<AsistenciaKpis | null>(null);
@@ -108,11 +37,6 @@ export function useAsistenciaReporte(
   const isToday = selectedFechaISO === todayISO;
 
   const minFechaISO = useMemo(() => addDays(todayISO, -30), [todayISO]);
-
-  const selectedDate = useMemo(
-    () => formatLabel(selectedFechaISO),
-    [selectedFechaISO]
-  );
 
   const canGoBack = selectedFechaISO > minFechaISO;
   const canGoForward = !isToday;
@@ -199,7 +123,6 @@ export function useAsistenciaReporte(
     searchTerm,
     setSearchTerm,
     clearSearch,
-    selectedDate,
     selectedFechaISO,
     setSelectedFechaISO,
     isToday,

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getChatSocket } from "../services/chatSocket";
 import { chatService } from "../services/chat.service";
 import { useChatNotifications } from "./useChatNotifications";
-import type { Mensaje } from "../types/chat.types";
+import type { Mensaje } from "@/types/chat.types";
 
 export function useChatNotificacionesGlobales(
   userId: number | string | null | undefined,

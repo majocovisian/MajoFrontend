@@ -16,7 +16,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Baby, Briefcase, CheckCircle2, MapPin, User } from "lucide-react";
 import { useEmpleadoForm } from "@/features/empleados/hooks/useEmpleadoForm";
-import { useFormularios } from "@/features/formularios/hooks/useFormularios";
+import { useFormularios } from "@/features/formularios-rrhh/hooks/useFormularios";
 import { empleadosService } from "@/features/empleados/services/empleadosService";
 import { SelectConOtro } from "src/features/empleados/components/SelectConOtro";
 import {
@@ -26,8 +26,8 @@ import {
   limpiarTelefono,
   EMPLEADO_CARGOS_PRACTICANTE,
 } from "@/features/empleados/constants/empleados.constants";
-import { useHorarios } from "@/features/tiempos/hooks/useHorarios";
-import type { EmpleadoFormType } from "@/features/empleados/hooks/useEmpleadoForm";
+import { useHorarios } from "@/features/horarios-feriados/hooks/useHorarios";
+import type { EmpleadoFormType } from "@/types/empleado.types";
 
 const abs = (u?: string | null): string | null =>
   !u ? null : /^https?:\/\//.test(u) ? u : `${BACKEND_URL}${u}`;
@@ -67,9 +67,8 @@ export function SignupForm({
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
   const [institutoId, setInstitutoId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const { data: formularios, isLoading: cargandoFormularios } =
-    useFormularios();
-  const { horarios, cargando: cargandoHorarios } = useHorarios();
+  const { data: formularios } = useFormularios();
+  const { horarios } = useHorarios();
 
   const {
     employeeType,
@@ -303,7 +302,6 @@ export function SignupForm({
       req("ciclo", formValues.ciclo, "Ciclo");
       req("practicaFin", formValues.practicaFin, "Fecha de fin");
     }
-    // Familia es OPCIONAL: solo valida si el switch está activo
     if (step === "Familia" && isPadreMadre) {
       for (const h of formValues.hijos) {
         if (!h.nombre.trim())

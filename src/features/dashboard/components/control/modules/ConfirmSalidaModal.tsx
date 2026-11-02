@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import { AlarmClock, Coffee, LogOut, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,4 +1,4 @@
-import type { EmpleadoFormType } from "../hooks/useEmpleadoForm";
+import type { EmpleadoFormType } from "@/types/empleado.types";
 
 export const EMPLEADO_TIPOS = [
   "Administrador",
@@ -101,9 +101,7 @@ function normalizarTipo(tipo: string): string {
 
 export const getDocRule = (tipo: string): DocRule => {
   if (!tipo) return DOC_RULES.DNI;
-  // Búsqueda exacta primero
   if (DOC_RULES[tipo]) return DOC_RULES[tipo];
-  // Búsqueda normalizada
   const norm = normalizarTipo(tipo);
   if (norm === "dni") return DOC_RULES.DNI;
   if (norm.includes("pasaporte")) return DOC_RULES.Pasaporte;

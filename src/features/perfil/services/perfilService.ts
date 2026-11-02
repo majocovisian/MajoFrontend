@@ -1,5 +1,5 @@
 import api from "@/lib/api";
-import type { UserProfile, UpdateUsuarioPayload } from "../types/perfil.types";
+import type { UserProfile, UpdateUsuarioPayload } from "@/types/perfil.types";
 
 const DEFAULT_AVATAR_URL = "/images/perfildefault.png";
 

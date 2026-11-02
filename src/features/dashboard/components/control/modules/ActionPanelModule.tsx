@@ -1,4 +1,3 @@
-// src/features/dashboard/components/control/modules/ActionPanelModule.tsx
 "use client";
 import React, { useEffect, useState } from "react";
 import {
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmSalidaModal } from "./ConfirmSalidaModal";
-import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
+import type { UseAttendanceLogicReturn } from "@/types/dashboard.types";
 
 interface ActionPanelModuleProps {
   logic: UseAttendanceLogicReturn;
@@ -31,7 +30,6 @@ interface ActionPanelModuleProps {
   onFacturaClick: () => void;
 }
 
-// ─── Helpers locales ───
 const toHHMM = (v: any): string => {
   if (!v || v === "--:--") return "--:--";
   const s = String(v);

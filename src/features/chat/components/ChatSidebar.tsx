@@ -18,7 +18,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { BACKEND_URL } from "@/lib/config";
-import type { Conversacion } from "../types/chat.types";
+import type { Conversacion } from "@/types/chat.types";
 import { esRolAdminOSupervisor } from "../utils/rolOrder";
 
 interface ChatSidebarProps {

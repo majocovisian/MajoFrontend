@@ -4,7 +4,7 @@ import type {
   Mensaje,
   CrearMensajeDto,
   CrearConversacionDto,
-} from "../types/chat.types";
+} from "@/types/chat.types";
 
 export const chatService = {
   async crearConversacion(dto: CrearConversacionDto): Promise<Conversacion> {

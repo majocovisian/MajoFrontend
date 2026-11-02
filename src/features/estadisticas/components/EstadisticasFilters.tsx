@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/auth.types";
+import { MESES_OPCIONES } from "@/lib/meses";
 
 interface EstadisticaFiltros {
   empleadoId: string;
@@ -46,27 +47,12 @@ interface Props {
   role: UserRole;
 }
 
-// ✅ AÑOS DINÁMICOS: desde 2025 hasta el año actual del sistema.
 const ANIO_INICIO = 2025;
 const ANIOS = Array.from(
   { length: Math.max(new Date().getFullYear(), ANIO_INICIO) - ANIO_INICIO + 1 },
   (_, i) => (ANIO_INICIO + i).toString(),
 );
 
-const MESES = [
-  { value: "1", label: "Enero" },
-  { value: "2", label: "Febrero" },
-  { value: "3", label: "Marzo" },
-  { value: "4", label: "Abril" },
-  { value: "5", label: "Mayo" },
-  { value: "6", label: "Junio" },
-  { value: "7", label: "Julio" },
-  { value: "8", label: "Agosto" },
-  { value: "9", label: "Septiembre" },
-  { value: "10", label: "Octubre" },
-  { value: "11", label: "Noviembre" },
-  { value: "12", label: "Diciembre" },
-];
 
 const ESTADOS: { value: EstadoFiltro; label: string }[] = [
   { value: "activo", label: "Activos" },
@@ -88,7 +74,6 @@ export function EstadisticasFilters({
   const [open, setOpen] = React.useState(false);
   const [filtroTipoEmpleado, setFiltroTipoEmpleado] = React.useState<string>("todos");
 
-  // Extraer la lista dinámica de Tipos de Empleado presentes en los colaboradores
   const tiposEmpleadoDisponibles = React.useMemo(() => {
     const set = new Set<string>();
     empleados.forEach((emp) => {
@@ -102,7 +87,6 @@ export function EstadisticasFilters({
     return Array.from(set).sort();
   }, [empleados]);
 
-  // Lista de empleados filtrada en CASCADA según el tipo de empleado seleccionado
   const empleadosFiltradosPorTipo = React.useMemo(() => {
     if (!filtroTipoEmpleado || filtroTipoEmpleado === "todos") {
       return empleados;
@@ -130,7 +114,6 @@ export function EstadisticasFilters({
 
   const handleTipoEmpleadoChange = (newTipo: string) => {
     setFiltroTipoEmpleado(newTipo);
-    // Si el empleado seleccionado ya no pertenece al tipo filtrado, limpiamos el empleado seleccionado
     if (newTipo !== "todos" && filtros.empleadoId) {
       const pertenece = empleados.some((emp) => {
         const t = typeof emp.tipo_empleado === "object"
@@ -151,7 +134,6 @@ export function EstadisticasFilters({
     onClear();
   };
 
-  // El select de estado solo se muestra al Admin (el supervisor ve siempre "activo")
   const muestraFiltroEstado = role === "admin";
 
   return (
@@ -163,7 +145,6 @@ export function EstadisticasFilters({
             muestraFiltroEstado ? "md:grid-cols-5" : "md:grid-cols-4",
           )}
         >
-          {/* 1️⃣ ESTADO */}
           {muestraFiltroEstado && (
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
@@ -183,7 +164,6 @@ export function EstadisticasFilters({
             </div>
           )}
 
-          {/* 2️⃣ TIPO DE EMPLEADO (CASCADA) */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Tipo de Empleado
@@ -202,7 +182,6 @@ export function EstadisticasFilters({
             </select>
           </div>
 
-          {/* 3️⃣ EMPLEADO (REDUCIDO EN CASCADA) */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Empleado
@@ -286,7 +265,6 @@ export function EstadisticasFilters({
             </Popover>
           </div>
 
-          {/* 4️⃣ MES */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Mes
@@ -296,7 +274,7 @@ export function EstadisticasFilters({
               onChange={(e) => updateFiltro("mes", e.target.value)}
               className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
             >
-              {MESES.map((m) => (
+              {MESES_OPCIONES.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
                 </option>
@@ -304,7 +282,6 @@ export function EstadisticasFilters({
             </select>
           </div>
 
-          {/* 5️⃣ AÑO */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-300">
               Año

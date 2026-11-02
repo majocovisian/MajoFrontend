@@ -41,7 +41,6 @@ export function NoticiaContainer() {
     todayHoliday,
     nextHoliday,
     isLoading: loadingHolidays,
-    formatHolidayDate,
   } = useSpainHolidays();
 
   const {
@@ -240,7 +239,6 @@ export function NoticiaContainer() {
         />
       )}
 
-      {/* Modal Gestión de Chistes */}
       <GestionChistesModal
         open={showGestionChistesModal}
         onClose={() => setShowGestionChistesModal(false)}

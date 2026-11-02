@@ -5,17 +5,6 @@ import { getAvatarUrl } from "@/lib/media";
 const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "/api";
 
-export interface EmployeeBirthday {
-  id: string | number;
-  name: string;
-  area: string;
-  photo?: string | null;
-  birthdayStr: string;
-  birthMonth: number;
-  birthDay: number;
-  diffDays: number;
-}
-
 export function useEmployeesBirthdays() {
   const [employees, setEmployees] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -110,8 +99,6 @@ export function useEmployeesBirthdays() {
       .sort((a, b) => a.diffDays - b.diffDays);
   }, [employees]);
 
-  // Cumpleaños que quedan en el año actual (hoy incluido). Los ya pasados
-  // no se muestran; la lista se reinicia sola el 1 de enero.
   const yearBirthdays = useMemo(() => {
     const today = new Date();
     const month = today.getMonth() + 1;

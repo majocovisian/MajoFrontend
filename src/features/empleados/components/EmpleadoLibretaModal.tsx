@@ -5,10 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { X, ChevronLeft, ChevronRight, UserCheck, Clock, UserX, Loader2 } from "lucide-react";
 import type { Empleado } from "@/types/empleado.types";
 import { getAvatarUrl, getInitials } from "@/lib/media";
-import type {
-  DiaCalendarioMensual,
-  MetricasCalendarioMensual,
-} from "@/features/asistencia/services/asistenciaService";
+import type { DiaCalendarioMensual, MetricasCalendarioMensual } from "@/types/asistencia.types";
 
 interface EmpleadoLibretaModalProps {
   employee: Empleado | null;
@@ -174,7 +171,6 @@ export function EmpleadoLibretaModal({
       <DialogContent showCloseButton={false} className="w-[calc(100vw-2rem)] sm:max-w-[1100px] p-0 bg-white dark:bg-[#0b1120] rounded-3xl shadow-2xl border-none dark:border dark:border-white/10 overflow-hidden font-inter">
         <DialogTitle className="sr-only">Historial de Asistencia</DialogTitle>
         <div className="flex flex-col h-full max-h-[90vh] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgb(203_213_225)_transparent] dark:[scrollbar-color:rgb(255_255_255/0.16)_transparent]">
-          {/* Header */}
           <div className="p-6 border-b border-slate-100 dark:border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="relative">

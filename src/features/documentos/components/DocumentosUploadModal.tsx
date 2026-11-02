@@ -18,10 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import type { Equipo } from "@/types/equipo.types";
 import type { Documento } from "@/types/documento.types";
-import { AREAS_DOCUMENTOS, MESES_DOCUMENTOS } from "../constants/documento.constants";
 import { documentosService } from "../services/documentosService";
 
 interface Props {

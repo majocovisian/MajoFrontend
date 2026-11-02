@@ -14,7 +14,7 @@ import {
   Pencil,
   UploadCloud,
 } from "lucide-react";
-import type { Mensaje } from "../types/chat.types";
+import type { Mensaje } from "@/types/chat.types";
 import type { AdjuntoPendiente } from "./AttachmentPreview";
 import { useAudioRecorder } from "../hooks/useAudioRecorder";
 

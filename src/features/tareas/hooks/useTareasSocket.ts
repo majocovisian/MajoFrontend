@@ -3,18 +3,7 @@
 import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import { SOCKET_URL } from "@/lib/config";
-import type { Tarea } from "@/types/tarea.types";
-
-interface PayloadSocket {
-  action: "INSERT" | "UPDATE" | "DELETE";
-  tarea: Tarea;
-}
-
-export interface PayloadNotificacion {
-  tipo: "asignada" | "iniciada" | "entregada" | "aprobada" | "rechazada";
-  destinatarioId: string;
-  tarea: Tarea;
-}
+import type { PayloadNotificacion, PayloadSocket } from "@/types/tarea.types";
 
 function getToken() {
   if (typeof window === "undefined") return null;

@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   Search,
-  Calendar as CalendarIcon,
   X,
   Users,
   GraduationCap,
@@ -11,18 +10,12 @@ import {
 import { DarkCard } from "@/components/ui/dark-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import type {
-  EmpleadoOption,
-  FiltroEstado,
-  ModoReporte,
-  TipoUsuario,
-} from "../hooks/useAsistenciaReporte";
+import type { EmpleadoOption, FiltroEstado, ModoReporte, TipoUsuario } from "@/types/asistencia.types";
 
 interface Props {
   searchTerm: string;
   onSearchChange: (term: string) => void;
   onClear: () => void;
-  selectedDate: string;
   selectedFechaISO: string;
   setSelectedFechaISO: (iso: string) => void;
   isToday: boolean;
@@ -45,7 +38,6 @@ export function AsistenciaFilters({
   searchTerm,
   onSearchChange,
   onClear,
-  selectedDate,
   selectedFechaISO,
   setSelectedFechaISO,
   isToday,

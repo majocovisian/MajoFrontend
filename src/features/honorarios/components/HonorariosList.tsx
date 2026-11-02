@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { honorariosService } from "../services/honorariosService";
-import type { ReciboHonorarios } from "../services/honorariosService";
+import type { ReciboHonorarios } from "@/types/honorario.types";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { BACKEND_URL } from "@/lib/config";
 

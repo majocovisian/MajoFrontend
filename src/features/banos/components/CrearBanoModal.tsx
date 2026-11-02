@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Loader2, Upload, X } from "lucide-react";
-import { usePlantas, formatPiso } from "../hooks/usePlantas";
+import { usePlantas } from "../hooks/usePlantas";
 import type { CreateBanoDto } from "@/types/bano.types";
 
 interface CrearBanoModalProps {

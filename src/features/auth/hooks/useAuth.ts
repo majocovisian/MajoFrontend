@@ -8,7 +8,7 @@ import { disconnectChatSocket } from "@/features/chat/services/chatSocket";
 
 export function useAuth() {
   const router = useRouter();
-  const { setSession, clearSession, getRole } = useSession();
+  const { setSession, clearSession } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,20 +25,14 @@ export function useAuth() {
       try {
         const user = await authService.login({ email, password });
         setSession(user);
-        router.push("/menu_principal");
+        router.push("/inicio");
         return true;
       } catch (err: any) {
         const status = err.response?.status;
         const message =
           err.response?.data?.message || err.message || "Error al iniciar sesión";
 
-        if (status === 401) {
-          setError("Usuario o contraseña incorrectos");
-        } else if (status === 400) {
-          setError(message);
-        } else {
-          setError(message);
-        }
+        setError(status === 401 ? "Usuario o contraseña incorrectos" : message);
         return false;
       } finally {
         setIsLoading(false);
@@ -60,12 +54,9 @@ export function useAuth() {
     }
   }, [clearSession, router]);
 
-  const getAuthRole = useCallback(() => getRole(), [getRole]);
-
   return {
     login,
     logout,
-    getRole: getAuthRole,
     isLoading,
     error,
   };

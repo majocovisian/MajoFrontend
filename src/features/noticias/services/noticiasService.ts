@@ -1,4 +1,4 @@
-import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
+import type { Chiste, Noticia } from "@/types/noticia.types";
 import { API_BASE_URL } from "@/lib/config";
 
 function getAuthHeaders(): HeadersInit {

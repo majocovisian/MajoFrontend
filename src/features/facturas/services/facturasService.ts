@@ -24,6 +24,18 @@ export async function descargarFactura(factura: Factura): Promise<void> {
   }
 }
 
+const tokenActual = (): string => {
+  if (typeof window === "undefined") return "";
+  try {
+    const guardado = localStorage.getItem("token");
+    if (guardado) return guardado;
+    const raw = localStorage.getItem("authUser");
+    return raw ? (JSON.parse(raw)?.token ?? "") : "";
+  } catch {
+    return "";
+  }
+};
+
 const extract = <T,>(res: any): T =>
   res?.data !== undefined ? (res.data as T) : (res as T);
 
@@ -43,8 +55,11 @@ export const facturasService = {
     fd.append("periodo", periodo);
     fd.append("archivo", file);
 
+    const token = tokenActual();
     const res = await fetch(`${API_BASE_URL}/facturas`, {
       method: "POST",
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: fd,
     });
     if (!res.ok) {
@@ -67,16 +82,7 @@ export const facturasService = {
     extract(await api.get(`/facturas/por-empleado/${id}`)),
 
   descargarZip: async (ids?: number[], mes?: string) => {
-    let token = "";
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("authUser");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          token = parsed?.token ?? "";
-        }
-      } catch {}
-    }
+    const token = tokenActual();
     const zipName = `FACTURAS_${mes || "MAJO"}.zip`;
     const response = await fetch(`${API_BASE_URL}/facturas/descargar-zip`, {
       method: "POST",

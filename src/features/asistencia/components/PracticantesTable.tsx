@@ -2,8 +2,8 @@ import * as React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { RegistroAsistencia } from "../hooks/useAsistenciaReporte";
 import { TablePagination } from "@/components/shared/TablePagination";
+import type { RegistroAsistencia } from "@/types/asistencia.types";
 
 const PAGE_SIZE = 10;
 

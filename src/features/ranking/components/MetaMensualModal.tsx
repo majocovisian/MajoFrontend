@@ -8,11 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { metaService } from "../services/metaService";
+import { MESES_NOMBRES } from "@/lib/meses";
 
-const MESES = [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
-];
 
 interface Props {
     open: boolean;
@@ -61,7 +58,7 @@ export function MetaMensualModal({
             <DialogContent className="sm:max-w-sm p-6 rounded-2xl border-none shadow-2xl bg-white dark:bg-[#0f172a]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-[#004a99] dark:text-white">
-                        <Target size={18} /> Meta mensual de ventas · {MESES[mes - 1]} {anio}
+                        <Target size={18} /> Meta mensual de ventas · {MESES_NOMBRES[mes - 1]} {anio}
                     </DialogTitle>
                     <DialogDescription className="text-slate-600 dark:text-slate-300">
                         Meta actual: <b>{valorActual} ventas</b>. Cámbiala y presiona guardar; se

@@ -17,7 +17,7 @@ function DashboardAccessGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!role) return;
     if (!canAccessPath(role, pathname, user?.cargo)) {
-      router.replace("/menu_principal");
+      router.replace("/inicio");
     }
   }, [role, pathname, router, user?.cargo]);
 

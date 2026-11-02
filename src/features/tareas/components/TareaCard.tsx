@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 import type { EstadoTarea, Tarea } from "@/types/tarea.types";
 
 interface Props {
@@ -75,12 +75,9 @@ export function TareaCard({
   const isOwner = String(tarea.asignadoA?.id) === String(currentUserId);
   const isCreator = String(tarea.idCreador) === String(currentUserId);
 
-  const fueAsignadaPorAdmin = !isCreator && !esAdmin;
-
   const canWork = ["Pendiente", "En Progreso", "Devuelta"].includes(tarea.estado);
   const canReview = esJefe && tarea.estado === "En Revisión" && isCreator;
 
-  const esSupervisorComoEmpleado = esSupervisor && isOwner && fueAsignadaPorAdmin;
 
   const puedeEditar = esAdmin || (esSupervisor && isCreator);
   const puedeEliminar = esAdmin || (esSupervisor && isCreator);
@@ -175,7 +172,6 @@ export function TareaCard({
 
         <div className="mt-auto border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex flex-nowrap items-center gap-1.5">
-            {/* Botón Ver */}
             <Button
               variant="outline"
               size="sm"

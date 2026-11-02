@@ -1,7 +1,7 @@
 import { api } from "@/lib/axios";
 import { getAvatarUrl, getInitials } from "@/lib/media";
 import { EntradaRanking, MetricasRanking, TipoRanking } from "@/types/ranking.types";
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 
 interface RankingScope {
   role?: LayoutRole;

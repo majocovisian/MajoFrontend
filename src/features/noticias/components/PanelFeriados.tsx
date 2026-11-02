@@ -1,5 +1,4 @@
 "use client";
-import * as React from "react";
 import { Calendar, PartyPopper, CheckCircle2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 

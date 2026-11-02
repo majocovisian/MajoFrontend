@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { usePerfil } from "../hooks/usePerfil";
-import { useFormularios } from "@/features/formularios/hooks/useFormularios";
+import { useFormularios } from "@/features/formularios-rrhh/hooks/useFormularios";
 import { PerfilSidebar } from "./PerfilSidebar";
 import { PerfilQuickStats } from "./PerfilQuickStats";
 import { PerfilPersonalData } from "./PerfilPersonalData";
@@ -10,7 +10,7 @@ import { PerfilSecurityData } from "./PerfilSecurityData";
 import { EliminarFotoModal } from "./EliminarFotoModal";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import type { UpdateUsuarioPayload } from "../types/perfil.types";
+import type { UpdateUsuarioPayload } from "@/types/perfil.types";
 import {
   UserCircle, Loader2, CheckCircle2, AlertCircle, Baby, GraduationCap, Briefcase,
 } from "lucide-react";
@@ -300,7 +300,7 @@ export function PerfilContainer() {
         setIsEditing(false);
         return;
       }
-      const updated = await updateProfile(payload);
+      await updateProfile(payload);
       setSuccessMsg("Perfil actualizado correctamente");
       isEditingRef.current = false;
       setIsEditing(false);

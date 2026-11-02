@@ -73,10 +73,6 @@ export function NewChatModal({
     setSeleccionadoId((prev) => (prev === id ? null : id));
   };
 
-  const usuarioSeleccionado = listaUsuarios.find(
-    (u) => u.id === seleccionadoId,
-  );
-
   if (!abierto) return null;
 
   return (

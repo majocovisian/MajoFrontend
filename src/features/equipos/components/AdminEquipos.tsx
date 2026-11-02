@@ -1,4 +1,3 @@
-// src/features/equipos/components/AdminEquipos.tsx
 "use client";
 import * as React from "react";
 import {
@@ -199,7 +198,6 @@ export function AdminEquipos({ canManage = true }: Props) {
 
   return (
     <div className="relative h-auto w-full animate-in fade-in space-y-6 bg-transparent p-4 font-inter duration-500 md:p-8">
-      {/* Toasts */}
       {successMsg && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-in slide-in-from-top-2 duration-300 dark:border-emerald-800 dark:bg-emerald-950">
           <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -217,7 +215,6 @@ export function AdminEquipos({ canManage = true }: Props) {
         </div>
       )}
 
-      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex min-w-0 items-center gap-4">
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
@@ -253,7 +250,6 @@ export function AdminEquipos({ canManage = true }: Props) {
         </div>
       </header>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kpi
           label="Total Equipos"
@@ -285,7 +281,6 @@ export function AdminEquipos({ canManage = true }: Props) {
         />
       </div>
 
-      {/* Filtros */}
       <DarkCard
         title="Filtros de Búsqueda"
         subtitle="Filtra equipos por nombre, código, supervisor o estado."
@@ -346,7 +341,6 @@ export function AdminEquipos({ canManage = true }: Props) {
         </div>
       </DarkCard>
 
-      {/* TABS */}
       <Tabs
         defaultValue="unicos"
         value={activeTab}
@@ -421,7 +415,6 @@ export function AdminEquipos({ canManage = true }: Props) {
         </TabsContent>
       </Tabs>
 
-      {/* MODALES */}
       <EquipoDetailsModal
         equipo={viewEquipo}
         isOpen={Boolean(viewEquipo)}

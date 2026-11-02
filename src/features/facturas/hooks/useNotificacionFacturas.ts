@@ -12,7 +12,6 @@ interface FacturaEvento {
   message?: string;
 }
 
-/** Notifica al empleado (panel + toast) cuando administración sube o reemplaza su factura. */
 export function useNotificacionFacturas(userId?: string | number | null) {
   const { push } = useNotifications();
   const pushRef = useRef(push);

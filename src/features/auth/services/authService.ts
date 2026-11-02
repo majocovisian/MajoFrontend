@@ -128,6 +128,4 @@ export const authService = {
       }
     }
   },
-
-  getDefaultRole: (): UserRole => "empleado",
 };

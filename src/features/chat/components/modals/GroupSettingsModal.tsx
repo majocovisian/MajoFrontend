@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Camera, Search, Check, UserX, Users, Crown, ShieldCheck } from "lucide-react";
 import { getAvatarUrl, getInitialsFromNombreApellido } from "@/lib/media";
-import type { Conversacion } from "../../types/chat.types";
+import type { Conversacion } from "@/types/chat.types";
 
 interface GroupSettingsModalProps {
   abierto: boolean;

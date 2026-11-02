@@ -12,13 +12,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   FileText,
   Receipt,
   Download,
@@ -33,13 +26,13 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { MESES } from "@/features/dashboard/constants/dashboard.constants";
-import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
 import { honorariosService } from "@/features/honorarios/services/honorariosService";
-import type { MiEstadoHonorarios } from "@/features/honorarios/services/honorariosService";
 import type { DiaCalendario } from "@/types/asistencia.types";
 import type { CalendarDayData } from "@/types/estadisticas.types";
 import { FacturaEmpleadoModal } from "@/features/facturas/components/FacturaEmpleadoModal";
 import { documentosService } from "@/features/documentos/services/documentosService";
+import type { MiEstadoHonorarios } from "@/types/honorario.types";
+import type { UseAttendanceLogicReturn } from "@/types/dashboard.types";
 
 interface ModalsContainerProps {
   showDocs: boolean;

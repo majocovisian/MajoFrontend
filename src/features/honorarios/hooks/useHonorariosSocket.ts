@@ -2,17 +2,7 @@
 
 import { useEffect } from "react";
 import { getSocketHonorarios } from "@/lib/socket";
-
-export interface HonorarioPayload {
-  id?: string;
-  empleadoId?: number;
-  empleadoNombre?: string;
-  mes?: number;
-  anio?: number;
-  periodo?: string;
-  estado?: string;
-  mensaje?: string;
-}
+import type { HonorarioPayload } from "@/types/honorario.types";
 
 export function useHonorariosSocket(
   onHonorarioUpdated: (

@@ -9,7 +9,7 @@ import {
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, PieChart, Pie, Cell,
 } from "recharts";
-import type { SerieDataPoint, DesgloseHoy } from "../services/adminDashboardService";
+import type { DesgloseHoy, SerieDataPoint } from "@/types/dashboard.types";
 
 type Period = "diario" | "semanal" | "mensual";
 

@@ -3,15 +3,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "@/lib/config";
 import { getAvatarUrl } from "@/lib/media";
-
-export interface CumpleaneroHoy {
-  id: string;
-  nombre: string;
-  apellidos: string;
-  nombreCompleto: string;
-  edad: number;
-  photo: string | null;
-}
+import type { CumpleaneroHoy } from "@/types/cumpleanos.types";
 
 export function useCumpleanerosHoy(enabled: boolean) {
   const [cumpleaneros, setCumpleaneros] = useState<CumpleaneroHoy[]>([]);

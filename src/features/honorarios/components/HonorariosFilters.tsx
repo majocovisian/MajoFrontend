@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import type { ReciboHonorarios } from "../services/honorariosService";
+import type { ReciboHonorarios } from "@/types/honorario.types";
 
 interface Props {
   searchTerm: string;

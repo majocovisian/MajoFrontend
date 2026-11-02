@@ -96,3 +96,42 @@ export interface CatalogosResponse {
   "banco": CatalogoItem[];
   "nacionalidad": CatalogoItem[];
 }
+
+export type EmpleadoFormType = "normal" | "practicante" | "supervisor" | "admin";
+
+export interface EmpleadoChild {
+  id: number;
+  nombre: string;
+  apellidos: string;
+  tipoDocumento: string;
+  edad: string;
+  dni: string;
+}
+
+export interface EmpleadoFormState {
+  nombres: string;
+  apellidos: string;
+  fechaNacimiento: string;
+  usuarioRed: string;
+  cargo: string;
+  horario: string;
+  password: string;
+  confirmPassword: string;
+  documentoTipo: string;
+  numeroDocumento: string;
+  email: string;
+  telefono: string;
+  direccion: string;
+  nacionalidad: string;
+  distrito: string;
+  banco: string;
+  cci: string;
+  numeroCuenta: string;
+  institucion: string;
+  carrera: string;
+  ciclo: string;
+  practicaInicio: string;
+  practicaFin: string;
+  hijos: EmpleadoChild[];
+  photo: string;
+}

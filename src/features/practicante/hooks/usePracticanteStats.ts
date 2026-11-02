@@ -2,32 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { practicanteService } from "../services/practicanteService";
 import { getSocketEstadisticas } from "@/lib/socket";
-
-export interface StatsPracticante {
-  periodo: string;
-  cards: {
-    asistencias: number;
-    faltas: number;
-    ausencias?: number;
-    horasLaboradasMin: number;
-    horasDebidasMin: number;
-    justificaciones: number;
-    excesoBanoMin: number;
-    horasDeMasMin: number;
-  };
-  calendario: {
-    fecha: string;
-    estado: string;
-    minutos: number;
-    entrada: string | null;
-    inicioBreak: string | null;
-    finBreak: string | null;
-    inicioAlmuerzo: string | null;
-    finAlmuerzo: string | null;
-    salida: string | null;
-    tiempoBanoSeg: number;
-  }[];
-}
+import type { StatsPracticante } from "@/types/practicante.types";
 
 export function usePracticanteStats(activo: boolean) {
   const [stats, setStats] = useState<StatsPracticante | null>(null);

@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { getSocketNoticias, offReconnect } from "@/lib/socket";
 import { noticiasService } from "../services/noticiasService";
-import type { Chiste, Noticia, ImportanciaNoticia } from "@/types/noticia.types";
+import type { Chiste, Noticia } from "@/types/noticia.types";
 
 export function useNoticias() {
   const [noticias, setNoticias] = useState<Noticia[]>([]);

@@ -1,4 +1,4 @@
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 import type { Tarea, TareaPersona } from "@/types/tarea.types";
 import type { NuevoCrearTareaInput } from "../components/TareaCreateModal";
 import { API_BASE_URL, BACKEND_URL } from "@/lib/config";

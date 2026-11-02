@@ -2,18 +2,11 @@ import { HelpCircle } from "lucide-react";
 import { ThemeToggle } from "@/features/auth/components/ThemeToggle";
 import { SignupForm } from "@/features/auth/components/SignupForm";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function SignupPage() {
   return (
     <div className="fixed inset-0 flex w-full overflow-hidden bg-white dark:bg-slate-950">
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id="s-curve" clipPathUnits="objectBoundingBox">
-            <path d="M 0.15,0 C 0.0,0.3 0.3,0.7 0.15,1 L 1,1 L 1,0 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
       <div className="relative hidden h-full w-[45%] shrink-0 lg:block">
         <Image
           src="/images/fondoLogin.webp"
@@ -46,11 +39,11 @@ export default function SignupPage() {
             <div className="flex h-[100px] w-full items-center justify-center p-5">
               <div className="flex items-center gap-2">
                 <small>¿Ya tienes una cuenta?</small>
-                <a href="/login">
+                <Link href="/login">
                   <small className="font-bold text-blue-400 hover:underline">
                     Inicia Sesion
                   </small>
-                </a>
+                </Link>
               </div>
             </div>
           </div>

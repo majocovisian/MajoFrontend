@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { practicanteService } from "../services/practicanteService";
-import type { EstadoPracticante } from "../services/practicanteService";
+import type { EstadoPracticante } from "@/types/practicante.types";
 
 const CUOTA_SEMANA_MIN = 2400;
 

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { getSocketFacturas, offReconnect } from "@/lib/socket";
 import { toast } from "sonner";
-import { facturasService, descargarFactura } from "../services/facturasService";
+import { facturasService } from "../services/facturasService";
 import type { Factura } from "@/types/factura.types";
 
 export function useFacturas() {

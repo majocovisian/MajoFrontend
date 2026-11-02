@@ -1,9 +1,4 @@
-export interface InfoTipoArchivo {
-  icon: string;
-  color: string;
-  label: string;
-}
-
+import type { InfoTipoArchivo } from "@/types/chat.types";
 export function getIconoTipo(tipo: string): InfoTipoArchivo {
   const t = tipo.toLowerCase();
 

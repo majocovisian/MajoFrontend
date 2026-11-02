@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { AudioGrabado, UseAudioRecorderResult } from "@/types/chat.types";
 
 const GANANCIA_MICROFONO = 1.8;
 
@@ -18,21 +19,6 @@ function elegirMimeType(): string {
     MIME_TYPES_PREFERIDOS.find((tipo) => MediaRecorder.isTypeSupported(tipo)) ??
     ""
   );
-}
-
-export interface AudioGrabado {
-  blob: Blob;
-  url: string;
-  size: number;
-  tipo: string;
-}
-
-interface UseAudioRecorderResult {
-  grabando: boolean;
-  duracionSegundos: number;
-  iniciarGrabacion: () => Promise<void>;
-  detenerGrabacion: () => void;
-  cancelarGrabacion: () => void;
 }
 
 export function useAudioRecorder(

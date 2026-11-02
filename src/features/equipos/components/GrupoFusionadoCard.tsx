@@ -1,4 +1,3 @@
-// src/features/equipos/components/GrupoFusionadoCard.tsx
 "use client";
 import { Eye, Layers, Merge, Pencil, UsersRound, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +40,6 @@ export function GrupoFusionadoCard({
   return (
     <Card className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex h-full flex-1 flex-col p-5">
-        {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-[#5C9DFF]">

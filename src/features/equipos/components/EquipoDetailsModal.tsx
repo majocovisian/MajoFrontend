@@ -1,7 +1,5 @@
 "use client";
 import {
-  Mail,
-  UserRound,
   UsersRound,
   Briefcase,
   ArrowBigRight,

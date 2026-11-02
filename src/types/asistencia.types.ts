@@ -1,3 +1,5 @@
+import type { BanoDiario, BanoTurno } from "@/types/bano.types";
+
 export type CalendarDayStatus =
   | "presente"
   | "tarde"
@@ -132,4 +134,96 @@ export interface EmployeeAttendanceState {
   bathTime: number;
   overtimeSeconds?: number;
   history: unknown[];
+}
+
+export type ModoReporte = "recientes" | "todos";
+
+export type FiltroEstado = "todos" | "puntual" | "tardanza" | "ausente";
+
+export type TipoUsuario = "empleado" | "practicante";
+
+export interface AsistenciaKpis {
+  totalEmpleados: number;
+  asistieron: number;
+  puntuales: number;
+  tardanzas: number;
+  ausentes: number;
+}
+
+export interface RegistroAsistencia {
+  id: string;
+  empleadoNombre: string;
+  cargo?: string;
+  area?: string;
+
+  estado:
+  | "puntual"
+  | "tardanza"
+  | "ausente"
+  | "sin_marcar"
+  | "justificado"
+  | "no_laborable"
+  | "ASISTIÓ"
+  | "EN CURSO"
+  | "AUSENCIA";
+  tipoUsuario?: TipoUsuario;
+
+  horaEntrada: string | null;
+  inicioBreak: string | null;
+  finBreak: string | null;
+  inicioAlmuerzo: string | null;
+  finAlmuerzo: string | null;
+  horaSalida: string | null;
+  registroId: string | null;
+  foto?: string | null;
+
+  minutosTardanza?: number;
+  breakExcedido?: boolean;
+  almuerzoExcedido?: boolean;
+  banoLimiteMin?: number;
+  banoUsadoMin?: number;
+  banoActivo?: boolean;
+  banoActivoSeg?: number;
+
+  tiempoBanoMin?: number;
+  minutosTrabajados?: number;
+}
+
+export interface EmpleadoOption {
+  id: string;
+  nombre: string;
+}
+
+export interface EstadoDiaResponse {
+  registro: HorarioRegistro | null;
+  reporte: ReporteDiario | null;
+  turnoBanoActivo: BanoTurno | null;
+  banoDiario: BanoDiario | null;
+  horarioHoy?: { es_laborable: boolean; hora_entrada: string | null; hora_salida: string | null } | null;
+  limites?: { break_min: number; almuerzo_min: number; ventana_entrada_min: number } | null;
+}
+
+export interface DiaCalendarioMensual {
+  fecha: string;
+  diaSemana: number;
+  estado: string;
+  color: string;
+  motivo?: string;
+  entrada: string | null;
+  salida: string | null;
+  laborable?: boolean;
+  futuro?: boolean;
+  tardanza?: boolean;
+  breakExcedido?: boolean;
+  almuerzoExcedido?: boolean;
+  inicioBreak?: string | null;
+  finBreak?: string | null;
+  inicioAlmuerzo?: string | null;
+  finAlmuerzo?: string | null;
+}
+
+export interface MetricasCalendarioMensual {
+  asistenciaPct: number;
+  tardanzasPct: number;
+  ausenciasPct: number;
 }

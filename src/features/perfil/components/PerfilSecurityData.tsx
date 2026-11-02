@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Shield, Landmark, Hash } from "lucide-react";
-import { UserProfile } from "../types/perfil.types";
+import { UserProfile } from "@/types/perfil.types";
 
 interface Props {
   profile: UserProfile;

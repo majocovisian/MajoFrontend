@@ -89,3 +89,14 @@ export interface CrearTareaInput {
   entregableEsperado?: string;
   asignadosIds: (string | number)[];
 }
+
+export interface PayloadSocket {
+  action: "INSERT" | "UPDATE" | "DELETE";
+  tarea: Tarea;
+}
+
+export interface PayloadNotificacion {
+  tipo: "asignada" | "iniciada" | "entregada" | "aprobada" | "rechazada";
+  destinatarioId: string;
+  tarea: Tarea;
+}

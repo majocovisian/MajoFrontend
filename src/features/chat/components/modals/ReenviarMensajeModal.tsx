@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, Check, Search, Send } from "lucide-react";
 import { BACKEND_URL } from "@/lib/config";
-import type { Conversacion, Mensaje } from "../../types/chat.types";
+import type { Conversacion, Mensaje } from "@/types/chat.types";
 
 interface ReenviarMensajeModalProps {
   abierto: boolean;

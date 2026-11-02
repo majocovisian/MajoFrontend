@@ -7,7 +7,7 @@ import {
   useState,
   useCallback,
 } from "react";
-import type { LayoutRole, LayoutUser } from "../types/layout.types";
+import type { LayoutRole, LayoutUser } from "@/types/layout.types";
 import type { AuthUser } from "@/types/auth.types";
 import { authService } from "@/features/auth/services/authService";
 import { withCacheBuster } from "@/lib/imageCacheBuster";

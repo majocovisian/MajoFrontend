@@ -1,11 +1,8 @@
 import type {
-  DiaCalendarioMensual,
-  MetricasCalendarioMensual,
-} from "@/features/asistencia/services/asistenciaService";
-import type {
   CalendarDayData,
   KpisMensual,
 } from "@/types/estadisticas.types";
+import type { DiaCalendarioMensual, MetricasCalendarioMensual } from "@/types/asistencia.types";
 
 const ESTADO_COLOR: Record<string, { estado: string; color: string }> = {
   puntual: { estado: "puntual", color: "verde" },

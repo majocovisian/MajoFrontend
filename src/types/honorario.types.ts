@@ -1,17 +1,54 @@
 export interface ReciboHonorarios {
-  id: number;
+  id: string;
   empleadoId: number;
   empleado: string;
-  rol: "Empleado" | "Practicante" | "Supervisor";
-  area: string;
+  rol: string;
+  area?: string;
   estado: "Subido" | "No subido" | "Reemplazado";
-  fecha: string;
   mes: string;
   periodo: string;
-  subidoPor?: string;
-  fileName?: string;
-  fileUrl?: string;
-  fileType?: string;
-  fileSize?: string;
-  reemplazadoPorAdmin?: boolean;
+  fileName: string | null;
+  fileUrl: string | null;
+  fileSize: string | null;
+  fecha: string;
+  hora?: string;
+  reciboId: string | null;
+  fotoPerfil?: string | null;
+  subidoPor?: string | null;
+}
+
+export interface HonorarioPayload {
+  id?: string;
+  empleadoId?: number;
+  empleadoNombre?: string;
+  mes?: number;
+  anio?: number;
+  periodo?: string;
+  estado?: string;
+  mensaje?: string;
+}
+
+export interface MiEstadoHonorarios {
+  mesActual: number;
+  anioActual: number;
+  mesNombre: string;
+  puedeSubir: boolean;
+  yaEnvio: boolean;
+  recibo: {
+    id: string;
+    estado: string;
+    nombreArchivo: string | null;
+    fecha: string;
+  } | null;
+}
+
+export interface MiReciboHistorial {
+  id: string;
+  mes: number;
+  anio: number;
+  mesNombre: string;
+  periodo: string;
+  estado: string;
+  nombreArchivo: string | null;
+  fecha: string;
 }

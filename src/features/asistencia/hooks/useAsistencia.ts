@@ -1,19 +1,11 @@
-// src/features/asistencia/hooks/useAsistencia.ts
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { asistenciaService, type EstadoDiaResponse } from "../services/asistenciaService";
+import { asistenciaService } from "../services/asistenciaService";
 import { getSocketAsistencia, getSocketBanos, getSocketEstadisticas, getSocketHorarios } from "@/lib/socket";
-import type { TipoMarca } from "@/types/asistencia.types";
-
-export interface HorarioHoy {
-  es_laborable: boolean;
-  hora_entrada: string | null;
-  hora_salida: string | null;
-}
+import type { EstadoDiaResponse, TipoMarca } from "@/types/asistencia.types";
 
 export function useAsistencia(empleadoId: string | undefined) {
   const [estado, setEstado] = useState<EstadoDiaResponse | null>(null);
-  const [horarioHoy, setHorarioHoy] = useState<HorarioHoy | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +15,6 @@ export function useAsistencia(empleadoId: string | undefined) {
       if (!silencioso) setLoading(true);
       const data = await asistenciaService.obtenerEstadoDelDia(empleadoId);
       setEstado(data);
-      setHorarioHoy((data as any)?.horarioHoy ?? null);
       setError(null);
     } catch (err: any) {
       if (!silencioso) setError(err.response?.data?.message || "Error cargando estado");

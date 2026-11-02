@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LAYOUT_NAV_SECTIONS } from "../constants/layout.constants";
-import type { LayoutNavSection, LayoutRole } from "../types/layout.types";
+import type { LayoutNavSection, LayoutRole } from "@/types/layout.types";
 
 export function puedeVerComisiones(
   role: LayoutRole | string,
@@ -23,7 +23,7 @@ function filterSectionsByRole(
       ...section,
       items: section.items.filter((item) => {
         if (!item.roles.includes(role)) return false;
-        if (item.href === "/comision" && role === "empleado") {
+        if (item.href === "/comisiones" && role === "empleado") {
           return puedeVerComisiones(role, cargo);
         }
         return true;

@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
-import { useTareasSocket, type PayloadNotificacion } from "./useTareasSocket";
+import { useTareasSocket } from "./useTareasSocket";
+import type { PayloadNotificacion } from "@/types/tarea.types";
 
 const notificacionesVistas = new Set<string>();
 

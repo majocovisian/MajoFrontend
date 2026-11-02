@@ -17,10 +17,9 @@ import {
   Wrench,
   Trash2,
   RotateCcw,
-  Pencil,
 } from "lucide-react";
 import type { Bano } from "@/types/bano.types";
-import type { LayoutRole } from "@/features/layout/types/layout.types";
+import type { LayoutRole } from "@/types/layout.types";
 import { getUrlImagen } from "@/lib/imagen";
 
 interface BanoCardProps {
@@ -79,7 +78,6 @@ export function BanoCard({
   bano,
   role,
   currentUserId,
-  currentUserName,
   onOcupar,
   onLiberar,
   onMaintenance,

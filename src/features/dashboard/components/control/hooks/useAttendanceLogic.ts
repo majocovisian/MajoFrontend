@@ -7,61 +7,13 @@ import { estadisticasService } from "@/features/estadisticas/services/estadistic
 import { getSocketAsistencia, getSocketEstadisticas } from "@/lib/socket";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import type {
-  HorarioRegistro,
-  ReporteDiario,
   ShiftState,
   TipoMarca,
   EstadisticasMensuales,
   DiaCalendario,
 } from "@/types/asistencia.types";
 import type { CalendarDayData } from "@/types/estadisticas.types";
-import type { BanoTurno, BanoDiario } from "@/types/bano.types";
-
-export interface UseAttendanceLogicReturn {
-  user: any;
-  empData: {
-    nombre: string;
-    registroHoy: HorarioRegistro | null;
-    reporteHoy: ReporteDiario | null;
-    calendario: DiaCalendario[];
-  };
-  socketStatus: "conectado" | "desconectado";
-  selectedEmployee: string;
-  shiftState: ShiftState;
-  loading: TipoMarca | null;
-  handleAction: (tipo: TipoMarca) => Promise<void>;
-  puedeMarcarEntrada: boolean;
-  horarioHoy: { es_laborable: boolean; hora_entrada: string | null; hora_salida: string | null } | null;
-  ventanaEntradaOk: boolean;
-  horaHabilitada: string | null;
-  limitesBreakAlmuerzo: {
-    break_min: number;
-    almuerzo_min: number;
-    ventana_entrada_min: number;
-  } | null;
-  puedeMarcarSalida: boolean;
-  puedeIniciarBreak: boolean;
-  puedeFinalizarBreak: boolean;
-  puedeIniciarAlmuerzo: boolean;
-  puedeFinalizarAlmuerzo: boolean;
-  registroActual: HorarioRegistro | null;
-  reporteHoy: ReporteDiario | null;
-  turnoBanoActivo: BanoTurno | null;
-  banoDiario: BanoDiario | null;
-  timeFilter: string;
-  userRole: string;
-  displayedMes: string;
-  displayedAnio: string;
-  viewingPrevMonth: boolean;
-  setViewingPrevMonth: (v: boolean | ((prev: boolean) => boolean)) => void;
-  monthLabel: string;
-  daysInMonth: number;
-  firstWeekday: number;
-  dia: string | null;
-  estadisticasMensuales: EstadisticasMensuales | null;
-  calendarioSemanal: DiaCalendario[] | null;
-  calendarioMes: CalendarDayData[] | null;
-}
+import type { UseAttendanceLogicReturn } from "@/types/dashboard.types";
 
 const MESES_LABELS = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -259,7 +211,6 @@ export function useAttendanceLogic(): UseAttendanceLogicReturn {
     [marcarTiempo, cargarMensual],
   );
 
-  // Ventana de 5 minutos (se reevalúa con cada tick)
   const { ventanaEntradaOk, horaHabilitada } = useMemo(() => {
     if (!horarioHoy?.hora_entrada)
       return { ventanaEntradaOk: true, horaHabilitada: null as string | null };

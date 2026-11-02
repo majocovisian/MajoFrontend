@@ -7,7 +7,7 @@ import type {
   Reaccion,
   CrearMensajeDto,
   ActualizarMensajeDto,
-} from "../types/chat.types";
+} from "@/types/chat.types";
 
 interface UseChatSocketProps {
   onNuevoMensaje: (mensaje: Mensaje) => void;

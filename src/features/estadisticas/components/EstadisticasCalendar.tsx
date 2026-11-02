@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useEffect, useMemo } from "react";
+import { useState } from "react";
 import {
   Pencil,
   Clock,
@@ -38,7 +38,6 @@ import type { JustificacionFormData } from "./JustificacionForm";
 import { justificacionesService } from "@/features/justificaciones/services/justificacionesService";
 import { useJustificacionesSocket } from "@/features/justificaciones/hooks/useJustificacionesSocket";
 import { estadisticasService } from "@/features/estadisticas/services/estadisticasService";
-import { SOCKET_URL } from "@/lib/config";
 import type { FeriadoInfo } from "@/types/estadisticas.types";
 
 type EstiloEstado = {
@@ -51,7 +50,7 @@ type EstiloEstado = {
 
 const ESTILOS_ESTADO: Record<string, EstiloEstado> = {
   puntual: {
-    hex: "#16a34a", // green-600
+    hex: "#16a34a",
     bgOpacity: 0.22,
     borderOpacity: 0.5,
     bg: "bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800",

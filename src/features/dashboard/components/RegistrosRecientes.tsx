@@ -1,4 +1,3 @@
-// src/features/dashboard/components/RegistrosRecientes.tsx
 "use client";
 import * as React from "react";
 import { Activity, Clock, UserCheck, AlertCircle } from "lucide-react";
@@ -6,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { RegistroReciente } from "../services/adminDashboardService";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getAvatarUrl } from "@/lib/media";
+import type { RegistroReciente } from "@/types/dashboard.types";
 
 const PAGE_SIZE = 4;
 

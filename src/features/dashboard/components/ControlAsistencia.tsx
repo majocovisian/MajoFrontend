@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useClock } from "@/features/dashboard/hooks/useClock";
 import { Clock } from "lucide-react";
 import { useAttendanceLogic } from "./control/hooks/useAttendanceLogic";
@@ -85,8 +85,6 @@ export function ControlAsistencia() {
   });
 
   const nombreEmpleado = L.empData?.nombre ?? L.selectedEmployee ?? "";
-  const cargoEmpleado = L.empData?.cargo ?? null;
-  const areaEmpleado = L.empData?.area ?? null;
   const nowMs = useMemo(() => currentTime.getTime(), [currentTime]);
 
   return (

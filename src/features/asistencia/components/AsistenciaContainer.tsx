@@ -2,20 +2,17 @@
 import * as React from "react";
 import { useClock } from "@/hooks/use-clock";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import {
-  useAsistenciaReporte,
-  TipoUsuario,
-  FiltroEstado,
-} from "../hooks/useAsistenciaReporte";
+import { useAsistenciaReporte } from "../hooks/useAsistenciaReporte";
 import { AsistenciaKpis } from "./AsistenciaKpis";
 import { AsistenciaFilters } from "./AsistenciaFilters";
 import { AsistenciaTable } from "./AsistenciaTable";
 import { PracticantesTable } from "./PracticantesTable";
-import { Calendar, GraduationCap, Users } from "lucide-react";
+import { GraduationCap, Users } from "lucide-react";
+import type { FiltroEstado, TipoUsuario } from "@/types/asistencia.types";
 
 export function AsistenciaContainer() {
   const { formattedTime, formattedDate } = useClock();
-  const { role, user } = useLayoutSession();
+  const { role } = useLayoutSession();
 
   const [tipoUsuario, setTipoUsuario] = React.useState<TipoUsuario>(
     role?.toLowerCase().includes("practicante") ? "practicante" : "empleado",
@@ -30,7 +27,6 @@ export function AsistenciaContainer() {
     searchTerm,
     setSearchTerm,
     clearSearch,
-    selectedDate,
     selectedFechaISO,
     setSelectedFechaISO,
     isToday,
@@ -44,7 +40,7 @@ export function AsistenciaContainer() {
     setModoReporte,
     fechaReporte,
     tick,
-  } = useAsistenciaReporte(role, user?.id, tipoUsuario);
+  } = useAsistenciaReporte(tipoUsuario);
 
   const registrosFiltrados = React.useMemo(
     () =>
@@ -96,7 +92,6 @@ export function AsistenciaContainer() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onClear={clearSearch}
-        selectedDate={selectedDate}
         selectedFechaISO={selectedFechaISO}
         setSelectedFechaISO={setSelectedFechaISO}
         isToday={isToday}

@@ -18,21 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { usePracticanteStats } from "@/features/practicante/hooks/usePracticanteStats";
+import { MESES_NOMBRES } from "@/lib/meses";
 
-const MESES = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
 
 const fmtHM = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
@@ -154,7 +141,7 @@ export function PracticanteMetricsModule() {
             <ChevronLeft size={14} />
           </button>
           <span className="text-xs font-black uppercase w-36 text-center">
-            {MESES[mes - 1]} {anio}
+            {MESES_NOMBRES[mes - 1]} {anio}
           </span>
           <button
             type="button"

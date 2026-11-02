@@ -1,7 +1,6 @@
-// src/features/perfil/components/PerfilContactData.tsx
 import * as React from "react";
 import { Phone, Mail, AlertTriangle, User } from "lucide-react";
-import type { UserProfile } from "../types/perfil.types";
+import type { UserProfile } from "@/types/perfil.types";
 
 interface Props {
   profile: UserProfile;

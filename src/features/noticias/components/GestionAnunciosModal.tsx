@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { Edit3, Trash2, Eye, X, Search, Calendar as CalendarIcon, ZoomIn } from "lucide-react";
+import { Edit3, Trash2, Eye, X, Search, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

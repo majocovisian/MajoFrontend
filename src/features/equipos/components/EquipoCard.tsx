@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   Eye,
   Pencil,
   Trash2,
@@ -9,7 +8,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import type { Equipo, EstadoEquipo } from "@/types/equipo.types";
+import type { Equipo } from "@/types/equipo.types";
 
 interface Props {
   equipo: Equipo;
@@ -18,13 +17,6 @@ interface Props {
   onEdit: () => void;
   onDelete: () => void;
 }
-
-const estadoStyles: Record<EstadoEquipo, string> = {
-  Activo:
-    "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400",
-  Inactivo:
-    "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400",
-};
 
 export function EquipoCard({
   equipo,

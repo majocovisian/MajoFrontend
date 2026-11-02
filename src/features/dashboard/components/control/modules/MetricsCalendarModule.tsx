@@ -11,8 +11,8 @@ import {
   Timer,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import type { UseAttendanceLogicReturn } from "../hooks/useAttendanceLogic";
 import type { DiaCalendario } from "@/types/asistencia.types";
+import type { UseAttendanceLogicReturn } from "@/types/dashboard.types";
 
 interface MetricsCalendarModuleProps {
   logic: UseAttendanceLogicReturn;
@@ -298,7 +298,6 @@ export function MetricsCalendarModule({
       </aside>
 
       <main className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col flex-1 min-h-[450px]">
-        {/* HEADER */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-sky-600 dark:text-[#00e5ff]">

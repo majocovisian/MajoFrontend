@@ -52,7 +52,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
     items: [
       {
         icon: LayoutDashboard,
-        label: "Control de Asistencia",
+        label: "Inicio",
         href: "/inicio",
         roles: ["admin", "supervisor", "empleado", "practicante"],
       },

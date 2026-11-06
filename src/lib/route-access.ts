@@ -20,7 +20,7 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   { path: "/formularios-rrhh", roles: ["admin", "supervisor"] },
   { path: "/reportes", roles: ["admin", "supervisor"] },
   { path: "/reporte-diario", roles: ["admin", "supervisor"] },
-  { path: "/comisiones", roles: ["admin", "supervisor", "empleado"] },
+  { path: "/comisiones", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
   { path: "/ranking", roles: ["admin", "supervisor", "empleado"] },
   { path: "/noticias", roles: ["admin", "supervisor", "empleado", "practicante"] },
   { path: "/inicio", roles: ["admin", "supervisor", "empleado", "practicante"] },
@@ -28,6 +28,13 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   { path: "/chat", roles: ["admin", "supervisor", "empleado", "practicante"] },
   { path: "/perfil", roles: ["admin", "supervisor", "empleado", "practicante"] },
 ];
+
+const CARGOS_ASESOR = ["asesor", "asesor vodafone"];
+
+export function esCargoAsesor(cargo?: string | null): boolean {
+  const normalized = (cargo ?? "").trim().replace(/[\s_]+/g, " ").toLowerCase();
+  return CARGOS_ASESOR.includes(normalized);
+}
 
 export function normalizeRole(role?: string | null): UserRole | null {
   const normalized = (role ?? "").trim().toLowerCase();
@@ -62,8 +69,7 @@ export function canAccessPath(
   }
 
   if (matchingRule.requiresAsesorForEmpleado && normalizedRole === "empleado") {
-    const cargoLower = (cargo ?? "").toLowerCase();
-    return cargoLower.includes("asesor");
+    return esCargoAsesor(cargo);
   }
 
   return true;

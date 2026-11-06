@@ -172,8 +172,6 @@ export function useFormularios() {
 
   const deleteOption = useCallback(
     async (id: number) => {
-      const item = data[categoria]?.find((o) => o.id === id);
-      if (!window.confirm(`¿Estás seguro de desactivar "${item?.name}"?`)) return;
       try {
         const endpoint = CATALOGO_ENDPOINTS[categoria];
         await formulariosService.deleteCatalogoItem(endpoint, id.toString());
@@ -182,7 +180,7 @@ export function useFormularios() {
         throw error;
       }
     },
-    [categoria, data],
+    [categoria],
   );
 
   const updateOption = useCallback(

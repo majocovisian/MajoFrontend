@@ -16,7 +16,7 @@ export default function ComisionPage() {
             Acceso restringido
           </p>
           <p className="mt-2 text-sm font-semibold text-red-500 dark:text-red-300">
-            Esta vista es solo para asesores, supervisores y administradores.
+            Esta vista es solo para asesores y asesores Vodafone, supervisores y administradores.
           </p>
         </div>
       </div>

@@ -3,13 +3,15 @@ import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LAYOUT_NAV_SECTIONS } from "../constants/layout.constants";
 import type { LayoutNavSection, LayoutRole } from "@/types/layout.types";
+import { esCargoAsesor } from "@/lib/route-access";
 
 export function puedeVerComisiones(
   role: LayoutRole | string,
   cargo?: string | null,
 ): boolean {
   const r = (role ?? "").toLowerCase();
-  if (r.includes("admin") || r.includes("supervisor") || r.includes("empleado")) return true;
+  if (r.includes("admin") || r.includes("supervisor")) return true;
+  if (r.includes("empleado")) return esCargoAsesor(cargo);
   return false;
 }
 

@@ -5,6 +5,13 @@ import { Edit, GripVertical, Layers3, RotateCcw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { CatalogoMeta, FiltroEstado, OptionItem } from "@/types/catalogo.types";
@@ -24,7 +31,7 @@ interface Props {
   editingId: number | null;
   setEditingId: (id: number | null) => void;
   onUpdate: (id: number, name: string) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: number) => void | Promise<void>;
   onReactivate: (id: number) => void;
   onReorder: (draggedId: number, targetId: number) => void;
   filtroEstado: FiltroEstado;
@@ -46,6 +53,19 @@ export function FormulariosOptionsTable({
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
   const [editValue, setEditValue] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [toDeactivate, setToDeactivate] = React.useState<OptionItem | null>(null);
+  const [deactivating, setDeactivating] = React.useState(false);
+
+  const confirmDeactivate = async () => {
+    if (!toDeactivate) return;
+    setDeactivating(true);
+    try {
+      await onDelete(toDeactivate.id);
+      setToDeactivate(null);
+    } finally {
+      setDeactivating(false);
+    }
+  };
 
   React.useEffect(() => {
     setCurrentPage(1);
@@ -242,7 +262,7 @@ export function FormulariosOptionsTable({
                           ) : (
                             <button
                               type="button"
-                              onClick={() => onDelete(option.id)}
+                              onClick={() => setToDeactivate(option)}
                               title="Desactivar"
                               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
                             >
@@ -276,6 +296,45 @@ export function FormulariosOptionsTable({
           onPageChange={setCurrentPage}
         />
       </CardContent>
+
+      <Dialog
+        open={toDeactivate !== null}
+        onOpenChange={(open) => {
+          if (!open && !deactivating) setToDeactivate(null);
+        }}
+      >
+        <DialogContent className="border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-white sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+              <Trash2 size={18} /> ¿Desactivar opción?
+            </DialogTitle>
+            <DialogDescription className="text-slate-600 dark:text-slate-300">
+              Estás por desactivar <strong>{toDeactivate?.name}</strong> de{" "}
+              <strong>{currentMeta.label}</strong>. Dejará de aparecer en los
+              formularios, pero podrás reactivarla desde la pestaña Inactivos.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deactivating}
+              onClick={() => setToDeactivate(null)}
+              className="rounded-full border-slate-300 dark:border-white/10"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={deactivating}
+              onClick={confirmDeactivate}
+              className="rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white hover:from-rose-400 hover:to-red-600"
+            >
+              {deactivating ? "Desactivando..." : "Sí, desactivar"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

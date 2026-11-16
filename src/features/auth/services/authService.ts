@@ -100,6 +100,9 @@ export const authService = {
       throw new Error("Respuesta de /auth/me sin ID de usuario");
     }
 
+    const tokenRenovado: string | null = user?.access_token ?? null;
+    if (tokenRenovado) saveToken(tokenRenovado);
+
     return {
       id: userId,
       nombre: user?.nombres ?? user?.usuario ?? user?.name ?? "Usuario",
@@ -110,7 +113,7 @@ export const authService = {
       usuarioRed: user?.usuario ?? "",
       photoUrl:
         user?.photoUrl ?? user?.url_foto_perfil ?? user?.foto_perfil ?? user?.photo ?? "",
-      token: "",
+      token: tokenRenovado ?? "",
     };
   },
 

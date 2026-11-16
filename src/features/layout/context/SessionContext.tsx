@@ -116,7 +116,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           fresh.photoUrl ||
           stored?.photoUrl ||
           "",
-        token: stored?.token ?? fresh.token,
+        token: fresh.token || stored?.token || "",
       };
       window.localStorage.setItem(USER_KEY, JSON.stringify(merged));
       setAuthUser(merged);

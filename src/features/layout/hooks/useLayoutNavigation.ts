@@ -15,6 +15,8 @@ export function puedeVerComisiones(
   return false;
 }
 
+const RUTAS_SOLO_ASESOR = ["/comisiones", "/ventas", "/bases"];
+
 function filterSectionsByRole(
   role: LayoutRole,
   cargo?: string | null,
@@ -25,7 +27,7 @@ function filterSectionsByRole(
       ...section,
       items: section.items.filter((item) => {
         if (!item.roles.includes(role)) return false;
-        if (item.href === "/comisiones" && role === "empleado") {
+        if (RUTAS_SOLO_ASESOR.includes(item.href) && role === "empleado") {
           return puedeVerComisiones(role, cargo);
         }
         return true;

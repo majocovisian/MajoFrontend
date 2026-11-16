@@ -21,6 +21,8 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   { path: "/reportes", roles: ["admin", "supervisor"] },
   { path: "/reporte-diario", roles: ["admin", "supervisor"] },
   { path: "/comisiones", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
+  { path: "/ventas", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
+  { path: "/bases", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
   { path: "/ranking", roles: ["admin", "supervisor", "empleado"] },
   { path: "/noticias", roles: ["admin", "supervisor", "empleado", "practicante"] },
   { path: "/inicio", roles: ["admin", "supervisor", "empleado", "practicante"] },

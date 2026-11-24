@@ -1,92 +1,106 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import { MessageSquareText, Search, SquarePen, Trash2, UserRoundCog } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { CheckCircle2, Loader2, MessageSquareText, Search, SquarePen, Trash2, UserRoundCog, UsersRound, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TablePagination } from "@/components/shared/TablePagination";
+import { textoSobre } from "@/features/bases/lib/coloresEstado";
 import { getInitials } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { Venta } from "@/types/venta.types";
-import {
-  VENTAS_ESTADO_ESTILOS,
-  VENTAS_ESTADOS_BASE,
-  VENTAS_REGISTROS_POR_PAGINA,
-} from "../constants/ventas.constants";
+import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
 import { VentaComentariosModal } from "./VentaComentariosModal";
+import { VentaEliminarModal } from "./VentaEliminarModal";
+import { VentaReasignarMasivoModal } from "./VentaReasignarMasivoModal";
+import { VentaReasignarModal } from "./VentaReasignarModal";
 
 type VentasTableProps = {
   ventas: Venta[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+  busqueda: string;
+  cargando: boolean;
+  error: string | null;
+  onPagina: (pagina: number) => void;
+  onPorPagina: (valor: number) => void;
+  onBusqueda: (valor: string) => void;
+  onVentaActualizada: (id: number, cambios: Partial<Venta>) => void;
+  onRecargar?: () => void;
+  puedeEliminar?: boolean;
   vistaAsesor?: boolean;
+  ocultarColumnaAsesor?: boolean;
 };
 
 const HEAD_CLASS = "py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400";
 
 const COLUMNA_ASESOR = "Asesor / agente";
 
-const COLUMNAS = ["ID", "DNI", "Nombre cliente", COLUMNA_ASESOR, "Contacto asesor", "Estado", "Último comentario"];
+const COLUMNAS = ["ID", "DNI", "Nombre cliente", "Contacto cliente", COLUMNA_ASESOR, "Estado", "Último comentario"];
 
-function getEstado(value: Venta["estado"]) {
-  const estado = VENTAS_ESTADOS_BASE.find((item) => item.value === value);
-  return {
-    label: estado?.label ?? "Sin estado",
-    estilos: VENTAS_ESTADO_ESTILOS[estado?.color ?? "neutro"],
-  };
-}
-
-export function VentasTable({ ventas, vistaAsesor = false }: VentasTableProps) {
-  const columnas = vistaAsesor ? COLUMNAS.filter((columna) => columna !== COLUMNA_ASESOR) : COLUMNAS;
-  const [pageSize, setPageSize] = useState(VENTAS_REGISTROS_POR_PAGINA[0]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [busqueda, setBusqueda] = useState("");
+export function VentasTable({
+  ventas,
+  total,
+  pagina,
+  porPagina,
+  busqueda,
+  cargando,
+  error,
+  onPagina,
+  onPorPagina,
+  onBusqueda,
+  onVentaActualizada,
+  onRecargar,
+  puedeEliminar = true,
+  vistaAsesor = false,
+  ocultarColumnaAsesor = vistaAsesor,
+}: VentasTableProps) {
+  const columnas = ocultarColumnaAsesor ? COLUMNAS.filter((columna) => columna !== COLUMNA_ASESOR) : COLUMNAS;
   const [ventaComentarios, setVentaComentarios] = useState<Venta | null>(null);
+  const [ventaReasignar, setVentaReasignar] = useState<Venta | null>(null);
+  const [ventaEliminar, setVentaEliminar] = useState<Venta | null>(null);
+  const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+  const seleccionable = !vistaAsesor;
+  const [seleccion, setSeleccion] = useState<Map<number, Venta>>(new Map());
+  const [reasignandoSeleccion, setReasignandoSeleccion] = useState(false);
+  const marcadosEnPagina = ventas.filter((v) => seleccion.has(v.id)).length;
+  const todaLaPagina = ventas.length > 0 && marcadosEnPagina === ventas.length;
 
-  const filtradas = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase();
-    if (!termino) return ventas;
-    return ventas.filter((venta) =>
-      [venta.id, venta.dni, venta.cliente, venta.asesor, venta.ultimoComentario].some((campo) =>
-        String(campo).toLowerCase().includes(termino),
-      ),
-    );
-  }, [ventas, busqueda]);
+  const alternar = (venta: Venta, marcar: boolean) =>
+    setSeleccion((previa) => {
+      const nueva = new Map(previa);
+      if (marcar) nueva.set(venta.id, venta);
+      else nueva.delete(venta.id);
+      return nueva;
+    });
 
-  const totalPages = Math.max(1, Math.ceil(filtradas.length / pageSize));
-  const pagina = filtradas.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const cambiarPageSize = (value: number) => {
-    setPageSize(value);
-    setCurrentPage(1);
-  };
-
-  const cambiarBusqueda = (value: string) => {
-    setBusqueda(value);
-    setCurrentPage(1);
-  };
+  const alternarPagina = (marcar: boolean) =>
+    setSeleccion((previa) => {
+      const nueva = new Map(previa);
+      ventas.forEach((v) => (marcar ? nueva.set(v.id, v) : nueva.delete(v.id)));
+      return nueva;
+    });
 
   return (
     <section className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-        <label className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-          Mostrar
-          <select
-            value={pageSize}
-            onChange={(e) => cambiarPageSize(Number(e.target.value))}
-            className="h-9 cursor-pointer rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        <span className="flex items-center gap-2">
+          <span
+            aria-live="polite"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
           >
-            {VENTAS_REGISTROS_POR_PAGINA.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-          registros
-        </label>
+            <CheckCircle2 size={14} />
+            <span className="tabular-nums">{total.toLocaleString("es-ES")}</span> {total === 1 ? "Registro" : "Registros"}
+          </span>
+          {cargando && <Loader2 size={14} className="animate-spin text-[#0061bd]" aria-label="Cargando" />}
+        </span>
         <div className="relative w-full sm:w-72">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={busqueda}
-            onChange={(e) => cambiarBusqueda(e.target.value)}
+            onChange={(e) => onBusqueda(e.target.value)}
             placeholder="Buscar en la tabla..."
             aria-label="Buscar en la tabla"
             className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-bold text-slate-900 shadow-sm placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -94,11 +108,50 @@ export function VentasTable({ ventas, vistaAsesor = false }: VentasTableProps) {
         </div>
       </div>
 
-      <Table className={cn("text-xs", vistaAsesor ? "min-w-[920px]" : "min-w-[1080px]")}>
+      {seleccion.size > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#004a99]/20 bg-[#004a99]/5 px-5 py-2.5 dark:border-blue-300/20 dark:bg-blue-300/10">
+          <span className="text-xs font-bold text-[#004a99] dark:text-blue-200">
+            <span className="tabular-nums">{seleccion.size.toLocaleString("es-ES")}</span> seleccionado{seleccion.size === 1 ? "" : "s"}
+            {seleccion.size > marcadosEnPagina && (
+              <span className="font-medium text-slate-500 dark:text-slate-400"> · {marcadosEnPagina} en esta página</span>
+            )}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSeleccion(new Map())}
+              className="flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black uppercase text-slate-600 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            >
+              <X size={13} />
+              Quitar selección
+            </button>
+            <button
+              type="button"
+              onClick={() => setReasignandoSeleccion(true)}
+              className="flex h-8 items-center gap-1.5 rounded-full bg-[#004a99] px-3 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd]"
+            >
+              <UsersRound size={13} />
+              Reasignar seleccionados
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Table className={cn("text-xs", ocultarColumnaAsesor ? "min-w-[920px]" : "min-w-[1080px]")}>
         <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
           <TableRow className="border-b border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+            {seleccionable && (
+              <TableHead className="w-10 pl-5">
+                <Checkbox
+                  checked={todaLaPagina ? true : marcadosEnPagina > 0 ? "indeterminate" : false}
+                  onCheckedChange={(valor) => alternarPagina(valor === true)}
+                  disabled={ventas.length === 0}
+                  aria-label="Seleccionar todos los registros de la página"
+                />
+              </TableHead>
+            )}
             {columnas.map((columna, index) => (
-              <TableHead key={columna} className={cn(HEAD_CLASS, index === 0 && "pl-5")}>
+              <TableHead key={columna} className={cn(HEAD_CLASS, index === 0 && !seleccionable && "pl-5")}>
                 {columna}
               </TableHead>
             ))}
@@ -107,20 +160,26 @@ export function VentasTable({ ventas, vistaAsesor = false }: VentasTableProps) {
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {pagina.length > 0 ? (
-            pagina.map((venta) => (
+        <TableBody className={cn("transition-opacity", cargando && ventas.length > 0 && "opacity-60")}>
+          {ventas.length > 0 ? (
+            ventas.map((venta) => (
               <VentaRow
                 key={venta.id}
                 venta={venta}
                 vistaAsesor={vistaAsesor}
+                ocultarColumnaAsesor={ocultarColumnaAsesor}
                 onVerComentarios={() => setVentaComentarios(venta)}
+                onReasignar={() => setVentaReasignar(venta)}
+                onEliminar={puedeEliminar ? () => setVentaEliminar(venta) : undefined}
+                seleccionable={seleccionable}
+                seleccionada={seleccion.has(venta.id)}
+                onSeleccionar={(marcar) => alternar(venta, marcar)}
               />
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columnas.length + 1} className="py-10 text-center text-sm font-medium text-slate-400 dark:text-slate-500">
-                No se encontraron ventas con los filtros actuales.
+              <TableCell colSpan={columnas.length + (seleccionable ? 2 : 1)} className="py-10 text-center text-sm font-medium text-slate-400 dark:text-slate-500">
+                {error ?? (cargando ? "Cargando registros…" : "No se encontraron registros con los filtros actuales.")}
               </TableCell>
             </TableRow>
           )}
@@ -128,15 +187,44 @@ export function VentasTable({ ventas, vistaAsesor = false }: VentasTableProps) {
       </Table>
 
       <TablePagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={filtradas.length}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
+        currentPage={Math.min(pagina, totalPaginas)}
+        totalPages={totalPaginas}
+        totalItems={total}
+        pageSize={porPagina}
+        onPageChange={onPagina}
+        pageSizeOptions={VENTAS_REGISTROS_POR_PAGINA}
+        onPageSizeChange={onPorPagina}
       />
 
+      {reasignandoSeleccion && (
+        <VentaReasignarMasivoModal
+          ventas={[...seleccion.values()]}
+          onClose={() => setReasignandoSeleccion(false)}
+          onReasignadas={() => {
+            setSeleccion(new Map());
+            onRecargar?.();
+          }}
+        />
+      )}
+
+      {ventaReasignar && (
+        <VentaReasignarModal venta={ventaReasignar} onClose={() => setVentaReasignar(null)} onReasignada={() => onRecargar?.()} />
+      )}
+
+      {ventaEliminar && (
+        <VentaEliminarModal venta={ventaEliminar} onClose={() => setVentaEliminar(null)} onEliminada={() => onRecargar?.()} />
+      )}
+
       {ventaComentarios && (
-        <VentaComentariosModal venta={ventaComentarios} onClose={() => setVentaComentarios(null)} />
+        <VentaComentariosModal
+          venta={ventaComentarios}
+          onClose={() => setVentaComentarios(null)}
+          onComentarioAgregado={(texto) => {
+            const cambios = { ultimoComentario: texto, totalComentarios: ventaComentarios.totalComentarios + 1 };
+            onVentaActualizada(ventaComentarios.id, cambios);
+            setVentaComentarios((actual) => (actual ? { ...actual, ...cambios } : actual));
+          }}
+        />
       )}
     </section>
   );
@@ -145,18 +233,52 @@ export function VentasTable({ ventas, vistaAsesor = false }: VentasTableProps) {
 type VentaRowProps = {
   venta: Venta;
   vistaAsesor: boolean;
+  ocultarColumnaAsesor: boolean;
   onVerComentarios: () => void;
+  onReasignar: () => void;
+  onEliminar?: () => void;
+  seleccionable: boolean;
+  seleccionada: boolean;
+  onSeleccionar: (marcar: boolean) => void;
 };
 
-function VentaRow({ venta, vistaAsesor, onVerComentarios }: VentaRowProps) {
-  const { label, estilos } = getEstado(venta.estado);
+function VentaRow({
+  venta,
+  vistaAsesor,
+  ocultarColumnaAsesor,
+  onVerComentarios,
+  onReasignar,
+  onEliminar,
+  seleccionable,
+  seleccionada,
+  onSeleccionar,
+}: VentaRowProps) {
+  const color = venta.estado?.color;
 
   return (
-    <TableRow className={cn("border-b border-white dark:border-slate-900", estilos.row)}>
-      <TableCell className="py-3.5 pl-5 font-black text-slate-900 dark:text-white">#{venta.id}</TableCell>
-      <TableCell className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">{venta.dni}</TableCell>
-      <TableCell className="font-black uppercase text-slate-900 dark:text-white">{venta.cliente}</TableCell>
-      {!vistaAsesor && (
+    <TableRow
+      data-state={seleccionada ? "selected" : undefined}
+      className={cn(
+        "border-b border-white [--fondo-fila:#ffffff] dark:border-slate-900 dark:[--fondo-fila:#0f172a]",
+        seleccionada && "outline-2 -outline-offset-2 outline-[#004a99] dark:outline-blue-300",
+        !color && "bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800",
+      )}
+      style={color ? { backgroundColor: `color-mix(in oklab, ${color} 32%, var(--fondo-fila))` } : undefined}
+    >
+      {seleccionable && (
+        <TableCell className="w-10 pl-5">
+          <Checkbox
+            checked={seleccionada}
+            onCheckedChange={(valor) => onSeleccionar(valor === true)}
+            aria-label={`Seleccionar registro #${venta.id}`}
+          />
+        </TableCell>
+      )}
+      <TableCell className={cn("py-3.5 font-black text-slate-900 dark:text-white", !seleccionable && "pl-5")}>#{venta.id}</TableCell>
+      <TableCell className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">{venta.dni || "—"}</TableCell>
+      <TableCell className="font-black uppercase text-slate-900 dark:text-white">{venta.cliente || "—"}</TableCell>
+      <TableCell className="font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{venta.numero}</TableCell>
+      {!ocultarColumnaAsesor && (
         <TableCell>
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#004a99] text-[10px] font-bold text-white">
@@ -166,22 +288,35 @@ function VentaRow({ venta, vistaAsesor, onVerComentarios }: VentaRowProps) {
           </div>
         </TableCell>
       )}
-      <TableCell className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{venta.telefonoAsesor}</TableCell>
       <TableCell>
-        <span className={cn("inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide", estilos.badge)}>
-          {label}
-        </span>
+        {venta.estado ? (
+          <span
+            className="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide"
+            style={{ backgroundColor: venta.estado.color, borderColor: venta.estado.color, color: textoSobre(venta.estado.color) }}
+          >
+            {venta.estado.nombre}
+          </span>
+        ) : (
+          <span className="inline-flex rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            Sin estado
+          </span>
+        )}
       </TableCell>
       <TableCell>
         <button
           type="button"
           onClick={onVerComentarios}
-          title={venta.ultimoComentario}
+          title={venta.ultimoComentario ?? "Agregar un comentario"}
           className="group/comentario flex max-w-56 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-white/70 xl:max-w-72 2xl:max-w-md dark:hover:bg-slate-800/60"
         >
           <MessageSquareText size={14} className="shrink-0 text-[#0061bd] dark:text-blue-300" />
-          <span className="truncate font-semibold uppercase text-slate-700 group-hover/comentario:text-[#004a99] dark:text-slate-200 dark:group-hover/comentario:text-white">
-            {venta.ultimoComentario}
+          <span
+            className={cn(
+              "truncate font-semibold uppercase group-hover/comentario:text-[#004a99] dark:group-hover/comentario:text-white",
+              venta.ultimoComentario ? "text-slate-700 dark:text-slate-200" : "italic normal-case text-slate-400",
+            )}
+          >
+            {venta.ultimoComentario ?? "Sin comentarios"}
           </span>
           {venta.totalComentarios > 0 && (
             <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white px-1.5 text-[10px] font-black tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -193,11 +328,21 @@ function VentaRow({ venta, vistaAsesor, onVerComentarios }: VentaRowProps) {
       <TableCell className="sticky right-0 z-10 bg-inherit pr-5 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
         <div className="flex justify-end gap-2">
           {!vistaAsesor && (
-            <ActionButton label="Reasignar" icon={<UserRoundCog className="h-4 w-4" />} hoverClasses="hover:border-[#004a99] hover:bg-[#004a99]" />
+            <ActionButton
+              label="Reasignar"
+              icon={<UserRoundCog className="h-4 w-4" />}
+              hoverClasses="hover:border-[#004a99] hover:bg-[#004a99]"
+              onClick={onReasignar}
+            />
           )}
           <ActionButton label="Ver / Editar" icon={<SquarePen className="h-4 w-4" />} hoverClasses="hover:border-amber-500 hover:bg-amber-500" />
-          {!vistaAsesor && (
-            <ActionButton label="Eliminar" icon={<Trash2 className="h-4 w-4" />} hoverClasses="hover:border-red-500 hover:bg-red-500" />
+          {!vistaAsesor && onEliminar && (
+            <ActionButton
+              label="Eliminar"
+              icon={<Trash2 className="h-4 w-4" />}
+              hoverClasses="hover:border-red-500 hover:bg-red-500"
+              onClick={onEliminar}
+            />
           )}
         </div>
       </TableCell>
@@ -205,10 +350,21 @@ function VentaRow({ venta, vistaAsesor, onVerComentarios }: VentaRowProps) {
   );
 }
 
-function ActionButton({ label, icon, hoverClasses }: { label: string; icon: ReactNode; hoverClasses: string }) {
+function ActionButton({
+  label,
+  icon,
+  hoverClasses,
+  onClick,
+}: {
+  label: string;
+  icon: ReactNode;
+  hoverClasses: string;
+  onClick?: () => void;
+}) {
   return (
     <button
       type="button"
+      onClick={onClick}
       aria-label={label}
       title={label}
       className={cn(

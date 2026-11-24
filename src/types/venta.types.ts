@@ -1,18 +1,31 @@
+export type VentaEstadoCatalogo = {
+  id: number;
+  nombre: string;
+  color: string;
+};
+
 export type Venta = {
   id: number;
-  dni: string;
-  cliente: string;
+  dni: string | null;
+  cliente: string | null;
+  numero: string;
+  fibra: string | null;
+  operador: string | null;
+  fechaPlanificacion: Date | null;
+  fechaTexto: string | null;
+  archivo: string | null;
+  asignadoEn: Date;
+  idAsesor: number;
   asesor: string;
-  telefonoAsesor: string;
-  estado: string | null;
-  ultimoComentario: string;
+  estado: VentaEstadoCatalogo | null;
+  ultimoComentario: string | null;
   totalComentarios: number;
 };
 
 export type VentaComentario = {
   id: number;
   autor: string;
-  rol: string;
+  rol: string | null;
   fecha: string;
   texto: string;
   esSistema?: boolean;
@@ -21,5 +34,7 @@ export type VentaComentario = {
 export type VentaAsesor = {
   id: number;
   nombre: string;
+  cargo: string | null;
+  activo: boolean;
   totalClientes: number;
 };

@@ -153,7 +153,7 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         icon: Database,
         label: "Base",
         href: "/bases",
-        roles: ["admin", "supervisor"],
+        roles: ["admin"],
       },
       {
         icon: ClipboardList,

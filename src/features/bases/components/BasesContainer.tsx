@@ -1,47 +1,79 @@
 "use client";
 
-import { Database } from "lucide-react";
-import { useClock } from "@/features/dashboard/hooks/useClock";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { canAccessPath } from "@/lib/route-access";
+import { useCargaBase } from "../hooks/useCargaBase";
+import { useEstadosBase } from "../hooks/useEstadosBase";
+import { BasesAsesorVista } from "./BasesAsesorVista";
+import { BasesCargaModal } from "./BasesCargaModal";
+import { BasesEncabezado } from "./BasesEncabezado";
+import { BasesExitoAviso } from "./BasesExitoAviso";
+import { BasesRepetidosAviso } from "./BasesRepetidosAviso";
+import { BasesTable } from "./BasesTable";
 import { BasesUpload } from "./BasesUpload";
 
 export function BasesContainer() {
   const { role, user } = useLayoutSession();
-  const { formattedTime, formattedDate } = useClock();
 
   if (!canAccessPath(role, "/bases", user?.cargo)) return null;
+  if (role === "admin") return <BasesAdminVista idUsuario={user?.id ? String(user.id) : null} />;
+  if (user?.id) return <BasesAsesorVista idAsesor={Number(user.id)} />;
+  return null;
+}
+
+function BasesAdminVista({ idUsuario }: { idUsuario: string | null }) {
+  const {
+    base,
+    restaurando,
+    descartar,
+    progreso,
+    error,
+    omitidos,
+    cerrarOmitidos,
+    exito,
+    cerrarExito,
+    limpiarError,
+    cargar,
+    cancelar,
+    cambiarEstado,
+    actualizarRegistro,
+    asignar,
+    eliminarRegistro,
+  } = useCargaBase(idUsuario);
+  const { estados } = useEstadosBase();
 
   return (
     <div className="w-full h-full space-y-6 bg-transparent p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#004a99] text-white shadow-sm md:flex">
-            <Database size={22} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">
-              Control operativo
-            </p>
-            <h1 className="mt-1 text-2xl font-black uppercase leading-none text-[#004a99] md:text-3xl dark:text-white">
-              Gestión de bases
-            </h1>
-            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-300">
-              Panel de administración y control de bases de datos de clientes
-            </p>
-          </div>
-        </div>
-        <div className="text-right">
-          <p className="text-2xl font-black leading-none text-[#004a99] tabular-nums md:text-3xl dark:text-white">
-            {formattedTime}
-          </p>
-          <p className="mt-1 text-[11px] font-bold capitalize text-slate-500 dark:text-slate-400">
-            {formattedDate}
-          </p>
-        </div>
-      </header>
+      <BasesEncabezado
+        titulo="Gestión de bases"
+        descripcion="Panel de administración y control de bases de datos de clientes"
+      />
 
-      <BasesUpload />
+      {exito && <BasesExitoAviso resultado={exito} onCerrar={cerrarExito} />}
+
+      {omitidos && (
+        <BasesRepetidosAviso archivo={omitidos.archivo} repetidos={omitidos.repetidos} onCerrar={cerrarOmitidos} />
+      )}
+
+      {restaurando ? (
+        <div className="h-72 animate-pulse rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+      ) : base ? (
+        <BasesTable
+          base={base}
+          error={error}
+          onSubirNuevo={cargar}
+          onCambiarEstado={cambiarEstado}
+          onActualizarRegistro={actualizarRegistro}
+          onAsignar={asignar}
+          onEliminar={eliminarRegistro}
+          onDescartar={descartar}
+          estados={estados}
+        />
+      ) : (
+        <BasesUpload error={error} onSubir={cargar} onLimpiarError={limpiarError} />
+      )}
+
+      {progreso && <BasesCargaModal progreso={progreso} onCancelar={cancelar} />}
     </div>
   );
 }

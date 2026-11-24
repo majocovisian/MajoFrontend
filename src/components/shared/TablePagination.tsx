@@ -7,6 +7,8 @@ interface TablePaginationProps {
   totalItems: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (size: number) => void;
 }
 
 export function TablePagination({
@@ -15,18 +17,40 @@ export function TablePagination({
   totalItems,
   pageSize,
   onPageChange,
+  pageSizeOptions,
+  onPageSizeChange,
 }: TablePaginationProps) {
-  if (totalItems <= pageSize) return null;
+  const conSelector = Boolean(onPageSizeChange && pageSizeOptions?.length);
+  if (totalItems <= pageSize && !conSelector) return null;
 
-  const firstItem = (currentPage - 1) * pageSize + 1;
+  const firstItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const lastItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
     <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800 sm:flex-row">
-      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-        Mostrando {firstItem}-{lastItem} de {totalItems}
-      </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {conSelector && (
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Mostrar
+            <select
+              value={pageSize}
+              onChange={(e) => onPageSizeChange?.(Number(e.target.value))}
+              className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
+              {pageSizeOptions?.map((opcion) => (
+                <option key={opcion} value={opcion}>
+                  {opcion}
+                </option>
+              ))}
+            </select>
+            por página
+          </label>
+        )}
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Mostrando {firstItem}-{lastItem} de {totalItems}
+        </p>
+      </div>
+      <div className={totalPages > 1 ? "flex items-center gap-2" : "hidden"}>
         <Button
           type="button"
           variant="outline"

@@ -1,19 +1,29 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import { CloudUpload, Database, FileSpreadsheet, Upload } from "lucide-react";
+import { AlertCircle, CloudUpload, Database, FileSpreadsheet, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EXTENSIONES_ACEPTADAS } from "../lib/leerExcelBase";
 
-const FORMATOS_ACEPTADOS = ".xlsx,.xls,.csv";
+type BasesUploadProps = {
+  error: string | null;
+  onSubir: (archivo: File) => void;
+  onLimpiarError: () => void;
+};
 
-export function BasesUpload() {
+export function BasesUpload({ error, onSubir, onLimpiarError }: BasesUploadProps) {
   const [arrastrando, setArrastrando] = useState(false);
   const [archivo, setArchivo] = useState<File | null>(null);
+
+  const elegir = (nuevo: File | null) => {
+    setArchivo(nuevo);
+    onLimpiarError();
+  };
 
   const soltarArchivo = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     setArrastrando(false);
-    setArchivo(e.dataTransfer.files[0] ?? null);
+    elegir(e.dataTransfer.files[0] ?? null);
   };
 
   return (
@@ -48,8 +58,11 @@ export function BasesUpload() {
       >
         <input
           type="file"
-          accept={FORMATOS_ACEPTADOS}
-          onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+          accept={EXTENSIONES_ACEPTADAS.join(",")}
+          onChange={(e) => {
+            elegir(e.target.files?.[0] ?? null);
+            e.target.value = "";
+          }}
           className="sr-only"
         />
         <span className="flex items-center gap-2 text-sm font-bold text-[#004a99] dark:text-blue-200">
@@ -57,13 +70,21 @@ export function BasesUpload() {
           {archivo ? archivo.name : "Arrastra y suelta tu archivo aquí o haz clic para examinar"}
         </span>
         <span className="text-[11px] font-semibold text-slate-400">
-          Formatos compatibles: .xlsx, .xls o .csv (máx. 25 MB)
+          Formatos compatibles: .xlsx o .csv (máx. 25 MB) · Columnas: DNI, NOMBRE, NUMERO, FIBRA, FECHA, OPERADOR
         </span>
       </label>
+
+      {error && (
+        <p role="alert" className="mt-4 flex max-w-lg items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-left text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+          {error}
+        </p>
+      )}
 
       <button
         type="button"
         disabled={!archivo}
+        onClick={() => archivo && onSubir(archivo)}
         className="mt-6 flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-5 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#004a99]"
       >
         <Upload size={14} />

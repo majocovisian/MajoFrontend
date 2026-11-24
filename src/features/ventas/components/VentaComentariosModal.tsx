@@ -1,23 +1,59 @@
 "use client";
 
-import { useState } from "react";
-import { Bot, MessagesSquare, SendHorizontal } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, Bot, Loader2, MessagesSquare, SendHorizontal } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { getInitials } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { Venta, VentaComentario } from "@/types/venta.types";
-import { VENTAS_COMENTARIOS_MOCK } from "../constants/ventas.mock";
+import { mensajeError } from "@/features/bases/services/basesService";
+import { ventasService } from "../services/ventasService";
 
 type VentaComentariosModalProps = {
   venta: Venta;
   onClose: () => void;
+  onComentarioAgregado: (texto: string) => void;
 };
 
-export function VentaComentariosModal({ venta, onClose }: VentaComentariosModalProps) {
+const MAXIMO_CARACTERES = 2000;
+
+export function VentaComentariosModal({ venta, onClose, onComentarioAgregado }: VentaComentariosModalProps) {
   const { user } = useLayoutSession();
   const [borrador, setBorrador] = useState("");
-  const comentarios = VENTAS_COMENTARIOS_MOCK.slice(0, venta.totalComentarios);
+  const [comentarios, setComentarios] = useState<VentaComentario[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vigente = true;
+    ventasService
+      .comentarios(venta.id)
+      .then((lista) => vigente && setComentarios(lista))
+      .catch((e) => vigente && setError(mensajeError(e, "No se pudo cargar el historial.")))
+      .finally(() => vigente && setCargando(false));
+    return () => {
+      vigente = false;
+    };
+  }, [venta.id]);
+
+  const agregar = async () => {
+    const texto = borrador.trim();
+    if (!texto || enviando) return;
+    setEnviando(true);
+    setError(null);
+    try {
+      const nuevo = await ventasService.comentar(venta.id, texto);
+      setComentarios((previos) => [nuevo, ...previos]);
+      setBorrador("");
+      onComentarioAgregado(nuevo.texto);
+    } catch (e) {
+      setError(mensajeError(e, "No se pudo guardar el comentario."));
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -36,13 +72,18 @@ export function VentaComentariosModal({ venta, onClose }: VentaComentariosModalP
               </span>
             </div>
             <p className="mt-1 truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Registro #{venta.id} — <span className="uppercase">{venta.cliente}</span>
+              Registro #{venta.id} — <span className="uppercase">{venta.cliente || venta.numero}</span>
             </p>
           </div>
         </header>
 
         <div className="flex-1 overflow-y-auto bg-slate-50 px-6 py-5 dark:bg-slate-950/40">
-          {comentarios.length > 0 ? (
+          {cargando ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-sm font-semibold text-slate-400">
+              <Loader2 size={16} className="animate-spin" />
+              Cargando historial…
+            </div>
+          ) : comentarios.length > 0 ? (
             <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-slate-200 dark:before:bg-slate-700">
               {comentarios.map((comentario, index) => (
                 <ComentarioItem key={comentario.id} comentario={comentario} esReciente={index === 0} />
@@ -74,11 +115,25 @@ export function VentaComentariosModal({ venta, onClose }: VentaComentariosModalP
               value={borrador}
               onChange={(e) => setBorrador(e.target.value)}
               rows={3}
+              maxLength={MAXIMO_CARACTERES}
+              disabled={enviando}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void agregar();
+              }}
               placeholder="Escribe una observación detallada del cliente..."
               className="min-h-20 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
-          <div className="mt-3 flex justify-end gap-2">
+          {error && (
+            <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+              <AlertCircle size={14} className="mt-0.5 shrink-0" />
+              {error}
+            </p>
+          )}
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <span className="mr-auto text-[10px] font-semibold tabular-nums text-slate-400">
+              {borrador.length}/{MAXIMO_CARACTERES} · Ctrl+Enter para enviar
+            </span>
             <DialogClose asChild>
               <button
                 type="button"
@@ -89,11 +144,12 @@ export function VentaComentariosModal({ venta, onClose }: VentaComentariosModalP
             </DialogClose>
             <button
               type="button"
-              disabled={!borrador.trim()}
+              onClick={() => void agregar()}
+              disabled={!borrador.trim() || enviando}
               className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#004a99]"
             >
-              <SendHorizontal size={14} />
-              Agregar comentario
+              {enviando ? <Loader2 size={14} className="animate-spin" /> : <SendHorizontal size={14} />}
+              {enviando ? "Guardando…" : "Agregar comentario"}
             </button>
           </div>
         </footer>
@@ -127,7 +183,7 @@ function ComentarioItem({ comentario, esReciente }: { comentario: VentaComentari
                   : "border-[#004a99]/20 bg-[#004a99]/10 text-[#004a99] dark:border-blue-300/20 dark:bg-blue-300/10 dark:text-blue-200",
               )}
             >
-              {comentario.rol}
+              {comentario.rol ?? "Usuario"}
             </span>
           </div>
           <div className="flex items-center gap-2">

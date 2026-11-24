@@ -8,7 +8,6 @@ import twemoji from "twemoji";
 import {
   Reply,
   Pencil,
-  Trash2,
   Pin,
   ChevronDown,
   Copy,
@@ -507,21 +506,6 @@ export function MessageBubble({
                   </button>
                 )}
 
-                {(esPropio || esAdmin) && (
-                  <div className="h-px bg-gray-200 dark:bg-[#334155] my-1" />
-                )}
-
-                {(esPropio || esAdmin) && (
-                  <button
-                    onClick={() => {
-                      onBorrar(mensaje.id, esAdmin);
-                      setMostrarMenu(false);
-                    }}
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 w-full transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" /> Eliminar
-                  </button>
-                )}
               </div>,
               document.body,
             )}

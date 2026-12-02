@@ -7,7 +7,8 @@ import { AsistenciaKpis } from "./AsistenciaKpis";
 import { AsistenciaFilters } from "./AsistenciaFilters";
 import { AsistenciaTable } from "./AsistenciaTable";
 import { PracticantesTable } from "./PracticantesTable";
-import { GraduationCap, Users } from "lucide-react";
+import { GraduationCap, History, Users } from "lucide-react";
+import { HistorialCambiosHorarioDialog } from "@/features/historial-horario/components/HistorialCambiosHorarioDialog";
 import type { FiltroEstado, TipoUsuario } from "@/types/asistencia.types";
 
 export function AsistenciaContainer() {
@@ -19,6 +20,7 @@ export function AsistenciaContainer() {
   );
 
   const [estadoFiltro, setEstadoFiltro] = React.useState<FiltroEstado>("todos");
+  const [historialAbierto, setHistorialAbierto] = React.useState(false);
 
   const {
     registros,
@@ -110,6 +112,24 @@ export function AsistenciaContainer() {
       />
 
       <AsistenciaKpis kpis={kpis} tipoUsuario={tipoUsuario} />
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setHistorialAbierto(true)}
+          className="flex items-center gap-2 rounded-lg bg-[#004a99] px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-colors hover:bg-[#0061bd]"
+        >
+          <History size={15} /> Cambios de horario del día
+        </button>
+      </div>
+
+      <HistorialCambiosHorarioDialog
+        open={historialAbierto}
+        onOpenChange={setHistorialAbierto}
+        titulo="Cambios de horario del día"
+        descripcion={`Horarios modificados que afectan el ${selectedFechaISO.split("-").reverse().join("/")}, con quién y cuándo los cambió`}
+        filtros={{ fecha: selectedFechaISO }}
+      />
 
       {tipoUsuario === "practicante" ? (
         <PracticantesTable registros={registros} loading={loading} />

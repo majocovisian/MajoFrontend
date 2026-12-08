@@ -19,7 +19,9 @@ import {
   Snowflake,
   CalendarClock,
   CalendarX2,
+  History,
 } from "lucide-react";
+import { HistorialCambiosHorarioDialog } from "@/features/historial-horario/components/HistorialCambiosHorarioDialog";
 import {
   Dialog,
   DialogContent,
@@ -268,6 +270,7 @@ export function EstadisticasCalendar({
   onRegistroActualizado,
 }: Props) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [diaHistorial, setDiaHistorial] = useState<number | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isJustificarModalOpen, setIsJustificarModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
@@ -831,12 +834,22 @@ export function EstadisticasCalendar({
                 </div>
               )}
 
-              {!modoMasivo && info?.registroId && (
+              {!modoMasivo && esDiaValido && info && !info.esFuturo && (
                 <div
                   style={{ position: "absolute", top: "6px", right: "6px" }}
                   className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-10"
                 >
-                  {role === "admin" && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDiaHistorial(dayNumber);
+                    }}
+                    className="text-slate-600 hover:text-purple-600 dark:text-slate-300 dark:hover:text-purple-400 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
+                    title="Historial de este día y sus modificaciones"
+                  >
+                    <History size={16} />
+                  </button>
+                  {role === "admin" && info.registroId && (
                     <button
                       onClick={(e) => handleOpenDelete(e, dayNumber)}
                       className="text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
@@ -845,19 +858,40 @@ export function EstadisticasCalendar({
                       <Trash2 size={16} />
                     </button>
                   )}
-                  <button
-                    onClick={(e) => handleOpenEdit(e, dayNumber)}
-                    className="text-slate-600 hover:text-[#0061bd] dark:text-slate-300 dark:hover:text-[#5C9DFF] p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
-                    title="Editar Registro"
-                  >
-                    <Pencil size={16} />
-                  </button>
+                  {info.registroId && (
+                    <button
+                      onClick={(e) => handleOpenEdit(e, dayNumber)}
+                      className="text-slate-600 hover:text-[#0061bd] dark:text-slate-300 dark:hover:text-[#5C9DFF] p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shadow-md"
+                      title="Editar Registro"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
           );
         })}
       </div>
+
+      <HistorialCambiosHorarioDialog
+        open={diaHistorial !== null}
+        onOpenChange={(o) => !o && setDiaHistorial(null)}
+        titulo="Historial de este día"
+        descripcion={
+          diaHistorial !== null
+            ? `Cambios de horario y ajustes del ${String(diaHistorial).padStart(2, "0")}/${filtros.mes.padStart(2, "0")}/${filtros.anio}`
+            : undefined
+        }
+        filtros={{
+          fecha:
+            diaHistorial !== null
+              ? aFechaKey(filtros.anio, filtros.mes, diaHistorial)
+              : undefined,
+          id_empleado: filtros.empleadoId,
+        }}
+        mostrarEmpleado={false}
+      />
 
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="sm:max-w-125 rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">

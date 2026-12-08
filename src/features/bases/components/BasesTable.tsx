@@ -44,10 +44,10 @@ const BOTON_BASE =
   "flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50";
 
 const BOTON_PELIGRO =
-  "border-rose-200 bg-white text-rose-600 hover:border-rose-300 hover:bg-rose-50 focus-visible:ring-rose-400 dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-500/10";
+  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700 focus-visible:ring-red-400";
 
 const BOTON_SECUNDARIO =
-  "border-[#004a99]/30 bg-white text-[#004a99] hover:border-[#004a99]/50 hover:bg-[#004a99]/5 focus-visible:ring-[#0061bd] dark:border-blue-300/30 dark:bg-slate-900 dark:text-blue-200 dark:hover:bg-blue-300/10";
+  "border-amber-500 bg-amber-500 text-white hover:border-amber-600 hover:bg-amber-600 focus-visible:ring-amber-400";
 
 const BOTON_EXCEL =
   "border-emerald-600 bg-emerald-600 text-white hover:border-emerald-700 hover:bg-emerald-700 focus-visible:ring-emerald-500 disabled:hover:bg-emerald-600";

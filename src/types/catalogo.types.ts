@@ -20,7 +20,11 @@ export type CatalogoKey =
   | "instituto"
   | "carrera"
   | "ciclo"
-  | "planta";
+  | "planta"
+  | "venta-tipo-cliente"
+  | "venta-tipo-documento"
+  | "venta-entidad-bancaria"
+  | "venta-provincia";
 
 export type CatalogosFormularios = Record<CatalogoKey, OptionItem[]>;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Edit, GripVertical, Layers3, RotateCcw, Trash2 } from "lucide-react";
+import { Edit, GripVertical, Layers3, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -24,6 +24,9 @@ const FILTROS_ESTADO: Array<{ value: FiltroEstado; label: string }> = [
   { value: "inactivos", label: "Inactivos" },
   { value: "todos", label: "Todos" },
 ];
+
+const normalizar = (texto: string) =>
+  texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 interface Props {
   options: OptionItem[];
@@ -55,6 +58,7 @@ export function FormulariosOptionsTable({
   const [currentPage, setCurrentPage] = React.useState(1);
   const [toDeactivate, setToDeactivate] = React.useState<OptionItem | null>(null);
   const [deactivating, setDeactivating] = React.useState(false);
+  const [busqueda, setBusqueda] = React.useState("");
 
   const confirmDeactivate = async () => {
     if (!toDeactivate) return;
@@ -71,10 +75,19 @@ export function FormulariosOptionsTable({
     setCurrentPage(1);
   }, [currentMeta?.key, filtroEstado]);
 
-  const totalPages = Math.max(1, Math.ceil(options.length / PAGE_SIZE));
+  React.useEffect(() => {
+    setBusqueda("");
+  }, [currentMeta?.key]);
+
+  const termino = normalizar(busqueda);
+  const encontradas = termino
+    ? options.filter((o) => normalizar(`${o.name} ${o.description ?? ""}`).includes(termino))
+    : options;
+
+  const totalPages = Math.max(1, Math.ceil(encontradas.length / PAGE_SIZE));
   const paginaActual = Math.min(currentPage, totalPages);
   const inicioPagina = (paginaActual - 1) * PAGE_SIZE;
-  const opcionesPagina = options.slice(inicioPagina, inicioPagina + PAGE_SIZE);
+  const opcionesPagina = encontradas.slice(inicioPagina, inicioPagina + PAGE_SIZE);
 
   if (!currentMeta) {
     return (
@@ -135,7 +148,7 @@ export function FormulariosOptionsTable({
         </Badge>
       </div>
 
-      <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+      <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
           Mostrar
         </span>
@@ -155,12 +168,26 @@ export function FormulariosOptionsTable({
             </button>
           ))}
         </div>
+        <div className="relative w-full sm:ml-auto sm:w-64">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={busqueda}
+            onChange={(e) => {
+              setBusqueda(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Buscar opción..."
+            aria-label={`Buscar en ${currentMeta.label}`}
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-bold text-slate-900 shadow-sm placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 border-b border-slate-100 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-800/50 sm:grid-cols-3">
         <MiniStat label="Formulario" value="RRHH" />
         <MiniStat label="Campo" value={currentMeta.label} />
-        <MiniStat label="Orden" value="Arrastrable" />
+        <MiniStat label="Orden" value={termino ? "Fijo al buscar" : "Arrastrable"} />
       </div>
 
       <CardContent className="flex-1 p-0">
@@ -170,7 +197,7 @@ export function FormulariosOptionsTable({
               {opcionesPagina.map((option, index) => (
                 <TableRow
                   key={option.id}
-                  draggable
+                  draggable={!termino}
                   onDragStart={(e) => handleDragStart(e, option.id)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => handleDrop(e, option.id)}
@@ -185,7 +212,7 @@ export function FormulariosOptionsTable({
                   </TableCell>
                   <TableCell className="w-16 py-4">
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#004a99]/10 text-xs font-black text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]">
-                      {inicioPagina + index + 1}
+                      {termino ? options.indexOf(option) + 1 : inicioPagina + index + 1}
                     </span>
                   </TableCell>
                   <TableCell className="text-left text-sm font-black text-slate-800 dark:text-slate-200">
@@ -275,13 +302,15 @@ export function FormulariosOptionsTable({
                   </TableCell>
                 </TableRow>
               ))}
-              {options.length === 0 && (
+              {encontradas.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={4}
                     className="py-10 text-center text-sm font-semibold text-slate-500 dark:text-slate-400"
                   >
-                    No hay opciones registradas para este catálogo.
+                    {termino
+                      ? `No hay opciones que coincidan con "${busqueda.trim()}".`
+                      : "No hay opciones registradas para este catálogo."}
                   </TableCell>
                 </TableRow>
               )}
@@ -291,7 +320,7 @@ export function FormulariosOptionsTable({
         <TablePagination
           currentPage={paginaActual}
           totalPages={totalPages}
-          totalItems={options.length}
+          totalItems={encontradas.length}
           pageSize={PAGE_SIZE}
           onPageChange={setCurrentPage}
         />

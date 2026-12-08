@@ -15,6 +15,7 @@ type RegistroApi = {
   fecha_texto: string | null;
   nombre_archivo: string | null;
   asignado_en: string;
+  actualizado_en: string | null;
   estado: VentaEstadoCatalogo | null;
   asesor: { id: number; nombre: string };
   ultimo_comentario: string | null;
@@ -34,6 +35,8 @@ export type FiltrosVentas = {
   limit: number;
   search?: string;
   filtros?: VentasFiltrosState;
+  porCambios?: boolean;
+  ids?: number[];
 };
 
 export type OpcionesFiltroVentas = {
@@ -81,6 +84,7 @@ function aVenta(r: RegistroApi): Venta {
     fechaTexto: r.fecha_texto,
     archivo: r.nombre_archivo,
     asignadoEn: new Date(r.asignado_en),
+    actualizadoEn: r.actualizado_en ? new Date(r.actualizado_en).getTime() : 0,
     idAsesor: r.asesor.id,
     asesor: r.asesor.nombre,
     estado: r.estado,
@@ -115,7 +119,68 @@ export type ResultadoReasignacionMasiva = {
   asesor: string;
 };
 
+export type OpcionFormulario = { id: number; nombre: string };
+
+export type OpcionesFormulario = {
+  supervisores: OpcionFormulario[];
+  agentes: OpcionFormulario[];
+  tipos_cliente: OpcionFormulario[];
+  tipos_documento: OpcionFormulario[];
+  entidades_bancarias: OpcionFormulario[];
+  provincias: OpcionFormulario[];
+};
+
+export type DatosFormularioVenta = {
+  id_supervisor: number;
+  id_agente: number;
+  id_estado: number;
+  nombre_comercial: string;
+  codigo_asesor: string;
+  fecha_recupero: string;
+  id_tipo_cliente: number;
+  id_tipo_documento: number;
+  nro_documento: string;
+  nombre_cliente: string;
+  fecha_nacimiento: string;
+  email: string | null;
+  movil_contacto: string;
+  id_entidad_bancaria: number | null;
+  cuenta: string | null;
+  direccion: string;
+  id_provincia: number;
+  localidad: string;
+  movil_contacto_2: string | null;
+  cambio_titularidad_nombre: string | null;
+};
+
+export type FormularioVentaGuardado = Omit<DatosFormularioVenta, "id_estado"> & {
+  supervisor: string;
+  agente: string;
+  tipo_cliente: string;
+  tipo_documento: string;
+  entidad_bancaria: string | null;
+  provincia: string;
+};
+
+export type FormularioVentaRespuesta = {
+  id: number;
+  id_estado: number | null;
+  base: { dni: string | null; nombre: string | null; numero: string; id_asesor: number };
+  formulario: FormularioVentaGuardado | null;
+};
+
 export const ventasService = {
+  opcionesFormulario: async (): Promise<OpcionesFormulario> => extraer(await api.get("/bases/formulario/opciones")),
+
+  obtenerFormulario: async (idRegistro: number): Promise<FormularioVentaRespuesta> =>
+    extraer(await api.get(`/bases/registros/${idRegistro}/formulario`)),
+
+  guardarFormulario: async (
+    idRegistro: number,
+    datos: DatosFormularioVenta,
+  ): Promise<{ id: number; id_estado: number; dni: string; nombre: string; numero: string }> =>
+    extraer(await api.put(`/bases/registros/${idRegistro}/formulario`, datos)),
+
   catalogoEstados: async (): Promise<EstadoCatalogo[]> => extraer(await api.get("/bases/estados/catalogo")),
 
   crearEstado: async (datos: { nombre: string; color: string }): Promise<void> => {
@@ -137,10 +202,17 @@ export const ventasService = {
   reasignarMasivo: async (ids: number[], idAsesor: number): Promise<ResultadoReasignacionMasiva> =>
     extraer(await api.patch("/bases/registros/reasignar", { ids, id_asesor: idAsesor })),
 
-  listar: async ({ page, limit, search, filtros }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
+  listar: async ({ page, limit, search, filtros, porCambios, ids }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
     const res = extraer<{ total: number; registros: RegistroApi[] }>(
       await api.get("/bases/registros", {
-        params: { page, limit, search: search || undefined, ...paramsFiltros(filtros) },
+        params: {
+          page,
+          limit,
+          search: search || undefined,
+          orden: porCambios ? "actualizado" : undefined,
+          ids: ids?.join(","),
+          ...paramsFiltros(filtros),
+        },
       }),
     );
     return { total: res.total, ventas: res.registros.map(aVenta) };

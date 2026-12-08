@@ -15,6 +15,10 @@ export const CATALOGOS_META: CatalogoMeta[] = [
   { key: "carrera", label: "Carreras", description: "Carreras asociadas a cada instituto", group: "Prácticas" },
   { key: "planta", label: "Plantas", description: "Plantas/pisos disponibles al crear y editar baños", group: "Operativo" },
   { key: "ciclo", label: "Ciclos", description: "Ciclos académicos para practicantes", group: "Prácticas" },
+  { key: "venta-tipo-cliente", label: "Tipo de cliente", description: "Autónomo, particular o empresa en el formulario de ventas", group: "Formulario ventas" },
+  { key: "venta-tipo-documento", label: "Tipo de documento", description: "NIF, NIE o CIF del cliente en el formulario de ventas", group: "Formulario ventas" },
+  { key: "venta-entidad-bancaria", label: "Entidad bancaria", description: "Bancos de España del cliente en el formulario de ventas", group: "Formulario ventas" },
+  { key: "venta-provincia", label: "Provincia", description: "Provincias de España en el formulario de ventas", group: "Formulario ventas" },
 ];
 
 const extraer = <T = any>(raw: any): T => {

@@ -89,6 +89,14 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
                 onVentaActualizada={datos.actualizarVenta}
                 onRecargar={datos.recargar}
                 puedeEliminar={!esSupervisor}
+                enVivo={{
+                  activo: datos.enVivo,
+                  conectado: datos.conectado,
+                  pausado: datos.pausado,
+                  resaltadas: datos.resaltadas,
+                  onCambiar: datos.cambiarEnVivo,
+                  onPausar: datos.pausar,
+                }}
               />
             </>
           )}

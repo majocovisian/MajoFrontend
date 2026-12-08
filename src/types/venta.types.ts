@@ -15,6 +15,7 @@ export type Venta = {
   fechaTexto: string | null;
   archivo: string | null;
   asignadoEn: Date;
+  actualizadoEn: number;
   idAsesor: number;
   asesor: string;
   estado: VentaEstadoCatalogo | null;

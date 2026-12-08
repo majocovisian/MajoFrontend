@@ -196,7 +196,7 @@ function ComentarioItem({ comentario, esReciente }: { comentario: VentaComentari
             <time className="text-[11px] font-bold text-slate-400">{comentario.fecha}</time>
           </div>
         </div>
-        <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+        <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
           {comentario.texto}
         </p>
       </article>

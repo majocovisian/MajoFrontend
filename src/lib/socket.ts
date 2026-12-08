@@ -101,6 +101,11 @@ export const getSocketBanos = (): Socket | null =>
     ? null
     : conectar("banos", `${normalizedSocketUrl}/banos`);
 
+export const getSocketVentas = (onReconnect?: (s: Socket) => void): Socket | null =>
+  typeof window === "undefined"
+    ? null
+    : conectar("ventas", `${normalizedSocketUrl}/ventas`, undefined, onReconnect);
+
 export const getSocketCatalogos = (): Socket | null =>
   typeof window === "undefined"
     ? null

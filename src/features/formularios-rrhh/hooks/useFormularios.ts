@@ -20,6 +20,10 @@ const CATALOGO_ENDPOINTS: Record<CatalogoKey, string> = {
   carrera: "/catalogos/carrera",
   ciclo: "/catalogos/ciclo",
   planta: "/catalogos/planta",
+  "venta-tipo-cliente": "/catalogos/venta-tipo-cliente",
+  "venta-tipo-documento": "/catalogos/venta-tipo-documento",
+  "venta-entidad-bancaria": "/catalogos/venta-entidad-bancaria",
+  "venta-provincia": "/catalogos/venta-provincia",
 };
 
 const mapBackendItem = (item: BackendCatalogoItem): OptionItem => ({
@@ -47,6 +51,10 @@ const estadoInicial: CatalogosFormularios = {
   carrera: [],
   ciclo: [],
   planta: [],
+  "venta-tipo-cliente": [],
+  "venta-tipo-documento": [],
+  "venta-entidad-bancaria": [],
+  "venta-provincia": [],
 } as CatalogosFormularios;
 
 export function useFormularios() {

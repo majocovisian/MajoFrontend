@@ -39,6 +39,7 @@ type Formulario = {
   nroDocumento: string;
   nombreCliente: string;
   fechaNacimiento: string;
+  operadorDonante: string;
   email: string;
   movilContacto: string;
   idEntidadBancaria: string;
@@ -50,7 +51,7 @@ type Formulario = {
   cambioTitularidad: string;
 };
 
-type CampoObligatorio = Exclude<keyof Formulario, "email" | "idEntidadBancaria" | "cuenta" | "movilContacto2" | "cambioTitularidad">;
+type CampoObligatorio = Exclude<keyof Formulario, "operadorDonante" | "email" | "idEntidadBancaria" | "cuenta" | "movilContacto2" | "cambioTitularidad">;
 
 const MAXIMO_COMENTARIO = 2000;
 const SIN_AUTOCOMPLETAR = "nope";
@@ -99,6 +100,7 @@ function vacio(): Formulario {
     nroDocumento: "",
     nombreCliente: "",
     fechaNacimiento: "",
+    operadorDonante: "",
     email: "",
     movilContacto: "",
     idEntidadBancaria: "",
@@ -122,6 +124,7 @@ function desdeRespuesta(r: FormularioVentaRespuesta): Formulario {
       nroDocumento: (r.base.dni ?? "").toUpperCase(),
       nombreCliente: (r.base.nombre ?? "").toUpperCase(),
       movilContacto: r.base.numero,
+      operadorDonante: (r.base.operador ?? "").toUpperCase(),
     };
   }
   return {
@@ -136,6 +139,7 @@ function desdeRespuesta(r: FormularioVentaRespuesta): Formulario {
     nroDocumento: f.nro_documento,
     nombreCliente: f.nombre_cliente,
     fechaNacimiento: f.fecha_nacimiento,
+    operadorDonante: (r.base.operador ?? "").toUpperCase(),
     email: f.email ?? "",
     movilContacto: f.movil_contacto,
     idEntidadBancaria: f.id_entidad_bancaria === null ? "" : String(f.id_entidad_bancaria),
@@ -329,6 +333,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
       nro_documento: form.nroDocumento,
       nombre_cliente: form.nombreCliente,
       fecha_nacimiento: form.fechaNacimiento,
+      operador_donante: form.operadorDonante || null,
       email: form.email || null,
       movil_contacto: form.movilContacto,
       id_entidad_bancaria: form.idEntidadBancaria ? Number(form.idEntidadBancaria) : null,
@@ -347,6 +352,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
         dni: resultado.dni,
         cliente: resultado.nombre,
         numero: resultado.numero,
+        operador: resultado.operador ?? null,
         ...(estado ? { estado: { id: estado.id, nombre: estado.nombre, color: estado.color } } : {}),
         ...(cambiaEstado && estado
           ? {
@@ -550,6 +556,15 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                     hasta={new Date()}
                   />
                 </Campo>
+                <Campo etiqueta="Operador donante" className="md:col-span-2">
+                  <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
+                    value={form.operadorDonante}
+                    onChange={(e) => texto("operadorDonante")(e.target.value)}
+                    maxLength={100}
+                    className={cn(CLASE_INPUT, borde("operadorDonante"))}
+                  />
+                </Campo>
                 <Campo
                   etiqueta="Móvil de contacto"
                   obligatorio
@@ -584,7 +599,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                     className={cn(CLASE_INPUT, "normal-case", borde("email"))}
                   />
                 </Campo>
-                <Campo etiqueta="Entidad bancaria" className="md:col-span-3">
+                <Campo etiqueta="Entidad bancaria" className="md:col-span-2">
                   <SelectBuscable
                     value={form.idEntidadBancaria}
                     onChange={(v) => actualizar("idEntidadBancaria", v)}
@@ -592,7 +607,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                     placeholderBusqueda="Buscar banco…"
                   />
                 </Campo>
-                <Campo etiqueta="Cuenta" className="md:col-span-3">
+                <Campo etiqueta="Cuenta" className="md:col-span-2">
                   <input
                     autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.cuenta}

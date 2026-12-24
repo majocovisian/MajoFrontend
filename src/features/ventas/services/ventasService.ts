@@ -143,6 +143,7 @@ export type DatosFormularioVenta = {
   nro_documento: string;
   nombre_cliente: string;
   fecha_nacimiento: string;
+  operador_donante: string | null;
   email: string | null;
   movil_contacto: string;
   id_entidad_bancaria: number | null;
@@ -154,7 +155,7 @@ export type DatosFormularioVenta = {
   cambio_titularidad_nombre: string | null;
 };
 
-export type FormularioVentaGuardado = Omit<DatosFormularioVenta, "id_estado"> & {
+export type FormularioVentaGuardado = Omit<DatosFormularioVenta, "id_estado" | "operador_donante"> & {
   supervisor: string;
   agente: string;
   tipo_cliente: string;
@@ -166,7 +167,7 @@ export type FormularioVentaGuardado = Omit<DatosFormularioVenta, "id_estado"> & 
 export type FormularioVentaRespuesta = {
   id: number;
   id_estado: number | null;
-  base: { dni: string | null; nombre: string | null; numero: string; id_asesor: number };
+  base: { dni: string | null; nombre: string | null; numero: string; operador: string | null; id_asesor: number };
   formulario: FormularioVentaGuardado | null;
 };
 
@@ -179,7 +180,7 @@ export const ventasService = {
   guardarFormulario: async (
     idRegistro: number,
     datos: DatosFormularioVenta,
-  ): Promise<{ id: number; id_estado: number; dni: string; nombre: string; numero: string }> =>
+  ): Promise<{ id: number; id_estado: number; dni: string; nombre: string; numero: string; operador?: string | null }> =>
     extraer(await api.put(`/bases/registros/${idRegistro}/formulario`, datos)),
 
   catalogoEstados: async (): Promise<EstadoCatalogo[]> => extraer(await api.get("/bases/estados/catalogo")),

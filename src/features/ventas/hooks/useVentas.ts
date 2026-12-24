@@ -39,8 +39,8 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
   }, [busqueda]);
 
   const consulta = useMemo(
-    () => ({ page: pagina, limit: porPagina, search: busquedaAplicada, filtros, porCambios: enVivo }),
-    [pagina, porPagina, busquedaAplicada, filtros, enVivo],
+    () => ({ page: pagina, limit: porPagina, search: busquedaAplicada, filtros, porCambios: enVivo, conFormulario: dia === undefined }),
+    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia],
   );
 
   useEffect(() => {

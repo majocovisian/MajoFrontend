@@ -37,6 +37,7 @@ export type FiltrosVentas = {
   filtros?: VentasFiltrosState;
   porCambios?: boolean;
   ids?: number[];
+  conFormulario?: boolean;
 };
 
 export type OpcionesFiltroVentas = {
@@ -202,7 +203,7 @@ export const ventasService = {
   reasignarMasivo: async (ids: number[], idAsesor: number): Promise<ResultadoReasignacionMasiva> =>
     extraer(await api.patch("/bases/registros/reasignar", { ids, id_asesor: idAsesor })),
 
-  listar: async ({ page, limit, search, filtros, porCambios, ids }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
+  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
     const res = extraer<{ total: number; registros: RegistroApi[] }>(
       await api.get("/bases/registros", {
         params: {
@@ -211,6 +212,7 @@ export const ventasService = {
           search: search || undefined,
           orden: porCambios ? "actualizado" : undefined,
           ids: ids?.join(","),
+          con_formulario: conFormulario ? "si" : undefined,
           ...paramsFiltros(filtros),
         },
       }),

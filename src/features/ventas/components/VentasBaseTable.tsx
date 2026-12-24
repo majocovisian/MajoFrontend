@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { Venta } from "@/types/venta.types";
 import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
 import { VentaComentariosModal } from "./VentaComentariosModal";
-import { VentaEditarModal } from "./VentaEditarModal";
+import { VentaFormularioModal } from "./VentaFormularioModal";
 
 type VentasBaseTableProps = {
   ventas: Venta[];
@@ -205,7 +205,16 @@ export function VentasBaseTable({
       />
 
       {ventaEditar && (
-        <VentaEditarModal venta={ventaEditar} onClose={() => setVentaEditar(null)} onGuardada={() => onRecargar?.()} />
+        <VentaFormularioModal
+          venta={ventaEditar}
+          onClose={() => setVentaEditar(null)}
+          onGuardado={() => onRecargar?.()}
+          onComentarioAgregado={(texto) => {
+            const cambios = { ultimoComentario: texto, totalComentarios: ventaEditar.totalComentarios + 1 };
+            onVentaActualizada(ventaEditar.id, cambios);
+            setVentaEditar((actual) => (actual ? { ...actual, ...cambios } : actual));
+          }}
+        />
       )}
 
       {ventaComentarios && (

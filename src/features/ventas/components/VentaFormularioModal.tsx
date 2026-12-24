@@ -53,6 +53,7 @@ type Formulario = {
 type CampoObligatorio = Exclude<keyof Formulario, "email" | "idEntidadBancaria" | "cuenta" | "movilContacto2" | "cambioTitularidad">;
 
 const MAXIMO_COMENTARIO = 2000;
+const SIN_AUTOCOMPLETAR = "nope";
 const FECHA_BORRADOR = new Intl.DateTimeFormat("es", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const PATRON_MOVIL = /^[67]\d{8}$/;
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -480,6 +481,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Nombre comercial" obligatorio error={mostrarError("nombreComercial")} className="md:col-span-2">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.nombreComercial}
                     onChange={(e) => texto("nombreComercial")(e.target.value)}
                     maxLength={250}
@@ -488,6 +490,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Código asesor" obligatorio error={mostrarError("codigoAsesor")} className="md:col-span-2">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.codigoAsesor}
                     onChange={(e) => texto("codigoAsesor")(e.target.value)}
                     maxLength={50}
@@ -523,6 +526,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Nro. de documento" obligatorio error={mostrarError("nroDocumento")} className="md:col-span-2">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.nroDocumento}
                     onChange={(e) => texto("nroDocumento")(e.target.value)}
                     maxLength={20}
@@ -531,6 +535,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Nombre del cliente" obligatorio error={mostrarError("nombreCliente")} className="md:col-span-4">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.nombreCliente}
                     onChange={(e) => texto("nombreCliente")(e.target.value)}
                     maxLength={200}
@@ -553,6 +558,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                   className="md:col-span-2"
                 >
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.movilContacto}
                     onChange={(e) => soloDigitos("movilContacto")(e.target.value)}
                     inputMode="numeric"
@@ -561,6 +567,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Móvil de contacto 2" error={mostrarError("movilContacto2")} ayuda="9 dígitos, empieza por 6 o 7" className="md:col-span-2">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.movilContacto2}
                     onChange={(e) => soloDigitos("movilContacto2")(e.target.value)}
                     inputMode="numeric"
@@ -569,7 +576,9 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Email" error={mostrarError("email")} ayuda="Correo no válido" className="md:col-span-2">
                   <input
-                    type="email"
+                    autoComplete={SIN_AUTOCOMPLETAR}
+                    type="text"
+                    inputMode="email"
                     value={form.email}
                     onChange={(e) => actualizar("email", e.target.value.trim().slice(0, 150))}
                     className={cn(CLASE_INPUT, "normal-case", borde("email"))}
@@ -585,6 +594,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Cuenta" className="md:col-span-3">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.cuenta}
                     onChange={(e) => texto("cuenta")(e.target.value.replace(/\s/g, "").slice(0, 34))}
                     className={cn(CLASE_INPUT, borde("cuenta"))}
@@ -592,6 +602,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Dirección" obligatorio error={mostrarError("direccion")} className="md:col-span-6">
                   <textarea
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.direccion}
                     onChange={(e) => texto("direccion")(e.target.value)}
                     maxLength={500}
@@ -611,6 +622,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Localidad" obligatorio error={mostrarError("localidad")} className="md:col-span-3">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.localidad}
                     onChange={(e) => texto("localidad")(e.target.value)}
                     maxLength={150}
@@ -619,6 +631,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
                 <Campo etiqueta="Cambio de titularidad nombre" className="md:col-span-6">
                   <input
+                    autoComplete={SIN_AUTOCOMPLETAR}
                     value={form.cambioTitularidad}
                     onChange={(e) => texto("cambioTitularidad")(e.target.value)}
                     maxLength={200}
@@ -631,6 +644,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 <div className="grid gap-4 md:col-span-6 md:grid-cols-2">
                   <div>
                     <textarea
+                      autoComplete={SIN_AUTOCOMPLETAR}
                       value={borrador}
                       onChange={(e) => setBorrador(e.target.value.toUpperCase())}
                       maxLength={MAXIMO_COMENTARIO}

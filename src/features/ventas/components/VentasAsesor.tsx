@@ -17,7 +17,7 @@ export function VentasAsesor({ nombre }: VentasAsesorProps) {
     <>
       <VentasHeader
         title={`Tabla del asesor: ${nombre}`}
-        badge={`${datos.total} asignados`}
+        badge={`${datos.total} venta${datos.total === 1 ? "" : "s"}`}
         description="Ventas y seguimientos de tus clientes asignados"
       />
       <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} vistaAsesor />

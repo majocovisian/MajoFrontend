@@ -93,7 +93,7 @@ Menú de administrador:
 
 **Botón primario (pill)** — alto 36–40 px, fondo brand-900, texto blanco 12 px 900 MAYÚSCULAS, icono 14 px, radio 999. **Secundario**: blanco, borde `#e2e8f0`, texto `#475569`. **Peligro**: `#dc2626` texto blanco.
 
-**Botón de acción de fila** — 36 px, radio 12, borde slate, icono; al hover se rellena con el color semántico (azul ver, ámbar editar, morado ver historial, rojo eliminar).
+**Botón de acción de fila** — 36 px, radio 12, icono blanco sobre el color semántico (azul ver, ámbar editar, morado ver historial, verde descargar, rojo eliminar); al hover el color se intensifica. Usa las clases `accion-azul`, `accion-ambar`, `accion-morado`, `accion-verde` y `accion-rojo` de `globals.css`.
 
 **Input / select** — alto 40 px, radio 12, borde `#e2e8f0`, texto 12 px 700, etiqueta superior 10 px 900 MAYÚSCULAS `#64748b`; icono de lupa o chevron integrado.
 

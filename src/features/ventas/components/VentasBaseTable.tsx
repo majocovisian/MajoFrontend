@@ -174,7 +174,7 @@ export function VentasBaseTable({
                         onClick={() => setVentaEditar(venta)}
                         aria-label={`Editar registro #${venta.id}`}
                         title="Editar"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border accion-ambar px-2.5 text-[11px] font-bold transition-colors"
                       >
                         <SquarePen size={14} />
                         Editar

@@ -273,7 +273,7 @@ export function FormulariosOptionsTable({
                           <button
                             type="button"
                             onClick={() => startEdit(option.id, option.name)}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border accion-azul transition-colors"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
@@ -282,7 +282,7 @@ export function FormulariosOptionsTable({
                               type="button"
                               onClick={() => onReactivate(option.id)}
                               title="Reactivar"
-                              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600"
+                              className="flex h-9 w-9 items-center justify-center rounded-xl border accion-verde transition-colors"
                             >
                               <RotateCcw className="h-4 w-4" />
                             </button>
@@ -291,7 +291,7 @@ export function FormulariosOptionsTable({
                               type="button"
                               onClick={() => setToDeactivate(option)}
                               title="Desactivar"
-                              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
+                              className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>

@@ -201,13 +201,13 @@ function EmployeeRow({
       </TableCell>
       <TableCell className="sticky right-0 z-10 bg-white text-right pr-6 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] group-hover:bg-slate-50 dark:bg-slate-900 dark:group-hover:bg-slate-800">
         <div className="flex justify-end gap-2 whitespace-nowrap">
-          <ActionButton ariaLabel="Ver detalle" icon={<Eye className="h-4 w-4" />} hoverClasses="hover:bg-[#004a99] hover:border-[#004a99] dark:hover:bg-[#004a99] dark:hover:border-[#004a99]" onClick={onView} />
-          <ActionButton ariaLabel="Editar empleado" icon={<Edit className="h-4 w-4" />} hoverClasses="hover:bg-amber-500 hover:border-amber-500 dark:hover:bg-amber-500 dark:hover:border-amber-500" onClick={onEdit} />
-          <ActionButton ariaLabel="Ver asistencia" icon={<BookOpen className="h-4 w-4" />} hoverClasses="hover:bg-purple-500 hover:border-purple-500 dark:hover:bg-purple-500 dark:hover:border-purple-500" onClick={onBook} />
+          <ActionButton ariaLabel="Ver detalle" icon={<Eye className="h-4 w-4" />} tono="accion-azul" onClick={onView} />
+          <ActionButton ariaLabel="Editar empleado" icon={<Edit className="h-4 w-4" />} tono="accion-ambar" onClick={onEdit} />
+          <ActionButton ariaLabel="Ver asistencia" icon={<BookOpen className="h-4 w-4" />} tono="accion-morado" onClick={onBook} />
           {isInactive ? (
-            <ActionButton ariaLabel="Reactivar empleado" icon={<RotateCcw className="h-4 w-4" />} hoverClasses="hover:bg-emerald-600 hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:border-emerald-600" onClick={onReactivate} />
+            <ActionButton ariaLabel="Reactivar empleado" icon={<RotateCcw className="h-4 w-4" />} tono="accion-verde" onClick={onReactivate} />
           ) : (
-            <ActionButton ariaLabel="Eliminar empleado" icon={<Trash2 className="h-4 w-4" />} hoverClasses="hover:bg-red-500 hover:border-red-500 dark:hover:bg-red-500 dark:hover:border-red-500" onClick={onDelete} />
+            <ActionButton ariaLabel="Eliminar empleado" icon={<Trash2 className="h-4 w-4" />} tono="accion-rojo" onClick={onDelete} />
           )}
         </div>
       </TableCell>
@@ -215,14 +215,14 @@ function EmployeeRow({
   );
 }
 
-function ActionButton({ icon, hoverClasses, onClick, ariaLabel }: { icon: ReactNode; hoverClasses: string; onClick?: () => void; ariaLabel?: string }) {
+function ActionButton({ icon, tono, onClick, ariaLabel }: { icon: ReactNode; tono: string; onClick?: () => void; ariaLabel?: string }) {
   return (
     <button
       type="button"
       aria-label={ariaLabel || "Acción"}
       title={ariaLabel || "Acción"}
       onClick={onClick}
-      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white ${hoverClasses}`}
+      className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${tono}`}
     >
       {icon}
     </button>

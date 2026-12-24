@@ -3,23 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Check, Loader2, Palette } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { textoSobre } from "@/features/bases/lib/coloresEstado";
+import { fondoFila, textoSobre } from "@/features/bases/lib/coloresEstado";
 import { mensajeError } from "@/features/bases/services/basesService";
-import { cn } from "@/lib/utils";
 import { ventasService, type EstadoCatalogo } from "../services/ventasService";
+import { PALETA, PATRON_COLOR, SelectorColor } from "./SelectorColor";
 
 type EstadoFormModalProps = {
   estado: EstadoCatalogo | null;
   onClose: () => void;
   onGuardado: () => void;
 };
-
-const PALETA = [
-  "#22C55E", "#EF4444", "#38BDF8", "#A78BFA", "#F59E0B", "#F472B6", "#FDE047", "#14B8A6",
-  "#6366F1", "#F97316", "#84CC16", "#0EA5E9", "#E11D48", "#64748B", "#8B5CF6", "#10B981",
-];
-
-const PATRON_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModalProps) {
   const [nombre, setNombre] = useState(estado?.nombre ?? "");
@@ -80,47 +73,7 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
               />
             </label>
 
-            <div>
-              <span className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Color</span>
-              <div className="grid grid-cols-8 gap-2">
-                {PALETA.map((opcion) => (
-                  <button
-                    key={opcion}
-                    type="button"
-                    onClick={() => setColor(opcion)}
-                    aria-label={`Color ${opcion}`}
-                    aria-pressed={color.toUpperCase() === opcion}
-                    className={cn(
-                      "flex h-8 items-center justify-center rounded-lg ring-1 ring-black/10 transition-transform hover:scale-105",
-                      color.toUpperCase() === opcion && "ring-2 ring-[#004a99] ring-offset-2 dark:ring-blue-300 dark:ring-offset-slate-900",
-                    )}
-                    style={{ backgroundColor: opcion }}
-                  >
-                    {color.toUpperCase() === opcion && <Check size={14} style={{ color: textoSobre(opcion) }} />}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3 flex items-center gap-2">
-                <input
-                  type="color"
-                  value={colorVista}
-                  onChange={(e) => setColor(e.target.value.toUpperCase())}
-                  aria-label="Elegir color personalizado"
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
-                />
-                <input
-                  value={color}
-                  onChange={(e) => setColor(e.target.value.trim().toUpperCase())}
-                  maxLength={7}
-                  aria-label="Código de color"
-                  className={cn(
-                    "h-10 w-32 rounded-xl border bg-white px-3 font-mono text-xs font-bold uppercase text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:bg-slate-900 dark:text-white",
-                    colorValido ? "border-slate-200 dark:border-slate-700" : "border-rose-400",
-                  )}
-                />
-                {!colorValido && <span className="text-[11px] font-semibold text-rose-600">Usa el formato #RRGGBB</span>}
-              </div>
-            </div>
+            <SelectorColor color={color} onChange={setColor} />
 
             <div>
               <span className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Vista previa</span>
@@ -133,7 +86,7 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
                 </span>
                 <div
                   className="rounded-lg px-3 py-2 text-[11px] font-bold uppercase text-slate-700 [--fondo-fila:#ffffff] dark:text-slate-100 dark:[--fondo-fila:#0f172a]"
-                  style={{ backgroundColor: `color-mix(in oklab, ${colorVista} 32%, var(--fondo-fila))` }}
+                  style={{ backgroundColor: fondoFila(colorVista) }}
                 >
                   Así se verá la fila en el listado
                 </div>

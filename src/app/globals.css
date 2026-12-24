@@ -310,3 +310,24 @@ html.dark .tarjeta-horario.flash,
 .shimmer-sweep {
   animation: shimmer-sweep 2.5s ease-in-out infinite;
 }
+
+/* Color de los botones de acción (ver, editar, eliminar...). */
+@utility accion-azul {
+  @apply border-transparent bg-[#004a99] text-white hover:not-disabled:bg-[#003a7a];
+}
+
+@utility accion-ambar {
+  @apply border-transparent bg-amber-500 text-white hover:not-disabled:bg-amber-600;
+}
+
+@utility accion-rojo {
+  @apply border-transparent bg-red-500 text-white hover:not-disabled:bg-red-700;
+}
+
+@utility accion-verde {
+  @apply border-transparent bg-emerald-600 text-white hover:not-disabled:bg-emerald-800;
+}
+
+@utility accion-morado {
+  @apply border-transparent bg-purple-500 text-white hover:not-disabled:bg-purple-700;
+}

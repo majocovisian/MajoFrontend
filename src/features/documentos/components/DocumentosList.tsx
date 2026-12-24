@@ -165,7 +165,7 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => handleView(doc)}
-                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border accion-azul transition-colors"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -173,14 +173,14 @@ export function DocumentosList({ documentos, onDelete, canDelete = false }: Prop
                         onClick={() => void handleDownload(doc)}
                         disabled={downloadingId === doc.id}
                         title="Descargar documento"
-                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border accion-verde transition-colors"
                       >
                         {downloadingId === doc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                       </button>
                       {canDelete && (
                         <button
                           onClick={() => onDelete(doc.id)}
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
+                          className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

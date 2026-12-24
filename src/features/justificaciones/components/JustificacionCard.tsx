@@ -161,7 +161,7 @@ export function JustificacionCard({
               type="button"
               onClick={onViewDocument}
               disabled={!justificacion.documento.tieneArchivo}
-              className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-[10px] font-black uppercase text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
+              className="flex h-9 items-center gap-1.5 rounded-xl border accion-azul px-3 text-[10px] font-black uppercase transition-colors disabled:opacity-40"
             >
               <Eye size={14} />
               Ver
@@ -171,7 +171,7 @@ export function JustificacionCard({
               onClick={onDownloadDocument}
               title="Descargar documento"
               disabled={!justificacion.documento.tieneArchivo}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border accion-verde transition-colors disabled:opacity-40"
             >
               <Download size={15} />
             </button>
@@ -180,7 +180,7 @@ export function JustificacionCard({
               onClick={onApprove}
               disabled={justificacion.estado === "aprobado"}
               title={isPending ? "Aprobar" : "Cambiar a aprobado"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:hover:border-emerald-600 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border accion-verde transition-colors disabled:opacity-40"
             >
               <CheckCircle2 size={16} />
             </button>
@@ -189,7 +189,7 @@ export function JustificacionCard({
               onClick={onReject}
               disabled={justificacion.estado === "rechazado"}
               title={isPending ? "Desaprobar" : "Cambiar a rechazado"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300 dark:disabled:hover:border-slate-700"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors disabled:opacity-40"
             >
               <XCircle size={16} />
             </button>
@@ -199,7 +199,7 @@ export function JustificacionCard({
                 onClick={onDelete}
                 title="Eliminar justificación"
                 aria-label="Eliminar justificación"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 transition-colors hover:bg-red-600 hover:text-white hover:border-red-600 dark:border-red-500/30 dark:bg-slate-800 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white dark:hover:border-red-600"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
               >
                 <Trash2 size={15} />
               </button>

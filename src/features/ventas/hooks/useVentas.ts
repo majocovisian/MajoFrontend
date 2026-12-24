@@ -6,7 +6,7 @@ import type { Venta } from "@/types/venta.types";
 import { VENTAS_FILTROS_INICIALES, type VentasFiltrosState } from "../constants/ventas.constants";
 import { ventasService } from "../services/ventasService";
 
-export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: string) {
+export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: string, hojaInicial = "") {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -18,6 +18,8 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     ...(idAsesor ? { agente: String(idAsesor) } : {}),
     ...(dia ? { fechaInicio: dia, fechaFin: dia } : {}),
   }));
+  const [canceladas, setCanceladas] = useState(false);
+  const [hoja, setHoja] = useState(hojaInicial);
   const [cargando, setCargando] = useState(true);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +41,17 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
   }, [busqueda]);
 
   const consulta = useMemo(
-    () => ({ page: pagina, limit: porPagina, search: busquedaAplicada, filtros, porCambios: enVivo, conFormulario: dia === undefined }),
-    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia],
+    () => ({
+      page: pagina,
+      limit: porPagina,
+      search: busquedaAplicada,
+      filtros,
+      porCambios: enVivo,
+      conFormulario: dia === undefined,
+      canceladas: idAsesor === undefined ? canceladas : undefined,
+      hoja,
+    }),
+    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia, idAsesor, canceladas, hoja],
   );
 
   useEffect(() => {
@@ -72,6 +83,11 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
             antes.has(v.id) ? antes.get(v.id) !== v.actualizadoEn : v.actualizadoEn > ultima,
           );
           if (cambiadas.length > 0) setResaltadas(new Set(cambiadas.map((v) => v.id)));
+        }
+        const ultimaPagina = Math.max(1, Math.ceil(res.total / consulta.limit));
+        if (!enSitio && consulta.page > ultimaPagina) {
+          setPagina(ultimaPagina);
+          return;
         }
         cargadas.current = { consulta, ventas: recibidas };
         setVentas(recibidas);
@@ -140,6 +156,18 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     setPagina(1);
   }, []);
 
+  const cambiarCanceladas = useCallback((activo: boolean) => {
+    setCanceladas(activo);
+    setHoja(activo ? "" : hojaInicial);
+    setFiltros((previos) => ({ ...previos, estado: VENTAS_FILTROS_INICIALES.estado }));
+    setPagina(1);
+  }, [hojaInicial]);
+
+  const cambiarHoja = useCallback((fecha: string) => {
+    setHoja(fecha);
+    setPagina(1);
+  }, []);
+
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
   const actualizarVenta = useCallback((id: number, cambios: Partial<Venta>) => {
@@ -161,6 +189,10 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     filtros,
     aplicarFiltros,
     recargar,
+    canceladas,
+    cambiarCanceladas,
+    hoja,
+    cambiarHoja,
     enVivo,
     cambiarEnVivo,
     conectado,

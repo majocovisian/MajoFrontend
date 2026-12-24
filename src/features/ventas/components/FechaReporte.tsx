@@ -11,6 +11,12 @@ export function moverDia(fechaISO: string, dias: number) {
   return fecha.toISOString().slice(0, 10);
 }
 
+export function diasDeLaSemana(hoy: string) {
+  const desdeLunes = (new Date(hoy).getUTCDay() + 6) % 7;
+  const lunes = moverDia(hoy, -desdeLunes);
+  return Array.from({ length: Math.min(desdeLunes + 1, 6) }, (_, i) => moverDia(lunes, i));
+}
+
 type FechaReporteProps = {
   value: string;
   onChange: (fechaISO: string) => void;

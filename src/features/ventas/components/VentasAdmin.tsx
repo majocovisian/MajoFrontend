@@ -5,6 +5,7 @@ import { UsersRound } from "lucide-react";
 import { VENTAS_ADMIN_TABS, VENTAS_REGISTROS_POR_PAGINA, type VentasTabId } from "../constants/ventas.constants";
 import { useVentas } from "../hooks/useVentas";
 import { ventasService } from "../services/ventasService";
+import { HojasDiarias } from "./HojasDiarias";
 import { VentasAsesores } from "./VentasAsesores";
 import { VentasEstados } from "./VentasEstados";
 import { VentasFiltros } from "./VentasFiltros";
@@ -13,11 +14,12 @@ import { VentasTable } from "./VentasTable";
 import { VentasTabs } from "./VentasTabs";
 
 type VentasAdminProps = {
-  supervisor?: { nombre: string };
+  titulo: string;
+  esSupervisor: boolean;
+  soloLectura: boolean;
 };
 
-export function VentasAdmin({ supervisor }: VentasAdminProps) {
-  const esSupervisor = Boolean(supervisor);
+export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminProps) {
   const [activeTab, setActiveTab] = useState<VentasTabId>("general");
   const [sinEquipo, setSinEquipo] = useState(false);
   const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0]);
@@ -37,8 +39,8 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
   return (
     <>
       <VentasHeader
-        title={esSupervisor ? "Tabla de ventas — Mi equipo" : "Tabla de ventas — Listado general"}
-        badge={esSupervisor ? `Equipo de ${supervisor?.nombre}` : "Todos los asesores"}
+        title={titulo}
+        badge={`${datos.total} ${datos.canceladas ? "cancelada" : "venta"}${datos.total === 1 ? "" : "s"}`}
         description={
           esSupervisor
             ? "Ventas y seguimientos de los asesores a tu cargo"
@@ -60,7 +62,7 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
           <VentasTabs
             tabs={
               esSupervisor
-                ? VENTAS_ADMIN_TABS.filter((tab) => tab.id !== "estados").map((tab) =>
+                ? VENTAS_ADMIN_TABS.filter((tab) => tab.id === "general" || (tab.id === "asignaciones" && !soloLectura)).map((tab) =>
                     tab.id === "asignaciones" ? { ...tab, label: "Mis Asesores" } : tab,
                   )
                 : VENTAS_ADMIN_TABS
@@ -70,11 +72,11 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
           />
           {activeTab === "estados" && !esSupervisor ? (
             <VentasEstados />
-          ) : activeTab === "asignaciones" ? (
+          ) : activeTab === "asignaciones" && !soloLectura ? (
             <VentasAsesores puedeEliminar={!esSupervisor} />
           ) : (
             <>
-              <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} ocultarSupervisor={esSupervisor} />
+              <VentasFiltros key={String(datos.canceladas)} canceladas={datos.canceladas} aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} ocultarSupervisor={esSupervisor} />
               <VentasTable
                 ventas={datos.ventas}
                 total={datos.total}
@@ -88,7 +90,9 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
                 onBusqueda={datos.setBusqueda}
                 onVentaActualizada={datos.actualizarVenta}
                 onRecargar={datos.recargar}
+                soloLectura={soloLectura}
                 puedeEliminar={!esSupervisor}
+                canceladas={{ activo: datos.canceladas, onCambiar: datos.cambiarCanceladas }}
                 enVivo={{
                   activo: datos.enVivo,
                   conectado: datos.conectado,
@@ -98,6 +102,7 @@ export function VentasAdmin({ supervisor }: VentasAdminProps) {
                   onPausar: datos.pausar,
                 }}
               />
+              <HojasDiarias conTodas activa={datos.hoja} onCambiar={datos.cambiarHoja} />
             </>
           )}
         </>

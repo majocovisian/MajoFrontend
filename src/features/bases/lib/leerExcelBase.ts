@@ -183,9 +183,18 @@ export function validarArchivo(archivo: File): string | null {
   return null;
 }
 
+const leerFilas = async (archivo: File): Promise<unknown[][]> =>
+  extensionDe(archivo.name) === ".csv" ? parsearCsv(await archivo.text()) : leerFilasXlsx(archivo);
+
+export async function leerCabeceras(archivo: File): Promise<string[]> {
+  const [cabecera = []] = await leerFilas(archivo);
+  const nombres = Array.from(cabecera, aTexto).filter(Boolean);
+  if (nombres.length === 0) throw new Error("La primera fila del archivo no tiene nombres de columnas.");
+  return nombres;
+}
+
 export async function leerExcelBase(archivo: File, { signal, onTotal, onProgreso }: OpcionesLectura): Promise<RegistroBase[]> {
-  const filas =
-    extensionDe(archivo.name) === ".csv" ? parsearCsv(await archivo.text()) : await leerFilasXlsx(archivo);
+  const filas = await leerFilas(archivo);
 
   if (signal.aborted) throw new CargaCanceladaError();
   if (filas.length === 0) throw new Error("El archivo está vacío.");

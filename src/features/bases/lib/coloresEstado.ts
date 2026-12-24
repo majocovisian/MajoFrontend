@@ -13,6 +13,9 @@ export function textoSobre(hex: string) {
   return luminancia > 0.4 ? "#0F172A" : "#FFFFFF";
 }
 
+/** Tono suave para pintar una fila entera. La fila define --fondo-fila según el tema. */
+export const fondoFila = (hex: string) => `color-mix(in oklab, ${hex} 32%, var(--fondo-fila))`;
+
 export function argb(hex: string) {
   return `FF${hex.replace("#", "").toUpperCase()}`;
 }

@@ -21,7 +21,8 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
   { path: "/reportes", roles: ["admin", "supervisor"] },
   { path: "/reporte-diario", roles: ["admin", "supervisor"] },
   { path: "/comisiones", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
-  { path: "/ventas", roles: ["admin", "supervisor", "empleado"], requiresAsesorForEmpleado: true },
+  // Las tablas de Ventas se reparten por permisos: la vista y el servidor deciden qué ve cada empleado.
+  { path: "/ventas", roles: ["admin", "supervisor", "empleado", "practicante"] },
   { path: "/bases", roles: ["admin", "empleado"], requiresAsesorForEmpleado: true },
   { path: "/ranking", roles: ["admin", "supervisor", "empleado"] },
   { path: "/noticias", roles: ["admin", "supervisor", "empleado", "practicante"] },

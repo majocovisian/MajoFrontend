@@ -78,7 +78,7 @@ export function EquipoCard({
           <button
             type="button"
             onClick={onView}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black uppercase text-slate-600 transition-colors hover:border-[#004a99] hover:bg-[#004a99] hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-[#004a99] dark:hover:bg-[#004a99] dark:hover:text-white"
+            className="flex h-9 items-center gap-1.5 rounded-xl border accion-azul px-3 text-xs font-black uppercase transition-colors"
           >
             <Eye size={15} />
             Ver
@@ -88,7 +88,7 @@ export function EquipoCard({
               <button
                 type="button"
                 onClick={onEdit}
-                className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black uppercase text-slate-600 transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-500 dark:hover:bg-amber-500 dark:hover:text-white"
+                className="flex h-9 items-center gap-1.5 rounded-xl border accion-ambar px-3 text-xs font-black uppercase transition-colors"
               >
                 <Pencil size={15} />
                 Editar
@@ -97,7 +97,7 @@ export function EquipoCard({
                 type="button"
                 onClick={onDelete}
                 title="Eliminar"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-red-500 hover:bg-red-500 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-red-500 dark:hover:bg-red-500 dark:hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
               >
                 <Trash2 size={15} />
               </button>

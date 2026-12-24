@@ -180,7 +180,7 @@ export function EditarGrupoFusionadoModal({
                     type="button"
                     onClick={() => handleQuitarDelGrupo(equipo.id)}
                     title="Quitar del grupo"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-red-500 hover:bg-red-500 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-red-500 dark:hover:bg-red-500 dark:hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
                   >
                     <Trash2 size={14} />
                   </button>

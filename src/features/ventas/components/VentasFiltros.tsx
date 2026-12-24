@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { CustomSelect } from "@/features/reportes/components/CustomSelect";
 import { CargoAsesor } from "@/features/bases/components/AsesorSelect";
 import { useEstadosBase } from "@/features/bases/hooks/useEstadosBase";
-import { VENTAS_FILTROS_INICIALES, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
+import { CLAVE_CANCELADO, VENTAS_FILTROS_INICIALES, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
 import { ventasService, type OpcionesFiltroVentas } from "../services/ventasService";
 import { SelectBuscable, type OpcionBuscable } from "./SelectBuscable";
 
@@ -38,9 +38,10 @@ type VentasFiltrosProps = {
   onAplicar: (filtros: VentasFiltrosState) => void;
   vistaAsesor?: boolean;
   ocultarSupervisor?: boolean;
+  canceladas?: boolean;
 };
 
-export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false }: VentasFiltrosProps) {
+export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false, canceladas = false }: VentasFiltrosProps) {
   const layout = vistaAsesor ? LAYOUTS.asesor : ocultarSupervisor ? LAYOUTS.supervisor : LAYOUTS.admin;
   const [filtros, setFiltros] = useState<VentasFiltrosState>(aplicados);
   const [opciones, setOpciones] = useState<OpcionesFiltroVentas>({ supervisores: [], asesores: [] });
@@ -108,7 +109,9 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
     () => [
       { value: "todos", label: "Todos los estados" },
       { value: "sin-estado", label: "Sin estado", icono: <PuntoColor color="#CBD5E1" /> },
-      ...estados.map((e) => ({ value: String(e.id), label: e.nombre, icono: <PuntoColor color={e.color} /> })),
+      ...estados
+        .filter((e) => e.clave !== CLAVE_CANCELADO)
+        .map((e) => ({ value: String(e.id), label: e.nombre, icono: <PuntoColor color={e.color} /> })),
     ],
     [estados],
   );
@@ -190,16 +193,18 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
             </CampoFiltro>
           </>
         )}
-        <CampoFiltro label="Estado">
-          <SelectBuscable
-            value={filtros.estado}
-            onChange={(v) => update("estado", v)}
-            opciones={opcionesEstado}
-            placeholderBusqueda="Buscar estado..."
-            vacio="No se encontró ningún estado."
-          />
-        </CampoFiltro>
-        <div className={cn("flex flex-wrap items-end justify-end gap-2", layout.acciones)}>
+        {!canceladas && (
+          <CampoFiltro label="Estado">
+            <SelectBuscable
+              value={filtros.estado}
+              onChange={(v) => update("estado", v)}
+              opciones={opcionesEstado}
+              placeholderBusqueda="Buscar estado..."
+              vacio="No se encontró ningún estado."
+            />
+          </CampoFiltro>
+        )}
+        <div className={cn("flex flex-wrap items-end justify-end gap-2", canceladas ? "col-span-full" : layout.acciones)}>
           <button
             type="button"
             onClick={limpiar}

@@ -251,7 +251,6 @@ export function useCargaBase(idUsuario: string | null) {
     cerrarOmitidos: () => setOmitidos(null),
     exito,
     cerrarExito: () => setExito(null),
-    limpiarError: () => setError(null),
     cargar,
     cancelar,
     cambiarEstado,

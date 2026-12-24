@@ -2,6 +2,7 @@
 
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { canAccessPath } from "@/lib/route-access";
+import { puedeUsarBase, useTablasVentas } from "@/features/ventas/hooks/useTablasVentas";
 import { useCargaBase } from "../hooks/useCargaBase";
 import { useEstadosBase } from "../hooks/useEstadosBase";
 import { BasesAsesorVista } from "./BasesAsesorVista";
@@ -14,9 +15,17 @@ import { BasesUpload } from "./BasesUpload";
 
 export function BasesContainer() {
   const { role, user } = useLayoutSession();
+  const { tablas } = useTablasVentas(role === "empleado");
 
   if (!canAccessPath(role, "/bases", user?.cargo)) return null;
   if (role === "admin") return <BasesAdminVista idUsuario={user?.id ? String(user.id) : null} />;
+  if (tablas && !puedeUsarBase(tablas)) {
+    return (
+      <p className="m-6 rounded-md border border-slate-200 bg-white px-6 py-14 text-center text-sm font-semibold text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+        Necesitas permiso de edición en Vodafone para usar la base. Pídeselo al administrador.
+      </p>
+    );
+  }
   if (user?.id) return <BasesAsesorVista idAsesor={Number(user.id)} />;
   return null;
 }
@@ -32,7 +41,6 @@ function BasesAdminVista({ idUsuario }: { idUsuario: string | null }) {
     cerrarOmitidos,
     exito,
     cerrarExito,
-    limpiarError,
     cargar,
     cancelar,
     cambiarEstado,
@@ -45,7 +53,7 @@ function BasesAdminVista({ idUsuario }: { idUsuario: string | null }) {
   return (
     <div className="w-full h-full space-y-6 bg-transparent p-6">
       <BasesEncabezado
-        titulo="Gestión de bases"
+        titulo="Base Vodafone"
         descripcion="Panel de administración y control de bases de datos de clientes"
       />
 
@@ -70,7 +78,7 @@ function BasesAdminVista({ idUsuario }: { idUsuario: string | null }) {
           estados={estados}
         />
       ) : (
-        <BasesUpload error={error} onSubir={cargar} onLimpiarError={limpiarError} />
+        <BasesUpload error={error} onSubir={cargar} />
       )}
 
       {progreso && <BasesCargaModal progreso={progreso} onCancelar={cancelar} />}

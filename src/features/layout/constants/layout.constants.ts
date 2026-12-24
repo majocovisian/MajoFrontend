@@ -88,23 +88,30 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         href: "/ranking",
         roles: ["empleado", "supervisor", "admin"],
       },
+    ],
+  },
+  {
+    label: "VENTAS",
+    icon: LineChart,
+    roles: ["admin", "supervisor", "empleado", "practicante"],
+    items: [
+      {
+        icon: LineChart,
+        label: "Tablas de Ventas",
+        href: "/ventas",
+        roles: ["admin", "supervisor", "empleado", "practicante"],
+      },
+      {
+        icon: Database,
+        label: "Base Vodafone",
+        href: "/bases",
+        roles: ["admin", "empleado"],
+      },
       {
         icon: Receipt,
         label: "Comisiones y Bonos",
         href: "/comisiones",
-        roles: ["empleado"],
-      },
-      {
-        icon: LineChart,
-        label: "Ventas",
-        href: "/ventas",
-        roles: ["empleado"],
-      },
-      {
-        icon: Database,
-        label: "Base",
-        href: "/bases",
-        roles: ["empleado"],
+        roles: ["admin", "supervisor", "empleado"],
       },
     ],
   },
@@ -136,24 +143,6 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         label: "Gestion de Tareas",
         href: "/tareas",
         roles: ["admin", "supervisor"],
-      },
-      {
-        icon: Receipt,
-        label: "Comisiones y Bonos",
-        href: "/comisiones",
-        roles: ["admin", "supervisor"],
-      },
-      {
-        icon: LineChart,
-        label: "Ventas",
-        href: "/ventas",
-        roles: ["admin", "supervisor"],
-      },
-      {
-        icon: Database,
-        label: "Base",
-        href: "/bases",
-        roles: ["admin"],
       },
       {
         icon: ClipboardList,

@@ -1,26 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
 import { useVentas } from "../hooks/useVentas";
+import { diasDeLaSemana, hoyLima } from "./FechaReporte";
+import { HojasDiarias } from "./HojasDiarias";
 import { VentasFiltros } from "./VentasFiltros";
 import { VentasHeader } from "./VentasHeader";
 import { VentasTable } from "./VentasTable";
 
 type VentasAsesorProps = {
-  nombre: string;
+  titulo: string;
+  soloLectura: boolean;
 };
 
-export function VentasAsesor({ nombre }: VentasAsesorProps) {
-  const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0]);
+export function VentasAsesor({ titulo, soloLectura }: VentasAsesorProps) {
+  const [hojaActual] = useState(() => diasDeLaSemana(hoyLima()).at(-1));
+  const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0], undefined, undefined, hojaActual);
 
   return (
     <>
       <VentasHeader
-        title={`Tabla del asesor: ${nombre}`}
-        badge={`${datos.total} venta${datos.total === 1 ? "" : "s"}`}
+        title={titulo}
+        badge={`${datos.total} ${datos.canceladas ? "cancelada" : "venta"}${datos.total === 1 ? "" : "s"}`}
         description="Ventas y seguimientos de tus clientes asignados"
       />
-      <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} vistaAsesor />
+      <VentasFiltros key={String(datos.canceladas)} canceladas={datos.canceladas} aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} vistaAsesor />
       <VentasTable
         ventas={datos.ventas}
         total={datos.total}
@@ -33,8 +38,12 @@ export function VentasAsesor({ nombre }: VentasAsesorProps) {
         onPorPagina={datos.cambiarPorPagina}
         onBusqueda={datos.setBusqueda}
         onVentaActualizada={datos.actualizarVenta}
+        onRecargar={datos.recargar}
+        canceladas={{ activo: datos.canceladas, onCambiar: datos.cambiarCanceladas }}
+        soloLectura={soloLectura}
         vistaAsesor
       />
+      <HojasDiarias conTodas={datos.canceladas} activa={datos.hoja} onCambiar={datos.cambiarHoja} />
     </>
   );
 }

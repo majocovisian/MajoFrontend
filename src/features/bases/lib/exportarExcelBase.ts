@@ -1,7 +1,7 @@
 import type { EstadoBase, RegistroBase } from "../types/bases.types";
 import { argb, textoSobre } from "./coloresEstado";
 
-const TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 type ManejadorArchivo = {
   name: string;
@@ -144,6 +144,11 @@ export async function exportarExcelBase(
   }
 
   const archivo = nombreConExtension(nombre);
+  descargarBlob(blob, archivo);
+  return archivo;
+}
+
+export function descargarBlob(blob: Blob, archivo: string) {
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");
   enlace.href = url;
@@ -152,5 +157,4 @@ export async function exportarExcelBase(
   enlace.click();
   enlace.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return archivo;
 }

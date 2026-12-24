@@ -267,7 +267,7 @@ export function AsistenciaTable({
                           type="button"
                           disabled={!r.registroId}
                           onClick={() => abrirEdicion(r)}
-                          className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] disabled:cursor-not-allowed disabled:opacity-30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99]"
+                          className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border accion-azul transition-colors disabled:cursor-not-allowed disabled:opacity-30"
                           title="Editar hora de entrada"
                         >
                           <Pencil size={15} />

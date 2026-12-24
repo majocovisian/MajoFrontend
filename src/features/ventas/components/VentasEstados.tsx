@@ -164,7 +164,7 @@ export function VentasEstados() {
                       <button
                         type="button"
                         onClick={() => setEditando(estado)}
-                        className="flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="flex h-8 items-center gap-1.5 rounded-xl border accion-ambar px-2.5 text-[11px] font-bold transition-colors"
                       >
                         <SquarePen size={14} />
                         Editar
@@ -174,7 +174,7 @@ export function VentasEstados() {
                         disabled={estado.registros > 0 || ocupado !== null}
                         title={estado.registros > 0 ? "Tiene registros asociados: desactívalo en su lugar" : "Eliminar"}
                         onClick={() => setEliminando(estado)}
-                        className="flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-rose-600 transition-colors hover:border-rose-500 hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-300"
+                        className="flex h-8 items-center gap-1.5 rounded-xl border accion-rojo px-2.5 text-[11px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Trash2 size={14} />
                         Eliminar

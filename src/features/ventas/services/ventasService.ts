@@ -22,7 +22,7 @@ type RegistroApi = {
   total_comentarios: number;
 };
 
-type ComentarioApi = {
+export type ComentarioApi = {
   id: number;
   texto: string;
   creado_en: string;
@@ -38,6 +38,8 @@ export type FiltrosVentas = {
   porCambios?: boolean;
   ids?: number[];
   conFormulario?: boolean;
+  canceladas?: boolean;
+  hoja?: string;
 };
 
 export type OpcionesFiltroVentas = {
@@ -94,7 +96,7 @@ function aVenta(r: RegistroApi): Venta {
   };
 }
 
-function aComentario(c: ComentarioApi): VentaComentario {
+export function aComentario(c: ComentarioApi): VentaComentario {
   return {
     id: c.id,
     autor: c.autor,
@@ -204,7 +206,7 @@ export const ventasService = {
   reasignarMasivo: async (ids: number[], idAsesor: number): Promise<ResultadoReasignacionMasiva> =>
     extraer(await api.patch("/bases/registros/reasignar", { ids, id_asesor: idAsesor })),
 
-  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
+  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario, canceladas, hoja }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
     const res = extraer<{ total: number; registros: RegistroApi[] }>(
       await api.get("/bases/registros", {
         params: {
@@ -214,6 +216,8 @@ export const ventasService = {
           orden: porCambios ? "actualizado" : undefined,
           ids: ids?.join(","),
           con_formulario: conFormulario ? "si" : undefined,
+          canceladas: canceladas === undefined ? undefined : canceladas ? "si" : "no",
+          hoja: hoja || undefined,
           ...paramsFiltros(filtros),
         },
       }),

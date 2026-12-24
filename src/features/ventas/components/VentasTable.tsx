@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CheckCircle2, Loader2, MessageSquareText, Search, SquarePen, Trash2, UserRoundCog, UsersRound, X } from "lucide-react";
+import { Ban, CheckCircle2, ChevronLeft, Eye, Loader2, Search, SquarePen, Trash2, UserRoundCog, UsersRound, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TablePagination } from "@/components/shared/TablePagination";
-import { textoSobre } from "@/features/bases/lib/coloresEstado";
+import { fondoFila, textoSobre } from "@/features/bases/lib/coloresEstado";
 import { basesService, mensajeError } from "@/features/bases/services/basesService";
 import type { EstadoBase } from "@/features/bases/types/bases.types";
 import { getInitials } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { Venta } from "@/types/venta.types";
 import { ventasService } from "../services/ventasService";
-import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { CLAVE_CANCELADO, VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
 import { VentaFormularioModal } from "./VentaFormularioModal";
+import { BotonComentario } from "./BotonComentario";
 import { VentaComentariosModal } from "./VentaComentariosModal";
 import { VentaEliminarModal } from "./VentaEliminarModal";
 import { VentaReasignarMasivoModal } from "./VentaReasignarMasivoModal";
@@ -36,6 +37,13 @@ type VentasTableProps = {
   vistaAsesor?: boolean;
   ocultarColumnaAsesor?: boolean;
   enVivo?: EnVivo;
+  canceladas?: Canceladas;
+  soloLectura?: boolean;
+};
+
+type Canceladas = {
+  activo: boolean;
+  onCambiar: (activo: boolean) => void;
 };
 
 type EnVivo = {
@@ -70,7 +78,10 @@ export function VentasTable({
   vistaAsesor = false,
   ocultarColumnaAsesor = vistaAsesor,
   enVivo,
+  canceladas,
+  soloLectura: sinPermiso = false,
 }: VentasTableProps) {
+  const soloLectura = sinPermiso || (canceladas?.activo ?? false);
   const columnas = ocultarColumnaAsesor ? COLUMNAS.filter((columna) => columna !== COLUMNA_ASESOR) : COLUMNAS;
   const [ventaComentarios, setVentaComentarios] = useState<Venta | null>(null);
   const [ventaReasignar, setVentaReasignar] = useState<Venta | null>(null);
@@ -95,13 +106,14 @@ export function VentasTable({
     });
     try {
       await ventasService.editar(venta.id, { id_estado: destino?.id ?? null });
+      if (destino?.clave === CLAVE_CANCELADO) onRecargar?.();
     } catch (err) {
       onVentaActualizada(venta.id, previo);
       setErrorEstado(mensajeError(err, "No se pudo cambiar el estado."));
     }
   };
   const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
-  const seleccionable = !vistaAsesor;
+  const seleccionable = !vistaAsesor && !soloLectura;
   const [seleccion, setSeleccion] = useState<Map<number, Venta>>(new Map());
   const [reasignandoSeleccion, setReasignandoSeleccion] = useState(false);
   const marcadosEnPagina = ventas.filter((v) => seleccion.has(v.id)).length;
@@ -165,6 +177,15 @@ export function VentasTable({
             <span className="tabular-nums">{total.toLocaleString("es-ES")}</span> {total === 1 ? "Registro" : "Registros"}
           </span>
           {enVivo && <BotonEnVivo {...enVivo} />}
+          {canceladas && (
+            <BotonCanceladas
+              activo={canceladas.activo}
+              onCambiar={(activo) => {
+                setSeleccion(new Map());
+                canceladas.onCambiar(activo);
+              }}
+            />
+          )}
           {cargando && <Loader2 size={14} className="animate-spin text-[#0061bd]" aria-label="Cargando" />}
         </span>
         <div className="relative w-full sm:w-72">
@@ -245,6 +266,7 @@ export function VentasTable({
                 key={venta.id}
                 venta={venta}
                 vistaAsesor={vistaAsesor}
+                soloLectura={soloLectura}
                 ocultarColumnaAsesor={ocultarColumnaAsesor}
                 estados={estados}
                 onCambiarEstado={(valor) => cambiarEstado(venta, valor)}
@@ -261,7 +283,7 @@ export function VentasTable({
           ) : (
             <TableRow>
               <TableCell colSpan={columnas.length + (seleccionable ? 2 : 1)} className="py-10 text-center text-sm font-medium text-slate-400 dark:text-slate-500">
-                {error ?? (cargando ? "Cargando registros…" : "No se encontraron registros con los filtros actuales.")}
+                {error ?? (cargando ? "Cargando registros…" : canceladas?.activo ? "No hay ventas canceladas para mostrar." : "No se encontraron registros con los filtros actuales.")}
               </TableCell>
             </TableRow>
           )}
@@ -300,8 +322,12 @@ export function VentasTable({
       {ventaFormulario && (
         <VentaFormularioModal
           venta={ventaFormulario}
+          soloLectura={soloLectura}
           onClose={() => setVentaFormulario(null)}
-          onGuardado={(cambios) => onVentaActualizada(ventaFormulario.id, cambios)}
+          onGuardado={(cambios) => {
+            onVentaActualizada(ventaFormulario.id, cambios);
+            if (cambios.estado && cambios.estado.id !== ventaFormulario.estado?.id) onRecargar?.();
+          }}
           onComentarioAgregado={(texto) => {
             const cambios = { ultimoComentario: texto, totalComentarios: ventaFormulario.totalComentarios + 1 };
             onVentaActualizada(ventaFormulario.id, cambios);
@@ -313,6 +339,7 @@ export function VentasTable({
       {ventaComentarios && (
         <VentaComentariosModal
           venta={ventaComentarios}
+          soloLectura={soloLectura}
           onClose={() => setVentaComentarios(null)}
           onComentarioAgregado={(texto) => {
             const cambios = { ultimoComentario: texto, totalComentarios: ventaComentarios.totalComentarios + 1 };
@@ -328,6 +355,7 @@ export function VentasTable({
 type VentaRowProps = {
   venta: Venta;
   vistaAsesor: boolean;
+  soloLectura: boolean;
   ocultarColumnaAsesor: boolean;
   estados: EstadoBase[];
   onCambiarEstado: (valor: string) => void;
@@ -340,6 +368,24 @@ type VentaRowProps = {
   onSeleccionar: (marcar: boolean) => void;
   resaltada: boolean;
 };
+
+function BotonCanceladas({ activo, onCambiar }: Canceladas) {
+  return (
+    <button
+      type="button"
+      onClick={() => onCambiar(!activo)}
+      className={cn(
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors",
+        activo
+          ? "border-amber-600 bg-amber-500 text-white shadow-md hover:bg-amber-600"
+          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
+      )}
+    >
+      {activo ? <ChevronLeft size={14} /> : <Ban size={14} />}
+      {activo ? "Volver a ventas" : "Canceladas"}
+    </button>
+  );
+}
 
 function BotonEnVivo({ activo, conectado, pausado, onCambiar }: EnVivo) {
   const texto = !activo ? "En vivo" : !conectado ? "Sin conexión" : pausado ? "En pausa" : "En vivo";
@@ -377,6 +423,7 @@ function BotonEnVivo({ activo, conectado, pausado, onCambiar }: EnVivo) {
 function VentaRow({
   venta,
   vistaAsesor,
+  soloLectura,
   ocultarColumnaAsesor,
   estados,
   onCambiarEstado,
@@ -401,7 +448,7 @@ function VentaRow({
         resaltada && !seleccionada && "outline-2 -outline-offset-2 outline-amber-500",
         !color && "bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800",
       )}
-      style={color ? { backgroundColor: `color-mix(in oklab, ${color} 32%, var(--fondo-fila))` } : undefined}
+      style={color ? { backgroundColor: fondoFila(color) } : undefined}
     >
       {seleccionable && (
         <TableCell className="w-10 pl-5">
@@ -430,7 +477,7 @@ function VentaRow({
         </TableCell>
       )}
       <TableCell>
-        {vistaAsesor ? (
+        {vistaAsesor && !soloLectura ? (
           <select
             value={venta.estado ? String(venta.estado.id) : ""}
             onChange={(e) => onCambiarEstado(e.target.value)}
@@ -469,44 +516,24 @@ function VentaRow({
         )}
       </TableCell>
       <TableCell>
-        <button
-          type="button"
-          onClick={onVerComentarios}
-          title={venta.ultimoComentario ?? "Agregar un comentario"}
-          className="group/comentario flex max-w-56 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-white/70 xl:max-w-72 2xl:max-w-md dark:hover:bg-slate-800/60"
-        >
-          <MessageSquareText size={14} className="shrink-0 text-[#0061bd] dark:text-blue-300" />
-          <span
-            className={cn(
-              "truncate font-semibold uppercase group-hover/comentario:text-[#004a99] dark:group-hover/comentario:text-white",
-              venta.ultimoComentario ? "text-slate-700 dark:text-slate-200" : "italic normal-case text-slate-400",
-            )}
-          >
-            {venta.ultimoComentario ?? "Sin comentarios"}
-          </span>
-          {venta.totalComentarios > 0 && (
-            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white px-1.5 text-[10px] font-black tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {venta.totalComentarios}
-            </span>
-          )}
-        </button>
+        <BotonComentario ultimo={venta.ultimoComentario} total={venta.totalComentarios} onClick={onVerComentarios} />
       </TableCell>
       <TableCell className="sticky right-0 z-10 bg-inherit pr-5 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
         <div className="flex justify-end gap-2">
-          {!vistaAsesor && (
+          {!vistaAsesor && !soloLectura && (
             <ActionButton
               label="Reasignar"
               icon={<UserRoundCog className="h-4 w-4" />}
-              hoverClasses="hover:border-[#004a99] hover:bg-[#004a99]"
+              tono="accion-azul"
               onClick={onReasignar}
             />
           )}
-          <ActionButton label="Ver / Editar" icon={<SquarePen className="h-4 w-4" />} hoverClasses="hover:border-amber-500 hover:bg-amber-500" onClick={onEditar} />
-          {!vistaAsesor && onEliminar && (
+          <ActionButton label={soloLectura ? "Ver" : "Ver / Editar"} icon={soloLectura ? <Eye className="h-4 w-4" /> : <SquarePen className="h-4 w-4" />} tono="accion-ambar" onClick={onEditar} />
+          {!vistaAsesor && !soloLectura && onEliminar && (
             <ActionButton
               label="Eliminar"
               icon={<Trash2 className="h-4 w-4" />}
-              hoverClasses="hover:border-red-500 hover:bg-red-500"
+              tono="accion-rojo"
               onClick={onEliminar}
             />
           )}
@@ -519,12 +546,12 @@ function VentaRow({
 function ActionButton({
   label,
   icon,
-  hoverClasses,
+  tono,
   onClick,
 }: {
   label: string;
   icon: ReactNode;
-  hoverClasses: string;
+  tono: string;
   onClick?: () => void;
 }) {
   return (
@@ -534,8 +561,8 @@ function ActionButton({
       aria-label={label}
       title={label}
       className={cn(
-        "flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition-colors hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white",
-        hoverClasses,
+        "flex h-9 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-[11px] font-bold transition-colors",
+        tono,
       )}
     >
       {icon}

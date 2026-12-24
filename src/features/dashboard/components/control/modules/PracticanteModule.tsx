@@ -45,7 +45,7 @@ const fmtMS = (ms: number) => {
 const LIMITES_MIN: Record<"bano" | "break" | "almuerzo", number> = {
   bano: 20,
   break: 15,
-  almuerzo: 40,
+  almuerzo: 60,
 };
 
 const btnBase =

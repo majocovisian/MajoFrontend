@@ -29,6 +29,8 @@ export type VentasFiltrosState = {
 
 export const VENTAS_TIPOS_FECHA: VentasOption[] = [{ value: "creacion", label: "Fecha de creación" }];
 
+export const CLAVE_CANCELADO = "cancelado";
+
 export const VENTAS_REGISTROS_POR_PAGINA = [10, 20, 50, 100];
 
 export const VENTAS_FILTROS_INICIALES: VentasFiltrosState = {

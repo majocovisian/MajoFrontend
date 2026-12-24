@@ -345,7 +345,7 @@ export function ComisionTable({
                                 ? "Solo se puede editar mientras la venta está en Firmado"
                                 : "Editar venta"
                             }
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-[#004a99] hover:text-white hover:border-[#004a99] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-[#004a99] dark:hover:text-white dark:hover:border-[#004a99] dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-800 dark:disabled:hover:text-slate-300"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border accion-azul transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Edit size={16} />
                           </button>
@@ -353,7 +353,7 @@ export function ComisionTable({
                         {onDelete && (
                           <button
                             onClick={() => setVentaAEliminar(sale)}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-500 hover:text-white hover:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-500 dark:hover:text-white dark:hover:border-red-500"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border accion-rojo transition-colors"
                           >
                             <Trash2 size={16} />
                           </button>

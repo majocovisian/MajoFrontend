@@ -25,6 +25,7 @@ type VentaFormularioModalProps = {
   onClose: () => void;
   onGuardado: (cambios: Partial<Venta>) => void;
   onComentarioAgregado: (texto: string) => void;
+  soloLectura?: boolean;
 };
 
 type Formulario = {
@@ -160,7 +161,7 @@ function opcionesSelect(lista: OpcionFormulario[], guardada: { id: string; nombr
   return [{ value: "", label: placeholder }, ...items];
 }
 
-export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioAgregado }: VentaFormularioModalProps) {
+export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioAgregado, soloLectura = false }: VentaFormularioModalProps) {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [form, setForm] = useState<Formulario>(vacio);
@@ -183,7 +184,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
     descartar,
     eliminar: eliminarBorrador,
   } = useBorradorVenta<Formulario>({
-    idUsuario: user?.id ? String(user.id) : null,
+    idUsuario: user?.id && !soloLectura ? String(user.id) : null,
     idVenta: venta.id,
     form,
     comentario: borrador,
@@ -396,7 +397,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
           </div>
           <div className="min-w-0">
             <DialogTitle className="text-lg font-black uppercase tracking-tight text-[#004a99] dark:text-[#5c9dff]">
-              Ver / Editar venta #{venta.id}
+              {soloLectura ? "Ver" : "Ver / Editar"} venta #{venta.id}
             </DialogTitle>
             <DialogDescription className="mt-0.5 truncate text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
               {venta.cliente || venta.numero}
@@ -447,7 +448,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
               </div>
             )}
             <div inert={pendiente !== null} className={cn("flex-1 overflow-y-auto bg-[#004a99]/5 dark:bg-slate-950/40", pendiente && "opacity-50")}>
-              <Seccion titulo="Cabecera de la venta">
+              <Seccion titulo="Cabecera de la venta" inerte={soloLectura}>
                 <Campo etiqueta="Supervisor" obligatorio error={mostrarError("idSupervisor")} className="md:col-span-2">
                   <SelectBuscable
                     value={form.idSupervisor}
@@ -513,7 +514,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 </Campo>
               </Seccion>
 
-              <Seccion titulo="Datos del cliente">
+              <Seccion titulo="Datos del cliente" inerte={soloLectura}>
                 <Campo etiqueta="Tipo de cliente" obligatorio error={mostrarError("idTipoCliente")} className="md:col-span-2">
                   <SelectBuscable
                     value={form.idTipoCliente}
@@ -656,38 +657,40 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
               </Seccion>
 
               <Seccion titulo="Comentarios">
-                <div className="grid gap-4 md:col-span-6 md:grid-cols-2">
-                  <div>
-                    <textarea
-                      autoComplete={SIN_AUTOCOMPLETAR}
-                      value={borrador}
-                      onChange={(e) => setBorrador(e.target.value.toUpperCase())}
-                      maxLength={MAXIMO_COMENTARIO}
-                      disabled={enviando}
-                      placeholder="Escriba su comentario…"
-                      aria-label="Nuevo comentario"
-                      className="h-44 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium uppercase text-slate-900 shadow-sm placeholder:normal-case placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                    />
-                    {errorComentario && (
-                      <p role="alert" className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-300">
-                        {errorComentario}
-                      </p>
-                    )}
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[10px] font-semibold tabular-nums text-slate-400">
-                        {borrador.length}/{MAXIMO_COMENTARIO}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void enviarComentario()}
-                        disabled={!borrador.trim() || enviando}
-                        className="flex h-9 items-center gap-2 rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {enviando ? <Loader2 size={14} className="animate-spin" /> : <SendHorizontal size={14} />}
-                        Enviar
-                      </button>
+                <div className={cn("grid gap-4 md:col-span-6", !soloLectura && "md:grid-cols-2")}>
+                  {!soloLectura && (
+                    <div>
+                      <textarea
+                        autoComplete={SIN_AUTOCOMPLETAR}
+                        value={borrador}
+                        onChange={(e) => setBorrador(e.target.value.toUpperCase())}
+                        maxLength={MAXIMO_COMENTARIO}
+                        disabled={enviando}
+                        placeholder="Escriba su comentario…"
+                        aria-label="Nuevo comentario"
+                        className="h-44 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium uppercase text-slate-900 shadow-sm placeholder:normal-case placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                      {errorComentario && (
+                        <p role="alert" className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-300">
+                          {errorComentario}
+                        </p>
+                      )}
+                      <div className="mt-2 flex items-center justify-between">
+                        <span className="text-[10px] font-semibold tabular-nums text-slate-400">
+                          {borrador.length}/{MAXIMO_COMENTARIO}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void enviarComentario()}
+                          disabled={!borrador.trim() || enviando}
+                          className="flex h-9 items-center gap-2 rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {enviando ? <Loader2 size={14} className="animate-spin" /> : <SendHorizontal size={14} />}
+                          Enviar
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   <div className="h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
                     {comentarios.length === 0 ? (
                       <p className="text-xs font-medium text-slate-400">No hay comentarios sobre esta venta.</p>
@@ -727,17 +730,19 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                 disabled={guardando}
                 className="flex h-10 items-center rounded-full border border-[#004a99] bg-white px-4 text-[11px] font-black uppercase text-[#004a99] shadow-sm transition-colors hover:bg-[#004a99]/10 dark:border-[#5c9dff] dark:bg-slate-900 dark:text-[#5c9dff] dark:hover:bg-slate-800"
               >
-                Cancelar
+                {soloLectura ? "Cerrar" : "Cancelar"}
               </button>
-              <button
-                type="button"
-                onClick={() => void guardar()}
-                disabled={guardando || pendiente !== null}
-                className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-5 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {guardando && <Loader2 size={14} className="animate-spin" />}
-                {guardando ? "Guardando…" : "Guardar venta"}
-              </button>
+              {!soloLectura && (
+                <button
+                  type="button"
+                  onClick={() => void guardar()}
+                  disabled={guardando || pendiente !== null}
+                  className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-5 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {guardando && <Loader2 size={14} className="animate-spin" />}
+                  {guardando ? "Guardando…" : "Guardar venta"}
+                </button>
+              )}
             </footer>
           </>
         )}
@@ -746,11 +751,13 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
   );
 }
 
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Seccion({ titulo, inerte = false, children }: { titulo: string; inerte?: boolean; children: ReactNode }) {
   return (
     <section className="mb-4 overflow-hidden border-y border-[#004a99]/20 bg-white first:mt-0 dark:border-slate-800 dark:bg-slate-900">
       <h3 className="bg-[#004a99] px-5 py-2 text-[11px] font-black uppercase tracking-widest text-white">{titulo}</h3>
-      <div className="grid grid-cols-1 gap-x-3 gap-y-3 p-5 md:grid-cols-6">{children}</div>
+      <div inert={inerte} className="grid grid-cols-1 gap-x-3 gap-y-3 p-5 md:grid-cols-6">
+        {children}
+      </div>
     </section>
   );
 }

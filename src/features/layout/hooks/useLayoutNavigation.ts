@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { LAYOUT_NAV_SECTIONS } from "../constants/layout.constants";
 import type { LayoutNavSection, LayoutRole } from "@/types/layout.types";
 import { esCargoAsesor } from "@/lib/route-access";
+import { puedeUsarBase, useTablasVentas } from "@/features/ventas/hooks/useTablasVentas";
+import type { TablaVentas } from "@/features/ventas/services/tablasService";
 
 export function puedeVerComisiones(
   role: LayoutRole | string,
@@ -17,9 +19,16 @@ export function puedeVerComisiones(
 
 const RUTAS_SOLO_ASESOR = ["/comisiones", "/ventas", "/bases"];
 
+function permitidaPorTablas(href: string, role: LayoutRole, tablas: TablaVentas[]) {
+  if (href === "/ventas") return tablas.length > 0;
+  if (href === "/bases") return role !== "empleado" || puedeUsarBase(tablas);
+  return null;
+}
+
 function filterSectionsByRole(
   role: LayoutRole,
-  cargo?: string | null,
+  cargo: string | null | undefined,
+  tablas: TablaVentas[] | null,
 ): LayoutNavSection[] {
   return LAYOUT_NAV_SECTIONS
     .filter((section) => section.roles.includes(role))
@@ -27,7 +36,9 @@ function filterSectionsByRole(
       ...section,
       items: section.items.filter((item) => {
         if (!item.roles.includes(role)) return false;
-        if (RUTAS_SOLO_ASESOR.includes(item.href) && role === "empleado") {
+        const permitida = tablas && permitidaPorTablas(item.href, role, tablas);
+        if (typeof permitida === "boolean") return permitida;
+        if (RUTAS_SOLO_ASESOR.includes(item.href)) {
           return puedeVerComisiones(role, cargo);
         }
         return true;
@@ -46,14 +57,14 @@ function getActiveSection(pathname: string, sections: LayoutNavSection[]) {
 
 export function useLayoutNavigation(role: LayoutRole, cargo?: string | null) {
   const pathname = usePathname();
+  const { tablas } = useTablasVentas(role !== "admin");
   const sections = useMemo(
-    () => filterSectionsByRole(role, cargo),
-    [role, cargo],
+    () => filterSectionsByRole(role, cargo, tablas),
+    [role, cargo, tablas],
   );
-  const initialSection = getActiveSection(pathname, sections);
-  const [openSection, setOpenSection] = useState<string | null>(initialSection);
-  const toggleSection = (label: string) => {
-    setOpenSection((current) => (current === label ? null : label));
-  };
+  // undefined = aún no eligió ninguna: se abre la sección de la página actual.
+  const [elegida, setElegida] = useState<string | null>();
+  const openSection = elegida === undefined ? getActiveSection(pathname, sections) : elegida;
+  const toggleSection = (label: string) => setElegida(openSection === label ? null : label);
   return { pathname, sections, openSection, toggleSection };
 }

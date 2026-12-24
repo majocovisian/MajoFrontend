@@ -34,6 +34,7 @@ export type AsesorBase = {
 export type EstadoBase = {
   id: number;
   nombre: string;
+  clave: string | null;
   color: string;
   orden: number;
 };

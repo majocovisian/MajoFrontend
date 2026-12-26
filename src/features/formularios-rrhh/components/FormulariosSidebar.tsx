@@ -1,116 +1,185 @@
 "use client";
 import * as React from "react";
-import { Plus } from "lucide-react";
+import {
+  BookOpen,
+  Briefcase,
+  CalendarDays,
+  ChevronDown,
+  CreditCard,
+  FileText,
+  Globe,
+  GraduationCap,
+  IdCard,
+  Landmark,
+  Layers,
+  ListChecks,
+  Map,
+  MapPin,
+  Megaphone,
+  MessageSquare,
+  Newspaper,
+  Palette,
+  School,
+  ShieldCheck,
+  ShoppingCart,
+  User,
+  Users,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { CatalogoKey, CatalogoMeta } from "@/types/catalogo.types";
+
+const ICONOS_GRUPO: Record<string, LucideIcon> = {
+  Operativo: Briefcase,
+  RRHH: UsersRound,
+  Financiero: Wallet,
+  Comunicación: MessageSquare,
+  Prácticas: GraduationCap,
+  Ventas: ShoppingCart,
+};
+
+const ICONOS_CATALOGO: Record<CatalogoKey, LucideIcon> = {
+  campanas: Megaphone,
+  roles: ShieldCheck,
+  "tipo-empleado": User,
+  nacionalidad: Globe,
+  "doc-identidad": IdCard,
+  banco: Landmark,
+  "tarea-categoria": ListChecks,
+  "tipo-noticia": Newspaper,
+  distrito: MapPin,
+  instituto: School,
+  carrera: BookOpen,
+  planta: Layers,
+  ciclo: CalendarDays,
+  "venta-tipo-cliente": Users,
+  "venta-tipo-documento": FileText,
+  "venta-entidad-bancaria": CreditCard,
+  "venta-provincia": Map,
+};
 
 interface Props {
   categoria: CatalogoKey;
   setCategoria: (val: CatalogoKey) => void;
   catalogosMeta: CatalogoMeta[];
-  currentMeta: CatalogoMeta;
-  onAdd: (name: string) => void;
+  mostrarEstados: boolean;
+  enEstados: boolean;
+  onElegirEstados: () => void;
 }
 
 export function FormulariosSidebar({
   categoria,
   setCategoria,
   catalogosMeta,
-  currentMeta,
-  onAdd,
+  mostrarEstados,
+  enEstados,
+  onElegirEstados,
 }: Props) {
-  const [newOption, setNewOption] = React.useState("");
-
-  const visibleCatalogos = React.useMemo(
-    () => catalogosMeta.filter((item) => item.key !== "roles"),
-    [catalogosMeta],
-  );
-
-  const handleAdd = () => {
-    if (newOption.trim()) {
-      onAdd(newOption);
-      setNewOption("");
-    }
-  };
-
+  const visibleCatalogos = catalogosMeta.filter((item) => item.key !== "roles");
   const groups = [...new Set(visibleCatalogos.map((item) => item.group))];
-
-  if (!currentMeta || !visibleCatalogos.length) {
-    return null;
-  }
+  const grupoActual = enEstados ? "Ventas" : visibleCatalogos.find((item) => item.key === categoria)?.group;
+  const [elegido, setElegido] = React.useState<string | null>();
+  const abierto = elegido === undefined ? grupoActual : elegido;
 
   return (
-    <div className="space-y-6 text-left">
-      <Card className="rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <CardContent className="p-6 space-y-4">
-          <div className="text-left">
-            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-white">
-              Catálogos de formularios
-            </h3>
-            <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Gestiona los valores que aparecen en selects de RRHH, empleados y
-              registros.
-            </p>
-          </div>
-          <select
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value as CatalogoKey)}
-            className="flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white cursor-pointer"
-          >
-            {groups.map((group) => (
-              <optgroup key={group} label={group}>
-                {visibleCatalogos
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {item.label}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-          <div className="rounded-xl border border-[#004a99]/20 bg-[#004a99]/5 p-4 dark:border-[#5C9DFF]/20 dark:bg-[#5C9DFF]/10">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#004a99] dark:text-[#5C9DFF]">
-              {currentMeta.group}
-            </p>
-            <h4 className="mt-1 text-sm font-black uppercase text-slate-900 dark:text-white">
-              {currentMeta.label}
-            </h4>
-            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-              {currentMeta.description}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-      <Card className="rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <CardContent className="p-6 space-y-4">
-          <div className="text-left">
-            <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-white">
-              Agregar opción
-            </h3>
-            <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Añade un valor a &apos;{currentMeta.label}&apos;.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Input
-              placeholder="Nuevo valor"
-              className="h-10 flex-1 rounded-xl border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              value={newOption}
-              onChange={(e) => setNewOption(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            />
-            <Button
-              onClick={handleAdd}
-              className="h-10 shrink-0 rounded-full bg-[#004a99] px-5 font-black text-white hover:bg-[#0061bd]"
-            >
-              <Plus className="w-4 h-4 mr-1" /> Añadir
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <Card className="self-start rounded-3xl border border-slate-200 bg-white text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <CardContent className="px-3.5 py-5">
+        <div className="px-2 pb-3">
+          <h3 className="text-lg font-black uppercase leading-none text-slate-900 dark:text-white">
+            Catálogos de formularios
+          </h3>
+          <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Elige un formulario para gestionar sus opciones.
+          </p>
+        </div>
+        <nav aria-label="Catálogos de formularios" className="space-y-1">
+          {groups.map((group) => {
+            const items = visibleCatalogos.filter((item) => item.group === group);
+            const open = group === abierto;
+            const conEstados = group === "Ventas" && mostrarEstados;
+            const IconoGrupo = ICONOS_GRUPO[group] ?? Layers;
+            return (
+              <div key={group}>
+                <button
+                  type="button"
+                  onClick={() => setElegido(open ? null : group)}
+                  aria-expanded={open}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <span
+                    className={cn(
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                      open || group === grupoActual
+                        ? "bg-[#004a99]/10 text-[#004a99] dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]"
+                        : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+                    )}
+                  >
+                    <IconoGrupo size={17} />
+                  </span>
+                  <span className="flex-1 text-[13px] font-extrabold uppercase text-slate-900 dark:text-white">
+                    {group}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    {items.length + (conEstados ? 1 : 0)}
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={cn("text-slate-500 transition-transform dark:text-slate-400", open && "rotate-180")}
+                  />
+                </button>
+                {open && (
+                  <div className="mb-1.5 ml-6 mt-0.5 space-y-0.5 border-l-2 border-slate-200 pl-3.5 dark:border-slate-700">
+                    {conEstados && (
+                      <Opcion icono={Palette} label="Estados de venta" actual={enEstados} onClick={onElegirEstados} />
+                    )}
+                    {items.map((item) => (
+                      <Opcion
+                        key={item.key}
+                        icono={ICONOS_CATALOGO[item.key]}
+                        label={item.label}
+                        actual={!enEstados && item.key === categoria}
+                        onClick={() => setCategoria(item.key)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Opcion({
+  icono: Icono,
+  label,
+  actual,
+  onClick,
+}: {
+  icono: LucideIcon;
+  label: string;
+  actual: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={actual ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-[13px] transition-colors",
+        actual
+          ? "bg-[#004a99] font-extrabold text-white"
+          : "font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+      )}
+    >
+      <Icono size={16} className="shrink-0" />
+      {label}
+    </button>
   );
 }

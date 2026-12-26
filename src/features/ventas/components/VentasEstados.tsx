@@ -61,7 +61,7 @@ export function VentasEstados() {
   const activos = estados.filter((e) => e.activo).length;
 
   return (
-    <section className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <header className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 md:flex-row md:items-center md:justify-between dark:border-slate-800">
         <div className="flex items-center gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#004a99]/10 text-[#004a99] dark:bg-blue-300/10 dark:text-blue-200">
@@ -70,7 +70,7 @@ export function VentasEstados() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">Catálogo</p>
             <div className="mt-1 flex items-center gap-2">
-              <h2 className="text-xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">Estados de base</h2>
+              <h2 className="text-xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">Estados de venta</h2>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-black tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {activos} activos
               </span>

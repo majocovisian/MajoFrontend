@@ -60,6 +60,14 @@ export function ChatInput({
   onDropFiles,
 }: ChatInputProps) {
   const [texto, setTexto] = useState("");
+  const [edicionCargada, setEdicionCargada] = useState<number | null>(null);
+
+  if (editandoMensajeId !== edicionCargada) {
+    setEdicionCargada(editandoMensajeId);
+    if (editandoMensajeId) {
+      setTexto(mensajes.find((m) => m.id === editandoMensajeId)?.texto ?? "");
+    }
+  }
   const [mostrarEmojis, setMostrarEmojis] = useState(false);
   const [esArrastrando, setEsArrastrando] = useState(false);
   const { theme } = useTheme();
@@ -104,6 +112,10 @@ export function ChatInput({
       )}px`;
     }
   }, [texto]);
+
+  useEffect(() => {
+    if (editandoMensajeId) textareaRef.current?.focus();
+  }, [editandoMensajeId]);
 
   useEffect(() => {
     if (!editandoMensajeId && !respondiendoA && textareaRef.current) {

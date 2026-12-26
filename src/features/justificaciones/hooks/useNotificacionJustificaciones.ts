@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
 import { useJustificacionesSocket } from "./useJustificacionesSocket";
 import type { JustificacionNotificationPayload } from "@/types/justificacion.types";
@@ -37,30 +36,20 @@ export function useNotificacionJustificaciones(userId?: string | number) {
         subida: {
           titulo: "Han subido una justificación",
           descripcion: `Se registró una ${tituloJustificacion} ${nombreEmpleado} para revisión.`,
-          toast: "info" as const,
           panel: "JUSTIFICACIÓN SUBIDA",
         },
         aprobada: {
           titulo: "Han aprobado su justificación",
           descripcion: `La ${tituloJustificacion} ${nombreEmpleado} fue aprobada por administración.`,
-          toast: "success" as const,
           panel: "JUSTIFICACIÓN APROBADA",
         },
         rechazada: {
           titulo: "Han desaprobado su justificación",
           descripcion: `La ${tituloJustificacion} ${nombreEmpleado} fue desaprobada.`,
-          toast: "warning" as const,
           panel: "JUSTIFICACIÓN DESAPROBADA",
         },
       }[tipo];
 
-      if (configuracion.toast === "success") {
-        toast.success(configuracion.titulo, { description: configuracion.descripcion, duration: 6000 });
-      } else if (configuracion.toast === "warning") {
-        toast.warning(configuracion.titulo, { description: configuracion.descripcion, duration: 6000 });
-      } else {
-        toast.info(configuracion.titulo, { description: configuracion.descripcion, duration: 6000 });
-      }
 
       push({
         id: Date.now(),

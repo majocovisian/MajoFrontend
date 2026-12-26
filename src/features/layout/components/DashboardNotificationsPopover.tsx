@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCircle2, ClipboardList, Megaphone, Newspaper, Timer } from "lucide-react";
 import {
@@ -41,9 +42,10 @@ const notificationStyles: Record<NotificationKind, NotificationStyle> = {
 export function DashboardNotificationsPopover() {
   const { notifications, markRead, markAllRead } = useNotifications();
   const unreadCount = notifications.filter((item) => !item.read).length;
+  const [abierto, setAbierto] = useState(false);
 
   return (
-    <Popover>
+    <Popover open={abierto} onOpenChange={setAbierto}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -80,11 +82,19 @@ export function DashboardNotificationsPopover() {
           </div>
         </div>
         <div className="max-h-[320px] overflow-y-auto p-2">
+          {notifications.length === 0 && (
+            <p className="px-3 py-6 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+              Sin notificaciones
+            </p>
+          )}
           {notifications.map((notification) => (
             <NotificationItem
               key={notification.id}
               notification={notification}
-              onRead={() => markRead(notification.id)}
+              onRead={() => {
+                markRead(notification.id);
+                if (notification.href) setAbierto(false);
+              }}
             />
           ))}
         </div>

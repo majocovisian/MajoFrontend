@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { chatService } from "../services/chat.service";
 import { useChatSocket } from "./useChatSocket";
 import {
+  getChatSocket,
   getUsuariosEnLinea,
   getUltimasConexiones,
   subscribePresencia,
@@ -125,6 +126,9 @@ export function useChat() {
           if (prev.some((m) => m.id === mensaje.id)) return prev;
           return [...prev, mensaje];
         });
+        if (mensaje.id_remitente !== userId) {
+          getChatSocket()?.emit("marcar_leido", { id_conversacion: idActiva, id_mensaje: mensaje.id });
+        }
       }
 
       setConversaciones((prev) => {
@@ -175,7 +179,14 @@ export function useChat() {
   );
 
   const handleMensajeActualizado = useCallback((mensaje: Mensaje) => {
-    setMensajes((prev) => prev.map((m) => (m.id === mensaje.id ? mensaje : m)));
+    setMensajes((prev) => prev.map((m) => (m.id === mensaje.id ? { ...m, ...mensaje } : m)));
+    setConversaciones((prev) =>
+      prev.map((c) =>
+        c.ultimo_mensaje?.id === mensaje.id
+          ? { ...c, ultimo_mensaje: { ...c.ultimo_mensaje, ...mensaje } }
+          : c,
+      ),
+    );
   }, []);
 
   const handleMensajeLeido = useCallback(
@@ -184,13 +195,12 @@ export function useChat() {
       id_mensaje: number;
       id_empleado: number;
     }) => {
-      setConversaciones((prev) =>
-        prev.map((c) =>
-          c.id === data.id_conversacion
-            ? { ...c, ultimo_mensaje_leido_id: data.id_mensaje }
-            : c,
-        ),
-      );
+      const conLectura = (c: Conversacion): Conversacion =>
+        c.id === data.id_conversacion
+          ? { ...c, lecturas: { ...c.lecturas, [data.id_empleado]: data.id_mensaje } }
+          : c;
+      setConversaciones((prev) => prev.map(conLectura));
+      setConversacionActiva((prev) => (prev ? conLectura(prev) : prev));
     },
     [],
   );
@@ -226,8 +236,8 @@ export function useChat() {
   const handleReaccionAgregada = useCallback((reaccion: Reaccion) => {
     setMensajes((prev) =>
       prev.map((m) =>
-        m.id === reaccion.id_mensaje
-          ? { ...m, reacciones: [...m.reacciones, reaccion] }
+        m.id === reaccion.id_mensaje && !m.reacciones?.some((r) => r.id === reaccion.id)
+          ? { ...m, reacciones: [...(m.reacciones ?? []), reaccion] }
           : m,
       ),
     );
@@ -240,7 +250,7 @@ export function useChat() {
           m.id === data.id_mensaje
             ? {
                 ...m,
-                reacciones: m.reacciones.filter(
+                reacciones: (m.reacciones ?? []).filter(
                   (r) =>
                     !(
                       r.id_empleado === data.id_empleado &&

@@ -7,7 +7,6 @@ import { useVentas } from "../hooks/useVentas";
 import { ventasService } from "../services/ventasService";
 import { HojasDiarias } from "./HojasDiarias";
 import { VentasAsesores } from "./VentasAsesores";
-import { VentasEstados } from "./VentasEstados";
 import { VentasFiltros } from "./VentasFiltros";
 import { VentasHeader } from "./VentasHeader";
 import { VentasTable } from "./VentasTable";
@@ -70,9 +69,7 @@ export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminPr
             active={activeTab}
             onChange={setActiveTab}
           />
-          {activeTab === "estados" && !esSupervisor ? (
-            <VentasEstados />
-          ) : activeTab === "asignaciones" && !soloLectura ? (
+          {activeTab === "asignaciones" && !soloLectura ? (
             <VentasAsesores puedeEliminar={!esSupervisor} />
           ) : (
             <>

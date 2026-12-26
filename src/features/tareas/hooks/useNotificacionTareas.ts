@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
 import { useTareasSocket } from "./useTareasSocket";
 import type { PayloadNotificacion } from "@/types/tarea.types";
@@ -71,10 +70,6 @@ export function useNotificacionTareas(userId?: string | number) {
           ? `Recibiste "${tarea.titulo}" · vence ${tarea.fechaVencimiento ?? "sin fecha"}`
           : `${nombreEmpleado} recibió "${tarea.titulo}"`;
 
-        toast.success(titulo, {
-          description: descripcion,
-          duration: 5000,
-        });
         push({
           id: Date.now(),
           kind: "tarea",
@@ -93,7 +88,6 @@ export function useNotificacionTareas(userId?: string | number) {
 
         const titulo = "Tarea iniciada";
         const descripcion = `${nombreEmpleado} inició "${tarea.titulo}".`;
-        toast.info(titulo, { description: descripcion, duration: 5000 });
         push({
           id: Date.now(),
           kind: "tarea",
@@ -115,9 +109,6 @@ export function useNotificacionTareas(userId?: string | number) {
         notificacionesVistas.add(clave);
         setTimeout(() => notificacionesVistas.delete(clave), 30000);
 
-        toast.info("Entrega por revisar", {
-          description: `${nombreEmpleado} entregó "${tarea.titulo}" para revisión.`,
-        });
         push({
           id: Date.now(),
           kind: "tarea",
@@ -147,21 +138,7 @@ export function useNotificacionTareas(userId?: string | number) {
 
         const aprobada = estado === "completada";
         const titulo = aprobada ? "Tarea aprobada" : "Tarea rechazada";
-        const descripcionToast = aprobada
-          ? `"${tarea.titulo}" fue aprobada exitosamente.`
-          : `"${tarea.titulo}" tiene observaciones de ${nombreCreador}.`;
 
-        if (aprobada) {
-          toast.success(titulo, {
-            description: descripcionToast,
-            duration: 5000,
-          });
-        } else {
-          toast.warning(titulo, {
-            description: descripcionToast,
-            duration: 6000,
-          });
-        }
         push({
           id: Date.now(),
           kind: "tarea",
@@ -188,51 +165,29 @@ export function useNotificacionTareas(userId?: string | number) {
         asignada: {
           titulo: "Te asignaron una tarea",
           descripcion: `Recibiste "${tarea.titulo}".`,
-          kind: "success" as const,
           panel: "TAREA ASIGNADA",
         },
         iniciada: {
           titulo: "Tarea iniciada",
           descripcion: `El empleado inició "${tarea.titulo}".`,
-          kind: "info" as const,
           panel: "TAREA INICIADA",
         },
         entregada: {
           titulo: "Te están entregando una tarea",
           descripcion: `El empleado entregó "${tarea.titulo}" para revisión.`,
-          kind: "info" as const,
           panel: "TAREA ENTREGADA",
         },
         aprobada: {
           titulo: "Tarea aprobada",
           descripcion: `Aprobaron "${tarea.titulo}".`,
-          kind: "success" as const,
           panel: "TAREA APROBADA",
         },
         rechazada: {
           titulo: "Tarea rechazada",
           descripcion: `Rechazaron "${tarea.titulo}" y dejaron observaciones.`,
-          kind: "warning" as const,
           panel: "TAREA RECHAZADA",
         },
       }[tipo];
-
-      if (configuracion.kind === "success") {
-        toast.success(configuracion.titulo, {
-          description: configuracion.descripcion,
-          duration: 6000,
-        });
-      } else if (configuracion.kind === "warning") {
-        toast.warning(configuracion.titulo, {
-          description: configuracion.descripcion,
-          duration: 6000,
-        });
-      } else {
-        toast.info(configuracion.titulo, {
-          description: configuracion.descripcion,
-          duration: 6000,
-        });
-      }
 
       push({
         id: Date.now(),

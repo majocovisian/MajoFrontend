@@ -72,6 +72,7 @@ export interface Conversacion {
   no_leidos: number;
   participantes: number[];
   ultimo_mensaje_leido_id: number | null;
+  lecturas?: Record<number, number>;
   tiene_admin_en_chat?: boolean;
   es_admin_grupo?: boolean;
   es_creador_grupo?: boolean;

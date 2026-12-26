@@ -1,6 +1,6 @@
-import { Palette, User, Users2, type LucideIcon } from "lucide-react";
+import { User, Users2, type LucideIcon } from "lucide-react";
 
-export type VentasTabId = "general" | "asignaciones" | "estados";
+export type VentasTabId = "general" | "asignaciones";
 
 export type VentasTab = {
   id: VentasTabId;
@@ -13,7 +13,6 @@ export type VentasTab = {
 export const VENTAS_ADMIN_TABS: VentasTab[] = [
   { id: "general", label: "Listado general", icon: Users2 },
   { id: "asignaciones", label: "Asignaciones", icon: User },
-  { id: "estados", label: "Estados", icon: Palette },
 ];
 
 export type VentasOption = { value: string; label: string };

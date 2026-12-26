@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { useNotifications } from "@/features/layout/context/NotificationsContext";
 import { getSocketFacturas } from "@/lib/socket";
 
@@ -32,7 +31,6 @@ export function useNotificacionFacturas(userId?: string | number | null) {
         data.message ??
         `Administración subió tu factura${data.periodo ? ` de ${data.periodo}` : ""}.`;
 
-      toast.info(titulo, { description: descripcion, duration: 6000 });
       pushRef.current({
         id: Date.now(),
         kind: "sistema",

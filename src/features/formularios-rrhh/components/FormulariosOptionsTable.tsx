@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Edit, GripVertical, Layers3, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Edit, GripVertical, Layers3, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -33,6 +33,7 @@ interface Props {
   currentMeta?: CatalogoMeta;
   editingId: number | null;
   setEditingId: (id: number | null) => void;
+  onAdd: (name: string) => void;
   onUpdate: (id: number, name: string) => void;
   onDelete: (id: number) => void | Promise<void>;
   onReactivate: (id: number) => void;
@@ -46,6 +47,7 @@ export function FormulariosOptionsTable({
   currentMeta,
   editingId,
   setEditingId,
+  onAdd,
   onUpdate,
   onDelete,
   onReactivate,
@@ -59,6 +61,14 @@ export function FormulariosOptionsTable({
   const [toDeactivate, setToDeactivate] = React.useState<OptionItem | null>(null);
   const [deactivating, setDeactivating] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
+  const [newOption, setNewOption] = React.useState("");
+
+  const handleAdd = () => {
+    if (newOption.trim()) {
+      onAdd(newOption);
+      setNewOption("");
+    }
+  };
 
   const confirmDeactivate = async () => {
     if (!toDeactivate) return;
@@ -146,6 +156,23 @@ export function FormulariosOptionsTable({
         >
           {options.length} opciones
         </Badge>
+      </div>
+
+      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50 px-6 py-5 dark:border-slate-800 dark:bg-slate-800/50 sm:flex-row">
+        <Input
+          placeholder="Nuevo valor"
+          aria-label={`Agregar opción a ${currentMeta.label}`}
+          className="h-10 flex-1 rounded-xl border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          value={newOption}
+          onChange={(e) => setNewOption(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+        />
+        <Button
+          onClick={handleAdd}
+          className="h-10 shrink-0 rounded-full bg-[#004a99] px-5 font-black text-white hover:bg-[#0061bd]"
+        >
+          <Plus className="w-4 h-4 mr-1" /> Añadir
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-slate-800">

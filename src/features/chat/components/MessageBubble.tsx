@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Copy,
   Share2,
+  Check,
   CheckCheck,
   Download,
 } from "lucide-react";
@@ -33,6 +34,7 @@ interface MessageBubbleProps {
   esPropio: boolean;
   esAdmin: boolean;
   userId: number;
+  leido: boolean;
   onResponder: (m: Mensaje) => void;
   onStartEdit: (id: number, t: string) => void;
   onBorrar: (id: number, p: boolean) => void;
@@ -45,11 +47,14 @@ interface MessageBubbleProps {
   onIrAMensajeOriginal: (id: number) => void;
 }
 
+const REACCIONES = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+
 export function MessageBubble({
   mensaje,
   esPropio,
   esAdmin,
   userId,
+  leido,
   onResponder,
   onStartEdit,
   onBorrar,
@@ -100,7 +105,7 @@ export function MessageBubble({
     mensaje.remitente?.usuario_detalle?.url_foto_perfil ?? undefined;
 
   const MENU_WIDTH = 240;
-  const MENU_ALTO_ESTIMADO = 320;
+  const MENU_ALTO_ESTIMADO = 370;
   const MARGEN = 8;
 
   const calcularPosicion = (rect: DOMRect) => {
@@ -210,11 +215,11 @@ export function MessageBubble({
   };
 
   const estilosBurbuja = esPropio
-    ? "bg-[#004a99] dark:bg-[#003a7a] text-white rounded-tr-none [filter:drop-shadow(0_4px_6px_rgba(0,74,153,0.25))]"
-    : "bg-white dark:bg-[#1e293b] text-gray-900 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-[#334155] [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.08))]";
+    ? "bg-[#004a99] dark:bg-[#003a7a] text-white rounded-tr-none [filter:drop-shadow(0_2px_4px_rgba(0,74,153,0.25))]"
+    : "bg-white dark:bg-[#1e293b] text-gray-900 dark:text-gray-100 rounded-tl-none [filter:drop-shadow(0_1px_3px_rgba(15,23,42,0.16))]";
 
-  const colorColaPropia = "border-l-[#004a99] dark:border-l-[#003a7a]";
-  const colorColaOtro = "border-r-white dark:border-r-[#1e293b]";
+  const colorColaPropia = "fill-[#004a99] dark:fill-[#003a7a]";
+  const colorColaOtro = "fill-white dark:fill-[#1e293b]";
 
   const colorNombre = "text-[#004a99] dark:text-blue-400";
   const colorRespuesta =
@@ -225,7 +230,9 @@ export function MessageBubble({
     ? "text-white/70 dark:text-gray-300"
     : "text-gray-500 dark:text-gray-400";
 
-  const colorCheck = "text-white dark:text-blue-300";
+  const colorCheck = leido ? "text-sky-300" : "text-white/60";
+
+  const tieneReacciones = Object.keys(reaccionesAgrupadas).length > 0;
 
   if (mensaje.anulado) {
     return (
@@ -247,19 +254,23 @@ export function MessageBubble({
 
   return (
     <div
-      className={`flex ${esPropio ? "justify-end" : "justify-start"} mb-2 group relative`}
+      className={`flex ${esPropio ? "justify-end" : "justify-start"} ${tieneReacciones ? "mb-7" : "mb-3"} group relative`}
     >
       <div
         ref={bubbleRef}
         id={`msg-${mensaje.id}`}
         className={`relative max-w-[75%] rounded-xl px-3 py-2 text-[15px] leading-snug ${estilosBurbuja}`}
       >
-        <span
-          className={`absolute top-0 w-0 h-0 border-b-[10px] border-b-transparent ${esPropio
-              ? `right-[-10px] border-l-[10px] ${colorColaPropia}`
-              : `left-[-10px] border-r-[10px] ${colorColaOtro}`
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 10"
+          className={`absolute top-0 h-[10px] w-3 ${esPropio
+              ? `right-[-10px] ${colorColaPropia}`
+              : `left-[-10px] -scale-x-100 ${colorColaOtro}`
             }`}
-        />
+        >
+          <path d="M0 0H12L2 10H0Z" />
+        </svg>
 
         {!esPropio && (
           <p
@@ -398,13 +409,18 @@ export function MessageBubble({
             <span className="text-[11px] font-medium tabular-nums opacity-90">
               {hora}
             </span>
-            {esPropio && <CheckCheck className={`w-3.5 h-3.5 ${colorCheck}`} />}
+            {esPropio &&
+              (leido ? (
+                <CheckCheck aria-label="Leído" className={`w-3.5 h-3.5 ${colorCheck}`} />
+              ) : (
+                <Check aria-label="Enviado" className={`w-3.5 h-3.5 ${colorCheck}`} />
+              ))}
           </div>
         </div>
 
-        {Object.keys(reaccionesAgrupadas).length > 0 && (
+        {tieneReacciones && (
           <div
-            className={`absolute -bottom-3 flex gap-1 z-10 ${esPropio ? "right-2" : "left-2"}`}
+            className={`absolute -bottom-4 flex gap-1 z-10 ${esPropio ? "right-2" : "left-2"}`}
           >
             {Object.entries(reaccionesAgrupadas).map(([emoji, ids]) => (
               <button
@@ -449,6 +465,26 @@ export function MessageBubble({
                 className="fixed z-50 bg-white dark:bg-[#1e293b] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] border border-gray-200 dark:border-[#334155] w-[240px] overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150"
                 style={menuPos}
               >
+                <div className="flex justify-between border-b border-gray-200 dark:border-[#334155] px-2 pb-1.5 mb-1">
+                  {REACCIONES.map((emoji) => {
+                    const yaReacciono = (reaccionesAgrupadas[emoji] ?? []).map(Number).includes(userId);
+                    return (
+                      <button
+                        key={emoji}
+                        type="button"
+                        aria-label={`Reaccionar con ${emoji}`}
+                        aria-pressed={yaReacciono}
+                        onClick={() => {
+                          onToggleReaccion(mensaje.id, emoji, yaReacciono);
+                          setMostrarMenu(false);
+                        }}
+                        className={`h-9 w-9 rounded-full text-lg transition-transform hover:scale-110 ${yaReacciono ? "bg-[#004a99]/15 dark:bg-blue-500/25" : "hover:bg-blue-50 dark:hover:bg-[#334155]"}`}
+                      >
+                        {emoji}
+                      </button>
+                    );
+                  })}
+                </div>
                 <button
                   onClick={() => {
                     onResponder(mensaje);

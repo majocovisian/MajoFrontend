@@ -4,6 +4,8 @@ import * as React from "react";
 import { useFormularios } from "../hooks/useFormularios";
 import { FormulariosSidebar } from "./FormulariosSidebar";
 import { FormulariosOptionsTable } from "./FormulariosOptionsTable";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { VentasEstados } from "@/features/ventas/components/VentasEstados";
 import { ClipboardList, Loader2 } from "lucide-react";
 
 export function FormulariosContainer() {
@@ -24,6 +26,11 @@ export function FormulariosContainer() {
     setFiltroEstado,
     isLoading,
   } = useFormularios();
+
+  const { role } = useLayoutSession();
+  const esAdmin = role === "admin";
+  const [verEstados, setVerEstados] = React.useState(false);
+  const enEstados = esAdmin && verEstados;
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
 
@@ -98,27 +105,38 @@ export function FormulariosContainer() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr]">
           <FormulariosSidebar
             categoria={categoria}
-            setCategoria={setCategoria}
+            setCategoria={(key) => {
+              setVerEstados(false);
+              setCategoria(key);
+            }}
+            mostrarEstados={esAdmin}
+            enEstados={enEstados}
+            onElegirEstados={() => setVerEstados(true)}
             catalogosMeta={catalogosMeta}
-            currentMeta={currentMeta ?? catalogosMeta[0]}
-            onAdd={addOption}
           />
 
-          <FormulariosOptionsTable
-            options={currentOptions}
-            currentMeta={currentMeta ?? catalogosMeta[0]}
-            editingId={editingId}
-            setEditingId={setEditingId}
-            onUpdate={updateOption}
-            onDelete={deleteOption}
-            onReactivate={reactivarOption}
-            onReorder={reorderOptions}
-            filtroEstado={filtroEstado}
-            onFiltroEstadoChange={setFiltroEstado}
-          />
+          <div className="min-w-0">
+            {enEstados ? (
+              <VentasEstados />
+            ) : (
+              <FormulariosOptionsTable
+                options={currentOptions}
+                currentMeta={currentMeta ?? catalogosMeta[0]}
+                editingId={editingId}
+                setEditingId={setEditingId}
+                onAdd={addOption}
+                onUpdate={updateOption}
+                onDelete={deleteOption}
+                onReactivate={reactivarOption}
+                onReorder={reorderOptions}
+                filtroEstado={filtroEstado}
+                onFiltroEstadoChange={setFiltroEstado}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

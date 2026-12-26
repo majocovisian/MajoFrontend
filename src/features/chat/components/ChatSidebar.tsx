@@ -14,6 +14,7 @@ import {
   Users,
   ShieldCheck,
 } from "lucide-react";
+import { leidoPorTodos } from "../lib/lecturas";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useSession } from "@/features/auth/hooks/useSession";
@@ -242,7 +243,7 @@ export function ChatSidebar({
                   <div className="flex items-center gap-1 flex-1 min-w-0">
                     {mensajeEsMio(c) &&
                       c.ultimo_mensaje &&
-                      (c.no_leidos === 0 ? (
+                      (leidoPorTodos(c, c.ultimo_mensaje.id, userId) ? (
                         <CheckCheck className="w-4 h-4 text-[#004a99] dark:text-blue-400 shrink-0" />
                       ) : (
                         <Check className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />

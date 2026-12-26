@@ -8,6 +8,7 @@ import { es } from "date-fns/locale";
 import { BACKEND_URL } from "@/lib/config";
 import type { Mensaje, Conversacion, Adjunto } from "@/types/chat.types";
 import { MessageBubble } from "./MessageBubble";
+import { leidoPorTodos } from "../lib/lecturas";
 import { ChatInput } from "./ChatInput";
 import { DateSeparator } from "./DateSeparator";
 import { AttachmentPreview, AdjuntoPendiente } from "./AttachmentPreview";
@@ -511,6 +512,7 @@ export function ChatWindow({
                   esPropio={Number(m.id_remitente) === userId}
                   esAdmin={esAdmin}
                   userId={userId}
+                  leido={leidoPorTodos(conv, m.id, userId)}
                   onResponder={setRespondiendoA}
                   onStartEdit={(id) => setEditandoMensajeId(id)}
                   onBorrar={onBorrarMensaje}

@@ -30,6 +30,7 @@ import { honorariosService } from "@/features/honorarios/services/honorariosServ
 import type { DiaCalendario } from "@/types/asistencia.types";
 import type { CalendarDayData } from "@/types/estadisticas.types";
 import { FacturaEmpleadoModal } from "@/features/facturas/components/FacturaEmpleadoModal";
+import { getSocketDocumentos, offReconnect } from "@/lib/socket";
 import { documentosService } from "@/features/documentos/services/documentosService";
 import type { MiEstadoHonorarios } from "@/types/honorario.types";
 import type { UseAttendanceLogicReturn } from "@/types/dashboard.types";
@@ -118,9 +119,17 @@ export function ModalsContainer({
   useEffect(() => {
     const empleadoId = logic.user?.id_empleado ?? logic.user?.id;
     if (!showDocs || !empleadoId) return;
-    documentosService.getDocumentosPorEmpleado(empleadoId)
-      .then(setDocumentsList)
-      .catch((error) => console.error("Error al cargar documentos del empleado:", error));
+    const cargar = () =>
+      documentosService.getDocumentosPorEmpleado(empleadoId)
+        .then(setDocumentsList)
+        .catch((error) => console.error("Error al cargar documentos del empleado:", error));
+    cargar();
+    const socket = getSocketDocumentos(cargar);
+    socket?.on("documentos:actualizado", cargar);
+    return () => {
+      socket?.off("documentos:actualizado", cargar);
+      offReconnect("documentos", cargar);
+    };
   }, [showDocs, logic.user?.id, logic.user?.id_empleado]);
 
   const handleDocumentUpload = async () => {

@@ -155,6 +155,11 @@ export const getSocketFacturas = (onReconnect?: (s: Socket) => void): Socket | n
     ? null
     : conectar("facturas", `${normalizedSocketUrl}/facturas`, undefined, onReconnect);
 
+export const getSocketDocumentos = (onReconnect?: (s: Socket) => void): Socket | null =>
+  typeof window === "undefined"
+    ? null
+    : conectar("documentos", `${normalizedSocketUrl}/documentos`, undefined, onReconnect);
+
 export const disconnectSockets = () => {
   cache.forEach(({ socket }) => {
     socket.removeAllListeners();

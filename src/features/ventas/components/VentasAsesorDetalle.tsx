@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowLeft, Database, LayoutGrid } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, CalendarPlus, Database, LayoutGrid } from "lucide-react";
 import { CargoAsesor } from "@/features/bases/components/AsesorSelect";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { getInitials } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { VentaAsesor } from "@/types/venta.types";
 import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { useCambiosVentas } from "../hooks/useCambiosVentas";
 import { useVentas } from "../hooks/useVentas";
-import { FechaReporte, hoyLima } from "./FechaReporte";
+import { ventasService } from "../services/ventasService";
+import { DiasPermitidosModal } from "./DiasPermitidosModal";
+import { VentasDesdeModal } from "./VentasDesdeModal";
+import { diasDeLaSemana, FechaReporte, hoyLima } from "./FechaReporte";
+import { HojasDiarias } from "./HojasDiarias";
 import { VentasBaseTable } from "./VentasBaseTable";
 import { VentasTable } from "./VentasTable";
 
@@ -19,7 +25,6 @@ type VentasAsesorDetalleProps = {
   vista: VistaAsesor;
   onCambiarVista: (vista: VistaAsesor) => void;
   onVolver: () => void;
-  puedeEliminar?: boolean;
 };
 
 function propsDeTabla(datos: ReturnType<typeof useVentas>) {
@@ -38,10 +43,32 @@ function propsDeTabla(datos: ReturnType<typeof useVentas>) {
   };
 }
 
-function TablaDelAsesor({ idAsesor, puedeEliminar }: { idAsesor: number; puedeEliminar: boolean }) {
+function TablaDelAsesor({ idAsesor }: { idAsesor: number }) {
   const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0], idAsesor);
+  const { role } = useLayoutSession();
+  const [habilitando, setHabilitando] = useState(false);
+
   return (
-    <VentasTable {...propsDeTabla(datos)} onRecargar={datos.recargar} puedeEliminar={puedeEliminar} ocultarColumnaAsesor />
+    <>
+      <VentasTable
+        {...propsDeTabla(datos)}
+        onRecargar={datos.recargar}
+        ocultarColumnaAsesor
+        accion={
+          role === "admin" ? (
+            <button
+              type="button"
+              onClick={() => setHabilitando(true)}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#004a99] px-3 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd]"
+            >
+              <CalendarPlus size={14} />
+              Habilitar fechas
+            </button>
+          ) : undefined
+        }
+      />
+      {habilitando && <VentasDesdeModal idAsesor={idAsesor} onClose={() => setHabilitando(false)} />}
+    </>
   );
 }
 
@@ -54,8 +81,32 @@ export function BaseDiariaAsesor({
   mensajeVacio?: string;
   editable?: boolean;
 }) {
-  const [fecha, setFecha] = useState(hoyLima);
+  const [fecha, setFecha] = useState(() => (editable ? (diasDeLaSemana(hoyLima()).at(-1) ?? hoyLima()) : hoyLima()));
   const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0], idAsesor, fecha);
+
+  const { role } = useLayoutSession();
+  const [dias, setDias] = useState<string[]>([]);
+  const [asignandoDias, setAsignandoDias] = useState(false);
+  const [version, setVersion] = useState(0);
+  const { recargar } = datos;
+
+  useEffect(() => {
+    let vigente = true;
+    ventasService
+      .diasPermitidos(idAsesor)
+      .then((lista) => vigente && setDias(lista))
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [idAsesor, version]);
+
+  useCambiosVentas(
+    useCallback(() => {
+      recargar();
+      setVersion((v) => v + 1);
+    }, [recargar]),
+  );
 
   const cambiarFecha = (nueva: string) => {
     setFecha(nueva);
@@ -64,19 +115,46 @@ export function BaseDiariaAsesor({
 
   return (
     <div className="space-y-4">
-      <section className="flex flex-wrap items-end justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <FechaReporte value={fecha} onChange={cambiarFecha} />
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          <b className="text-slate-900 tabular-nums dark:text-white">{datos.total}</b> cliente{datos.total === 1 ? "" : "s"} asignado
-          {datos.total === 1 ? "" : "s"} este día
-        </p>
-      </section>
-      <VentasBaseTable {...propsDeTabla(datos)} mensajeVacio={mensajeVacio} onRecargar={datos.recargar} editable={editable} />
+      {!editable && (
+        <section className="flex flex-wrap items-end justify-between gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <FechaReporte value={fecha} onChange={cambiarFecha} />
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <b className="text-slate-900 tabular-nums dark:text-white">{datos.total}</b> cliente{datos.total === 1 ? "" : "s"} asignado
+            {datos.total === 1 ? "" : "s"} este día
+          </p>
+        </section>
+      )}
+      <VentasBaseTable
+        {...propsDeTabla(datos)}
+        mensajeVacio={mensajeVacio}
+        onRecargar={datos.recargar}
+        editable={editable}
+        accion={
+          !editable && role === "admin" ? (
+            <button
+              type="button"
+              onClick={() => setAsignandoDias(true)}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#004a99] px-3 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd]"
+            >
+              <CalendarPlus size={14} />
+              Habilitar días
+            </button>
+          ) : undefined
+        }
+      />
+      <HojasDiarias
+        activa={editable || diasDeLaSemana(hoyLima()).includes(fecha) || dias.includes(fecha) ? fecha : ""}
+        onCambiar={cambiarFecha}
+        extras={dias}
+      />
+      {asignandoDias && (
+        <DiasPermitidosModal idAsesor={idAsesor} dias={dias} onClose={() => setAsignandoDias(false)} onGuardado={setDias} />
+      )}
     </div>
   );
 }
 
-export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver, puedeEliminar = true }: VentasAsesorDetalleProps) {
+export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver }: VentasAsesorDetalleProps) {
   return (
     <div className="space-y-4">
       <section className="flex flex-col gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
@@ -133,7 +211,7 @@ export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver, p
         </div>
       </section>
 
-      {vista === "tabla" ? <TablaDelAsesor idAsesor={asesor.id} puedeEliminar={puedeEliminar} /> : <BaseDiariaAsesor idAsesor={asesor.id} />}
+      {vista === "tabla" ? <TablaDelAsesor idAsesor={asesor.id} /> : <BaseDiariaAsesor idAsesor={asesor.id} />}
     </div>
   );
 }

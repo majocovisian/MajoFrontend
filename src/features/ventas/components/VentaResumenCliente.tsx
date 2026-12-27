@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { textoSobre } from "@/features/bases/lib/coloresEstado";
 import type { Venta } from "@/types/venta.types";
+import { seguimientoDe } from "../constants/ventas.constants";
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: ReactNode }) {
   return (
@@ -12,6 +13,8 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: ReactNode }) {
 }
 
 export function VentaResumenCliente({ venta }: { venta: Venta }) {
+  const estado = seguimientoDe(venta.seguimiento);
+
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:grid-cols-3 dark:border-slate-700 dark:bg-slate-800/60">
       <Dato etiqueta="Registro" valor={`#${venta.id}`} />
@@ -23,12 +26,12 @@ export function VentaResumenCliente({ venta }: { venta: Venta }) {
       <Dato
         etiqueta="Estado"
         valor={
-          venta.estado ? (
+          estado ? (
             <span
               className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-black uppercase"
-              style={{ backgroundColor: venta.estado.color, color: textoSobre(venta.estado.color) }}
+              style={{ backgroundColor: estado.color, color: textoSobre(estado.color) }}
             >
-              {venta.estado.nombre}
+              {estado.nombre}
             </span>
           ) : (
             <span className="inline-flex rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-300">

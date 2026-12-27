@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Lock, Plus, Search, SquarePen, Trash2 } from "lucide-react";
+import { Loader2, Lock, Plus, Search, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -13,11 +13,8 @@ import { useFilasTabla } from "../hooks/useFilasTabla";
 import { abreEtapa, colorEstado, colorFila, ETAPA_REGISTRO, etapaBloqueada, etapaRegistrada } from "../lib/columnas";
 import { tablasService, type ColumnaTabla, type FilaTabla, type Persona, type TablaVentas } from "../services/tablasService";
 import { BotonComentario } from "./BotonComentario";
-import { ConfirmarEliminar } from "./ConfirmarEliminar";
-import { diasDeLaSemana, hoyLima } from "./FechaReporte";
 import { FilaHistorialModal } from "./FilaHistorialModal";
 import { etiquetaResponsable, FilaModal } from "./FilaModal";
-import { HojasDiarias } from "./HojasDiarias";
 import { Boton, CLASE_INPUT } from "./ModalVentas";
 import { VentasHeader } from "./VentasHeader";
 
@@ -35,11 +32,9 @@ type TablaPersonalizadaProps = {
 };
 
 export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonalizadaProps) {
-  const [hojaInicial] = useState(() => (esEmpleado ? (diasDeLaSemana(hoyLima()).at(-1) ?? "") : ""));
-  const datos = useFilasTabla(tabla.id, hojaInicial);
+  const datos = useFilasTabla(tabla.id, "");
   const { filas, total, consulta, cargando, error } = datos;
   const [editando, setEditando] = useState<{ fila: FilaTabla | null; etapa?: string } | null>(null);
-  const [eliminando, setEliminando] = useState<FilaTabla | null>(null);
   const [comentando, setComentando] = useState<{ fila: FilaTabla; columna: ColumnaTabla } | null>(null);
   const puedeEditar = tabla.nivel === "editar";
   const verResponsable = !esEmpleado || tabla.tipo === "subida";
@@ -131,9 +126,6 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
                     <TableCell className="sticky right-0 bg-inherit pr-5">
                       <div className="flex justify-end gap-2">
                         <BotonFila etiqueta={`Editar registro: ${nombreFila(fila)}`} icono={SquarePen} tono="accion-ambar" onClick={() => setEditando({ fila, etapa: etapaInicial })} />
-                        {(!esEmpleado || fila.usuario.id === usuario.id) && (
-                          <BotonFila etiqueta={`Eliminar registro: ${nombreFila(fila)}`} icono={Trash2} tono="accion-rojo" onClick={() => setEliminando(fila)} />
-                        )}
                       </div>
                     </TableCell>
                   )}
@@ -143,7 +135,7 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
             {filas.length === 0 && (
               <TableRow>
                 <TableCell colSpan={totalColumnas} className="py-10 text-center text-sm font-medium text-slate-400">
-                  {error ?? (cargando ? "Cargando registros…" : consulta.search ? "Ningún registro coincide con la búsqueda." : "Aún no hay registros en esta hoja.")}
+                  {error ?? (cargando ? "Cargando registros…" : consulta.search ? "Ningún registro coincide con la búsqueda." : "Aún no hay registros en esta tabla.")}
                 </TableCell>
               </TableRow>
             )}
@@ -160,8 +152,6 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
           onPageSizeChange={(limit) => datos.cambiar({ limit })}
         />
       </section>
-
-      <HojasDiarias conTodas={!esEmpleado} activa={consulta.hoja} onCambiar={datos.cambiarHoja} />
 
       {editando && (
         <FilaModal
@@ -183,24 +173,6 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
         <FilaHistorialModal tabla={tabla} {...comentando} onClose={() => setComentando(null)} onComentado={datos.recargar} />
       )}
 
-      {eliminando && (
-        <ConfirmarEliminar
-          titulo="¿Eliminar este registro?"
-          descripcion={`"${nombreFila(eliminando)}" se borrará definitivamente de ${tabla.nombre}. Esta acción no se puede deshacer.`}
-          onClose={() => setEliminando(null)}
-          onConfirmar={async () => {
-            try {
-              await tablasService.eliminarFila(tabla.id, eliminando.id);
-            } catch (e) {
-              return mensajeError(e, "No se pudo eliminar el registro.");
-            }
-            toast.success("Registro eliminado");
-            setEliminando(null);
-            datos.recargar();
-            return null;
-          }}
-        />
-      )}
     </>
   );
 }

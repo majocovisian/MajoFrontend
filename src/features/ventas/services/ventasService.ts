@@ -17,6 +17,8 @@ type RegistroApi = {
   asignado_en: string;
   actualizado_en: string | null;
   estado: VentaEstadoCatalogo | null;
+  enviado: boolean;
+  seguimiento: number | null;
   asesor: { id: number; nombre: string };
   ultimo_comentario: string | null;
   total_comentarios: number;
@@ -38,8 +40,6 @@ export type FiltrosVentas = {
   porCambios?: boolean;
   ids?: number[];
   conFormulario?: boolean;
-  canceladas?: boolean;
-  hoja?: string;
 };
 
 export type OpcionesFiltroVentas = {
@@ -62,7 +62,7 @@ function paramsFiltros(f?: VentasFiltrosState) {
     hasta: f.fechaFin ? inicioDelDia(f.fechaFin, 1) : undefined,
     id_supervisor: id(f.supervisor),
     id_asesor: id(f.agente),
-    estado: f.estado && f.estado !== "todos" ? f.estado : undefined,
+    seguimiento: f.estado && f.estado !== "todos" ? f.estado : undefined,
   };
 }
 
@@ -91,6 +91,8 @@ function aVenta(r: RegistroApi): Venta {
     idAsesor: r.asesor.id,
     asesor: r.asesor.nombre,
     estado: r.estado,
+    enviado: r.enviado,
+    seguimiento: r.seguimiento,
     ultimoComentario: r.ultimo_comentario,
     totalComentarios: r.total_comentarios,
   };
@@ -136,7 +138,8 @@ export type OpcionesFormulario = {
 export type DatosFormularioVenta = {
   id_supervisor: number;
   id_agente: number;
-  id_estado: number;
+  id_estado?: number;
+  seguimiento?: number | null;
   nombre_comercial: string;
   codigo_asesor: string;
   fecha_recupero: string;
@@ -182,8 +185,24 @@ export const ventasService = {
   guardarFormulario: async (
     idRegistro: number,
     datos: DatosFormularioVenta,
-  ): Promise<{ id: number; id_estado: number; dni: string; nombre: string; numero: string; operador?: string | null }> =>
+  ): Promise<{ id: number; id_estado?: number; seguimiento: number | null; dni: string; nombre: string; numero: string; operador?: string | null }> =>
     extraer(await api.put(`/bases/registros/${idRegistro}/formulario`, datos)),
+
+  cambiarSeguimiento: async (idRegistro: number, seguimiento: number | null): Promise<void> => {
+    await api.patch(`/bases/registros/${idRegistro}/seguimiento`, { seguimiento });
+  },
+
+  diasPermitidos: async (idAsesor: number): Promise<string[]> => extraer(await api.get(`/bases/asesores/${idAsesor}/dias`)),
+
+  guardarDiasPermitidos: async (idAsesor: number, fechas: string[]): Promise<string[]> =>
+    extraer(await api.put(`/bases/asesores/${idAsesor}/dias`, { fechas })),
+
+  ventasDesde: async (idAsesor: number): Promise<string | null> =>
+    extraer<{ desde: string | null }>(await api.get(`/bases/asesores/${idAsesor}/ventas-desde`)).desde,
+
+  guardarVentasDesde: async (idAsesor: number, desde: string | null): Promise<void> => {
+    await api.put(`/bases/asesores/${idAsesor}/ventas-desde`, { desde });
+  },
 
   catalogoEstados: async (): Promise<EstadoCatalogo[]> => extraer(await api.get("/bases/estados/catalogo")),
 
@@ -206,7 +225,7 @@ export const ventasService = {
   reasignarMasivo: async (ids: number[], idAsesor: number): Promise<ResultadoReasignacionMasiva> =>
     extraer(await api.patch("/bases/registros/reasignar", { ids, id_asesor: idAsesor })),
 
-  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario, canceladas, hoja }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
+  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
     const res = extraer<{ total: number; registros: RegistroApi[] }>(
       await api.get("/bases/registros", {
         params: {
@@ -216,8 +235,6 @@ export const ventasService = {
           orden: porCambios ? "actualizado" : undefined,
           ids: ids?.join(","),
           con_formulario: conFormulario ? "si" : undefined,
-          canceladas: canceladas === undefined ? undefined : canceladas ? "si" : "no",
-          hoja: hoja || undefined,
           ...paramsFiltros(filtros),
         },
       }),

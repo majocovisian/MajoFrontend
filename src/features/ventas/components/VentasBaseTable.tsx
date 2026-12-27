@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Loader2, MessageSquareText, Search, SquarePen } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CheckCircle2, Loader2, MessageSquareText, Search, SendHorizontal } from "lucide-react";
 import { TablePagination } from "@/components/shared/TablePagination";
-import { textoSobre } from "@/features/bases/lib/coloresEstado";
+import { fondoFila, textoSobre } from "@/features/bases/lib/coloresEstado";
 import { formatearFecha } from "@/features/bases/lib/leerExcelBase";
+import { basesService, mensajeError } from "@/features/bases/services/basesService";
+import type { EstadoBase } from "@/features/bases/types/bases.types";
 import { cn } from "@/lib/utils";
 import type { Venta } from "@/types/venta.types";
-import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { CLAVE_CANCELADO, VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { ventasService } from "../services/ventasService";
 import { VentaComentariosModal } from "./VentaComentariosModal";
 import { VentaFormularioModal } from "./VentaFormularioModal";
 
@@ -26,6 +29,7 @@ type VentasBaseTableProps = {
   mensajeVacio?: string;
   onRecargar?: () => void;
   editable?: boolean;
+  accion?: ReactNode;
 };
 
 const COLUMNAS = ["#", "Estado", "Observaciones", "DNI", "Nombre", "Número", "Fibra", "F. Planificación", "Operador", "Asignado"];
@@ -60,10 +64,38 @@ export function VentasBaseTable({
   mensajeVacio = "Este asesor no tiene clientes asignados.",
   onRecargar,
   editable = false,
+  accion,
 }: VentasBaseTableProps) {
   const columnas = editable ? [...COLUMNAS, "Acciones"] : COLUMNAS;
   const [ventaEditar, setVentaEditar] = useState<Venta | null>(null);
   const [ventaComentarios, setVentaComentarios] = useState<Venta | null>(null);
+  const [estados, setEstados] = useState<EstadoBase[]>([]);
+  const [errorEstado, setErrorEstado] = useState<string | null>(null);
+
+  useEffect(() => {
+    basesService.getEstados().then(setEstados).catch(() => setEstados([]));
+  }, []);
+
+  const cambiarEstado = async (venta: Venta, valor: string) => {
+    const destino = estados.find((e) => String(e.id) === valor) ?? null;
+    const previo = { estado: venta.estado, ultimoComentario: venta.ultimoComentario, totalComentarios: venta.totalComentarios };
+    setErrorEstado(null);
+    onVentaActualizada(venta.id, {
+      estado: destino ? { id: destino.id, nombre: destino.nombre, color: destino.color } : null,
+      ultimoComentario: `Estado: ${venta.estado?.nombre ?? "SIN ESTADO"} → ${destino?.nombre ?? "SIN ESTADO"}`,
+      totalComentarios: venta.totalComentarios + 1,
+    });
+    try {
+      await ventasService.editar(venta.id, { id_estado: destino?.id ?? null });
+      if (destino?.clave === CLAVE_CANCELADO) onRecargar?.();
+    } catch (err) {
+      onVentaActualizada(venta.id, previo);
+      setErrorEstado(mensajeError(err, "No se pudo cambiar el estado."));
+    }
+  };
+
+  const estaCancelada = (venta: Venta) => estados.some((e) => e.id === venta.estado?.id && e.clave === CLAVE_CANCELADO);
+
   const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
   const desde = (Math.min(pagina, totalPaginas) - 1) * porPagina;
   const celda = "border-r border-slate-100 px-3 py-2.5 last:border-r-0 dark:border-slate-800";
@@ -81,7 +113,9 @@ export function VentasBaseTable({
           </span>
           {cargando && <Loader2 size={14} className="animate-spin text-[#0061bd]" aria-label="Cargando" />}
         </span>
-        <div className="relative w-full sm:w-72">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {accion}
+          <div className="relative w-full sm:w-72">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
@@ -91,8 +125,15 @@ export function VentasBaseTable({
             aria-label="Buscar en la base"
             className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-bold text-slate-900 shadow-sm placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0061bd] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
+          </div>
         </div>
       </div>
+
+      {errorEstado && (
+        <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-2 text-xs font-bold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          {errorEstado}
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <table className={cn("w-full min-w-[1280px] text-xs transition-opacity", cargando && ventas.length > 0 && "opacity-60")}>
@@ -115,21 +156,58 @@ export function VentasBaseTable({
           <tbody>
             {ventas.length > 0 ? (
               ventas.map((venta, index) => (
-                <tr key={venta.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
+                <tr
+                  key={venta.id}
+                  className={cn(
+                    "border-b border-slate-100 transition-colors [--fondo-fila:#ffffff] dark:border-slate-800 dark:[--fondo-fila:#0f172a]",
+                    !venta.estado && "hover:bg-slate-50 dark:hover:bg-slate-800/50",
+                  )}
+                  style={venta.estado ? { backgroundColor: fondoFila(venta.estado.color) } : undefined}
+                >
                   <td className={cn(celda, "text-center font-semibold tabular-nums text-slate-400")}>{desde + index + 1}</td>
                   <td className={celda}>
-                    {venta.estado ? (
-                      <span
-                        className="inline-flex rounded-md border px-2 py-1 text-[10px] font-black uppercase"
-                        style={{ backgroundColor: venta.estado.color, borderColor: venta.estado.color, color: textoSobre(venta.estado.color) }}
-                      >
-                        {venta.estado.nombre}
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-black uppercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        Sin estado
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {editable ? (
+                        <select
+                          value={venta.estado ? String(venta.estado.id) : ""}
+                          onChange={(e) => void cambiarEstado(venta, e.target.value)}
+                          aria-label={`Estado de ${venta.cliente || venta.dni || venta.id}`}
+                          style={venta.estado ? { backgroundColor: venta.estado.color, borderColor: venta.estado.color, color: textoSobre(venta.estado.color) } : undefined}
+                          className={cn(
+                            "h-8 w-44 cursor-pointer rounded-md border px-2 text-[10px] font-black uppercase focus:outline-none focus:ring-2 focus:ring-[#0061bd]",
+                            !venta.estado && "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
+                          )}
+                        >
+                          <option value="" className="bg-white text-slate-700">
+                            Sin estado
+                          </option>
+                          {venta.estado && !estados.some((e) => e.id === venta.estado?.id) && (
+                            <option value={String(venta.estado.id)} className="bg-white text-slate-700">
+                              {venta.estado.nombre}
+                            </option>
+                          )}
+                          {estados.map((opcion) => (
+                            <option key={opcion.id} value={String(opcion.id)} className="bg-white text-slate-700">
+                              {opcion.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      ) : venta.estado ? (
+                        <span
+                          className="inline-flex rounded-md border px-2 py-1 text-[10px] font-black uppercase"
+                          style={{ backgroundColor: venta.estado.color, borderColor: venta.estado.color, color: textoSobre(venta.estado.color) }}
+                        >
+                          {venta.estado.nombre}
+                        </span>
+                      ) : (
+                        <span className="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-black uppercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          Sin estado
+                        </span>
+                      )}
+                      {!venta.enviado && estaCancelada(venta) && (
+                        <span role="img" aria-label="No enviado" title="No enviado" className="h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500" />
+                      )}
+                    </div>
                   </td>
                   <td className={cn(celda, "max-w-56")}>
                     <button
@@ -172,12 +250,13 @@ export function VentasBaseTable({
                       <button
                         type="button"
                         onClick={() => setVentaEditar(venta)}
-                        aria-label={`Editar registro #${venta.id}`}
-                        title="Editar"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border accion-ambar px-2.5 text-[11px] font-bold transition-colors"
+                        disabled={venta.enviado || !estaCancelada(venta)}
+                        aria-label={`${venta.enviado ? "Enviado" : "Enviar"} registro #${venta.id}`}
+                        title={venta.enviado ? "Enviado" : estaCancelada(venta) ? "Enviar" : "Disponible cuando el estado es Cancelado"}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border accion-ambar px-2.5 text-[11px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        <SquarePen size={14} />
-                        Editar
+                        <SendHorizontal size={14} />
+                        {venta.enviado ? "Enviado" : "Enviar"}
                       </button>
                     </td>
                   )}
@@ -207,6 +286,7 @@ export function VentasBaseTable({
       {ventaEditar && (
         <VentaFormularioModal
           venta={ventaEditar}
+          modoEnvio
           onClose={() => setVentaEditar(null)}
           onGuardado={() => onRecargar?.()}
           onComentarioAgregado={(texto) => {

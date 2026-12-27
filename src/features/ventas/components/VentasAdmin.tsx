@@ -5,7 +5,6 @@ import { UsersRound } from "lucide-react";
 import { VENTAS_ADMIN_TABS, VENTAS_REGISTROS_POR_PAGINA, type VentasTabId } from "../constants/ventas.constants";
 import { useVentas } from "../hooks/useVentas";
 import { ventasService } from "../services/ventasService";
-import { HojasDiarias } from "./HojasDiarias";
 import { VentasAsesores } from "./VentasAsesores";
 import { VentasFiltros } from "./VentasFiltros";
 import { VentasHeader } from "./VentasHeader";
@@ -19,7 +18,7 @@ type VentasAdminProps = {
 };
 
 export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminProps) {
-  const [activeTab, setActiveTab] = useState<VentasTabId>("general");
+  const [activeTab, setActiveTab] = useState<VentasTabId>(soloLectura ? "general" : "asignaciones");
   const [sinEquipo, setSinEquipo] = useState(false);
   const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0]);
 
@@ -39,7 +38,7 @@ export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminPr
     <>
       <VentasHeader
         title={titulo}
-        badge={`${datos.total} ${datos.canceladas ? "cancelada" : "venta"}${datos.total === 1 ? "" : "s"}`}
+        badge={`${datos.total} venta${datos.total === 1 ? "" : "s"}`}
         description={
           esSupervisor
             ? "Ventas y seguimientos de los asesores a tu cargo"
@@ -70,10 +69,10 @@ export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminPr
             onChange={setActiveTab}
           />
           {activeTab === "asignaciones" && !soloLectura ? (
-            <VentasAsesores puedeEliminar={!esSupervisor} />
+            <VentasAsesores />
           ) : (
             <>
-              <VentasFiltros key={String(datos.canceladas)} canceladas={datos.canceladas} aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} ocultarSupervisor={esSupervisor} />
+              <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} ocultarSupervisor={esSupervisor} />
               <VentasTable
                 ventas={datos.ventas}
                 total={datos.total}
@@ -88,8 +87,6 @@ export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminPr
                 onVentaActualizada={datos.actualizarVenta}
                 onRecargar={datos.recargar}
                 soloLectura={soloLectura}
-                puedeEliminar={!esSupervisor}
-                canceladas={{ activo: datos.canceladas, onCambiar: datos.cambiarCanceladas }}
                 enVivo={{
                   activo: datos.enVivo,
                   conectado: datos.conectado,
@@ -99,7 +96,6 @@ export function VentasAdmin({ titulo, esSupervisor, soloLectura }: VentasAdminPr
                   onPausar: datos.pausar,
                 }}
               />
-              <HojasDiarias conTodas activa={datos.hoja} onCambiar={datos.cambiarHoja} />
             </>
           )}
         </>

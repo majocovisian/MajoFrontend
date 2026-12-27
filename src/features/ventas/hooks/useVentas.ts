@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getSocketVentas, offReconnect } from "@/lib/socket";
 import type { Venta } from "@/types/venta.types";
-import { VENTAS_FILTROS_INICIALES, type VentasFiltrosState } from "../constants/ventas.constants";
+import { filtrosIniciales, type VentasFiltrosState } from "../constants/ventas.constants";
 import { ventasService } from "../services/ventasService";
 
-export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: string, hojaInicial = "") {
+export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: string) {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -14,12 +14,10 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
   const [busqueda, setBusqueda] = useState("");
   const [busquedaAplicada, setBusquedaAplicada] = useState("");
   const [filtros, setFiltros] = useState<VentasFiltrosState>(() => ({
-    ...VENTAS_FILTROS_INICIALES,
-    ...(idAsesor ? { agente: String(idAsesor) } : {}),
+    ...filtrosIniciales(),
+    ...(idAsesor ? { agente: String(idAsesor), fechaInicio: "" } : {}),
     ...(dia ? { fechaInicio: dia, fechaFin: dia } : {}),
   }));
-  const [canceladas, setCanceladas] = useState(false);
-  const [hoja, setHoja] = useState(hojaInicial);
   const [cargando, setCargando] = useState(true);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -48,10 +46,8 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
       filtros,
       porCambios: enVivo,
       conFormulario: dia === undefined,
-      canceladas: idAsesor === undefined ? canceladas : undefined,
-      hoja,
     }),
-    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia, idAsesor, canceladas, hoja],
+    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia],
   );
 
   useEffect(() => {
@@ -60,7 +56,7 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     const refresco = consulta.porCambios && previas !== null;
     const ids = refresco && consulta.page > 1 ? previas.map((v) => v.id) : [];
     const enSitio = ids.length > 0;
-    if (!refresco) {
+    if (previas === null) {
       setCargando(true);
       setError(null);
       setResaltadas(new Set());
@@ -156,18 +152,6 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     setPagina(1);
   }, []);
 
-  const cambiarCanceladas = useCallback((activo: boolean) => {
-    setCanceladas(activo);
-    setHoja(activo ? "" : hojaInicial);
-    setFiltros((previos) => ({ ...previos, estado: VENTAS_FILTROS_INICIALES.estado }));
-    setPagina(1);
-  }, [hojaInicial]);
-
-  const cambiarHoja = useCallback((fecha: string) => {
-    setHoja(fecha);
-    setPagina(1);
-  }, []);
-
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
   const actualizarVenta = useCallback((id: number, cambios: Partial<Venta>) => {
@@ -189,10 +173,6 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     filtros,
     aplicarFiltros,
     recargar,
-    canceladas,
-    cambiarCanceladas,
-    hoja,
-    cambiarHoja,
     enVivo,
     cambiarEnVivo,
     conectado,

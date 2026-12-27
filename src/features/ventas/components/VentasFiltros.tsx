@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Filter, RotateCcw } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { CustomSelect } from "@/features/reportes/components/CustomSelect";
 import { CargoAsesor } from "@/features/bases/components/AsesorSelect";
-import { useEstadosBase } from "@/features/bases/hooks/useEstadosBase";
-import { CLAVE_CANCELADO, VENTAS_FILTROS_INICIALES, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
+import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { useCambiosVentas } from "../hooks/useCambiosVentas";
+import { filtrosIniciales, haceUnMes, hoyVentas, SEGUIMIENTOS, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
 import { ventasService, type OpcionesFiltroVentas } from "../services/ventasService";
 import { SelectBuscable, type OpcionBuscable } from "./SelectBuscable";
 
@@ -38,14 +39,35 @@ type VentasFiltrosProps = {
   onAplicar: (filtros: VentasFiltrosState) => void;
   vistaAsesor?: boolean;
   ocultarSupervisor?: boolean;
-  canceladas?: boolean;
 };
 
-export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false, canceladas = false }: VentasFiltrosProps) {
+export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false }: VentasFiltrosProps) {
   const layout = vistaAsesor ? LAYOUTS.asesor : ocultarSupervisor ? LAYOUTS.supervisor : LAYOUTS.admin;
   const [filtros, setFiltros] = useState<VentasFiltrosState>(aplicados);
+  const { user } = useLayoutSession();
+  const idAsesor = vistaAsesor && user?.id ? Number(user.id) : null;
+  const [permitido, setPermitido] = useState<string | null>(null);
+
+  const cargarPermiso = useCallback(() => {
+    if (idAsesor === null) return;
+    ventasService
+      .ventasDesde(idAsesor)
+      .then(setPermitido)
+      .catch(() => undefined);
+  }, [idAsesor]);
+
+  useEffect(() => cargarPermiso(), [cargarPermiso]);
+  useCambiosVentas(cargarPermiso);
+
+  const mes = haceUnMes();
+  const minimo = vistaAsesor ? (permitido && permitido < mes ? permitido : mes) : undefined;
+  const maximo = vistaAsesor ? hoyVentas() : undefined;
+  const enRango = (fecha: string) => {
+    if (!fecha || !minimo || !maximo) return fecha;
+    if (fecha < minimo) return minimo;
+    return fecha > maximo ? maximo : fecha;
+  };
   const [opciones, setOpciones] = useState<OpcionesFiltroVentas>({ supervisores: [], asesores: [] });
-  const { estados } = useEstadosBase();
 
   useEffect(() => {
     if (vistaAsesor) return;
@@ -108,12 +130,10 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
   const opcionesEstado: OpcionBuscable[] = useMemo(
     () => [
       { value: "todos", label: "Todos los estados" },
-      { value: "sin-estado", label: "Sin estado", icono: <PuntoColor color="#CBD5E1" /> },
-      ...estados
-        .filter((e) => e.clave !== CLAVE_CANCELADO)
-        .map((e) => ({ value: String(e.id), label: e.nombre, icono: <PuntoColor color={e.color} /> })),
+      { value: "sin", label: "Sin estado", icono: <PuntoColor color="#CBD5E1" /> },
+      ...SEGUIMIENTOS.map((s) => ({ value: String(s.dia), label: s.nombre, icono: <PuntoColor color={s.color} /> })),
     ],
-    [estados],
+    [],
   );
 
   const cambiarSupervisor = (valor: string) => {
@@ -126,13 +146,14 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
   };
 
   const activos = (Object.keys(aplicados) as (keyof VentasFiltrosState)[]).filter(
-    (key) => aplicados[key] !== VENTAS_FILTROS_INICIALES[key],
+    (key) => aplicados[key] !== filtrosIniciales()[key],
   ).length;
   const hayCambios = (Object.keys(filtros) as (keyof VentasFiltrosState)[]).some((key) => filtros[key] !== aplicados[key]);
 
   const limpiar = () => {
-    setFiltros(VENTAS_FILTROS_INICIALES);
-    onAplicar(VENTAS_FILTROS_INICIALES);
+    const iniciales = filtrosIniciales();
+    setFiltros(iniciales);
+    onAplicar(iniciales);
   };
 
   return (
@@ -140,7 +161,13 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          onAplicar(filtros);
+          const corregidos = {
+            ...filtros,
+            fechaInicio: enRango(filtros.fechaInicio) || (minimo ?? ""),
+            fechaFin: enRango(filtros.fechaFin),
+          };
+          setFiltros(corregidos);
+          onAplicar(corregidos);
         }}
         className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3", layout.grid)}
       >
@@ -151,7 +178,8 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
           <input
             type="date"
             value={filtros.fechaInicio}
-            max={filtros.fechaFin || undefined}
+            min={minimo}
+            max={filtros.fechaFin || maximo}
             onChange={(e) => update("fechaInicio", e.target.value)}
             className={DATE_INPUT_CLASS}
           />
@@ -160,7 +188,8 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
           <input
             type="date"
             value={filtros.fechaFin}
-            min={filtros.fechaInicio || undefined}
+            min={filtros.fechaInicio || minimo}
+            max={maximo}
             onChange={(e) => update("fechaFin", e.target.value)}
             className={DATE_INPUT_CLASS}
           />
@@ -193,18 +222,16 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
             </CampoFiltro>
           </>
         )}
-        {!canceladas && (
-          <CampoFiltro label="Estado">
-            <SelectBuscable
-              value={filtros.estado}
-              onChange={(v) => update("estado", v)}
-              opciones={opcionesEstado}
-              placeholderBusqueda="Buscar estado..."
-              vacio="No se encontró ningún estado."
-            />
-          </CampoFiltro>
-        )}
-        <div className={cn("flex flex-wrap items-end justify-end gap-2", canceladas ? "col-span-full" : layout.acciones)}>
+        <CampoFiltro label="Estado">
+          <SelectBuscable
+            value={filtros.estado}
+            onChange={(v) => update("estado", v)}
+            opciones={opcionesEstado}
+            placeholderBusqueda="Buscar estado..."
+            vacio="No se encontró ningún estado."
+          />
+        </CampoFiltro>
+        <div className={cn("flex flex-wrap items-end justify-end gap-2", layout.acciones)}>
           <button
             type="button"
             onClick={limpiar}

@@ -16,6 +16,7 @@ import {
   type OpcionFormulario,
   type OpcionesFormulario,
 } from "../services/ventasService";
+import { CLAVE_CANCELADO, SEGUIMIENTOS, seguimientoDe } from "../constants/ventas.constants";
 import { useBorradorVenta } from "../hooks/useBorradorVenta";
 import { CampoFecha } from "./CampoFecha";
 import { SelectBuscable, type OpcionBuscable } from "./SelectBuscable";
@@ -26,12 +27,14 @@ type VentaFormularioModalProps = {
   onGuardado: (cambios: Partial<Venta>) => void;
   onComentarioAgregado: (texto: string) => void;
   soloLectura?: boolean;
+  modoEnvio?: boolean;
 };
 
 type Formulario = {
   idSupervisor: string;
   idAgente: string;
   idEstado: string;
+  seguimiento: string;
   nombreComercial: string;
   codigoAsesor: string;
   fechaRecupero: string;
@@ -52,7 +55,7 @@ type Formulario = {
   cambioTitularidad: string;
 };
 
-type CampoObligatorio = Exclude<keyof Formulario, "operadorDonante" | "email" | "idEntidadBancaria" | "cuenta" | "movilContacto2" | "cambioTitularidad">;
+type CampoObligatorio = Exclude<keyof Formulario, "seguimiento" | "operadorDonante" | "email" | "idEntidadBancaria" | "cuenta" | "movilContacto2" | "cambioTitularidad">;
 
 const MAXIMO_COMENTARIO = 2000;
 const SIN_AUTOCOMPLETAR = "nope";
@@ -93,6 +96,7 @@ function vacio(): Formulario {
     idSupervisor: "",
     idAgente: "",
     idEstado: "",
+    seguimiento: "",
     nombreComercial: "",
     codigoAsesor: "",
     fechaRecupero: hoyLocal(),
@@ -132,6 +136,7 @@ function desdeRespuesta(r: FormularioVentaRespuesta): Formulario {
     idSupervisor: String(f.id_supervisor),
     idAgente: String(f.id_agente),
     idEstado: estado,
+    seguimiento: f.seguimiento ? String(f.seguimiento) : "",
     nombreComercial: f.nombre_comercial,
     codigoAsesor: f.codigo_asesor,
     fechaRecupero: f.fecha_recupero,
@@ -161,7 +166,7 @@ function opcionesSelect(lista: OpcionFormulario[], guardada: { id: string; nombr
   return [{ value: "", label: placeholder }, ...items];
 }
 
-export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioAgregado, soloLectura = false }: VentaFormularioModalProps) {
+export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioAgregado, soloLectura = false, modoEnvio = false }: VentaFormularioModalProps) {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [form, setForm] = useState<Formulario>(vacio);
@@ -285,34 +290,45 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
       ),
     [opciones, guardado],
   );
-  const selectEstado = useMemo<OpcionBuscable[]>(() => {
-    const items = estados.map((e) => ({
-      value: String(e.id),
-      label: e.nombre,
-      icono: <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: e.color }} />,
-    }));
-    if (venta.estado && !items.some((i) => i.value === String(venta.estado?.id))) {
-      items.push({
-        value: String(venta.estado.id),
-        label: venta.estado.nombre,
-        icono: <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: venta.estado.color }} />,
-      });
-    }
-    return [{ value: "", label: "Seleccionar estado", icono: undefined }, ...items];
-  }, [estados, venta.estado]);
+  const selectEstado = useMemo<OpcionBuscable[]>(
+    () =>
+      estados
+        .filter((e) => e.clave === CLAVE_CANCELADO)
+        .map((e) => ({
+          value: String(e.id),
+          label: e.nombre,
+          icono: <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: e.color }} />,
+        })),
+    [estados],
+  );
 
-  const colorEstado = estados.find((e) => String(e.id) === form.idEstado)?.color ?? (String(venta.estado?.id) === form.idEstado ? venta.estado?.color : undefined);
+  const selectSeguimiento = useMemo<OpcionBuscable[]>(
+    () => [
+      { value: "", label: "Sin estado" },
+      ...SEGUIMIENTOS.map((s) => ({
+        value: String(s.dia),
+        label: s.nombre,
+        icono: <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />,
+      })),
+    ],
+    [],
+  );
+
+  const colorEstado = modoEnvio
+    ? (estados.find((e) => String(e.id) === form.idEstado)?.color ?? (String(venta.estado?.id) === form.idEstado ? venta.estado?.color : undefined))
+    : seguimientoDe(Number(form.seguimiento) || null)?.color;
 
   const errores = useMemo(() => {
     const lista = new Set<string>();
     OBLIGATORIOS.forEach((campo) => {
+      if (campo === "idEstado" && !modoEnvio) return;
       if (!form[campo].trim()) lista.add(campo);
     });
     if (form.movilContacto && !PATRON_MOVIL.test(form.movilContacto)) lista.add("movilContacto");
     if (form.movilContacto2 && !PATRON_MOVIL.test(form.movilContacto2)) lista.add("movilContacto2");
     if (form.email && !PATRON_EMAIL.test(form.email)) lista.add("email");
     return lista;
-  }, [form]);
+  }, [form, modoEnvio]);
 
   const mostrarError = (campo: string) => intentado && errores.has(campo);
   const borde = (campo: string) => (mostrarError(campo) ? "border-rose-400" : "border-slate-200 dark:border-slate-700");
@@ -325,7 +341,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
     const datos: DatosFormularioVenta = {
       id_supervisor: Number(form.idSupervisor),
       id_agente: Number(form.idAgente),
-      id_estado: Number(form.idEstado),
+      ...(modoEnvio ? { id_estado: Number(form.idEstado) } : { seguimiento: Number(form.seguimiento) || null }),
       nombre_comercial: form.nombreComercial,
       codigo_asesor: form.codigoAsesor,
       fecha_recupero: form.fechaRecupero,
@@ -347,17 +363,17 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
     };
     try {
       const resultado = await ventasService.guardarFormulario(venta.id, datos);
-      const estado = estados.find((e) => e.id === resultado.id_estado);
-      const cambiaEstado = resultado.id_estado !== (venta.estado?.id ?? null);
+      const cambiaSeguimiento = !modoEnvio && resultado.seguimiento !== venta.seguimiento;
       onGuardado({
         dni: resultado.dni,
         cliente: resultado.nombre,
         numero: resultado.numero,
         operador: resultado.operador ?? null,
-        ...(estado ? { estado: { id: estado.id, nombre: estado.nombre, color: estado.color } } : {}),
-        ...(cambiaEstado && estado
+        enviado: true,
+        seguimiento: resultado.seguimiento,
+        ...(cambiaSeguimiento
           ? {
-              ultimoComentario: `Estado: ${venta.estado?.nombre ?? "SIN ESTADO"} → ${estado.nombre}`,
+              ultimoComentario: `Estado: ${seguimientoDe(venta.seguimiento)?.nombre ?? "SIN ESTADO"} → ${seguimientoDe(resultado.seguimiento)?.nombre ?? "SIN ESTADO"}`,
               totalComentarios: venta.totalComentarios + 1,
             }
           : {}),
@@ -465,7 +481,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                     placeholderBusqueda="Buscar agente…"
                   />
                 </Campo>
-                <Campo etiqueta="Estado" obligatorio error={mostrarError("idEstado")} className="md:col-span-2">
+                <Campo etiqueta="Estado" obligatorio={modoEnvio} error={mostrarError("idEstado")} className="md:col-span-2">
                   <div
                     className="rounded-xl [&_button]:font-black [&_button]:uppercase"
                     style={
@@ -478,9 +494,9 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                       className={cn(colorEstado && "[&_button]:border-(--estado) [&_button]:bg-(--estado) [&_button]:text-(--estado-texto) [&_button:hover]:bg-(--estado)")}
                     >
                       <SelectBuscable
-                        value={form.idEstado}
-                        onChange={(v) => actualizar("idEstado", v)}
-                        opciones={selectEstado}
+                        value={modoEnvio ? form.idEstado : (form.seguimiento ?? "")}
+                        onChange={(v) => actualizar(modoEnvio ? "idEstado" : "seguimiento", v)}
+                        opciones={modoEnvio ? selectEstado : selectSeguimiento}
                         placeholderBusqueda="Buscar estado…"
                       />
                     </div>
@@ -740,7 +756,7 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
                   className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-5 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {guardando && <Loader2 size={14} className="animate-spin" />}
-                  {guardando ? "Guardando…" : "Guardar venta"}
+                  {modoEnvio ? (guardando ? "Enviando…" : "Enviar Venta") : guardando ? "Guardando…" : "Guardar venta"}
                 </button>
               )}
             </footer>

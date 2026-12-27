@@ -23,7 +23,7 @@ const FILTROS_ESTADO: { value: FiltroEstado; label: string }[] = [
 
 const HEAD_CLASS = "py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400";
 
-export function VentasAsesores({ puedeEliminar = true }: { puedeEliminar?: boolean }) {
+export function VentasAsesores() {
   const [asesores, setAsesores] = useState<VentaAsesor[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +88,6 @@ export function VentasAsesores({ puedeEliminar = true }: { puedeEliminar?: boole
         asesor={seleccion.asesor}
         vista={seleccion.vista}
         onCambiarVista={(vista) => setSeleccion({ ...seleccion, vista })}
-        puedeEliminar={puedeEliminar}
         onVolver={() => {
           setSeleccion(null);
           setVersion((v) => v + 1);

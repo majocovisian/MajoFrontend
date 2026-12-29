@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import {
   ArrowLeft,
@@ -535,6 +536,7 @@ export function TareasContainer() {
                               </td>
                               <td className="p-4 font-bold text-slate-900 dark:text-white">
                                 {miembro.nombre}
+                                <EtiquetaVendedorVodafone id={miembro.id} />
                               </td>
                               <td className="p-4 text-right">
                                 <Button
@@ -593,6 +595,7 @@ export function TareasContainer() {
                     </p>
                     <p className="text-sm font-bold text-[#004a99] dark:text-blue-400">
                       {viewingEmployee.nombre}
+                      <EtiquetaVendedorVodafone id={viewingEmployee.id} />
                     </p>
                   </div>
                 </div>
@@ -709,6 +712,7 @@ export function TareasContainer() {
                           </td>
                           <td className="p-4 font-bold text-slate-900 dark:text-white">
                             {miembro.nombre}
+                            <EtiquetaVendedorVodafone id={miembro.id} />
                           </td>
                           <td className="p-4 text-right">
                             <Button
@@ -774,6 +778,7 @@ export function TareasContainer() {
                 </p>
                 <p className="text-sm font-bold text-[#004a99] dark:text-blue-400">
                   {viewingEmployee.nombre}
+                  <EtiquetaVendedorVodafone id={viewingEmployee.id} />
                 </p>
               </div>
             </div>

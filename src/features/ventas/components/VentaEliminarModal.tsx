@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Loader2, Trash2 } from "lucide-react";
@@ -55,7 +56,7 @@ export function VentaEliminarModal({ venta, onClose, onEliminada }: VentaElimina
           <div className="mt-5 w-full text-left">
             <VentaResumenCliente venta={venta} />
             <p className="mt-2 text-[11px] font-semibold text-slate-400">
-              Asesor: <span className="uppercase text-slate-600 dark:text-slate-300">{venta.asesor}</span>
+              Asesor: <span className="uppercase text-slate-600 dark:text-slate-300">{venta.asesor}</span> <EtiquetaVendedorVodafone id={venta.idAsesor} className="ml-2" />
             </p>
           </div>
 

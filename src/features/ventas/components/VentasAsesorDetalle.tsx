@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, CalendarPlus, Database, LayoutGrid } from "lucide-react";
 import { CargoAsesor } from "@/features/bases/components/AsesorSelect";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
@@ -16,6 +17,7 @@ import { VentasDesdeModal } from "./VentasDesdeModal";
 import { diasDeLaSemana, FechaReporte, hoyLima } from "./FechaReporte";
 import { HojasDiarias } from "./HojasDiarias";
 import { VentasBaseTable } from "./VentasBaseTable";
+import { VentasFiltros } from "./VentasFiltros";
 import { VentasTable } from "./VentasTable";
 
 export type VistaAsesor = "tabla" | "base";
@@ -25,6 +27,7 @@ type VentasAsesorDetalleProps = {
   vista: VistaAsesor;
   onCambiarVista: (vista: VistaAsesor) => void;
   onVolver: () => void;
+  accion?: ReactNode;
 };
 
 function propsDeTabla(datos: ReturnType<typeof useVentas>) {
@@ -50,6 +53,7 @@ function TablaDelAsesor({ idAsesor }: { idAsesor: number }) {
 
   return (
     <>
+      <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} asesorFijo />
       <VentasTable
         {...propsDeTabla(datos)}
         onRecargar={datos.recargar}
@@ -76,10 +80,12 @@ export function BaseDiariaAsesor({
   idAsesor,
   mensajeVacio = "No se le asignaron clientes este día.",
   editable = false,
+  soloLectura = false,
 }: {
   idAsesor: number;
   mensajeVacio?: string;
   editable?: boolean;
+  soloLectura?: boolean;
 }) {
   const [fecha, setFecha] = useState(() => (editable ? (diasDeLaSemana(hoyLima()).at(-1) ?? hoyLima()) : hoyLima()));
   const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0], idAsesor, fecha);
@@ -88,7 +94,6 @@ export function BaseDiariaAsesor({
   const [dias, setDias] = useState<string[]>([]);
   const [asignandoDias, setAsignandoDias] = useState(false);
   const [version, setVersion] = useState(0);
-  const { recargar } = datos;
 
   useEffect(() => {
     let vigente = true;
@@ -101,12 +106,7 @@ export function BaseDiariaAsesor({
     };
   }, [idAsesor, version]);
 
-  useCambiosVentas(
-    useCallback(() => {
-      recargar();
-      setVersion((v) => v + 1);
-    }, [recargar]),
-  );
+  useCambiosVentas(useCallback(() => setVersion((v) => v + 1), []));
 
   const cambiarFecha = (nueva: string) => {
     setFecha(nueva);
@@ -128,7 +128,8 @@ export function BaseDiariaAsesor({
         {...propsDeTabla(datos)}
         mensajeVacio={mensajeVacio}
         onRecargar={datos.recargar}
-        editable={editable}
+        editable={editable && !soloLectura}
+        soloLectura={soloLectura}
         accion={
           !editable && role === "admin" ? (
             <button
@@ -154,7 +155,7 @@ export function BaseDiariaAsesor({
   );
 }
 
-export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver }: VentasAsesorDetalleProps) {
+export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver, accion }: VentasAsesorDetalleProps) {
   return (
     <div className="space-y-4">
       <section className="flex flex-col gap-4 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
@@ -174,6 +175,7 @@ export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver }:
             <p className="truncate text-sm font-black uppercase text-slate-900 dark:text-white">{asesor.nombre}</p>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
               {asesor.cargo && <CargoAsesor cargo={asesor.cargo} />}
+              <EtiquetaVendedorVodafone id={asesor.id} />
               {!asesor.activo && (
                 <span className="rounded bg-rose-50 px-1.5 py-px text-[9px] font-black uppercase text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
                   Inactivo
@@ -186,10 +188,12 @@ export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver }:
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+        {accion}
         <div role="tablist" aria-label="Vista" className="flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
           {(
             [
-              { id: "tabla", label: "Tabla", icono: <LayoutGrid size={13} /> },
+              { id: "tabla", label: "Canceladas", icono: <LayoutGrid size={13} /> },
               { id: "base", label: "Base", icono: <Database size={13} /> },
             ] as const
           ).map((opcion) => (
@@ -208,6 +212,7 @@ export function VentasAsesorDetalle({ asesor, vista, onCambiarVista, onVolver }:
               {opcion.label}
             </button>
           ))}
+        </div>
         </div>
       </section>
 

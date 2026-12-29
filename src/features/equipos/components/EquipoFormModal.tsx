@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import {
   PlusCircle,
@@ -333,6 +334,7 @@ export function EquipoFormModal({
                                   <span className="block truncate text-sm font-black text-slate-900 dark:text-white">
                                     {emp.nombre}
                                   </span>
+                                  <EtiquetaVendedorVodafone id={emp.id} />
                                   <span className="block truncate text-xs font-bold text-slate-400 dark:text-slate-500">
                                     {emp.tipoEmpleado || emp.puesto}
                                   </span>
@@ -404,6 +406,7 @@ export function EquipoFormModal({
                               <span className="block truncate text-sm font-black text-slate-900 dark:text-white">
                                 {emp.nombre}
                               </span>
+                              <EtiquetaVendedorVodafone id={emp.id} />
                               <span className="mt-1 flex flex-wrap items-center gap-1.5">
                                 {emp.equipoActual ? (
                                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black uppercase text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
@@ -505,6 +508,7 @@ export function EquipoFormModal({
                             <span className="block truncate text-sm font-black text-slate-900 dark:text-white">
                               {emp.nombre}
                             </span>
+                            <EtiquetaVendedorVodafone id={emp.id} />
                             <span className="mt-1 flex flex-wrap items-center gap-1.5">
                               {emp.equipoActual ? (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black uppercase text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">

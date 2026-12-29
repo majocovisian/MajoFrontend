@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState, useRef, useEffect } from "react";
 import {
   Search,
@@ -226,6 +227,7 @@ export function ChatSidebar({
                 <div className="flex items-center justify-between">
                   <span className="text-gray-900 dark:text-gray-100 text-[15px] font-semibold truncate flex items-center gap-1">
                     {obtenerNombre(c)}
+                    {c.tipo === "directo" && <EtiquetaVendedorVodafone id={obtenerOtroParticipanteId(c)} />}
                     {c.fijado && (
                       <Pin className="w-3 h-3 text-[#004a99] dark:text-blue-400" />
                     )}

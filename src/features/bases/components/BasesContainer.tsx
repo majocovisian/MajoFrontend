@@ -19,15 +19,14 @@ export function BasesContainer() {
 
   if (!canAccessPath(role, "/bases", user?.cargo)) return null;
   if (role === "admin") return <BasesAdminVista idUsuario={user?.id ? String(user.id) : null} />;
-  if (tablas && !puedeUsarBase(tablas)) {
-    return (
-      <p className="m-6 rounded-md border border-slate-200 bg-white px-6 py-14 text-center text-sm font-semibold text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-        Necesitas permiso de edición en Vodafone para usar la base. Pídeselo al administrador.
-      </p>
-    );
+  if (tablas && user?.id && puedeUsarBase(tablas)) {
+    return <BasesAsesorVista idAsesor={Number(user.id)} tablas={tablas} />;
   }
-  if (user?.id) return <BasesAsesorVista idAsesor={Number(user.id)} />;
-  return null;
+  return (
+    <p className="m-6 rounded-md border border-slate-200 bg-white px-6 py-14 text-center text-sm font-semibold text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      {tablas ? "Aún no tienes ninguna base asignada. Aparecerá cuando el administrador te asigne clientes o una tabla." : "Cargando…"}
+    </p>
+  );
 }
 
 function BasesAdminVista({ idUsuario }: { idUsuario: string | null }) {

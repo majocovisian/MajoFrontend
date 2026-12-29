@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useState } from "react";
 import {
   Download,
@@ -126,6 +127,7 @@ export function HonorariosList({ recibos, onUpload, onDelete }: Props) {
                       <p className="text-sm font-black uppercase text-slate-900 dark:text-white">
                         {recibo.empleado}
                       </p>
+                      <EtiquetaVendedorVodafone id={recibo.empleadoId} />
                       <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
                         {recibo.rol}
                       </p>

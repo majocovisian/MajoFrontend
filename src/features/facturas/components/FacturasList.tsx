@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useState } from "react";
 import { Download, Eye, FileText, Replace, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -115,6 +116,7 @@ export function FacturasList({ facturas, onUpload, onDelete }: Props) {
                       <p className="text-sm font-black uppercase text-slate-900 dark:text-white">
                         {item.empleado}
                       </p>
+                      <EtiquetaVendedorVodafone id={item.trabajadorId} />
                       <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
                         {item.rol} · RUC {item.ruc}
                       </p>

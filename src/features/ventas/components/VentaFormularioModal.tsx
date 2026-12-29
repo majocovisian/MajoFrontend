@@ -16,7 +16,8 @@ import {
   type OpcionFormulario,
   type OpcionesFormulario,
 } from "../services/ventasService";
-import { CLAVE_CANCELADO, SEGUIMIENTOS, seguimientoDe } from "../constants/ventas.constants";
+import { CLAVE_CANCELADO } from "../constants/ventas.constants";
+import { useSeguimientos } from "../hooks/useSeguimientos";
 import { useBorradorVenta } from "../hooks/useBorradorVenta";
 import { CampoFecha } from "./CampoFecha";
 import { SelectBuscable, type OpcionBuscable } from "./SelectBuscable";
@@ -302,21 +303,25 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
     [estados],
   );
 
+  const seguimientos = useSeguimientos();
   const selectSeguimiento = useMemo<OpcionBuscable[]>(
     () => [
       { value: "", label: "Sin estado" },
-      ...SEGUIMIENTOS.map((s) => ({
-        value: String(s.dia),
+      ...(venta.seguimiento && !seguimientos.some((s) => s.id === venta.seguimiento?.id)
+        ? [venta.seguimiento, ...seguimientos]
+        : seguimientos
+      ).map((s) => ({
+        value: String(s.id),
         label: s.nombre,
         icono: <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />,
       })),
     ],
-    [],
+    [seguimientos, venta.seguimiento],
   );
 
   const colorEstado = modoEnvio
     ? (estados.find((e) => String(e.id) === form.idEstado)?.color ?? (String(venta.estado?.id) === form.idEstado ? venta.estado?.color : undefined))
-    : seguimientoDe(Number(form.seguimiento) || null)?.color;
+    : [venta.seguimiento, ...seguimientos].find((s) => String(s?.id) === form.seguimiento)?.color;
 
   const errores = useMemo(() => {
     const lista = new Set<string>();
@@ -363,17 +368,18 @@ export function VentaFormularioModal({ venta, onClose, onGuardado, onComentarioA
     };
     try {
       const resultado = await ventasService.guardarFormulario(venta.id, datos);
-      const cambiaSeguimiento = !modoEnvio && resultado.seguimiento !== venta.seguimiento;
+      const cambiaSeguimiento = !modoEnvio && resultado.seguimiento !== (venta.seguimiento?.id ?? null);
+      const seguimiento = seguimientos.find((s) => s.id === resultado.seguimiento) ?? (cambiaSeguimiento ? null : venta.seguimiento);
       onGuardado({
         dni: resultado.dni,
         cliente: resultado.nombre,
         numero: resultado.numero,
         operador: resultado.operador ?? null,
         enviado: true,
-        seguimiento: resultado.seguimiento,
+        seguimiento,
         ...(cambiaSeguimiento
           ? {
-              ultimoComentario: `Estado: ${seguimientoDe(venta.seguimiento)?.nombre ?? "SIN ESTADO"} → ${seguimientoDe(resultado.seguimiento)?.nombre ?? "SIN ESTADO"}`,
+              ultimoComentario: `Estado: ${venta.seguimiento?.nombre ?? "SIN ESTADO"} → ${seguimiento?.nombre ?? "SIN ESTADO"}`,
               totalComentarios: venta.totalComentarios + 1,
             }
           : {}),

@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState, useMemo } from "react";
 import {
   DownloadCloud,
@@ -179,6 +180,7 @@ export function HonorariosFilters({
                               )}
                             />
                             <span className="truncate">{emp.empleado}</span>
+                            <EtiquetaVendedorVodafone id={emp.empleadoId} />
                           </CommandItem>
                         ))}
                       </CommandGroup>
@@ -338,6 +340,7 @@ export function HonorariosFilters({
                         <p className="text-xs font-black text-slate-800 uppercase truncate dark:text-white">
                           {recibo.empleado}
                         </p>
+                        <EtiquetaVendedorVodafone id={recibo.empleadoId} />
                         <p className="text-[10px] font-medium text-slate-400 truncate">
                           {recibo.fileName}
                         </p>

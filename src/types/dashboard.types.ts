@@ -150,6 +150,7 @@ export interface RegistroReciente {
 
 export interface Top5Item {
   pos: number;
+  empleadoId: number;
   nombre: string;
   porcentaje: number;
 }

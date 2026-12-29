@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { ChevronDown, DownloadCloud, Loader2 } from "lucide-react";
 import { DarkCard } from "@/components/ui/dark-card";
@@ -155,7 +156,7 @@ export function DocumentosFilters({
                         onClick={() => void descargarDocumentos(empleado.id)}
                         className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-emerald-500/10 cursor-pointer"
                       >
-                        <span className="truncate">{empleado.nombre}</span>
+                        <span className="truncate">{empleado.nombre}</span> <EtiquetaVendedorVodafone id={empleado.id} className="ml-2 mr-auto" />
                         <span className="ml-3 shrink-0 text-[10px] font-black uppercase text-slate-400">
                           Descargar
                         </span>

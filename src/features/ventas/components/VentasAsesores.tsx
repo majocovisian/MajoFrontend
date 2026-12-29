@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useMemo, useState } from "react";
 import { Database, LayoutGrid, Loader2, Search, Users, UsersRound } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -187,6 +188,7 @@ export function VentasAsesores() {
                       <span className="text-sm font-black uppercase text-slate-900 dark:text-white">{asesor.nombre}</span>
                       <span className="flex items-center gap-1">
                         {asesor.cargo && <CargoAsesor cargo={asesor.cargo} />}
+                        <EtiquetaVendedorVodafone id={asesor.id} />
                         {!asesor.activo && (
                           <span className="rounded bg-rose-50 px-1.5 py-px text-[9px] font-black uppercase text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
                             Inactivo

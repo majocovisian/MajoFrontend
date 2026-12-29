@@ -35,6 +35,7 @@ export interface DocumentoJustificacion {
 
 export interface Justificacion {
   id: number;
+  empleadoId: number;
   empleado: string;
   codigo: string;
   tipo: string;

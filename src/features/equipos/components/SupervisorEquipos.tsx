@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { UsersRound, Search, Loader2, Info } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -301,6 +302,7 @@ export function SupervisorEquipos() {
                           </Avatar>
                           <span className="text-sm font-bold text-slate-900 dark:text-white">
                             {miembro.nombre}
+                            <EtiquetaVendedorVodafone id={miembro.id} />
                           </span>
                         </div>
                       </td>

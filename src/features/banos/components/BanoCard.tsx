@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { formatPiso } from "../hooks/usePlantas";
 import React from "react";
 import {
@@ -220,7 +221,7 @@ export function BanoCard({
             className={`p-2 rounded-md ${config.bgClass} ${config.textClass}`}
           >
             <p className="text-sm font-medium">
-              Ocupado por: <span className="font-bold">{ocupanteNombre}</span>
+              Ocupado por: <span className="font-bold">{ocupanteNombre}</span> <EtiquetaVendedorVodafone id={bano.ocupado_por?.id} />
             </p>
           </div>
         )}

@@ -31,7 +31,7 @@ export function FilaModal({ tabla, fila, etapa, usuario, eligeResponsable, onClo
   const catalogos = useOpcionesCatalogo(columnas.map((c) => c.catalogo));
   const idPersona = columnas.find((c) => c.tipo === "usuario")?.id;
   const esRegistro = !etapa || etapa === ETAPA_REGISTRO;
-  const muestraResponsable = esRegistro && (eligeResponsable || tabla.tipo === "subida");
+  const muestraResponsable = esRegistro && !tabla.responsable && (eligeResponsable || tabla.tipo === "subida");
 
   const opcionesDe = ({ tipo, catalogo, opciones }: ColumnaTabla): OpcionColumna[] | undefined => {
     if (tipo === "seleccion") return (catalogos[catalogo ?? ""] ?? []).map((nombre) => ({ nombre }));

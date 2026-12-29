@@ -8,18 +8,19 @@ import { VentasTable } from "./VentasTable";
 
 type VentasAsesorProps = {
   titulo: string;
+  idAsesor: number;
   soloLectura: boolean;
 };
 
-export function VentasAsesor({ titulo, soloLectura }: VentasAsesorProps) {
-  const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0]);
+export function VentasAsesor({ titulo, idAsesor, soloLectura }: VentasAsesorProps) {
+  const datos = useVentas(VENTAS_REGISTROS_POR_PAGINA[0], idAsesor);
 
   return (
     <>
       <VentasHeader
         title={titulo}
         badge={`${datos.total} venta${datos.total === 1 ? "" : "s"}`}
-        description="Ventas y seguimientos de tus clientes asignados"
+        description="Ventas y seguimientos de los clientes de esta tabla"
       />
       <VentasFiltros aplicados={datos.filtros} onAplicar={datos.aplicarFiltros} vistaAsesor />
       <VentasTable

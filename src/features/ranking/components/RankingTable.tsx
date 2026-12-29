@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Search, Filter, Gem, Trophy, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -161,6 +162,7 @@ export const RankingTable = React.memo(function RankingTable({ data, tipo }: Pro
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="block truncate text-[13px] font-black text-slate-900 tracking-tight dark:text-white">{item.nombre}</span>
+                        <EtiquetaVendedorVodafone id={item.empleadoId} />
                         {tipo === "asistencia" && item.rachaBadge === "diamante" && (
                           <Badge className="bg-cyan-500/10 text-cyan-600 border border-cyan-400/30 text-[9px] font-black px-1.5 py-0 dark:bg-cyan-950/40 dark:text-cyan-300 flex items-center gap-1">
                             <Gem size={10} /> Diamante

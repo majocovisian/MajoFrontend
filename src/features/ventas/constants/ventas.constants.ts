@@ -12,7 +12,7 @@ export type VentasTab = {
 
 export const VENTAS_ADMIN_TABS: VentasTab[] = [
   { id: "asignaciones", label: "Asignaciones", icon: UsersRound },
-  { id: "general", label: "Ventas Canceladas", icon: Ban },
+  { id: "general", label: "Ventas Canceladas Generales", icon: Ban },
 ];
 
 export type VentasOption = { value: string; label: string };
@@ -43,16 +43,8 @@ export function haceUnMes(hoy = hoyVentas()) {
 export const filtrosIniciales = (): VentasFiltrosState => ({
   tipoFecha: "creacion",
   fechaInicio: haceUnMes(),
-  fechaFin: "",
+  fechaFin: hoyVentas(),
   supervisor: "todos",
   agente: "todos",
   estado: "todos",
 });
-
-export const SEGUIMIENTOS = ["#38BDF8", "#818CF8", "#C084FC", "#F472B6", "#FB923C", "#FACC15", "#F87171"].map((color, i) => ({
-  dia: i + 1,
-  nombre: `Seguimiento Día ${i + 1}`,
-  color,
-}));
-
-export const seguimientoDe = (dia: number | null) => SEGUIMIENTOS.find((s) => s.dia === dia) ?? null;

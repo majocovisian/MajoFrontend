@@ -8,12 +8,13 @@ import { Switch } from "@/components/ui/switch";
 import { textoSobre } from "@/features/bases/lib/coloresEstado";
 import { mensajeError } from "@/features/bases/services/basesService";
 import { cn } from "@/lib/utils";
-import { ventasService, type EstadoCatalogo } from "../services/ventasService";
+import { CATALOGOS_COLOR, type ClaveCatalogoColor, type EstadoCatalogo } from "../services/catalogoColorService";
 import { EstadoFormModal } from "./EstadoFormModal";
 
 const HEAD_CLASS = "px-4 py-3 text-left text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400";
 
-export function VentasEstados() {
+export function CatalogoColor({ clave }: { clave: ClaveCatalogoColor }) {
+  const { titulo, opcion, descripcion, api } = CATALOGOS_COLOR[clave];
   const [estados, setEstados] = useState<EstadoCatalogo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,14 +24,14 @@ export function VentasEstados() {
 
   const cargar = useCallback(async () => {
     try {
-      setEstados(await ventasService.catalogoEstados());
+      setEstados(await api.catalogo());
       setError(null);
     } catch (e) {
-      setError(mensajeError(e, "No se pudo cargar el catálogo de estados."));
+      setError(mensajeError(e, "No se pudo cargar el catálogo."));
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     void cargar();
@@ -55,7 +56,7 @@ export function VentasEstados() {
     const nuevos = [...estados];
     [nuevos[indice], nuevos[destino]] = [nuevos[destino], nuevos[indice]];
     setEstados(nuevos.map((e, i) => ({ ...e, orden: i + 1 })));
-    void ejecutar(nuevos[destino].id, () => ventasService.ordenarEstados(nuevos.map((e) => e.id)), "Orden actualizado");
+    void ejecutar(nuevos[destino].id, () => api.ordenar(nuevos.map((e) => e.id)), "Orden actualizado");
   };
 
   const activos = estados.filter((e) => e.activo).length;
@@ -70,24 +71,24 @@ export function VentasEstados() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#0061bd] dark:text-blue-300">Catálogo</p>
             <div className="mt-1 flex items-center gap-2">
-              <h2 className="text-xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">Estados de venta</h2>
+              <h2 className="text-xl font-black uppercase leading-none tracking-tight text-slate-900 dark:text-white">{titulo}</h2>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-black tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {activos} activos
               </span>
               {cargando && <Loader2 size={14} className="animate-spin text-[#0061bd]" aria-label="Cargando" />}
             </div>
             <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-              Nombre, color y orden con que aparecen los estados en todo el sistema
+              {descripcion}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setEditando("nuevo")}
-          className="flex h-10 items-center gap-2 self-start rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] md:self-auto"
+          className="flex h-10 shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] md:self-auto"
         >
           <Plus size={14} />
-          Nuevo estado
+          Nuevo {opcion}
         </button>
       </header>
 
@@ -96,7 +97,7 @@ export function VentasEstados() {
           <thead className="bg-slate-50 dark:bg-slate-800/50">
             <tr className="border-b border-slate-200 dark:border-slate-700">
               <th className={cn(HEAD_CLASS, "w-24 pl-5")}>Orden</th>
-              <th className={HEAD_CLASS}>Estado</th>
+              <th className={HEAD_CLASS}>{opcion}</th>
               <th className={HEAD_CLASS}>Color</th>
               <th className={cn(HEAD_CLASS, "text-center")}>Registros</th>
               <th className={cn(HEAD_CLASS, "text-center")}>Activo</th>
@@ -107,7 +108,7 @@ export function VentasEstados() {
             {estados.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-10 text-center text-sm font-medium text-slate-400 dark:text-slate-500">
-                  {error ?? (cargando ? "Cargando estados…" : "Aún no hay estados en el catálogo.")}
+                  {error ?? (cargando ? `Cargando ${opcion}s…` : `Aún no hay ${opcion}s en el catálogo.`)}
                 </td>
               </tr>
             ) : (
@@ -153,7 +154,7 @@ export function VentasEstados() {
                       onCheckedChange={(activo) =>
                         void ejecutar(
                           estado.id,
-                          () => ventasService.actualizarEstado(estado.id, { activo }),
+                          () => api.actualizar(estado.id, { activo }),
                           activo ? `${estado.nombre} activado` : `${estado.nombre} desactivado`,
                         )
                       }
@@ -189,8 +190,8 @@ export function VentasEstados() {
       </div>
 
       <p className="border-t border-slate-200 px-5 py-3 text-[11px] font-medium text-slate-400 dark:border-slate-800">
-        Un estado desactivado deja de aparecer en los selectores, pero los registros que ya lo tienen lo conservan. Solo se puede
-        eliminar un estado sin registros.
+        Un {opcion} desactivado deja de aparecer en los selectores, pero los registros que ya lo tienen lo conservan. Solo se puede
+        eliminar un {opcion} sin registros.
       </p>
 
       {eliminando && (
@@ -201,7 +202,7 @@ export function VentasEstados() {
                 <Trash2 size={22} />
               </span>
               <DialogTitle className="mt-4 text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                ¿Eliminar este estado?
+                ¿Eliminar este {opcion}?
               </DialogTitle>
               <DialogDescription className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                 Se quitará del catálogo. Esta acción no se puede deshacer.
@@ -226,13 +227,13 @@ export function VentasEstados() {
                 type="button"
                 disabled={ocupado !== null}
                 onClick={async () => {
-                  await ejecutar(eliminando.id, () => ventasService.eliminarEstado(eliminando.id), `${eliminando.nombre} eliminado`);
+                  await ejecutar(eliminando.id, () => api.eliminar(eliminando.id), `${eliminando.nombre} eliminado`);
                   setEliminando(null);
                 }}
                 className="flex h-10 items-center gap-2 rounded-full bg-rose-600 px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-rose-700 disabled:opacity-60"
               >
                 {ocupado !== null ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                Eliminar estado
+                Eliminar {opcion}
               </button>
             </footer>
           </DialogContent>
@@ -241,10 +242,12 @@ export function VentasEstados() {
 
       {editando && (
         <EstadoFormModal
+          api={api}
+          opcion={opcion}
           estado={editando === "nuevo" ? null : editando}
           onClose={() => setEditando(null)}
           onGuardado={() => {
-            toast.success(editando === "nuevo" ? "Estado creado" : "Estado actualizado");
+            toast.success(`${opcion[0].toUpperCase()}${opcion.slice(1)} ${editando === "nuevo" ? "creado" : "actualizado"}`);
             void cargar();
           }}
         />

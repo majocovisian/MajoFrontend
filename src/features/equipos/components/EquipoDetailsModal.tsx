@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import {
   UsersRound,
   Briefcase,
@@ -128,7 +129,7 @@ export function EquipoDetailsModal({ equipo, isOpen, onClose }: Props) {
                                 </Avatar>
                                 <span className="font-bold text-slate-800 dark:text-slate-100">
                                   {miembro.nombre}
-                                </span>
+                                </span> <EtiquetaVendedorVodafone id={miembro.id} className="ml-2" />
                               </div>
                             </td>
                             <td className="px-4 py-3 text-slate-500 dark:text-slate-400">

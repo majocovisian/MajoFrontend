@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import {
   CalendarDays,
   CheckCircle2,
@@ -95,6 +96,7 @@ export function JustificacionCard({
               <h3 className="truncate text-sm font-black uppercase tracking-wide text-slate-900 dark:text-white">
                 {justificacion.empleado}
               </h3>
+              <EtiquetaVendedorVodafone id={justificacion.empleadoId} />
               <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
                 {justificacion.tipo}
               </p>

@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Gift, Sparkles, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -110,6 +111,7 @@ export function PanelCumpleanos({ birthdays, isLoading, onViewAll }: Props) {
                                     <p className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">
                                         {item.name}
                                     </p>
+                                    <EtiquetaVendedorVodafone id={item.id} />
                                     <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate">
                                         {item.area}
                                     </p>

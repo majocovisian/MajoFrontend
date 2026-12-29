@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { ClipboardPlus, Edit3, X, Check, UserRound, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -245,7 +246,7 @@ export function TareaCreateModal({
                             className="cursor-pointer"
                           >
                             <div className="flex w-full items-center justify-between gap-2">
-                              <span className="truncate">{persona.nombre}</span>
+                              <span className="truncate">{persona.nombre}</span> <EtiquetaVendedorVodafone id={persona.id} className="mr-auto" />
                               {isSelected && (
                                 <Check size={14} className="shrink-0 text-[#004a99]" />
                               )}

@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { CATALOGOS_COLOR, type ClaveCatalogoColor } from "@/features/ventas/services/catalogoColorService";
 import type { CatalogoKey, CatalogoMeta } from "@/types/catalogo.types";
 
 const ICONOS_GRUPO: Record<string, LucideIcon> = {
@@ -65,22 +66,23 @@ interface Props {
   categoria: CatalogoKey;
   setCategoria: (val: CatalogoKey) => void;
   catalogosMeta: CatalogoMeta[];
-  mostrarEstados: boolean;
-  enEstados: boolean;
-  onElegirEstados: () => void;
+  mostrarColor: boolean;
+  colorActual: ClaveCatalogoColor | null;
+  onElegirColor: (clave: ClaveCatalogoColor) => void;
 }
 
 export function FormulariosSidebar({
   categoria,
   setCategoria,
   catalogosMeta,
-  mostrarEstados,
-  enEstados,
-  onElegirEstados,
+  mostrarColor,
+  colorActual,
+  onElegirColor,
 }: Props) {
+  const clavesColor = Object.keys(CATALOGOS_COLOR) as ClaveCatalogoColor[];
   const visibleCatalogos = catalogosMeta.filter((item) => item.key !== "roles");
   const groups = [...new Set(visibleCatalogos.map((item) => item.group))];
-  const grupoActual = enEstados ? "Ventas" : visibleCatalogos.find((item) => item.key === categoria)?.group;
+  const grupoActual = colorActual ? "Ventas" : visibleCatalogos.find((item) => item.key === categoria)?.group;
   const [elegido, setElegido] = React.useState<string | null>();
   const abierto = elegido === undefined ? grupoActual : elegido;
 
@@ -99,7 +101,7 @@ export function FormulariosSidebar({
           {groups.map((group) => {
             const items = visibleCatalogos.filter((item) => item.group === group);
             const open = group === abierto;
-            const conEstados = group === "Ventas" && mostrarEstados;
+            const deColor = group === "Ventas" && mostrarColor ? clavesColor : [];
             const IconoGrupo = ICONOS_GRUPO[group] ?? Layers;
             return (
               <div key={group}>
@@ -123,7 +125,7 @@ export function FormulariosSidebar({
                     {group}
                   </span>
                   <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                    {items.length + (conEstados ? 1 : 0)}
+                    {items.length + deColor.length}
                   </span>
                   <ChevronDown
                     size={16}
@@ -132,15 +134,21 @@ export function FormulariosSidebar({
                 </button>
                 {open && (
                   <div className="mb-1.5 ml-6 mt-0.5 space-y-0.5 border-l-2 border-slate-200 pl-3.5 dark:border-slate-700">
-                    {conEstados && (
-                      <Opcion icono={Palette} label="Estados de venta" actual={enEstados} onClick={onElegirEstados} />
-                    )}
+                    {deColor.map((clave) => (
+                      <Opcion
+                        key={clave}
+                        icono={Palette}
+                        label={CATALOGOS_COLOR[clave].titulo}
+                        actual={colorActual === clave}
+                        onClick={() => onElegirColor(clave)}
+                      />
+                    ))}
                     {items.map((item) => (
                       <Opcion
                         key={item.key}
                         icono={ICONOS_CATALOGO[item.key]}
                         label={item.label}
-                        actual={!enEstados && item.key === categoria}
+                        actual={!colorActual && item.key === categoria}
                         onClick={() => setCategoria(item.key)}
                       />
                     ))}

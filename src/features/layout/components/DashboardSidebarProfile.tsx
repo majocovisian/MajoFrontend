@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,7 @@ export function DashboardSidebarProfile({
             <span className="block truncate text-[13px] font-black leading-none text-slate-900 dark:text-white">
               {user.shortName}
             </span>
+            <EtiquetaVendedorVodafone id={user.id} className="mt-1 max-w-full gap-0.5 px-1 text-[8px] tracking-normal" />
             <span className="mt-1 block truncate text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               {user.roleLabel}
             </span>

@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import {
   CalendarDays,
   CheckCircle2,
@@ -108,7 +109,7 @@ export function TareaCard({
               <UserRound size={13} /> Asignado
             </span>
             <span className="truncate text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-              {tarea.asignadoA?.nombre}
+              {tarea.asignadoA?.nombre} <EtiquetaVendedorVodafone id={tarea.asignadoA?.id} className="ml-2" />
             </span>
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-3">

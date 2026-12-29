@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, ArrowDown, Check, Loader2, UserRoundCog } from "lucide-react";
@@ -85,6 +86,7 @@ export function VentaReasignarModal({ venta, onClose, onReasignada }: VentaReasi
                 {getInitials(venta.asesor)}
               </span>
               <span className="truncate text-xs font-bold uppercase text-slate-700 dark:text-slate-200">{venta.asesor}</span>
+              <EtiquetaVendedorVodafone id={venta.idAsesor} />
             </div>
 
             <div className="flex justify-center py-1 text-slate-300 dark:text-slate-600">

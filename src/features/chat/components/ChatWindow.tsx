@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useRef, useEffect, useState, useCallback } from "react";
 import { Send, ChevronDown, Pin, X, Settings, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -413,7 +414,7 @@ export function ChatWindow({
           </div>
           <div>
             <h3 className="text-gray-900 dark:text-white text-base font-bold leading-tight">
-              {nombreConv}
+              {nombreConv} <EtiquetaVendedorVodafone id={otroParticipanteId} className="ml-1" />
             </h3>
             <p className="text-gray-500 dark:text-gray-400 text-xs font-medium">
               {escribirEnCurso.length > 0 ? (

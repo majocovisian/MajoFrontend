@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState } from "react";
 import { Loader2, Lock, Plus, Search, SquarePen } from "lucide-react";
 import { toast } from "sonner";
@@ -36,8 +37,8 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
   const { filas, total, consulta, cargando, error } = datos;
   const [editando, setEditando] = useState<{ fila: FilaTabla | null; etapa?: string } | null>(null);
   const [comentando, setComentando] = useState<{ fila: FilaTabla; columna: ColumnaTabla } | null>(null);
-  const puedeEditar = tabla.nivel === "editar";
-  const verResponsable = !esEmpleado || tabla.tipo === "subida";
+  const puedeEditar = tabla.accesos.general === "editar";
+  const verResponsable = !tabla.responsable && (!esEmpleado || tabla.tipo === "subida");
   const nombreFila = (fila: FilaTabla) => fila.datos[tabla.columnas[0].id] || "sin nombre";
   const etapaInicial = tabla.columnas.some((c) => c.etapa) ? ETAPA_REGISTRO : undefined;
   const totalColumnas = tabla.columnas.length + 1 + (verResponsable ? 1 : 0) + (puedeEditar ? 1 : 0);
@@ -105,7 +106,7 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
                   className="[--fondo-fila:#ffffff] dark:[--fondo-fila:#0f172a] border-b border-slate-100 bg-white font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <TableCell className="py-3.5 pl-5 tabular-nums">{fechaCorta.format(new Date(fila.creado_en))}</TableCell>
-                  {verResponsable && <TableCell>{fila.usuario.nombre}</TableCell>}
+                  {verResponsable && <TableCell>{fila.usuario.nombre} <EtiquetaVendedorVodafone id={fila.usuario.id} className="ml-2" /></TableCell>}
                   {tabla.columnas.map((c, i) => (
                     <TableCell key={c.id} title={fila.datos[c.id]} className={cn("max-w-64 truncate", abreEtapa(tabla.columnas, i) && DIVISOR_ETAPA)}>
                       {puedeEditar && abreEtapa(tabla.columnas, i) ? (
@@ -159,7 +160,7 @@ export function TablaPersonalizada({ tabla, usuario, esEmpleado }: TablaPersonal
           fila={editando.fila}
           etapa={editando.etapa}
           usuario={usuario}
-          eligeResponsable={!esEmpleado}
+          eligeResponsable={!esEmpleado && !tabla.responsable}
           onClose={() => setEditando(null)}
           onGuardada={() => {
             toast.success("Registro guardado");

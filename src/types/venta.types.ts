@@ -20,7 +20,7 @@ export type Venta = {
   asesor: string;
   estado: VentaEstadoCatalogo | null;
   enviado: boolean;
-  seguimiento: number | null;
+  seguimiento: VentaEstadoCatalogo | null;
   ultimoComentario: string | null;
   totalComentarios: number;
 };

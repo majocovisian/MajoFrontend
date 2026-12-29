@@ -1,90 +1,76 @@
 "use client";
 
+import { useVendedoresVodafone } from "@/hooks/useVendedoresVodafone";
 import { useState } from "react";
-import { LayoutTemplate, ShieldCheck } from "lucide-react";
-import { textoSobre } from "@/features/bases/lib/coloresEstado";
+import { Ban } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import { cn } from "@/lib/utils";
 import { useTablasVentas } from "../hooks/useTablasVentas";
-import { Boton } from "./ModalVentas";
-import { PermisosModal } from "./PermisosModal";
-import { PlantillasModal } from "./PlantillasModal";
-import { TablaPersonalizada } from "./TablaPersonalizada";
+import { agruparTablas, compartidasCon, puedeAbrirTabla } from "../lib/agruparTablas";
+import { BotonCompartidos } from "./BotonCompartidos";
+import { SelectorTablas, type GrupoTablas } from "./SelectorTablas";
+import { TablaAbierta } from "./TablaAbierta";
 import { VentasAdmin } from "./VentasAdmin";
-import { VentasAsesor } from "./VentasAsesor";
+
+const CONSOLIDADO = 0;
 
 export function VentasContainer() {
   const { role, user } = useLayoutSession();
-  const { tablas, error, recargar } = useTablasVentas();
+  const { tablas, error } = useTablasVentas();
   const [elegida, setElegida] = useState<number | null>(null);
-  const [modal, setModal] = useState<"plantillas" | "permisos" | null>(null);
 
   const esAdmin = role === "admin";
-  const esEmpleado = !esAdmin && role !== "supervisor";
-  const tabla = tablas?.find((t) => t.id === elegida) ?? tablas?.[0];
+  const esGestor = esAdmin || role === "supervisor";
+  const idUsuario = Number(user.id);
+  const idsVendedores = useVendedoresVodafone();
+  const vendedor = role !== "empleado" ? false : idsVendedores && idsVendedores.has(Number(user.id));
 
-  if (!tablas || !tabla) {
+  const visibles = (tablas ?? []).filter((t) => (t.tipo === "vodafone" ? !esGestor && puedeAbrirTabla(t) : true));
+  const compartidas = esGestor ? 0 : compartidasCon(tablas ?? [], idUsuario).length;
+  const vodafone = (tablas ?? []).filter((t) => t.tipo === "vodafone");
+  const consolidado = { id: CONSOLIDADO, nombre: vodafone[0]?.plantilla.nombre ?? "Vodafone", color: vodafone[0]?.color ?? "#E60000" };
+  const grupos: GrupoTablas[] = esGestor
+    ? [{ titulo: "Tablas", tablas: [consolidado, ...visibles.filter((t) => t.tipo !== "vodafone")] }]
+    : [
+        ...agruparTablas(visibles, idUsuario),
+        ...(vendedor ? [{ titulo: "Vendedor Vodafone", tablas: [{ ...consolidado, nombre: "Ventas Canceladas Generales", icono: Ban }] }] : []),
+      ];
+  const opciones = grupos.flatMap((g) => g.tablas);
+  const activa = opciones.find((t) => t.id === elegida) ?? opciones[0];
+  const tabla = visibles.find((t) => t.id === activa?.id);
+
+  if (!tablas || vendedor === null || (!activa && compartidas === 0)) {
     return (
       <div className="h-full w-full p-6">
         <p className="rounded-md border border-slate-200 bg-white px-6 py-14 text-center text-sm font-semibold text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          {tablas ? "Aún no tienes acceso a ninguna tabla de ventas. Pídeselo al administrador." : error ? "No se pudieron cargar las tablas de ventas. Recarga la página." : "Cargando tablas…"}
+          {tablas && vendedor !== null ? "Aún no tienes acceso a ninguna tabla de ventas. Pídeselo al administrador." : error ? "No se pudieron cargar las tablas de ventas. Recarga la página." : "Cargando tablas…"}
         </p>
       </div>
     );
   }
 
-  const soloLectura = tabla.nivel === "ver";
   const cargo = user.cargo?.replaceAll("_", " ") || user.roleLabel;
-  const encabezado = esAdmin ? "Listado general" : esEmpleado ? `${cargo}: ${user.name}` : `Equipo de ${user.name}`;
+  const encabezado = esAdmin ? "Listado general" : esGestor ? `Equipo de ${user.name}` : `${cargo}: ${user.name}`;
+  const soloConsulta = vodafone.length > 0 && vodafone.every((t) => t.accesos.canceladas !== "editar");
 
   return (
     <div className="w-full h-full space-y-6 bg-transparent p-6">
       <p className="text-lg font-black uppercase leading-tight tracking-tight text-[#004a99] md:text-xl dark:text-white">{encabezado}</p>
 
-      {(esAdmin || tablas.length > 1) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Tablas de ventas" className="flex max-w-full gap-2 overflow-x-auto rounded-xl bg-slate-200/60 p-1 dark:bg-slate-800">
-            {tablas.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setElegida(t.id)}
-                aria-pressed={t.id === tabla.id}
-                className={cn(
-                  "h-9 shrink-0 rounded-lg px-5 text-xs font-black uppercase shadow-sm transition-shadow",
-                  t.id === tabla.id
-                    ? "ring-2 ring-[#004a99] ring-offset-2 dark:ring-white dark:ring-offset-slate-900"
-                    : "hover:ring-2 hover:ring-slate-400",
-                )}
-                style={{ backgroundColor: t.color, color: textoSobre(t.color) }}
-              >
-                {t.nombre}
-              </button>
-            ))}
-          </nav>
-          {esAdmin && (
-            <div className="flex flex-wrap gap-2">
-              <Boton icono={LayoutTemplate} onClick={() => setModal("plantillas")}>
-                Gestionar plantillas
-              </Boton>
-              <Boton icono={ShieldCheck} onClick={() => setModal("permisos")}>
-                Permisos
-              </Boton>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        {activa && (opciones.length > 1 || compartidas > 0) && <SelectorTablas grupos={grupos} activa={activa.id} onElegir={setElegida} />}
+        <BotonCompartidos origen="tablas" total={compartidas} />
+      </div>
 
-      {tabla.tipo !== "vodafone" ? (
-        <TablaPersonalizada key={tabla.id} tabla={tabla} usuario={{ id: Number(user.id), nombre: user.name }} esEmpleado={esEmpleado} />
-      ) : esEmpleado ? (
-        <VentasAsesor titulo={tabla.nombre} soloLectura={soloLectura} />
+      {!activa ? null : !tabla ? (
+        <VentasAdmin
+          key={esGestor ? "gestor" : "vendedor"}
+          titulo={activa.nombre}
+          perfil={esAdmin ? "admin" : esGestor ? "supervisor" : "vendedor"}
+          soloLectura={!esGestor || (!esAdmin && soloConsulta)}
+        />
       ) : (
-        <VentasAdmin titulo={tabla.nombre} esSupervisor={!esAdmin} soloLectura={soloLectura} />
+        <TablaAbierta key={tabla.id} tabla={tabla} usuario={{ id: idUsuario, nombre: user.name }} esEmpleado={!esGestor} />
       )}
-
-      {modal === "plantillas" && <PlantillasModal tablas={tablas} onClose={() => setModal(null)} onCambio={() => void recargar()} />}
-      {modal === "permisos" && <PermisosModal tablas={tablas} onClose={() => setModal(null)} />}
     </div>
   );
 }

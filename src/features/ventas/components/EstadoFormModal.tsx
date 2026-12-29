@@ -5,16 +5,18 @@ import { AlertCircle, Check, Loader2, Palette } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { fondoFila, textoSobre } from "@/features/bases/lib/coloresEstado";
 import { mensajeError } from "@/features/bases/services/basesService";
-import { ventasService, type EstadoCatalogo } from "../services/ventasService";
+import type { CatalogoColorApi, EstadoCatalogo } from "../services/catalogoColorService";
 import { PALETA, PATRON_COLOR, SelectorColor } from "./SelectorColor";
 
 type EstadoFormModalProps = {
+  api: CatalogoColorApi;
+  opcion: string;
   estado: EstadoCatalogo | null;
   onClose: () => void;
   onGuardado: () => void;
 };
 
-export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModalProps) {
+export function EstadoFormModal({ api, opcion, estado, onClose, onGuardado }: EstadoFormModalProps) {
   const [nombre, setNombre] = useState(estado?.nombre ?? "");
   const [color, setColor] = useState(estado?.color ?? PALETA[0]);
   const [guardando, setGuardando] = useState(false);
@@ -31,12 +33,12 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
     setGuardando(true);
     setError(null);
     try {
-      if (estado) await ventasService.actualizarEstado(estado.id, { nombre: nombreLimpio, color });
-      else await ventasService.crearEstado({ nombre: nombreLimpio, color });
+      if (estado) await api.actualizar(estado.id, { nombre: nombreLimpio, color });
+      else await api.crear({ nombre: nombreLimpio, color });
       onGuardado();
       onClose();
     } catch (err) {
-      setError(mensajeError(err, "No se pudo guardar el estado."));
+      setError(mensajeError(err, `No se pudo guardar el ${opcion}.`));
     } finally {
       setGuardando(false);
     }
@@ -51,7 +53,7 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
           </div>
           <div className="min-w-0">
             <DialogTitle className="text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
-              {estado ? "Editar estado" : "Nuevo estado"}
+              {estado ? `Editar ${opcion}` : `Nuevo ${opcion}`}
             </DialogTitle>
             <DialogDescription className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
               El nombre y el color se aplican en las tablas, filtros y Excel exportado
@@ -82,7 +84,7 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
                   className="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide"
                   style={{ backgroundColor: colorVista, borderColor: colorVista, color: textoSobre(colorVista) }}
                 >
-                  {nombreLimpio || "NOMBRE DEL ESTADO"}
+                  {nombreLimpio || `NOMBRE DEL ${opcion.toUpperCase()}`}
                 </span>
                 <div
                   className="rounded-lg px-3 py-2 text-[11px] font-bold uppercase text-slate-700 [--fondo-fila:#ffffff] dark:text-slate-100 dark:[--fondo-fila:#0f172a]"
@@ -116,7 +118,7 @@ export function EstadoFormModal({ estado, onClose, onGuardado }: EstadoFormModal
               className="flex h-10 items-center gap-2 rounded-full bg-[#004a99] px-4 text-[11px] font-black uppercase text-white shadow-sm transition-colors hover:bg-[#0061bd] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#004a99]"
             >
               {guardando ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-              {guardando ? "Guardando…" : estado ? "Guardar cambios" : "Crear estado"}
+              {guardando ? "Guardando…" : estado ? "Guardar cambios" : `Crear ${opcion}`}
             </button>
           </footer>
         </form>

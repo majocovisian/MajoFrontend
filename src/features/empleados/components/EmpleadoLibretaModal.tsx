@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -184,6 +185,7 @@ export function EmpleadoLibretaModal({
               </div>
               <div>
                 <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">{employee.name}</h2>
+                <EtiquetaVendedorVodafone id={employee.id} />
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-300">{employee.role}</p>
               </div>
             </div>

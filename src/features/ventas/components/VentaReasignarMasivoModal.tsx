@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Check, Loader2, UsersRound } from "lucide-react";
@@ -111,6 +112,7 @@ export function VentaReasignarMasivoModal({ ventas, onClose, onReasignadas }: Ve
                       {getInitials(g.nombre)}
                     </span>
                     <span className="truncate text-xs font-bold uppercase text-slate-700 dark:text-slate-200">{g.nombre}</span>
+                    <EtiquetaVendedorVodafone id={g.id} />
                   </span>
                   <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-black tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     {formato.format(g.cantidad)}

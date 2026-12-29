@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -166,7 +167,7 @@ function EmployeeRow({
       </TableCell>
       <TableCell className="text-slate-700 dark:text-slate-300 text-sm font-medium">{employee.type}</TableCell>
       <TableCell className="text-slate-600 dark:text-slate-400 text-sm">{employee.role}</TableCell>
-      <TableCell className="text-slate-900 dark:text-white text-sm font-black">{employee.name}</TableCell>
+      <TableCell className="text-slate-900 dark:text-white text-sm font-black">{employee.name} <EtiquetaVendedorVodafone id={employee.id} className="ml-2" /></TableCell>
       <TableCell>
         <Badge className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase shadow-none hover:bg-inherit ${employee.origenRegistro === "auto_registro" ? "border-[#004a99]/20 bg-[#004a99]/10 text-[#004a99] dark:border-[#5C9DFF]/30 dark:bg-[#5C9DFF]/20 dark:text-[#5C9DFF]" : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"}`}>
           {employee.origenRegistro === "auto_registro" ? "Auto-registro" : "Admin"}

@@ -1,5 +1,6 @@
 "use client";
 
+import { enRuta } from "@/features/layout/lib";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -72,7 +73,7 @@ export function DashboardSidebarNavSection({
               <CollapsedNavItem
                 key={item.href}
                 item={item}
-                isActive={pathname === item.href}
+                isActive={enRuta(pathname, item.href)}
               />
             ))}
           </DropdownMenuContent>
@@ -119,7 +120,7 @@ export function DashboardSidebarNavSection({
                 <ExpandedNavItem
                   key={item.href}
                   item={item}
-                  isActive={pathname === item.href}
+                  isActive={enRuta(pathname, item.href)}
                 />
               ))}
             </div>

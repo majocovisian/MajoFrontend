@@ -1,5 +1,7 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
+import { enRuta } from "@/features/layout/lib";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -34,7 +36,7 @@ export function DashboardNavbar() {
 
   const currentItem = LAYOUT_NAV_SECTIONS.flatMap(
     (section) => section.items,
-  ).find((item) => item.href === pathname);
+  ).find((item) => enRuta(pathname, item.href));
 
   const safeUser = mounted ? user : null;
 
@@ -118,6 +120,7 @@ export function DashboardNavbar() {
                 <span className="mt-1 max-w-36 truncate text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   {safeUser.shortName}
                 </span>
+                <EtiquetaVendedorVodafone id={safeUser.id} className="mt-1" />
               </div>
               <Avatar className="h-9 w-9 border-2 border-slate-200 shadow-md dark:border-slate-600">
                 <AvatarImage src={safeUser.avatarUrl} alt={safeUser.name} />

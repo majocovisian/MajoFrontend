@@ -29,25 +29,17 @@ type VentasBaseTableProps = {
   mensajeVacio?: string;
   onRecargar?: () => void;
   editable?: boolean;
+  soloLectura?: boolean;
   accion?: ReactNode;
 };
 
-const COLUMNAS = ["#", "Estado", "Observaciones", "DNI", "Nombre", "Número", "Fibra", "F. Planificación", "Operador", "Asignado"];
+const COLUMNAS = ["#", "Estado", "Observaciones", "DNI", "Nombre", "Número", "Fibra", "F. Planificación", "Operador"];
 
 const COLOR_FIBRA: Record<string, string> = {
   FTTH: "text-emerald-600 dark:text-emerald-400",
   NEBA: "text-[#0061bd] dark:text-blue-300",
   NEBAL: "text-[#0061bd] dark:text-blue-300",
 };
-
-const fechaAsignacion = new Intl.DateTimeFormat("es-ES", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "America/Lima",
-});
 
 export function VentasBaseTable({
   ventas,
@@ -64,6 +56,7 @@ export function VentasBaseTable({
   mensajeVacio = "Este asesor no tiene clientes asignados.",
   onRecargar,
   editable = false,
+  soloLectura = false,
   accion,
 }: VentasBaseTableProps) {
   const columnas = editable ? [...COLUMNAS, "Acciones"] : COLUMNAS;
@@ -244,7 +237,6 @@ export function VentasBaseTable({
                     {formatearFecha(venta.fechaPlanificacion, venta.fechaTexto ?? "") || "—"}
                   </td>
                   <td className={cn(celda, "font-bold uppercase text-slate-700 dark:text-slate-200")}>{venta.operador || "—"}</td>
-                  <td className={cn(celda, "tabular-nums text-slate-500 dark:text-slate-400")}>{fechaAsignacion.format(venta.asignadoEn)}</td>
                   {editable && (
                     <td className={cn(celda, "text-center")}>
                       <button
@@ -300,6 +292,7 @@ export function VentasBaseTable({
       {ventaComentarios && (
         <VentaComentariosModal
           venta={ventaComentarios}
+          soloLectura={soloLectura}
           onClose={() => setVentaComentarios(null)}
           onComentarioAgregado={(texto) => {
             const cambios = { ultimoComentario: texto, totalComentarios: ventaComentarios.totalComentarios + 1 };

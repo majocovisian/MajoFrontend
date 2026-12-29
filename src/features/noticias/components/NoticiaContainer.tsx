@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Calendar as CalendarIcon, ListFilter, Plus, X, Newspaper, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -429,6 +430,7 @@ export function NoticiaContainer() {
                             <p className="text-sm font-black text-white uppercase leading-none drop-shadow-sm">
                               {item.name}
                             </p>
+                            <EtiquetaVendedorVodafone id={item.id} />
                             <p className="text-[10px] font-bold text-white/90 uppercase mt-1.5">
                               {item.area}
                             </p>
@@ -453,6 +455,7 @@ export function NoticiaContainer() {
                         )}
                         <div>
                           <p className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{item.name}</p>
+                          <EtiquetaVendedorVodafone id={item.id} />
                           <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">{item.area}</p>
                         </div>
                       </div>

@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState } from "react";
 import {
   DownloadCloud,
@@ -244,6 +245,7 @@ export function FacturasFilters({
                         <p className="text-xs font-black text-slate-800 uppercase truncate dark:text-white">
                           {factura.empleado}
                         </p>
+                        <EtiquetaVendedorVodafone id={factura.trabajadorId} />
                         <p className="text-[10px] font-medium text-slate-400 truncate">
                           {factura.fileName || "Factura"}
                         </p>

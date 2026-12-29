@@ -12,6 +12,7 @@ import {
   HandCoins,
   LineChart,
   LayoutDashboard,
+  LayoutTemplate,
   Receipt,
   ReceiptText,
   Toilet,
@@ -106,6 +107,12 @@ export const LAYOUT_NAV_SECTIONS: LayoutNavSection[] = [
         label: "Base Vodafone",
         href: "/bases",
         roles: ["admin", "empleado"],
+      },
+      {
+        icon: LayoutTemplate,
+        label: "Plantillas",
+        href: "/plantillas",
+        roles: ["admin"],
       },
       {
         icon: Receipt,

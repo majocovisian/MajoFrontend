@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import {
   Users,
   UserCheck,
@@ -207,6 +208,7 @@ export function AdminDashboard() {
                     <p className="truncate text-sm font-semibold uppercase text-slate-800 dark:text-slate-100">
                       {r.nombre}
                     </p>
+                    <EtiquetaVendedorVodafone id={r.empleadoId} />
                     <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
                       {r.porcentaje}% puntualidad
                     </p>

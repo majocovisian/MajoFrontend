@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { Calendar, Layers, Merge, UserRound, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -179,6 +180,7 @@ export function GrupoFusionadoDetailsModal({
                           </td>
                           <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">
                             {miembro.nombre}
+                            <EtiquetaVendedorVodafone id={miembro.id} />
                           </td>
                           <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                             {miembro.tipoEmpleado || miembro.puesto || "-"}

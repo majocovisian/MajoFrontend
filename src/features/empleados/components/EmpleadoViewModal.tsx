@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -126,6 +127,7 @@ export function EmpleadoViewModal({
                     <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                       {employee.name}
                     </h2>
+                    <EtiquetaVendedorVodafone id={employee.id} />
                     <Badge
                       className={
                         employee.status === "Activo"

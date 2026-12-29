@@ -35,4 +35,5 @@ export function useTablasVentas(activo = true) {
   return { tablas, error, recargar };
 }
 
-export const puedeUsarBase = (tablas: TablaVentas[]) => tablas.some((t) => t.tipo === "vodafone" && t.nivel === "editar");
+export const puedeUsarBase = (tablas: TablaVentas[]) =>
+  tablas.some((t) => t.tipo === "vodafone" && t.accesos.base !== "ninguno");

@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { DarkCard } from "@/components/ui/dark-card";
@@ -242,6 +243,7 @@ export function EstadisticasFilters({
                                 )}
                               />
                               <span className="truncate">{nombreCompleto}</span>
+                              <EtiquetaVendedorVodafone id={emp.id_empleado} />
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               {tipoNombre && (

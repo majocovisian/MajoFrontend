@@ -24,7 +24,7 @@ export function FilaHistorialModal({ tabla, fila, columna, onClose, onComentado 
         onComentado();
       }}
       onClose={onClose}
-      soloLectura={tabla.nivel !== "editar"}
+      soloLectura={tabla.accesos.general !== "editar"}
     />
   );
 }

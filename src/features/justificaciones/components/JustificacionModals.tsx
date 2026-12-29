@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Paperclip, Briefcase, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export function JustificacionApproveModal({
                   <h4 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">
                     {justificacion.empleado}
                   </h4>
+                  <EtiquetaVendedorVodafone id={justificacion.empleadoId} />
                   <p className="text-sm text-slate-500 dark:text-slate-400">
                     {justificacion.tipo}
                   </p>
@@ -195,6 +197,7 @@ export function JustificacionRejectModal({
                   <h4 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">
                     {justificacion.empleado}
                   </h4>
+                  <EtiquetaVendedorVodafone id={justificacion.empleadoId} />
                   <p className="text-sm text-slate-500 dark:text-slate-400">
                     {justificacion.tipo}
                   </p>

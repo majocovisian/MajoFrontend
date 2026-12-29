@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -203,6 +204,7 @@ export function AsistenciaTable({
                         <p className="text-xs font-black text-slate-900 dark:text-white">
                           {r.empleadoNombre}
                         </p>
+                        <EtiquetaVendedorVodafone id={r.id} />
                       </div>
                     </td>
                     <td className="px-4 py-3.5 text-center">

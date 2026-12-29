@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Crown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { EntradaRanking } from "@/types/ranking.types";
 import { getInitials } from "@/lib/media";
 
 interface PodioCardProps {
+  id: number;
   pos: number;
   nombre: string;
   valor: string;
@@ -24,6 +26,7 @@ interface PodioCardProps {
 }
 
 function PodioCard({
+  id,
   pos,
   nombre,
   valor,
@@ -90,6 +93,7 @@ function PodioCard({
             >
               {nombre}
             </p>
+            <EtiquetaVendedorVodafone id={id} />
 
             {cargo && (
               <p className="text-[9px] text-center opacity-60 truncate w-full" style={{ color: textColor }}>
@@ -243,6 +247,7 @@ export const RankingPodio = React.memo(function RankingPodio({ top3 }: RankingPo
           <PodioCard
             key={c.pos}
             pos={c.pos}
+            id={c.data.empleadoId}
             nombre={c.data.nombre}
             valor={c.data.valor}
             avatar={c.data.avatar}

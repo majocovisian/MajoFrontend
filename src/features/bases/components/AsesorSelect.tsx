@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -47,6 +48,7 @@ export function AsesorSelect({ value, opciones, onChange }: AsesorSelectProps) {
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-xs font-bold text-slate-900 dark:text-white">{value.nombre}</span>
               <CargoAsesor cargo={value.cargo} />
+              <EtiquetaVendedorVodafone id={value.id} />
             </span>
           ) : (
             <span className="text-xs font-semibold text-slate-400">Seleccionar asesor...</span>
@@ -79,6 +81,7 @@ export function AsesorSelect({ value, opciones, onChange }: AsesorSelectProps) {
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-xs font-bold text-slate-900 dark:text-white">{asesor.nombre}</span>
                     <CargoAsesor cargo={asesor.cargo} />
+                    <EtiquetaVendedorVodafone id={asesor.id} />
                   </span>
                 </CommandItem>
               ))}

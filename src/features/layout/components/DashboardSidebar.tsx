@@ -1,4 +1,5 @@
 "use client";
+import { enRuta } from "@/features/layout/lib";
 import { useState, useEffect } from "react";
 import {
   Sidebar,
@@ -76,7 +77,7 @@ export function DashboardSidebar() {
               isCollapsed={isCollapsed}
               isOpen={openSection === section.label}
               isSectionActive={section.items.some(
-                (item) => item.href === pathname,
+                (item) => enRuta(pathname, item.href),
               )}
               onOpenChange={() => toggleSection(section.label)}
             />

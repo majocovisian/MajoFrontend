@@ -26,6 +26,7 @@ const adaptarJustificacion = (raw: any): any => {
   return {
     id: raw.id,
     empleado: nombreEmpleado,
+    empleadoId: Number(raw.id_empleado),
     codigo: `J-${raw.id}`,
     tipo: raw.tipo_justificacion,
     estado: raw.estado,

@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import DOMPurify from "dompurify";
@@ -277,7 +278,7 @@ export function MessageBubble({
             className={`text-[11px] font-bold mb-1 leading-none ${colorNombre}`}
           >
             {mensaje.remitente.usuario_detalle?.nombres}{" "}
-            {mensaje.remitente.usuario_detalle?.apellidos}
+            {mensaje.remitente.usuario_detalle?.apellidos} <EtiquetaVendedorVodafone id={mensaje.id_remitente} className="ml-1" />
           </p>
         )}
 

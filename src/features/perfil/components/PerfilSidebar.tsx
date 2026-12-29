@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Camera, Edit2, Save, X, Loader2, Trash2 } from "lucide-react";
 import { UserProfile } from "@/types/perfil.types";
@@ -96,6 +97,7 @@ export const PerfilSidebar = React.memo(function PerfilSidebar({
         <h2 className="text-2xl font-black text-foreground leading-tight uppercase truncate">
           {profile.nombres} {profile.apellidos}
         </h2>
+        <EtiquetaVendedorVodafone id={profile.id} />
         <div className="flex flex-col items-center gap-2">
           {tipoEmpleadoLabel && (
             <div className="px-4 py-1.5 rounded-full bg-[#004a99] text-white font-bold text-sm uppercase tracking-wider shadow-md">

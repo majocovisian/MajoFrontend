@@ -1,14 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, FileSpreadsheet, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { validarArchivo } from "@/features/bases/lib/leerExcelBase";
 import { mensajeError } from "@/features/bases/services/basesService";
-import { useOpcionesCatalogo } from "../hooks/useOpcionesCatalogo";
-import { CATALOGOS_COLUMNA, claveNombre, columnasDesdeExcel, descargarPlantilla, MAXIMO_COLUMNAS } from "../lib/excelTabla";
-import { nuevoIdColumna, tablasService, type ColumnaTabla, type TablaVentas, type TipoColumna } from "../services/tablasService";
-import { Boton, CLASE_ETIQUETA, CLASE_INPUT, ModalVentas } from "./ModalVentas";
-import { PALETA, PATRON_COLOR, SelectorColor } from "./SelectorColor";
+import { useOpcionesCatalogo } from "@/features/ventas/hooks/useOpcionesCatalogo";
+import { CATALOGOS_COLUMNA, claveNombre, columnasDesdeExcel, descargarPlantilla, MAXIMO_COLUMNAS } from "@/features/ventas/lib/excelTabla";
+import { nuevoIdColumna, type ColumnaTabla, type TipoColumna } from "@/features/ventas/services/tablasService";
+import { useConsultaVentas } from "../hooks/useConsultaVentas";
+import { plantillasService, type Plantilla } from "../services/plantillasService";
+import { Boton, CLASE_ETIQUETA, CLASE_INPUT, ModalVentas } from "@/features/ventas/components/ModalVentas";
+import { PALETA, PATRON_COLOR, SelectorColor } from "@/features/ventas/components/SelectorColor";
 
 const TIPOS: { value: TipoColumna; label: string }[] = [
   { value: "texto", label: "Caja de texto" },
@@ -19,7 +21,7 @@ const TIPOS: { value: TipoColumna; label: string }[] = [
 const columnaVacia = (): ColumnaTabla => ({ id: nuevoIdColumna(), nombre: "", tipo: "texto" });
 
 type PlantillaFormProps = {
-  tabla: TablaVentas | null;
+  tabla: Plantilla | null;
   onVolver: () => void;
   onGuardada: () => void;
 };
@@ -28,6 +30,8 @@ export function PlantillaForm({ tabla, onVolver, onGuardada }: PlantillaFormProp
   const esFija = !!tabla && tabla.tipo !== "personalizada";
   const [nombre, setNombre] = useState(tabla?.nombre ?? "");
   const [color, setColor] = useState(tabla?.color ?? PALETA[2]);
+  const [idCampana, setIdCampana] = useState(tabla?.id_campana ?? null);
+  const { datos: campanas } = useConsultaVentas(useCallback(() => plantillasService.campanas(), []));
   const [columnas, setColumnas] = useState<ColumnaTabla[]>(() => tabla?.columnas ?? [columnaVacia()]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +81,7 @@ export function PlantillaForm({ tabla, onVolver, onGuardada }: PlantillaFormProp
     if (pendiente) return;
     setGuardando(true);
     try {
-      await tablasService.guardar(tabla?.id ?? null, { nombre, color, ...(esFija ? {} : { columnas }) });
+      await plantillasService.guardar(tabla?.id ?? null, { nombre, color, id_campana: idCampana, ...(esFija ? {} : { columnas }) });
       onGuardada();
     } catch (e) {
       setError(mensajeError(e, "No se pudo guardar la plantilla."));
@@ -88,8 +92,8 @@ export function PlantillaForm({ tabla, onVolver, onGuardada }: PlantillaFormProp
   return (
     <ModalVentas
       icono={LayoutTemplate}
-      titulo={tabla ? `Editar ${tabla.nombre}` : "Nueva tabla"}
-      descripcion="El nombre y el color identifican la tabla en la vista de ventas"
+      titulo={tabla ? `Editar ${tabla.nombre}` : "Nueva plantilla"}
+      descripcion="Define las columnas que tendrán las tablas creadas con esta plantilla"
       ancho="sm:max-w-3xl"
       bloqueado={guardando}
       error={error}
@@ -100,17 +104,30 @@ export function PlantillaForm({ tabla, onVolver, onGuardada }: PlantillaFormProp
             Volver
           </Boton>
           <Boton tono="primario" icono={Check} cargando={guardando} onClick={() => void guardar()}>
-            {tabla ? "Guardar cambios" : "Crear tabla"}
+            {tabla ? "Guardar cambios" : "Crear plantilla"}
           </Boton>
         </>
       }
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className={CLASE_ETIQUETA}>Nombre de la tabla</span>
+          <span className={CLASE_ETIQUETA}>Nombre de la plantilla</span>
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} placeholder="Ej. Ventas Orange" className={CLASE_INPUT} />
         </label>
         <SelectorColor color={color} onChange={setColor} />
+        <label className="block">
+          <span className={CLASE_ETIQUETA}>Campaña</span>
+          <select value={idCampana ?? ""} onChange={(e) => setIdCampana(e.target.value ? Number(e.target.value) : null)} className={CLASE_INPUT}>
+            <option value="">Sin campaña</option>
+            {(campanas ?? [])
+              .filter((c) => c.activo || c.id === idCampana)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+          </select>
+        </label>
       </div>
 
       {esFija ? (

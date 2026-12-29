@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Filter, RotateCcw } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -8,7 +9,8 @@ import { CustomSelect } from "@/features/reportes/components/CustomSelect";
 import { CargoAsesor } from "@/features/bases/components/AsesorSelect";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useCambiosVentas } from "../hooks/useCambiosVentas";
-import { filtrosIniciales, haceUnMes, hoyVentas, SEGUIMIENTOS, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
+import { filtrosIniciales, haceUnMes, hoyVentas, VENTAS_TIPOS_FECHA, type VentasFiltrosState } from "../constants/ventas.constants";
+import { useSeguimientos } from "../hooks/useSeguimientos";
 import { ventasService, type OpcionesFiltroVentas } from "../services/ventasService";
 import { SelectBuscable, type OpcionBuscable } from "./SelectBuscable";
 
@@ -39,10 +41,14 @@ type VentasFiltrosProps = {
   onAplicar: (filtros: VentasFiltrosState) => void;
   vistaAsesor?: boolean;
   ocultarSupervisor?: boolean;
+  asesorFijo?: boolean;
 };
 
-export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false }: VentasFiltrosProps) {
-  const layout = vistaAsesor ? LAYOUTS.asesor : ocultarSupervisor ? LAYOUTS.supervisor : LAYOUTS.admin;
+export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocultarSupervisor = false, asesorFijo = false }: VentasFiltrosProps) {
+  const sinPersonas = vistaAsesor || asesorFijo;
+  const porDefecto = { ...filtrosIniciales(), ...(sinPersonas ? { agente: aplicados.agente } : {}) };
+  const seguimientos = useSeguimientos();
+  const layout = sinPersonas ? LAYOUTS.asesor : ocultarSupervisor ? LAYOUTS.supervisor : LAYOUTS.admin;
   const [filtros, setFiltros] = useState<VentasFiltrosState>(aplicados);
   const { user } = useLayoutSession();
   const idAsesor = vistaAsesor && user?.id ? Number(user.id) : null;
@@ -70,7 +76,7 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
   const [opciones, setOpciones] = useState<OpcionesFiltroVentas>({ supervisores: [], asesores: [] });
 
   useEffect(() => {
-    if (vistaAsesor) return;
+    if (sinPersonas) return;
     let vigente = true;
     ventasService
       .opcionesFiltro()
@@ -79,7 +85,7 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
     return () => {
       vigente = false;
     };
-  }, [vistaAsesor]);
+  }, [sinPersonas]);
 
   const update = <K extends keyof VentasFiltrosState>(key: K, value: VentasFiltrosState[K]) =>
     setFiltros((prev) => ({ ...prev, [key]: value }));
@@ -121,7 +127,12 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
         value: String(a.id),
         label: a.nombre,
         busqueda: a.cargo ?? "",
-        detalle: a.cargo ? <CargoAsesor cargo={a.cargo} /> : undefined,
+        detalle: (
+          <span className="flex flex-wrap items-center gap-1">
+            {a.cargo && <CargoAsesor cargo={a.cargo} />}
+            <EtiquetaVendedorVodafone id={a.id} />
+          </span>
+        ),
       })),
     ],
     [asesoresVisibles, supervisorElegido],
@@ -131,9 +142,9 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
     () => [
       { value: "todos", label: "Todos los estados" },
       { value: "sin", label: "Sin estado", icono: <PuntoColor color="#CBD5E1" /> },
-      ...SEGUIMIENTOS.map((s) => ({ value: String(s.dia), label: s.nombre, icono: <PuntoColor color={s.color} /> })),
+      ...seguimientos.map((s) => ({ value: String(s.id), label: s.nombre, icono: <PuntoColor color={s.color} /> })),
     ],
-    [],
+    [seguimientos],
   );
 
   const cambiarSupervisor = (valor: string) => {
@@ -146,14 +157,13 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
   };
 
   const activos = (Object.keys(aplicados) as (keyof VentasFiltrosState)[]).filter(
-    (key) => aplicados[key] !== filtrosIniciales()[key],
+    (key) => aplicados[key] !== porDefecto[key],
   ).length;
   const hayCambios = (Object.keys(filtros) as (keyof VentasFiltrosState)[]).some((key) => filtros[key] !== aplicados[key]);
 
   const limpiar = () => {
-    const iniciales = filtrosIniciales();
-    setFiltros(iniciales);
-    onAplicar(iniciales);
+    setFiltros(porDefecto);
+    onAplicar(porDefecto);
   };
 
   return (
@@ -194,7 +204,7 @@ export function VentasFiltros({ aplicados, onAplicar, vistaAsesor = false, ocult
             className={DATE_INPUT_CLASS}
           />
         </CampoFiltro>
-        {!vistaAsesor && (
+        {!sinPersonas && (
           <>
             {!ocultarSupervisor && (
               <CampoFiltro label="Supervisor">

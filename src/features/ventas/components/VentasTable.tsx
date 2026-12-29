@@ -1,5 +1,6 @@
 "use client";
 
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, Eye, Loader2, Search, SquarePen, UserRoundCog, UsersRound, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,7 +12,9 @@ import { getInitials } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { Venta } from "@/types/venta.types";
 import { ventasService } from "../services/ventasService";
-import { SEGUIMIENTOS, seguimientoDe, VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
+import { useSeguimientos } from "../hooks/useSeguimientos";
+import type { OpcionColor } from "../services/catalogoColorService";
 import { VentaFormularioModal } from "./VentaFormularioModal";
 import { BotonComentario } from "./BotonComentario";
 import { VentaComentariosModal } from "./VentaComentariosModal";
@@ -79,21 +82,22 @@ export function VentasTable({
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
 
   const cambiarEstado = async (venta: Venta, valor: string) => {
-    const destino = valor ? Number(valor) : null;
+    const destino = seguimientos.find((s) => String(s.id) === valor) ?? null;
     const previo = { seguimiento: venta.seguimiento, ultimoComentario: venta.ultimoComentario, totalComentarios: venta.totalComentarios };
     setErrorEstado(null);
     onVentaActualizada(venta.id, {
       seguimiento: destino,
-      ultimoComentario: `Estado: ${seguimientoDe(venta.seguimiento)?.nombre ?? "SIN ESTADO"} → ${seguimientoDe(destino)?.nombre ?? "SIN ESTADO"}`,
+      ultimoComentario: `Estado: ${venta.seguimiento?.nombre ?? "SIN ESTADO"} → ${destino?.nombre ?? "SIN ESTADO"}`,
       totalComentarios: venta.totalComentarios + 1,
     });
     try {
-      await ventasService.cambiarSeguimiento(venta.id, destino);
+      await ventasService.cambiarSeguimiento(venta.id, destino?.id ?? null);
     } catch (err) {
       onVentaActualizada(venta.id, previo);
       setErrorEstado(mensajeError(err, "No se pudo cambiar el estado."));
     }
   };
+  const seguimientos = useSeguimientos();
   const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
   const seleccionable = !vistaAsesor && !soloLectura;
   const [seleccion, setSeleccion] = useState<Map<number, Venta>>(new Map());
@@ -241,6 +245,7 @@ export function VentasTable({
               <VentaRow
                 key={venta.id}
                 venta={venta}
+                seguimientos={seguimientos}
                 vistaAsesor={vistaAsesor}
                 soloLectura={soloLectura}
                 ocultarColumnaAsesor={ocultarColumnaAsesor}
@@ -296,7 +301,7 @@ export function VentasTable({
           onClose={() => setVentaFormulario(null)}
           onGuardado={(cambios) => {
             onVentaActualizada(ventaFormulario.id, cambios);
-            if (cambios.seguimiento !== undefined && cambios.seguimiento !== ventaFormulario.seguimiento) onRecargar?.();
+            if (cambios.seguimiento !== undefined && cambios.seguimiento?.id !== ventaFormulario.seguimiento?.id) onRecargar?.();
           }}
           onComentarioAgregado={(texto) => {
             const cambios = { ultimoComentario: texto, totalComentarios: ventaFormulario.totalComentarios + 1 };
@@ -324,6 +329,7 @@ export function VentasTable({
 
 type VentaRowProps = {
   venta: Venta;
+  seguimientos: OpcionColor[];
   vistaAsesor: boolean;
   soloLectura: boolean;
   ocultarColumnaAsesor: boolean;
@@ -372,6 +378,7 @@ function BotonEnVivo({ activo, conectado, pausado, onCambiar }: EnVivo) {
 
 function VentaRow({
   venta,
+  seguimientos,
   vistaAsesor,
   soloLectura,
   ocultarColumnaAsesor,
@@ -384,7 +391,8 @@ function VentaRow({
   onSeleccionar,
   resaltada,
 }: VentaRowProps) {
-  const estado = seguimientoDe(venta.seguimiento);
+  const estado = seguimientos.find((s) => s.id === venta.seguimiento?.id) ?? venta.seguimiento;
+  const opciones = estado && !seguimientos.some((s) => s.id === estado.id) ? [estado, ...seguimientos] : seguimientos;
   const color = estado?.color;
 
   return (
@@ -422,13 +430,14 @@ function VentaRow({
               {getInitials(venta.asesor)}
             </span>
             <span className="font-semibold text-slate-700 dark:text-slate-200">{venta.asesor}</span>
+            <EtiquetaVendedorVodafone id={venta.idAsesor} />
           </div>
         </TableCell>
       )}
       <TableCell>
         {!soloLectura ? (
           <select
-            value={venta.seguimiento ?? ""}
+            value={estado?.id ?? ""}
             onChange={(e) => onCambiarEstado(e.target.value)}
             aria-label={`Estado de ${venta.cliente || venta.dni || venta.id}`}
             style={estado ? { backgroundColor: estado.color, borderColor: estado.color, color: textoSobre(estado.color) } : undefined}
@@ -440,8 +449,8 @@ function VentaRow({
             <option value="" className="bg-white text-slate-700">
               Sin estado
             </option>
-            {SEGUIMIENTOS.map((opcion) => (
-              <option key={opcion.dia} value={opcion.dia} className="bg-white text-slate-700">
+            {opciones.map((opcion) => (
+              <option key={opcion.id} value={opcion.id} className="bg-white text-slate-700">
                 {opcion.nombre}
               </option>
             ))}

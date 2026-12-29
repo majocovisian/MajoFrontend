@@ -1,4 +1,5 @@
 "use client";
+import { enRuta } from "@/features/layout/lib";
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LAYOUT_NAV_SECTIONS } from "../constants/layout.constants";
@@ -50,7 +51,7 @@ function filterSectionsByRole(
 function getActiveSection(pathname: string, sections: LayoutNavSection[]) {
   return (
     sections.find((section) =>
-      section.items.some((item) => item.href === pathname),
+      section.items.some((item) => enRuta(pathname, item.href)),
     )?.label ?? sections[0]?.label ?? null
   );
 }

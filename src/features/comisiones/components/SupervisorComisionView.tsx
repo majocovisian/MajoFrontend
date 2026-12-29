@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -224,6 +225,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
                               </AvatarFallback>
                             </Avatar>
                             <span>{asesor.nombre}</span>
+                            <EtiquetaVendedorVodafone id={asesor.id_empleado} />
                           </div>
                         </TableCell>
                         <TableCell className="px-6 py-4 text-slate-600 dark:text-slate-300 font-medium text-sm">
@@ -275,6 +277,7 @@ export function SupervisorComisionView({ role, userId }: Props) {
                 <span className="text-lg font-black uppercase text-slate-900 dark:text-white">
                   {selectedAsesor.nombre}
                 </span>
+                <EtiquetaVendedorVodafone id={selectedAsesor.id_empleado} className="ml-2" />
               </p>
             </div>
           </div>

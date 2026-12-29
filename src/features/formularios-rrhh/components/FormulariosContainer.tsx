@@ -5,7 +5,8 @@ import { useFormularios } from "../hooks/useFormularios";
 import { FormulariosSidebar } from "./FormulariosSidebar";
 import { FormulariosOptionsTable } from "./FormulariosOptionsTable";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
-import { VentasEstados } from "@/features/ventas/components/VentasEstados";
+import { CatalogoColor } from "@/features/ventas/components/CatalogoColor";
+import type { ClaveCatalogoColor } from "@/features/ventas/services/catalogoColorService";
 import { ClipboardList, Loader2 } from "lucide-react";
 
 export function FormulariosContainer() {
@@ -29,8 +30,8 @@ export function FormulariosContainer() {
 
   const { role } = useLayoutSession();
   const esAdmin = role === "admin";
-  const [verEstados, setVerEstados] = React.useState(false);
-  const enEstados = esAdmin && verEstados;
+  const [verColor, setVerColor] = React.useState<ClaveCatalogoColor | null>(null);
+  const catalogoColor = esAdmin ? verColor : null;
 
   const [currentTime, setCurrentTime] = React.useState(new Date());
 
@@ -109,18 +110,18 @@ export function FormulariosContainer() {
           <FormulariosSidebar
             categoria={categoria}
             setCategoria={(key) => {
-              setVerEstados(false);
+              setVerColor(null);
               setCategoria(key);
             }}
-            mostrarEstados={esAdmin}
-            enEstados={enEstados}
-            onElegirEstados={() => setVerEstados(true)}
+            mostrarColor={esAdmin}
+            colorActual={catalogoColor}
+            onElegirColor={setVerColor}
             catalogosMeta={catalogosMeta}
           />
 
           <div className="min-w-0">
-            {enEstados ? (
-              <VentasEstados />
+            {catalogoColor ? (
+              <CatalogoColor key={catalogoColor} clave={catalogoColor} />
             ) : (
               <FormulariosOptionsTable
                 options={currentOptions}

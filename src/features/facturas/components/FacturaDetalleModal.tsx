@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { Download, FileText, UserRound } from "lucide-react";
 import {
   Dialog,
@@ -71,6 +72,7 @@ export function FacturaDetalleModal({ factura, onOpenChange }: Props) {
                     <h2 className="truncate text-base font-black uppercase">
                       {factura.empleado}
                     </h2>
+                    <EtiquetaVendedorVodafone id={factura.trabajadorId} />
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                       {factura.rol}
                     </p>

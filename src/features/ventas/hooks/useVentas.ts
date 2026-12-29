@@ -5,6 +5,7 @@ import { getSocketVentas, offReconnect } from "@/lib/socket";
 import type { Venta } from "@/types/venta.types";
 import { filtrosIniciales, type VentasFiltrosState } from "../constants/ventas.constants";
 import { ventasService } from "../services/ventasService";
+import { useCambiosVentas } from "./useCambiosVentas";
 
 export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: string) {
   const [ventas, setVentas] = useState<Venta[]>([]);
@@ -15,7 +16,7 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
   const [busquedaAplicada, setBusquedaAplicada] = useState("");
   const [filtros, setFiltros] = useState<VentasFiltrosState>(() => ({
     ...filtrosIniciales(),
-    ...(idAsesor ? { agente: String(idAsesor), fechaInicio: "" } : {}),
+    ...(idAsesor ? { agente: String(idAsesor) } : {}),
     ...(dia ? { fechaInicio: dia, fechaFin: dia } : {}),
   }));
   const [cargando, setCargando] = useState(true);
@@ -43,11 +44,12 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
       page: pagina,
       limit: porPagina,
       search: busquedaAplicada,
-      filtros,
+      filtros: idAsesor ? { ...filtros, agente: String(idAsesor) } : filtros,
       porCambios: enVivo,
       conFormulario: dia === undefined,
+      general: dia === undefined && idAsesor === undefined,
     }),
-    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia],
+    [pagina, porPagina, busquedaAplicada, filtros, enVivo, dia, idAsesor],
   );
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
         if (!enSitio) setTotal(res.total);
         setError(null);
       })
-      .catch(() => vigente && !refresco && setError("No se pudieron cargar los registros."))
+      .catch(() => vigente && previas === null && setError("No se pudieron cargar los registros."))
       .finally(() => vigente && setCargando(false));
     return () => {
       vigente = false;
@@ -124,6 +126,12 @@ export function useVentas(registrosPorPagina: number, idAsesor?: number, dia?: s
     }, 600);
     return () => clearTimeout(temporizador);
   }, [enVivo, pausado, novedades]);
+
+  useCambiosVentas(
+    useCallback(() => {
+      if (!enVivo) setVersion((v) => v + 1);
+    }, [enVivo]),
+  );
 
   useEffect(() => {
     if (resaltadas.size === 0) return;

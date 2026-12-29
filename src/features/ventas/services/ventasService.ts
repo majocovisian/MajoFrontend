@@ -18,7 +18,7 @@ type RegistroApi = {
   actualizado_en: string | null;
   estado: VentaEstadoCatalogo | null;
   enviado: boolean;
-  seguimiento: number | null;
+  seguimiento: VentaEstadoCatalogo | null;
   asesor: { id: number; nombre: string };
   ultimo_comentario: string | null;
   total_comentarios: number;
@@ -40,6 +40,7 @@ export type FiltrosVentas = {
   porCambios?: boolean;
   ids?: number[];
   conFormulario?: boolean;
+  general?: boolean;
 };
 
 export type OpcionesFiltroVentas = {
@@ -107,15 +108,6 @@ export function aComentario(c: ComentarioApi): VentaComentario {
     texto: c.texto,
   };
 }
-
-export type EstadoCatalogo = {
-  id: number;
-  nombre: string;
-  color: string;
-  orden: number;
-  activo: boolean;
-  registros: number;
-};
 
 export type ResultadoReasignacionMasiva = {
   reasignados: number;
@@ -204,28 +196,10 @@ export const ventasService = {
     await api.put(`/bases/asesores/${idAsesor}/ventas-desde`, { desde });
   },
 
-  catalogoEstados: async (): Promise<EstadoCatalogo[]> => extraer(await api.get("/bases/estados/catalogo")),
-
-  crearEstado: async (datos: { nombre: string; color: string }): Promise<void> => {
-    await api.post("/bases/estados", datos);
-  },
-
-  actualizarEstado: async (id: number, cambios: { nombre?: string; color?: string; activo?: boolean }): Promise<void> => {
-    await api.patch(`/bases/estados/${id}`, cambios);
-  },
-
-  ordenarEstados: async (ids: number[]): Promise<void> => {
-    await api.patch("/bases/estados/orden", { ids });
-  },
-
-  eliminarEstado: async (id: number): Promise<void> => {
-    await api.delete(`/bases/estados/${id}`);
-  },
-
   reasignarMasivo: async (ids: number[], idAsesor: number): Promise<ResultadoReasignacionMasiva> =>
     extraer(await api.patch("/bases/registros/reasignar", { ids, id_asesor: idAsesor })),
 
-  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
+  listar: async ({ page, limit, search, filtros, porCambios, ids, conFormulario, general }: FiltrosVentas): Promise<{ ventas: Venta[]; total: number }> => {
     const res = extraer<{ total: number; registros: RegistroApi[] }>(
       await api.get("/bases/registros", {
         params: {
@@ -235,6 +209,7 @@ export const ventasService = {
           orden: porCambios ? "actualizado" : undefined,
           ids: ids?.join(","),
           con_formulario: conFormulario ? "si" : undefined,
+          general: general ? "si" : undefined,
           ...paramsFiltros(filtros),
         },
       }),

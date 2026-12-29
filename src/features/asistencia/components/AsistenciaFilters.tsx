@@ -1,3 +1,4 @@
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import {
   Search,
@@ -161,7 +162,7 @@ export function AsistenciaFilters({
                     }}
                     className="w-full cursor-pointer px-4 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    {e.nombre}
+                    {e.nombre} <EtiquetaVendedorVodafone id={e.id} className="ml-2" />
                   </button>
                 ))}
               </div>

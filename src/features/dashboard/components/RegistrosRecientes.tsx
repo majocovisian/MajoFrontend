@@ -1,4 +1,5 @@
 "use client";
+import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import * as React from "react";
 import { Activity, Clock, UserCheck, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -156,6 +157,7 @@ export const RegistrosRecientes = React.memo(function RegistrosRecientes({
                           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                             {r.nombre}
                           </p>
+                          <EtiquetaVendedorVodafone id={r.id} />
                           <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">
                             {r.tipoEmpleado === "Practicante"
                               ? "Practicante"

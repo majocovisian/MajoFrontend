@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, ClipboardList } from "lucide-react";
 import { mensajeError } from "@/features/bases/services/basesService";
-import { useOpcionesCatalogo } from "../hooks/useOpcionesCatalogo";
+import { aOpcion, useOpcionesColumnas, type OpcionColumna } from "../hooks/useOpcionesColumnas";
 import { ETAPA_REGISTRO } from "../lib/columnas";
 import { tablasService, type ColumnaTabla, type FilaTabla, type Persona, type TablaVentas } from "../services/tablasService";
 import { Boton, CLASE_ETIQUETA, CLASE_INPUT, ModalVentas } from "./ModalVentas";
@@ -24,20 +24,13 @@ export function FilaModal({ tabla, fila, etapa, usuario, eligeResponsable, onClo
   const [datos, setDatos] = useState<Record<string, string>>(fila?.datos ?? {});
   const [responsable, setResponsable] = useState(fila?.usuario.id ?? usuario.id);
   const [responsables, setResponsables] = useState<Persona[]>([fila?.usuario ?? usuario]);
-  const [personas, setPersonas] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const columnas = tabla.columnas.filter((c) => c.etapa === etapa);
-  const catalogos = useOpcionesCatalogo(columnas.map((c) => c.catalogo));
+  const { opcionesDe, personas, error: errorOpciones } = useOpcionesColumnas(tabla.id, columnas);
   const idPersona = columnas.find((c) => c.tipo === "usuario")?.id;
   const esRegistro = !etapa || etapa === ETAPA_REGISTRO;
   const muestraResponsable = esRegistro && !tabla.responsable && (eligeResponsable || tabla.tipo === "subida");
-
-  const opcionesDe = ({ tipo, catalogo, opciones }: ColumnaTabla): OpcionColumna[] | undefined => {
-    if (tipo === "seleccion") return (catalogos[catalogo ?? ""] ?? []).map((nombre) => ({ nombre }));
-    if (tipo === "usuario") return personas.map((nombre) => ({ nombre }));
-    return opciones;
-  };
 
   useEffect(() => {
     if (!eligeResponsable || !esRegistro) return;
@@ -55,21 +48,9 @@ export function FilaModal({ tabla, fila, etapa, usuario, eligeResponsable, onClo
   }, [eligeResponsable, esRegistro, tabla.id]);
 
   useEffect(() => {
-    if (!idPersona) return;
-    let vigente = true;
-    tablasService
-      .personas(tabla.id)
-      .then((lista) => {
-        if (!vigente) return;
-        setPersonas([...new Set(lista.map((p) => p.nombre))]);
-        const yo = lista.find((p) => p.id === usuario.id)?.nombre ?? "";
-        setDatos((previos) => (previos[idPersona] ? previos : { ...previos, [idPersona]: yo }));
-      })
-      .catch((e) => vigente && setError(mensajeError(e, "No se pudo cargar la lista de empleados.")));
-    return () => {
-      vigente = false;
-    };
-  }, [idPersona, tabla.id, usuario.id]);
+    const yo = personas.find((p) => p.id === usuario.id)?.nombre;
+    if (idPersona && yo) setDatos((previos) => (previos[idPersona] ? previos : { ...previos, [idPersona]: yo }));
+  }, [personas, idPersona, usuario.id]);
 
   const guardar = async () => {
     // Solo lo modificado, para no pisar lo que otra persona haya cambiado mientras tanto.
@@ -99,7 +80,7 @@ export function FilaModal({ tabla, fila, etapa, usuario, eligeResponsable, onClo
       descripcion={fila?.datos.cliente ? `${tabla.nombre} · ${fila.datos.cliente}` : tabla.nombre}
       ancho="sm:max-w-3xl"
       bloqueado={guardando}
-      error={error}
+      error={error ?? errorOpciones}
       onClose={onClose}
       acciones={
         <>
@@ -139,15 +120,7 @@ export function FilaModal({ tabla, fila, etapa, usuario, eligeResponsable, onClo
   );
 }
 
-type OpcionColumna = { nombre: string; color?: string };
-
 export const etiquetaResponsable = (tabla: TablaVentas) => (tabla.tipo === "subida" ? "Teleoperador" : "Asesor / agente");
-
-const aOpcion = ({ nombre, color }: OpcionColumna) => ({
-  value: nombre,
-  label: nombre,
-  icono: color && <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/20" style={{ backgroundColor: color }} />,
-});
 
 type CampoColumnaProps = {
   columna: ColumnaTabla;

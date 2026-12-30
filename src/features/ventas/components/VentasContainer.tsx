@@ -6,6 +6,7 @@ import { Ban } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
 import { useTablasVentas } from "../hooks/useTablasVentas";
 import { agruparTablas, compartidasCon, puedeAbrirTabla } from "../lib/agruparTablas";
+import { esTablaGeneral } from "../lib/columnas";
 import { BotonCompartidos } from "./BotonCompartidos";
 import { SelectorTablas, type GrupoTablas } from "./SelectorTablas";
 import { TablaAbierta } from "./TablaAbierta";
@@ -24,12 +25,15 @@ export function VentasContainer() {
   const idsVendedores = useVendedoresVodafone();
   const vendedor = role !== "empleado" ? false : idsVendedores && idsVendedores.has(Number(user.id));
 
-  const visibles = (tablas ?? []).filter((t) => (t.tipo === "vodafone" ? !esGestor && puedeAbrirTabla(t) : true));
-  const compartidas = esGestor ? 0 : compartidasCon(tablas ?? [], idUsuario).length;
+  const visibles = (tablas ?? []).filter((t) => (t.tipo === "vodafone" ? !esGestor && puedeAbrirTabla(t) : esAdmin ? t.tipo !== "subida" || !t.responsable : !esTablaGeneral(t.tipo, t.responsable)));
+  const compartidas = esAdmin ? 0 : compartidasCon(tablas ?? [], idUsuario, esGestor).length;
   const vodafone = (tablas ?? []).filter((t) => t.tipo === "vodafone");
   const consolidado = { id: CONSOLIDADO, nombre: vodafone[0]?.plantilla.nombre ?? "Vodafone", color: vodafone[0]?.color ?? "#E60000" };
   const grupos: GrupoTablas[] = esGestor
-    ? [{ titulo: "Tablas", tablas: [consolidado, ...visibles.filter((t) => t.tipo !== "vodafone")] }]
+    ? [
+        { titulo: "Generales", tablas: [consolidado, ...visibles.filter((t) => t.tipo !== "vodafone" && !t.responsable)] },
+        { titulo: "Tablas creadas", tablas: visibles.filter((t) => t.tipo !== "vodafone" && t.responsable) },
+      ]
     : [
         ...agruparTablas(visibles, idUsuario),
         ...(vendedor ? [{ titulo: "Vendedor Vodafone", tablas: [{ ...consolidado, nombre: "Ventas Canceladas Generales", icono: Ban }] }] : []),

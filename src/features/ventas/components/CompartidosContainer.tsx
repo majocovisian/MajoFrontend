@@ -28,7 +28,7 @@ export function CompartidosContainer({ origen }: { origen: OrigenCompartidos }) 
   const [abierta, setAbierta] = useState<{ id: number; vista: Vista } | null>(null);
 
   const idUsuario = Number(user.id);
-  const compartidas = compartidasCon(tablas ?? [], idUsuario);
+  const compartidas = compartidasCon(tablas ?? [], idUsuario, role === "supervisor").filter((t) => origen !== "base" || t.responsable);
   const tabla = compartidas.find((t) => t.id === abierta?.id);
   const vista = tabla && (abierta?.vista === "base" ? puedeAbrirBase(tabla) : puedeAbrirTabla(tabla)) ? abierta?.vista : null;
 
@@ -105,29 +105,31 @@ export function CompartidosContainer({ origen }: { origen: OrigenCompartidos }) 
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-black"
                   style={{ backgroundColor: t.color, color: textoSobre(t.color) }}
                 >
-                  {getInitials(t.responsable!.nombre)}
+                  {getInitials(t.responsable?.nombre ?? t.nombre)}
                 </span>
                 <div className="min-w-0">
                   <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {t.plantilla.nombre}
                   </span>
                   <h2 className="mt-1 text-base font-black uppercase leading-tight text-slate-900 dark:text-white">{t.nombre}</h2>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Compartida por {t.responsable!.nombre} <EtiquetaVendedorVodafone id={t.responsable!.id} className="ml-2" /></p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.responsable ? `Compartida por ${t.responsable.nombre}` : "Tabla general de ventas"} <EtiquetaVendedorVodafone id={t.responsable?.id} className="ml-2" /></p>
                 </div>
               </div>
-              <div className="grid shrink-0 gap-3 sm:grid-cols-2">
+              <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
                 <BotonVista
-                  texto="Tabla"
+                  texto={t.responsable ? "Tabla" : "Tabla general"}
                   icono={Table2}
                   nivel={puedeAbrirTabla(t) ? (t.tipo === "vodafone" ? t.accesos.canceladas : t.accesos.general) : undefined}
                   onClick={() => setAbierta({ id: t.id, vista: "tabla" })}
                 />
-                <BotonVista
-                  texto="Base"
-                  icono={Database}
-                  nivel={puedeAbrirBase(t) ? t.accesos.base : undefined}
-                  onClick={() => setAbierta({ id: t.id, vista: "base" })}
-                />
+                {t.responsable && (
+                  <BotonVista
+                    texto="Base"
+                    icono={Database}
+                    nivel={puedeAbrirBase(t) ? t.accesos.base : undefined}
+                    onClick={() => setAbierta({ id: t.id, vista: "base" })}
+                  />
+                )}
               </div>
             </li>
           ))}

@@ -2,7 +2,7 @@
 
 import { EtiquetaVendedorVodafone } from "@/components/shared/EtiquetaVendedorVodafone";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CheckCircle2, Eye, Loader2, Search, SquarePen, UserRoundCog, UsersRound, X } from "lucide-react";
+import { CheckCircle2, Eye, History, Loader2, Search, SquarePen, UserRoundCog, UsersRound, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TablePagination } from "@/components/shared/TablePagination";
@@ -17,7 +17,9 @@ import { useSeguimientos } from "../hooks/useSeguimientos";
 import type { OpcionColor } from "../services/catalogoColorService";
 import { VentaFormularioModal } from "./VentaFormularioModal";
 import { BotonComentario } from "./BotonComentario";
+import { SelectColor } from "./SelectColor";
 import { VentaComentariosModal } from "./VentaComentariosModal";
+import { VentaHistorialModal, type CampoHistorial } from "./VentaHistorialModal";
 import { VentaReasignarMasivoModal } from "./VentaReasignarMasivoModal";
 import { VentaReasignarModal } from "./VentaReasignarModal";
 
@@ -80,6 +82,7 @@ export function VentasTable({
   const [ventaReasignar, setVentaReasignar] = useState<Venta | null>(null);
   const [ventaFormulario, setVentaFormulario] = useState<Venta | null>(null);
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
+  const [historial, setHistorial] = useState<{ venta: Venta; celda?: CampoHistorial } | null>(null);
 
   const cambiarEstado = async (venta: Venta, valor: string) => {
     const destino = seguimientos.find((s) => String(s.id) === valor) ?? null;
@@ -108,7 +111,7 @@ export function VentasTable({
   const ocupada =
     seleccion.size > 0 ||
     reasignandoSeleccion ||
-    [ventaComentarios, ventaReasignar, ventaFormulario].some(Boolean);
+    [ventaComentarios, ventaReasignar, ventaFormulario, historial].some(Boolean);
   const onPausar = enVivo?.onPausar;
 
   useEffect(() => {
@@ -253,6 +256,7 @@ export function VentasTable({
                 onVerComentarios={() => setVentaComentarios(venta)}
                 onEditar={() => setVentaFormulario(venta)}
                 onReasignar={() => setVentaReasignar(venta)}
+                onHistorial={(celda) => setHistorial({ venta, celda })}
                 seleccionable={seleccionable}
                 seleccionada={seleccion.has(venta.id)}
                 onSeleccionar={(marcar) => alternar(venta, marcar)}
@@ -311,6 +315,8 @@ export function VentasTable({
         />
       )}
 
+      {historial && <VentaHistorialModal {...historial} onClose={() => setHistorial(null)} />}
+
       {ventaComentarios && (
         <VentaComentariosModal
           venta={ventaComentarios}
@@ -337,6 +343,7 @@ type VentaRowProps = {
   onVerComentarios: () => void;
   onEditar: () => void;
   onReasignar: () => void;
+  onHistorial: (celda?: CampoHistorial) => void;
   seleccionable: boolean;
   seleccionada: boolean;
   onSeleccionar: (marcar: boolean) => void;
@@ -386,6 +393,7 @@ function VentaRow({
   onVerComentarios,
   onEditar,
   onReasignar,
+  onHistorial,
   seleccionable,
   seleccionada,
   onSeleccionar,
@@ -394,6 +402,17 @@ function VentaRow({
   const estado = seguimientos.find((s) => s.id === venta.seguimiento?.id) ?? venta.seguimiento;
   const opciones = estado && !seguimientos.some((s) => s.id === estado.id) ? [estado, ...seguimientos] : seguimientos;
   const color = estado?.color;
+  const verHistorial = (campo: string, nombre: string) => (
+    <button
+      type="button"
+      onClick={() => onHistorial({ campo, nombre })}
+      aria-label={`Historial de ${nombre}`}
+      title={`Historial de ${nombre}`}
+      className="ml-1.5 inline-flex shrink-0 align-middle text-slate-500 opacity-40 transition-opacity hover:opacity-100 focus-visible:opacity-100 dark:text-slate-300"
+    >
+      <History size={12} />
+    </button>
+  );
 
   return (
     <TableRow
@@ -420,9 +439,9 @@ function VentaRow({
         #{venta.id}
         {resaltada && <span className="ml-1.5 inline-block h-2 w-2 animate-ping rounded-full bg-amber-500" aria-label="Actualizada" />}
       </TableCell>
-      <TableCell className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">{venta.dni || "—"}</TableCell>
-      <TableCell className="font-black uppercase text-slate-900 dark:text-white">{venta.cliente || "—"}</TableCell>
-      <TableCell className="font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{venta.numero}</TableCell>
+      <TableCell className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">{venta.dni || "—"}{verHistorial("dni", "DNI")}</TableCell>
+      <TableCell className="font-black uppercase text-slate-900 dark:text-white">{venta.cliente || "—"}{verHistorial("nombre", "Nombre cliente")}</TableCell>
+      <TableCell className="font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{venta.numero}{verHistorial("numero", "Contacto cliente")}</TableCell>
       {!ocultarColumnaAsesor && (
         <TableCell>
           <div className="flex items-center gap-2">
@@ -431,30 +450,21 @@ function VentaRow({
             </span>
             <span className="font-semibold text-slate-700 dark:text-slate-200">{venta.asesor}</span>
             <EtiquetaVendedorVodafone id={venta.idAsesor} />
+            {verHistorial("asesor", COLUMNA_ASESOR)}
           </div>
         </TableCell>
       )}
       <TableCell>
         {!soloLectura ? (
-          <select
-            value={estado?.id ?? ""}
-            onChange={(e) => onCambiarEstado(e.target.value)}
-            aria-label={`Estado de ${venta.cliente || venta.dni || venta.id}`}
-            style={estado ? { backgroundColor: estado.color, borderColor: estado.color, color: textoSobre(estado.color) } : undefined}
-            className={cn(
-              "h-8 w-44 cursor-pointer rounded-md border px-2 text-[10px] font-black uppercase focus:outline-none focus:ring-2 focus:ring-[#0061bd]",
-              !estado && "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
-            )}
-          >
-            <option value="" className="bg-white text-slate-700">
-              Sin estado
-            </option>
-            {opciones.map((opcion) => (
-              <option key={opcion.id} value={opcion.id} className="bg-white text-slate-700">
-                {opcion.nombre}
-              </option>
-            ))}
-          </select>
+          <SelectColor
+            value={String(estado?.id ?? "")}
+            onChange={onCambiarEstado}
+            etiqueta={`Estado de ${venta.cliente || venta.dni || venta.id}`}
+            color={estado?.color}
+            vacio="Sin estado"
+            opciones={opciones.map((o) => ({ value: String(o.id), label: o.nombre }))}
+            className="w-44"
+          />
         ) : estado ? (
           <span
             className="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide"
@@ -467,6 +477,7 @@ function VentaRow({
             Sin estado
           </span>
         )}
+        {verHistorial("seguimiento", "Estado")}
       </TableCell>
       <TableCell>
         <BotonComentario ultimo={venta.ultimoComentario} total={venta.totalComentarios} onClick={onVerComentarios} />
@@ -481,6 +492,7 @@ function VentaRow({
               onClick={onReasignar}
             />
           )}
+          <ActionButton label="Historial" icon={<History className="h-4 w-4" />} tono="accion-morado" onClick={() => onHistorial()} />
           <ActionButton label={soloLectura ? "Ver" : "Ver / Editar"} icon={soloLectura ? <Eye className="h-4 w-4" /> : <SquarePen className="h-4 w-4" />} tono="accion-ambar" onClick={onEditar} />
         </div>
       </TableCell>

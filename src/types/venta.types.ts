@@ -32,6 +32,7 @@ export type VentaComentario = {
   fecha: string;
   texto: string;
   esSistema?: boolean;
+  ip?: string | null;
 };
 
 export type VentaAsesor = {

@@ -19,12 +19,11 @@ export function VentaComentariosModal({ venta, onClose, onComentarioAgregado, so
     <HistorialModal
       descripcion={`Registro #${venta.id} — ${(venta.cliente || venta.numero).toUpperCase()}`}
       listar={listar}
-      comentar={async (texto) => {
+      comentar={soloLectura ? undefined : async (texto) => {
         const nuevo = await ventasService.comentar(venta.id, texto);
         onComentarioAgregado(nuevo.texto);
       }}
       onClose={onClose}
-      soloLectura={soloLectura}
     />
   );
 }

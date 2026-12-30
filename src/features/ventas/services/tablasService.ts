@@ -5,7 +5,7 @@ import { aComentario, type ComentarioApi } from "./ventasService";
 
 const extraer = <T>(res: unknown): T => ((res as { data?: T })?.data ?? res) as T;
 
-export type NivelAcceso = "ninguno" | "ver" | "editar";
+export type NivelAcceso = "ninguno" | "registrar" | "ver" | "editar";
 export type TipoColumna = "texto" | "seleccion" | "comentario" | "opciones" | "estado" | "usuario";
 
 export type ColumnaTabla = {
@@ -74,8 +74,8 @@ export const tablasService = {
     await (idFila === null ? api.post(url, datos) : api.patch(`${url}/${idFila}`, datos));
   },
 
-  historial: async (idTabla: number, idFila: number, columna: string): Promise<VentaComentario[]> =>
-    extraer<ComentarioApi[]>(await api.get(`${URL}/${idTabla}/filas/${idFila}/historial/${columna}`)).map(aComentario),
+  historial: async (idTabla: number, idFila: number, columna?: string): Promise<VentaComentario[]> =>
+    extraer<ComentarioApi[]>(await api.get(`${URL}/${idTabla}/filas/${idFila}/historial${columna ? `/${columna}` : ""}`)).map(aComentario),
 
   eliminarFila: async (idTabla: number, idFila: number): Promise<void> => {
     await api.delete(`${URL}/${idTabla}/filas/${idFila}`);

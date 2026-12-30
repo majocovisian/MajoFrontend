@@ -25,6 +25,7 @@ type RegistroApi = {
 };
 
 export type ComentarioApi = {
+  ip?: string | null;
   id: number;
   texto: string;
   creado_en: string;
@@ -106,6 +107,7 @@ export function aComentario(c: ComentarioApi): VentaComentario {
     rol: c.rol,
     fecha: fechaComentario.format(new Date(c.creado_en)),
     texto: c.texto,
+    ip: c.ip,
   };
 }
 
@@ -216,6 +218,9 @@ export const ventasService = {
     );
     return { total: res.total, ventas: res.registros.map(aVenta) };
   },
+
+  historial: async (idRegistro: number, campo?: string): Promise<VentaComentario[]> =>
+    extraer<ComentarioApi[]>(await api.get(`/bases/registros/${idRegistro}/historial`, { params: { campo } })).map(aComentario),
 
   comentarios: async (idRegistro: number): Promise<VentaComentario[]> =>
     extraer<ComentarioApi[]>(await api.get(`/bases/registros/${idRegistro}/comentarios`)).map(aComentario),

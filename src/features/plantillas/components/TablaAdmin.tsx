@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
+import { esTablaGeneral } from "@/features/ventas/lib/columnas";
 import { TablaPersonalizada } from "@/features/ventas/components/TablaPersonalizada";
 import { VentasAsesorDetalle, type VistaAsesor } from "@/features/ventas/components/VentasAsesorDetalle";
 import { tablasService, type Seccion, type TablaVentas } from "@/features/ventas/services/tablasService";
@@ -40,7 +41,7 @@ function BotonPermisos({ tabla, seccion }: { tabla: TablaVentas; seccion: Seccio
         <ShieldCheck size={14} />
         Permisos de {NOMBRE_SECCION[seccion]}
       </button>
-      {abierto && <PermisosTablaModal tabla={tabla} seccion={seccion} onClose={() => setAbierto(false)} />}
+      {abierto && <PermisosTablaModal tabla={tabla} seccion={seccion} subida={tabla.tipo === "subida"} onClose={() => setAbierto(false)} />}
     </>
   );
 }
@@ -49,9 +50,11 @@ function TablaGeneralAdmin({ tabla }: { tabla: TablaVentas }) {
   const { user } = useLayoutSession();
   return (
     <>
-      <div className="flex justify-end">
-        <BotonPermisos tabla={tabla} seccion="general" />
-      </div>
+      {!esTablaGeneral(tabla.tipo, tabla.responsable) && (
+        <div className="flex justify-end">
+          <BotonPermisos tabla={tabla} seccion="general" />
+        </div>
+      )}
       <TablaPersonalizada tabla={tabla} usuario={{ id: Number(user.id), nombre: user.name }} esEmpleado={false} />
     </>
   );

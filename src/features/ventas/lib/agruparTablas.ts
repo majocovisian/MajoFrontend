@@ -1,5 +1,6 @@
 import type { GrupoTablas } from "../components/SelectorTablas";
 import type { TablaVentas } from "../services/tablasService";
+import { esTablaGeneral } from "./columnas";
 
 export function agruparTablas(tablas: TablaVentas[], idUsuario: number): GrupoTablas[] {
   return [
@@ -14,5 +15,8 @@ export const puedeAbrirTabla = (t: TablaVentas) => abierto(t.tipo === "vodafone"
 
 export const puedeAbrirBase = (t: TablaVentas) => t.tipo === "vodafone" && abierto(t.accesos.base);
 
-export const compartidasCon = (tablas: TablaVentas[], idUsuario: number) =>
-  tablas.filter((t) => t.responsable && t.responsable.id !== idUsuario && (puedeAbrirTabla(t) || puedeAbrirBase(t)));
+export const compartidasCon = (tablas: TablaVentas[], idUsuario: number, soloGenerales = false) =>
+  tablas.filter((t) => {
+    if (esTablaGeneral(t.tipo, t.responsable)) return puedeAbrirTabla(t);
+    return !soloGenerales && t.responsable && t.responsable.id !== idUsuario && (puedeAbrirTabla(t) || puedeAbrirBase(t));
+  });

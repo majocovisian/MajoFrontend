@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Bot, Loader2, MessagesSquare, SendHorizontal } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLayoutSession } from "@/features/layout/hooks/useLayoutSession";
@@ -10,23 +10,28 @@ import type { VentaComentario } from "@/types/venta.types";
 import { mensajeError } from "@/features/bases/services/basesService";
 
 type HistorialModalProps = {
+  titulo?: string;
   descripcion: string;
   /** Debe ser estable (useCallback): se vuelve a leer cuando cambia. */
   listar: () => Promise<VentaComentario[]>;
-  comentar: (texto: string) => Promise<void>;
+  comentar?: (texto: string) => Promise<void>;
   onClose: () => void;
-  soloLectura?: boolean;
 };
 
 const MAXIMO_CARACTERES = 2000;
 
-export function HistorialModal({ descripcion, listar, comentar, onClose, soloLectura = false }: HistorialModalProps) {
+export function HistorialModal({ titulo = "Historial de comentarios", descripcion, listar, comentar, onClose }: HistorialModalProps) {
   const { user } = useLayoutSession();
   const [borrador, setBorrador] = useState("");
   const [comentarios, setComentarios] = useState<VentaComentario[]>([]);
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const final = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    final.current?.scrollIntoView({ block: "end" });
+  }, [comentarios]);
 
   useEffect(() => {
     let vigente = true;
@@ -41,7 +46,7 @@ export function HistorialModal({ descripcion, listar, comentar, onClose, soloLec
 
   const agregar = async () => {
     const texto = borrador.trim();
-    if (!texto || enviando) return;
+    if (!comentar || !texto || enviando) return;
     setEnviando(true);
     setError(null);
     try {
@@ -65,7 +70,7 @@ export function HistorialModal({ descripcion, listar, comentar, onClose, soloLec
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle className="text-lg font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                Historial de comentarios
+                {titulo}
               </DialogTitle>
               <span className="rounded-full border border-[#004a99]/20 bg-[#004a99]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#004a99] dark:border-blue-300/20 dark:bg-blue-300/10 dark:text-blue-200">
                 {comentarios.length} registrados
@@ -85,20 +90,21 @@ export function HistorialModal({ descripcion, listar, comentar, onClose, soloLec
             </div>
           ) : comentarios.length > 0 ? (
             <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-slate-200 dark:before:bg-slate-700">
-              {comentarios.map((comentario, index) => (
-                <ComentarioItem key={comentario.id} comentario={comentario} esReciente={index === 0} />
+              {comentarios.toReversed().map((comentario) => (
+                <ComentarioItem key={comentario.id} comentario={comentario} esReciente={comentario.id === comentarios[0].id} />
               ))}
+              <li ref={final} aria-hidden />
             </ol>
           ) : (
             <div className="py-10 text-center">
-              <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Sin comentarios registrados</p>
-              {!soloLectura && <p className="mt-1 text-xs font-medium text-slate-400">Agrega la primera observación sobre este cliente.</p>}
+              <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Sin registros todavía</p>
+              {comentar && <p className="mt-1 text-xs font-medium text-slate-400">Agrega la primera observación sobre este cliente.</p>}
             </div>
           )}
         </div>
 
         <footer className="border-t border-slate-200 px-6 py-4 dark:border-slate-800">
-          {!soloLectura && (
+          {comentar && (
             <>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="nuevo-comentario" className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-300">
@@ -135,7 +141,7 @@ export function HistorialModal({ descripcion, listar, comentar, onClose, soloLec
             </p>
           )}
           <div className="mt-3 flex items-center justify-end gap-2">
-            {!soloLectura && (
+            {comentar && (
               <span className="mr-auto text-[10px] font-semibold tabular-nums text-slate-400">
                 {borrador.length}/{MAXIMO_CARACTERES} · Ctrl+Enter para enviar
               </span>
@@ -148,7 +154,7 @@ export function HistorialModal({ descripcion, listar, comentar, onClose, soloLec
                 Cerrar
               </button>
             </DialogClose>
-            {!soloLectura && (
+            {comentar && (
               <button
                 type="button"
                 onClick={() => void agregar()}
@@ -201,6 +207,7 @@ function ComentarioItem({ comentario, esReciente }: { comentario: VentaComentari
                 Más reciente
               </span>
             )}
+            {comentario.ip && <span className="font-mono text-[11px] font-semibold text-slate-400">IP {comentario.ip}</span>}
             <time className="text-[11px] font-bold text-slate-400">{comentario.fecha}</time>
           </div>
         </div>

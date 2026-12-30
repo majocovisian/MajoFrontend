@@ -6,7 +6,7 @@ import { getSocketVentas, offReconnect } from "@/lib/socket";
 import { VENTAS_REGISTROS_POR_PAGINA } from "../constants/ventas.constants";
 import { tablasService, type FilaTabla } from "../services/tablasService";
 
-export function useFilasTabla(idTabla: number, hojaInicial: string) {
+export function useFilasTabla(idTabla: number, hojaInicial: string, deVariasTablas = false) {
   const [consulta, setConsulta] = useState({ page: 1, limit: VENTAS_REGISTROS_POR_PAGINA[0], search: "", hoja: hojaInicial });
   const [busqueda, setBusqueda] = useState("");
   const [resultado, setResultado] = useState<{ filas: FilaTabla[]; total: number }>({ filas: [], total: 0 });
@@ -49,14 +49,14 @@ export function useFilasTabla(idTabla: number, hojaInicial: string) {
   }, [idTabla, consulta, version]);
 
   useEffect(() => {
-    const alCambiar = (id: number) => id === idTabla && recargar();
+    const alCambiar = (id: number) => (deVariasTablas || id === idTabla) && recargar();
     const socket = getSocketVentas(recargar);
     socket?.on("ventas:filas", alCambiar);
     return () => {
       socket?.off("ventas:filas", alCambiar);
       offReconnect("ventas", recargar);
     };
-  }, [idTabla, recargar]);
+  }, [idTabla, deVariasTablas, recargar]);
 
   return { ...resultado, consulta, cambiar, cambiarHoja, busqueda, setBusqueda, cargando, error, recargar };
 }

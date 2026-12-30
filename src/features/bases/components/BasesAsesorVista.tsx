@@ -12,7 +12,7 @@ export function BasesAsesorVista({ idAsesor, tablas }: { idAsesor: number; tabla
   const [elegida, setElegida] = useState<number | null>(null);
   const propias = tablas.filter((t) => t.responsable?.id === idAsesor && puedeAbrirBase(t));
   const tabla = propias.find((t) => t.id === elegida) ?? propias[0];
-  const compartidas = compartidasCon(tablas, idAsesor).length;
+  const compartidas = compartidasCon(tablas, idAsesor).filter((t) => t.responsable).length;
 
   return (
     <div className="w-full h-full space-y-6 bg-transparent p-6">

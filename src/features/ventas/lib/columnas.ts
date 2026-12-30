@@ -1,6 +1,8 @@
-import type { ColumnaTabla, FilaTabla } from "../services/tablasService";
+import type { ColumnaTabla, FilaTabla, TablaVentas } from "../services/tablasService";
 
 export const ETAPA_REGISTRO = "Registro";
+
+export const esTablaGeneral = (tipo: TablaVentas["tipo"], responsable: TablaVentas["responsable"]) => tipo === "subida" && !responsable;
 
 export const colorEstado = (columna: ColumnaTabla, valor?: string) => columna.opciones?.find((o) => o.nombre === valor)?.color;
 

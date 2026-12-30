@@ -92,7 +92,7 @@ export function PanelPlantilla({ id }: { id: number }) {
               }}
             />
           )}
-          {modal?.tipo === "permisos" && <PermisosTablaModal tabla={modal.tabla} seccion="general" onClose={cerrar} />}
+          {modal?.tipo === "permisos" && <PermisosTablaModal tabla={modal.tabla} seccion="general" subida={plantilla.tipo === "subida"} onClose={cerrar} />}
           {modal?.tipo === "quitar" && (
             <ConfirmarEliminar
               titulo={`¿Quitar la tabla ${modal.tabla.nombre}?`}
